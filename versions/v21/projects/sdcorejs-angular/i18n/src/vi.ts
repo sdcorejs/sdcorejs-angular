@@ -220,6 +220,7 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.form.date.max-date': 'Ngày lớn nhất: {date}',
   'core.form.date.parse-error': 'Lỗi phân tích: {text}',
   'core.form.date.invalid-date': 'Ngày không hợp lệ',
+  'core.form.date.unavailable-date': 'Không thể chọn ngày này',
   'core.form.date.invalid-format': 'Sai định dạng',
 
   // ---- Forms: date-range ----

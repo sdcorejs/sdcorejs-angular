@@ -34,6 +34,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+#### SdDate
+
+- `[dateFilter]` disables individual calendar days and rejects typed or pasted dates that the filter blocks.
+
 ## [3.7] - 2026-11-25
 
 Packages `19.3.7` · `20.3.7` · `21.3.7` · `22.3.7`, validated against `*.3.6`.

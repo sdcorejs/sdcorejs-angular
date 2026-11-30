@@ -134,7 +134,7 @@ describe('SdTabRouterNav bar (wave 3 · 3a)', () => {
       expect(scroller.paddingLeft).toBe('8px');
       expect(scroller.paddingRight).toBe('8px');
       expect(style.backgroundColor).toBe(resolve('background-color', 'var(--sd-tab-router-nav-bg)'));
-      expect(scroller.alignItems).toBe('flex-end');
+      expect(scroller.alignItems).toBe(resolve('align-items', 'flex-end'));
       expect(items()[0].getBoundingClientRect().bottom).toBe(nav().getBoundingClientRect().bottom);
     });
 
