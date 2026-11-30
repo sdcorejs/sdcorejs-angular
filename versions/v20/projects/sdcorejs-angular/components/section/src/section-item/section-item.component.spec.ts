@@ -63,6 +63,10 @@ describe('SdSectionItem', () => {
       const host: HTMLElement = fixture.nativeElement;
       const label = host.querySelector<HTMLElement>('.c-item-label')!;
       const content = host.querySelector<HTMLElement>('.c-item-content')!;
+      const value = content.appendChild(document.createElement('span'));
+      value.textContent = '42';
+      content.style.width = '120px';
+
       for (const width of ['auto', '200px', 'auto']) {
         fixture.componentRef.setInput('labelWidth', width);
         fixture.detectChanges();
@@ -71,7 +75,11 @@ describe('SdSectionItem', () => {
         if (width === 'auto') {
           expect(getComputedStyle(label).flexGrow).toBe('1');
           expect(getComputedStyle(label).minWidth).toBe('0px');
-          expect(getComputedStyle(content).justifyContent).toBe('flex-end');
+          const bounds = content.getBoundingClientRect();
+          const valueBounds = value.getBoundingClientRect();
+          expect(valueBounds.width).toBeGreaterThan(0);
+          expect(valueBounds.width).toBeLessThan(bounds.width);
+          expect(valueBounds.right).toBe(bounds.right);
         }
       }
     });
