@@ -221,6 +221,7 @@ export const JA_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.form.date.max-date': '最大日付: {date}',
   'core.form.date.parse-error': '解析エラー: {text}',
   'core.form.date.invalid-date': '無効な日付です',
+  'core.form.date.unavailable-date': 'この日付は選択できません',
   'core.form.date.invalid-format': '形式が正しくありません',
 
   // ---- Forms: date-range ----
