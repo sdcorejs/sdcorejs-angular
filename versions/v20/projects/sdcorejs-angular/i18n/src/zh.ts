@@ -220,6 +220,7 @@ export const ZH_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.form.date.max-date': '最大日期: {date}',
   'core.form.date.parse-error': '解析错误: {text}',
   'core.form.date.invalid-date': '日期无效',
+  'core.form.date.unavailable-date': '无法选择此日期',
   'core.form.date.invalid-format': '格式不正确',
 
   // ---- Forms: date-range ----

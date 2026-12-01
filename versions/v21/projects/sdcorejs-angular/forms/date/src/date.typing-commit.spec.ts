@@ -1,3 +1,4 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
@@ -18,6 +19,7 @@ import { SdDate } from './date.component';
     [form]="fg"
     [required]="required"
     [viewed]="viewed"
+    [dateFilter]="dateFilter"
     [transform]="transform"
     [model]="model"
     (modelChange)="model = $event"
@@ -27,6 +29,7 @@ class TypingHost {
   fg = new FormGroup({});
   required = false;
   viewed = false;
+  dateFilter?: (date: Date) => boolean;
   transform: 'ISOString' | undefined;
   model: string | null | undefined = '2026/11/19';
   changes: unknown[] = [];
@@ -128,6 +131,120 @@ describe('SdDate (typing never commits an unfinished date)', () => {
 
   it('starts from the bound date', () => {
     expect(input.value).toBe('19/11/2026');
+    expectNothingCommitted();
+  });
+
+  const excludeNovember21 = (date: Date) => date.getMonth() !== 10 || date.getDate() !== 21;
+
+  for (const method of ['typing', 'pasting'] as const) {
+    it(`rejects a blocked day when ${method} and keeps the committed value`, () => {
+      host.dateFilter = excludeNovember21;
+      fixture.detectChanges();
+
+      if (method === 'typing') {
+        input.value = '';
+        fire('deleteContentBackward');
+        type('21112026');
+      } else {
+        input.value = '21112026';
+        fire('insertFromPaste');
+      }
+
+      expect(input.value).toBe('21/11/2026');
+      expect(host.fg.invalid).toBeTrue();
+      expectNothingCommitted();
+
+      pressEnter();
+      blur();
+      expect(input.value).toBe('21/11/2026');
+      expect(comp.formControl.hasError('matDatepickerFilter')).toBeTrue();
+      expect(comp.errorMessage()).toBe('Không thể chọn ngày này');
+      expectNothingCommitted();
+      expect(controlValues.some(value => value?.getDate() === 21)).toBeFalse();
+
+      input.value = '20/11/2026';
+      fire('insertFromPaste');
+      blur();
+      expect(host.fg.valid).toBeTrue();
+      expect(host.model).toBe('2026/11/20');
+      expect(host.changes).toEqual(['2026/11/20']);
+    });
+  }
+
+  it('updates the open calendar and prevents selection of a blocked day', async () => {
+    comp.open();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    const findDay = (day: string) =>
+      Array.from(overlay.querySelectorAll<HTMLButtonElement>('button.mat-calendar-body-cell')).find(
+        cell => cell.textContent?.trim() === day
+      );
+
+    expect(findDay('21')?.getAttribute('aria-disabled')).not.toBe('true');
+    host.dateFilter = excludeNovember21;
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const allowed = findDay('20');
+    const blocked = findDay('21');
+
+    expect(allowed).toBeDefined();
+    expect(allowed?.getAttribute('aria-disabled')).not.toBe('true');
+    expect(blocked?.getAttribute('aria-disabled')).toBe('true');
+    blocked?.click();
+    fixture.detectChanges();
+    expectNothingCommitted();
+
+    allowed?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.model).toBe('2026/11/20');
+    expect(host.changes).toEqual(['2026/11/20']);
+  });
+
+  it('shows the blocked-day message when a required field has no committed date', () => {
+    host.model = null;
+    host.required = true;
+    host.dateFilter = excludeNovember21;
+    fixture.detectChanges();
+
+    input.value = '21/11/2026';
+    fire('insertFromPaste');
+    blur();
+
+    expect(host.model).toBeNull();
+    expect(host.changes).toEqual([]);
+    expect(comp.formControl.hasError('matDatepickerFilter')).toBeTrue();
+    expect(comp.errorMessage()).toBe('Không thể chọn ngày này');
+  });
+
+  it('restores the committed text if a rule change allows a rejected draft', () => {
+    host.dateFilter = excludeNovember21;
+    fixture.detectChanges();
+    input.value = '21/11/2026';
+    fire('insertFromPaste');
+    blur();
+    expect(host.fg.invalid).toBeTrue();
+
+    host.dateFilter = undefined;
+    fixture.detectChanges();
+
+    expect(input.value).toBe('19/11/2026');
+    expect(host.fg.valid).toBeTrue();
+    expectNothingCommitted();
+  });
+
+  it('revalidates an existing model when the filter changes without emitting sdChange', () => {
+    host.dateFilter = date => date.getDate() !== 19;
+    fixture.detectChanges();
+    expect(host.fg.invalid).toBeTrue();
+    expect(comp.formControl.hasError('matDatepickerFilter')).toBeTrue();
+    expectNothingCommitted();
+
+    host.dateFilter = undefined;
+    fixture.detectChanges();
+    expect(host.fg.valid).toBeTrue();
     expectNothingCommitted();
   });
 

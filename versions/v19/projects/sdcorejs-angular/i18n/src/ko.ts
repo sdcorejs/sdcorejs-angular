@@ -220,6 +220,7 @@ export const KO_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.form.date.max-date': '최대 날짜: {date}',
   'core.form.date.parse-error': '구문 분석 오류: {text}',
   'core.form.date.invalid-date': '유효하지 않은 날짜입니다',
+  'core.form.date.unavailable-date': '이 날짜는 선택할 수 없습니다',
   'core.form.date.invalid-format': '형식이 올바르지 않습니다',
 
   // ---- Forms: date-range ----

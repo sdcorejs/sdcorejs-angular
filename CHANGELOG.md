@@ -40,6 +40,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Built-in languages now load on demand by default. Register `provideSdCore()` for translation before first render, or supply `provideSdI18n` to restrict languages. Migrate code that needs synchronously initialized catalogs using the [bootstrap or eager compatibility provider](versions/v19/projects/sdcorejs-angular/i18n/i18n.md#load-only-the-portal-languages).
 
+#### SdDate
+
+- `[dateFilter]` disables individual calendar days and rejects typed or pasted dates that the filter blocks.
+
 ### Security
 
 #### Excel

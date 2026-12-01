@@ -275,6 +275,7 @@ export class SdDate implements OnDestroy, OnInit {
     const errors = this.formControl.errors;
     if (!errors) return undefined;
 
+    if (errors['matDatepickerFilter']) return this.#i18n.t('core.form.date.unavailable-date');
     if (errors['required']) return this.#i18n.t('core.form.date.required');
     if (errors['matDatepickerMin']) {
       const d = this.resolvedMin();
@@ -311,6 +312,13 @@ export class SdDate implements OnDestroy, OnInit {
   maxInput = input<any>(undefined, { alias: 'max' });
   maxDateInput = input<any>(undefined, { alias: 'maxDate' });
   resolvedMax = computed(() => this.#parseDateBoundary(this.maxInput() ?? this.maxDateInput()));
+
+  /** Return false for a calendar day that cannot be selected or entered. */
+  readonly dateFilter = input<((date: Date) => boolean) | null | undefined>(null);
+  protected readonly pickerDateFilter = computed(() => {
+    const filter = this.dateFilter();
+    return (date: Date | null): boolean => date === null || !filter || filter(date);
+  });
 
   /**
    * Output serialization strategy for the committed value. Affects `model` / `modelChange` /
@@ -351,8 +359,16 @@ export class SdDate implements OnDestroy, OnInit {
       return { date: this.#i18n.t(kind === 'calendar' ? 'core.form.date.invalid-date' : 'core.form.date.invalid-format') };
     });
 
+  #rejectedDate: Date | null = null;
+
+  // A rejected draft never reaches the control value, so Material cannot validate it alone.
+  readonly #dateFilterValidator: ValidatorFn = control =>
+    untracked(() => (this.#rejectedDate || this.#isDateBlocked(control.value) ? { matDatepickerFilter: true } : null));
+
   readonly #validators = computed<readonly ValidatorFn[]>(() =>
-    this.inlineError() ? [this.#dateFormatValidator, SdInlineErrorValidator] : [this.#dateFormatValidator]
+    this.inlineError()
+      ? [this.#dateFormatValidator, this.#dateFilterValidator, SdInlineErrorValidator]
+      : [this.#dateFormatValidator, this.#dateFilterValidator]
   );
 
   /**
@@ -425,6 +441,7 @@ export class SdDate implements OnDestroy, OnInit {
       // why: `model` đổi là ô sắp được ghi đè bằng giá trị đó — chuỗi sai trước đó (và lỗi của nó) không còn.
       untracked(() => {
         this.#textError.set(null);
+        this.#rejectedDate = null;
         if (controlValue === null) this.#clearInputText();
       });
       return controlValue;
@@ -445,6 +462,22 @@ export class SdDate implements OnDestroy, OnInit {
   #subscription = new Subscription();
 
   constructor() {
+    effect(() => {
+      const filter = this.pickerDateFilter();
+      untracked(() => {
+        if (this.#rejectedDate && filter(this.#rejectedDate)) {
+          // Restore the committed value when a rule change makes a rejected draft selectable again.
+          this.#rejectedDate = null;
+          this.pickerInput()?.writeValue(this.formControl.value);
+        }
+        this.#refreshDateErrors();
+
+        // Refresh the open Material calendar when the predicate changes.
+        const picker = this.datePicker();
+        if (picker?.opened) picker.stateChanges.next();
+      });
+    });
+
     // Giành quyền ghi view → control của ô nhập.
     // why: `MatDatepickerInput` là value accessor của ô, nó parse lại sau MỖI phím và ghi null vào control ngay khi
     // chuỗi còn dở dang; connector đẩy tiếp null đó ra `model` / `sdChange` trong lúc người dùng đang sửa. Đăng ký
@@ -487,7 +520,7 @@ export class SdDate implements OnDestroy, OnInit {
    */
   #commitFromInput(value: Date | null): void {
     this.formControl.markAsDirty();
-    if (!value || dateControlsEqual(this.formControl.value as Date | null, value)) return;
+    if (!value || this.#isDateBlocked(value) || dateControlsEqual(this.formControl.value as Date | null, value)) return;
     // why: ô đang hiển thị đúng chuỗi này rồi, không ghi ngược lại view để khỏi động vào con trỏ.
     this.formControl.setValue(value, { emitModelToViewChange: false });
   }
@@ -509,6 +542,7 @@ export class SdDate implements OnDestroy, OnInit {
 
     // Ô trống hoặc một ngày gõ xong: chốt (null / ngày đó).
     if (!displayValue || parsedValue) {
+      if (this.#rejectBlockedDate(parsedValue)) return;
       if (!dateControlsEqual(this.formControl.value as Date | null, parsedValue)) this.formControl.setValue(parsedValue);
       this.#setDateError(null);
       return;
@@ -636,7 +670,7 @@ export class SdDate implements OnDestroy, OnInit {
 
     this.isValid = !!value && !parsedValue;
     if (kind) this.formControl.markAsDirty();
-    this.#setDateError(kind);
+    this.#setDateError(kind, parsedValue);
   }
 
   /** Lỗi của một chuỗi được CHỐT (rời ô, Enter): mọi chuỗi không rỗng mà chưa thành ngày đều là lỗi. */
@@ -651,12 +685,30 @@ export class SdDate implements OnDestroy, OnInit {
    * `sdFormControlState` tick — connector gắn validator bằng `emitEvent: false` nên không tick hộ. So với lỗi
    * đang nằm trên control (không chỉ so cờ) vì validator còn phụ thuộc chuỗi trong ô.
    */
-  #setDateError(kind: SdDateTextError | null): void {
-    const flagChanged = this.#textError() !== kind;
+  #setDateError(kind: SdDateTextError | null, draft: Date | null = null): void {
     this.#textError.set(kind);
-    const expected = this.#dateFormatValidator(this.formControl)?.['date'] ?? null;
-    const current = this.formControl.errors?.['date'] ?? null;
-    if (flagChanged || expected !== current) this.formControl.updateValueAndValidity();
+    this.#rejectedDate = this.#isDateBlocked(draft) ? draft : null;
+    this.#refreshDateErrors();
+  }
+
+  #refreshDateErrors(): void {
+    const control = this.formControl;
+    const dateError = this.#dateFormatValidator(control)?.['date'];
+    const filterError = this.#dateFilterValidator(control)?.['matDatepickerFilter'];
+    if (dateError !== control.errors?.['date'] || filterError !== control.errors?.['matDatepickerFilter']) {
+      control.updateValueAndValidity();
+    }
+  }
+
+  #isDateBlocked(value: Date | null): boolean {
+    return value instanceof Date && !Number.isNaN(value.getTime()) && !this.pickerDateFilter()(value);
+  }
+
+  #rejectBlockedDate(value: Date | null): boolean {
+    if (!this.#isDateBlocked(value)) return false;
+    this.formControl.markAsTouched();
+    this.#setDateError(null, value);
+    return true;
   }
 
   onChange = (event: MatDatepickerInputEvent<Date>) => {
@@ -670,6 +722,7 @@ export class SdDate implements OnDestroy, OnInit {
     }
     this.inputRef()?.nativeElement?.focus();
     const value = event.value ?? null;
+    if (this.#rejectBlockedDate(value)) return;
     this.isValid = false;
 
     if (!dateControlsEqual(this.formControl.value as Date | null, value)) {
