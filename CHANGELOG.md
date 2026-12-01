@@ -34,6 +34,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.8] - 2026-12-01
+
+Packages `19.3.8` · `20.3.8` · `21.3.8` · `22.3.8`, validated against `*.3.7`.
+
+> [!IMPORTANT]
+> **Before upgrading:** If your portal reads translated text during startup or renders HTML on the server, register `provideSdCore()` at bootstrap or preload the catalogs. Await live language changes before reading translated text, and add the new date message to custom catalogs.
+
+**Highlights**
+
+- Portals load the selected language catalog on demand. The default language is Vietnamese when storage is empty.
+- Date pickers can block individual days. Utility columns keep their controls centered when a table shows inline filters.
+
+### Changed (BREAKING for consumers)
+
+#### i18n
+
+- Built-in catalogs load asynchronously. Register `provideSdCore()` for translations during initial render and SSR. A component that caches translated strings can also await `i18n.initialize()` before it reads them. See the [i18n migration and eager provider](versions/v19/projects/sdcorejs-angular/i18n/i18n.md#load-only-the-portal-languages).
+
+- Await `i18n.setLanguage(language, { reload: false })` before reading the selected language or its messages. A live switch can return a promise while it fetches the catalog.
+- Add `core.form.date.unavailable-date` to custom exhaustive `I18nCatalog` objects. The five built-in catalogs supply this validation message.
+
 ### Added
 
 #### i18n
@@ -3496,7 +3517,8 @@ Packages `19.0.0` · `20.0.0` · `21.0.0`.
 
 ---
 
-[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.7...HEAD
+[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.8...HEAD
+[3.8]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.7...v3.8
 [3.7]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.6...v3.7
 [3.6]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.5...v3.6
 [3.5]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.4...v3.5
