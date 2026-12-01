@@ -36,9 +36,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+#### i18n
+
+- Built-in languages now load on demand by default. Register `provideSdCore()` for translation before first render, or supply `provideSdI18n` to restrict languages. Migrate code that needs synchronously initialized catalogs using the [bootstrap or eager compatibility provider](versions/v19/projects/sdcorejs-angular/i18n/i18n.md#load-only-the-portal-languages).
+
 #### SdDate
 
 - `[dateFilter]` disables individual calendar days and rejects typed or pasted dates that the filter blocks.
+
+### Fixed
+
+#### Table
+
+- Desktop inline filters appear only under data columns. The select-all checkbox and utility header actions are centered, and the row drag handle stays centered in its cell.
+
+### Security
+
+#### Excel
+
+- Use the MIT-licensed `exceljs-lts@4.5.6` distribution under the existing `exceljs` import name. It removes the vulnerable UUID dependency from workbook metadata and the prebuilt browser bundle (CVE-2026-41907).
 
 ## [3.7] - 2026-11-25
 

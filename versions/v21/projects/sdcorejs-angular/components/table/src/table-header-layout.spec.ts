@@ -42,22 +42,51 @@ describe('sd-table grouped header layout', () => {
     expect(Math.abs(filters[0].getBoundingClientRect().bottom - filters[1].getBoundingClientRect().bottom)).toBeLessThan(1);
   }));
 
-  it('fills an unfilterable index header in flat and grouped tables only while inline filters are shown', fakeAsync(() => {
-    const value = { ...option(), index: { enabled: true } };
-    for (const grouped of [false, true]) {
+  for (const grouped of [false, true]) {
+    it(`keeps utility columns free of filters in a ${grouped ? 'grouped' : 'flat'} header`, fakeAsync(() => {
+      const value = option();
       const columns = grouped ? value.columns : value.columns.slice(0, 1);
-      render({ ...value, columns });
-      const cell = grouped ? 'th.mat-column-sdFilter-sdIndex' : 'th.mat-column-sdIndex';
-      const placeholder = fixture.nativeElement.querySelector(cell + ' input:disabled') as HTMLInputElement;
-      expect(placeholder).withContext(cell).toBeTruthy();
-      expect(placeholder.getBoundingClientRect().height).toBe(32);
-      placeholder.focus();
-      expect(document.activeElement).not.toBe(placeholder);
-      expect(fixture.nativeElement.querySelector('th.sd-filler-cell input')).toBeNull();
-      render({ ...value, columns, filter: { hideInlineFilter: true } });
-      expect(fixture.nativeElement.querySelector(cell + ' input')).toBeNull();
-    }
-  }));
+      render({
+        ...value,
+        columns: [...columns, { field: 'id', title: 'ID', type: 'number', filter: { disabled: true } }],
+        selector: { visible: true },
+        index: { enabled: true },
+        commands: [{ icon: 'edit', title: 'Edit', click: () => undefined }],
+        expand: { multiple: true },
+        rowReorder: { enabled: true },
+        filler: { enabled: true },
+      });
+      const table: HTMLElement = fixture.nativeElement;
+      for (const field of ['sdSelection', 'sdIndex', 'sdCommand', 'sdSubInformationAction', 'sdReorder', 'sdFiller']) {
+        const header = table.querySelector(`th.mat-column-${field}`)!;
+        expect(header).withContext(field).toBeTruthy();
+        expect(header.querySelector('column-filter, input:disabled')).withContext(field).toBeNull();
+        if (grouped) {
+          const slot = table.querySelector(`th.mat-column-sdFilter-${field}`)!;
+          expect(slot.childElementCount).withContext(field).toBe(0);
+        }
+      }
+      expect(table.querySelector('th.mat-column-sdSelection mat-checkbox')).toBeTruthy();
+      expect(table.querySelector('td.mat-column-sdReorder .cdk-drag-handle')).toBeTruthy();
+      for (const [cellSelector, controlSelector] of [
+        ['th.mat-column-sdSelection', '.mdc-checkbox'],
+        ['td.mat-column-sdReorder', '.cdk-drag-handle'],
+      ]) {
+        const cell = table.querySelector(cellSelector)!;
+        const bounds = cell.getBoundingClientRect();
+        const control = cell.querySelector(controlSelector)!.getBoundingClientRect();
+        expect(Math.abs((bounds.left + bounds.right - control.left - control.right) / 2))
+          .withContext(cellSelector)
+          .toBeLessThan(2);
+        expect(Math.abs((bounds.top + bounds.bottom - control.top - control.bottom) / 2))
+          .withContext(cellSelector)
+          .toBeLessThan(3);
+      }
+      const filterPrefix = grouped ? 'sdFilter-' : '';
+      expect(table.querySelector(`th.mat-column-${filterPrefix}name input:enabled`)).toBeTruthy();
+      expect(table.querySelector(`th.mat-column-${filterPrefix}id input:disabled`)).toBeTruthy();
+    }));
+  }
 
   it('centers standalone titles across both title rows, independently from the filters', fakeAsync(() => {
     render(option());
