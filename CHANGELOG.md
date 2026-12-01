@@ -44,6 +44,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `[dateFilter]` disables individual calendar days and rejects typed or pasted dates that the filter blocks.
 
+### Fixed
+
+#### Table
+
+- Desktop inline filters appear only under data columns. The select-all checkbox and utility header actions are centered, and the row drag handle stays centered in its cell.
+
 ### Security
 
 #### Excel

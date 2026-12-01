@@ -31,24 +31,6 @@
     align-items: center;
   }
 
-  // Keep the utility action in the title band and reserve the same small-control row beneath it.
-  .sd-utility-filter {
-    height: 40px;
-  }
-
-  .sd-utility-filter .sd-table-filter-placeholder {
-    position: absolute;
-    bottom: 8px;
-    inset-inline: 4px;
-    width: calc(100% - 8px);
-  }
-
-  .sd-filter-header > .sd-table-filter-placeholder {
-    display: block;
-    width: calc(100% - 8px);
-    margin: 0 auto 2px;
-  }
-
   .sd-table-surface {
     display: flex;
     flex: 1;
@@ -165,6 +147,14 @@
         th.mat-mdc-header-cell {
           background-color: var(--sd-table-header-bg, #f2f3f4);
           border-bottom: 0 !important;
+        }
+
+        th.mat-column-sdSelection,
+        th.mat-column-sdIndex,
+        th.mat-column-sdCommand,
+        th.mat-column-sdReorder,
+        th.mat-column-sdSubInformationAction {
+          vertical-align: middle;
         }
 
         td.mat-mdc-cell,
@@ -309,11 +299,13 @@
   }
 
   .sd-reorder-cell {
+    text-align: center;
+
     sd-icon {
       cursor: grab;
       color: var(--sd-text-muted);
-      display: flex;
-      align-items: center;
+      display: inline-flex;
+      vertical-align: middle;
 
       &:active {
         cursor: grabbing;
@@ -546,9 +538,15 @@
   }
 
   .sd-selection-cell {
+    padding-inline: 0;
     width: 42px;
     min-width: 42px;
     max-width: 42px;
+  }
+
+  .sd-selection-cell > .c-selection {
+    display: flex;
+    justify-content: center;
   }
 
   // why: filler column hấp thụ leftover space — width auto + không có border/padding để vô hình.
@@ -655,10 +653,9 @@
     padding-right: 8px;
   }
 
-  // Header "#" của cột Index khi tree — lùi vào cho thẳng hàng với số cấp gốc
-  // (gutter 8px + slot chevron 24px). Đặt SAU .sd-tree-index-cell để thắng padding.
   .sd-tree-index-header {
-    padding-left: 32px;
+    white-space: nowrap;
+    padding-inline: 8px;
   }
 
   // why: tree row visual cues —
