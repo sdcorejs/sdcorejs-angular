@@ -75,8 +75,12 @@ describe('sd-table grouped header layout', () => {
         const cell = table.querySelector(cellSelector)!;
         const bounds = cell.getBoundingClientRect();
         const control = cell.querySelector(controlSelector)!.getBoundingClientRect();
-        expect(Math.abs((bounds.left + bounds.right - control.left - control.right) / 2)).withContext(cellSelector).toBeLessThan(2);
-        expect(Math.abs((bounds.top + bounds.bottom - control.top - control.bottom) / 2)).withContext(cellSelector).toBeLessThan(3);
+        expect(Math.abs((bounds.left + bounds.right - control.left - control.right) / 2))
+          .withContext(cellSelector)
+          .toBeLessThan(2);
+        expect(Math.abs((bounds.top + bounds.bottom - control.top - control.bottom) / 2))
+          .withContext(cellSelector)
+          .toBeLessThan(3);
       }
       const filterPrefix = grouped ? 'sdFilter-' : '';
       expect(table.querySelector(`th.mat-column-${filterPrefix}name input:enabled`)).toBeTruthy();
