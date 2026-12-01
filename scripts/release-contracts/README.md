@@ -1,5 +1,20 @@
 # Reviewed release snapshots
 
+## Release 3.8
+
+All four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/46631745745) were built from `99b0a4fcbd779c2934988e0c6d5eac0b0395b410` with Node `24.22.1` and npm `11.5.1`. The first run stopped at the package comparison before publishing. SHA-256, SHA-1, npm SHA-512 integrity and packed file inventories were verified. The four same-major npm baselines reproduced all 16 candidate fingerprints in `3.7.json`.
+
+| Angular candidate | SHA-256 of first Linux tarball | Files added / removed | Declarations added / removed / changed |
+| --- | --- | --- | --- |
+| 19.3.8 | `9faaf7f92242475af49082bbf7d457ce5209d2c9c44236c84b78af9d81bce9ae` | 29 / 0 | 17 / 0 / 8 |
+| 20.3.8 | `6d61f842c4a0c1a24293074907e45541d4d707588c182a1feee889da0556f6f1` | 18 / 0 | 6 / 0 / 4 |
+| 21.3.8 | `bcf916beacaf5fb463053d7e44704bf80f12ccec9b92d43c1bc469d2d3ca4804` | 18 / 0 | 6 / 0 / 4 |
+| 22.3.8 | `5088fc9231c4e3d407b6a0878a0247ee979b6bed84a39f169bdf367812455ab5` | 18 / 0 | 6 / 0 / 4 |
+
+Each package adds `./core` and five APF entry points under `./i18n/locales/` for EN, JA, KO, VI and ZH. Existing entry point mappings, peers and engines match the same-major baseline. The only direct dependency change pins the `exceljs` alias to `npm:exceljs-lts@4.5.6`. The [3.8 migration notes](https://github.com/sdcorejs/sdcorejs-angular/blob/v3.8/CHANGELOG.md#38---2026-12-01) cover async catalog startup and live switching, alongside the new date message required by exhaustive catalogs.
+
+A separate parser reproduced all 32 baseline and candidate fingerprints directly from the tarballs. Each of the 111 APF entry points resolves and every pre-existing named runtime export is retained. Each line adds 9 authored sourcemap sources, changes 17 and removes none. The unchanged strict Angular consumer fixture compiled locally against each of the four candidates at the reviewed source commit on Windows with Node `24.22.1` and npm `11.5.1`. The release workflow repeats these checks on Linux.
+
 ## Release 3.7
 
 The [first Linux build](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/45550147725)

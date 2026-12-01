@@ -50,7 +50,7 @@ Packages `19.3.8` · `20.3.8` · `21.3.8` · `22.3.8`, validated against `*.3.7`
 
 #### i18n
 
-- Built-in catalogs load asynchronously. Register `provideSdCore()` for translations during initial render and SSR. A component that caches translated strings can also await `i18n.initialize()` before it reads them. See the [i18n migration and eager provider](versions/v19/projects/sdcorejs-angular/i18n/i18n.md#load-only-the-portal-languages).
+- Built-in catalogs load asynchronously. Register `provideSdCore()` for translations during initial render and SSR. A component that caches translated strings can also await `i18n.initialize()` before it reads them. See the [i18n migration and eager provider](https://github.com/sdcorejs/sdcorejs-angular/blob/v3.8/versions/v19/projects/sdcorejs-angular/i18n/i18n.md#load-only-the-portal-languages).
 
 - Await `i18n.setLanguage(language, { reload: false })` before reading the selected language or its messages. A live switch can return a promise while it fetches the catalog.
 - Add `core.form.date.unavailable-date` to custom exhaustive `I18nCatalog` objects. The five built-in catalogs supply this validation message.
@@ -59,7 +59,7 @@ Packages `19.3.8` · `20.3.8` · `21.3.8` · `22.3.8`, validated against `*.3.7`
 
 #### i18n
 
-- Built-in languages now load on demand by default. Register `provideSdCore()` for translation before first render, or supply `provideSdI18n` to restrict languages. Migrate code that needs synchronously initialized catalogs using the [bootstrap or eager compatibility provider](versions/v19/projects/sdcorejs-angular/i18n/i18n.md#load-only-the-portal-languages).
+- Built-in languages now load on demand by default. Register `provideSdCore()` for translation before first render, or supply `provideSdI18n` to restrict languages. Migrate code that needs synchronously initialized catalogs using the [bootstrap or eager compatibility provider](https://github.com/sdcorejs/sdcorejs-angular/blob/v3.8/versions/v19/projects/sdcorejs-angular/i18n/i18n.md#load-only-the-portal-languages).
 
 #### SdDate
 
