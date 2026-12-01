@@ -1,0 +1,260 @@
+[
+  {
+    "width": 1440,
+    "kind": "flat",
+    "controls": {
+      "sdSelection": 0,
+      "sdIndex": 0,
+      "sdCommand": 0,
+      "sdSubInformationAction": 0,
+      "sdReorder": 0,
+      "sdFiller": 0
+    },
+    "selection": {
+      "x": 0,
+      "y": 0
+    },
+    "command": {
+      "x": 0,
+      "y": 0
+    },
+    "index": {
+      "x": 0.01,
+      "y": 0.88
+    },
+    "drag": {
+      "x": 0,
+      "y": 0
+    },
+    "dataFilters": 3,
+    "disabledData": true,
+    "activeData": true,
+    "selectAll": true,
+    "dragFrom0To2": true
+  },
+  {
+    "width": 1440,
+    "kind": "grouped",
+    "controls": {
+      "sdSelection": 0,
+      "sdIndex": 0,
+      "sdCommand": 0,
+      "sdSubInformationAction": 0,
+      "sdReorder": 0,
+      "sdFiller": 0
+    },
+    "selection": {
+      "x": 0,
+      "y": 0
+    },
+    "command": {
+      "x": 0,
+      "y": 0
+    },
+    "index": {
+      "x": 0.01,
+      "y": 0.88
+    },
+    "drag": {
+      "x": 0,
+      "y": 0
+    },
+    "dataFilters": 3,
+    "disabledData": true,
+    "activeData": true
+  },
+  {
+    "width": 1440,
+    "kind": "hidden",
+    "controls": {
+      "sdSelection": 0,
+      "sdIndex": 0,
+      "sdCommand": 0,
+      "sdSubInformationAction": 0,
+      "sdReorder": 0,
+      "sdFiller": 0
+    },
+    "selection": {
+      "x": 0,
+      "y": 0
+    },
+    "command": {
+      "x": 0,
+      "y": 0
+    },
+    "index": {
+      "x": 0.01,
+      "y": 0.88
+    },
+    "drag": {
+      "x": 0,
+      "y": 0
+    },
+    "dataFilters": 0,
+    "disabledData": false,
+    "activeData": false
+  },
+  {
+    "width": 1440,
+    "kind": "tree",
+    "controls": {
+      "sdSelection": 0,
+      "sdIndex": 0,
+      "sdCommand": 0,
+      "sdSubInformationAction": 0,
+      "sdReorder": 0,
+      "sdFiller": 0
+    },
+    "selection": {
+      "x": 0,
+      "y": 0
+    },
+    "command": {
+      "x": 0,
+      "y": 0
+    },
+    "index": {
+      "x": 0.01,
+      "y": 0.88
+    },
+    "drag": {
+      "x": 0,
+      "y": 0
+    },
+    "dataFilters": 3,
+    "disabledData": true,
+    "activeData": true
+  },
+  {
+    "width": 1024,
+    "kind": "flat",
+    "controls": {
+      "sdSelection": 0,
+      "sdIndex": 0,
+      "sdCommand": 0,
+      "sdSubInformationAction": 0,
+      "sdReorder": 0,
+      "sdFiller": 0
+    },
+    "selection": {
+      "x": 0,
+      "y": 0
+    },
+    "command": {
+      "x": 0,
+      "y": 0
+    },
+    "index": {
+      "x": 0.01,
+      "y": 0.88
+    },
+    "drag": {
+      "x": 0,
+      "y": 0
+    },
+    "dataFilters": 3,
+    "disabledData": true,
+    "activeData": true,
+    "selectAll": true,
+    "dragFrom0To2": true
+  },
+  {
+    "width": 1024,
+    "kind": "grouped",
+    "controls": {
+      "sdSelection": 0,
+      "sdIndex": 0,
+      "sdCommand": 0,
+      "sdSubInformationAction": 0,
+      "sdReorder": 0,
+      "sdFiller": 0
+    },
+    "selection": {
+      "x": 0,
+      "y": 0
+    },
+    "command": {
+      "x": 0,
+      "y": 0
+    },
+    "index": {
+      "x": 0.01,
+      "y": 0.88
+    },
+    "drag": {
+      "x": 0,
+      "y": 0
+    },
+    "dataFilters": 3,
+    "disabledData": true,
+    "activeData": true
+  },
+  {
+    "width": 1024,
+    "kind": "hidden",
+    "controls": {
+      "sdSelection": 0,
+      "sdIndex": 0,
+      "sdCommand": 0,
+      "sdSubInformationAction": 0,
+      "sdReorder": 0,
+      "sdFiller": 0
+    },
+    "selection": {
+      "x": 0,
+      "y": 0
+    },
+    "command": {
+      "x": 0,
+      "y": 0
+    },
+    "index": {
+      "x": 0.01,
+      "y": 0.88
+    },
+    "drag": {
+      "x": 0,
+      "y": 0
+    },
+    "dataFilters": 0,
+    "disabledData": false,
+    "activeData": false
+  },
+  {
+    "width": 1024,
+    "kind": "tree",
+    "controls": {
+      "sdSelection": 0,
+      "sdIndex": 0,
+      "sdCommand": 0,
+      "sdSubInformationAction": 0,
+      "sdReorder": 0,
+      "sdFiller": 0
+    },
+    "selection": {
+      "x": 0,
+      "y": 0
+    },
+    "command": {
+      "x": 0,
+      "y": 0
+    },
+    "index": {
+      "x": 0.01,
+      "y": 0.88
+    },
+    "drag": {
+      "x": 0,
+      "y": 0
+    },
+    "dataFilters": 3,
+    "disabledData": true,
+    "activeData": true
+  },
+  {
+    "width": 390,
+    "kind": "mobile",
+    "visibleInlineFilters": 0,
+    "mobileCards": true
+  }
+]
