@@ -130,9 +130,9 @@ Khi implement chức năng mới hoặc mở rộng public API, phải đối ch
 
 ### Quy trình deploy npm — qua GitHub Actions (khuyến nghị)
 
-Release đang chuẩn bị: `v3.8` → `19.3.8` / `20.3.8` / `21.3.8` / `22.3.8`.
-Workflow `publish-npm.yml` pin đúng tag `v3.8`; snapshot `scripts/release-contracts/3.8.json`
-đối chiếu từng line với bản `*.3.7` cùng Angular major qua baseline patch `3.7`.
+Release đang chuẩn bị: `v3.9` → `19.3.9` / `20.3.9` / `21.3.9` / `22.3.9`.
+Workflow `publish-npm.yml` pin đúng tag `v3.9`; snapshot `scripts/release-contracts/3.9.json`
+đối chiếu từng line với bản `*.3.8` cùng Angular major qua baseline patch `3.8`.
 Fallback từ Angular 22 sang 21 chỉ áp dụng cho release khởi đầu `22.2.5`.
 
 Workflow: `.github/workflows/publish-npm.yml`. Auth qua **npm trusted publishing (OIDC)** — không dùng `NPM_TOKEN`, `NODE_AUTH_TOKEN` hay `npm login` local. Mọi release build/verify/publish job pin exact Node `24.22.1`; publisher cài exact `npm@11.5.1`, dùng job env `NPM_CONFIG_REGISTRY: https://registry.npmjs.org` và là job duy nhất có `permissions: id-token: write`. Không truyền `registry-url` cho `setup-node` trong job publisher vì action tự tạo token giả cùng `.npmrc` chứa `_authToken`, làm guard OIDC chặn publish. Trusted publisher trên npmjs.com pin theo repo + tên file workflow, nên đổi tên `publish-npm.yml` là phải khai báo lại bên npm.
