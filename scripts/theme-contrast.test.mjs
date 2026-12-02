@@ -76,6 +76,15 @@ const PAIRS = [
   ['upload-file-viewer-ext-word', 'upload-file-viewer-thumb-bg', 4.5],
   ['upload-file-viewer-ext-excel', 'upload-file-viewer-thumb-bg', 4.5],
   ['upload-file-empty-text', 'surface', 4.5],
+  ['ai-chat-text', 'ai-chat-surface', 4.5],
+  ['ai-chat-text-2', 'ai-chat-raised', 4.5],
+  ['ai-chat-text-3', 'ai-chat-canvas', 4.5],
+  ['ai-chat-text-4', 'ai-chat-surface', 4.5],
+  ['ai-chat-ai', 'ai-chat-ai-soft', 4.5],
+  ['ai-chat-on-primary', 'ai-chat-primary', 4.5],
+  ['ai-chat-success', 'ai-chat-raised', 4.5],
+  ['ai-chat-danger', 'ai-chat-danger-bg', 4.5],
+  ['ai-chat-warn-text', 'ai-chat-warn-bg', 4.5],
 ];
 
 const tokensOf = args => {

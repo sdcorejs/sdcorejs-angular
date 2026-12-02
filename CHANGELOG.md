@@ -34,6 +34,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+#### AI Chat
+
+- Added `sd-ai-chat` with five layouts, pluggable streaming and upload adapters, and profile capabilities. Form proposals wait for explicit user approval and apply through the application's draft handlers.
+
 ## [3.9] - 2026-12-02
 
 Packages `19.3.9` · `20.3.9` · `21.3.9` · `22.3.9`, validated against `*.3.8`.

@@ -25,6 +25,35 @@
 @use 'sass:map';
 
 $component-tokens: (
+  // AI chat uses the app's primary accent and mode-specific neutral surfaces.
+  'ai-chat-surface': (var(--sd-surface), var(--sd-surface)),
+  'ai-chat-canvas': (#f6f7f9, #121418),
+  'ai-chat-raised': (var(--sd-surface), #1f2228),
+  'ai-chat-sunken': (var(--sd-surface-muted), #24272e),
+  'ai-chat-border': (var(--sd-border), #2c3038),
+  'ai-chat-divider': (#eef0f3, #262a31),
+  'ai-chat-strong': (var(--sd-border-strong), var(--sd-border-strong)),
+  'ai-chat-text': (var(--sd-text), var(--sd-text)),
+  'ai-chat-text-2': (#2a2e35, #d5d8de),
+  'ai-chat-text-3': (var(--sd-text-secondary), #a4a9b2),
+  'ai-chat-text-4': (#5a606b, #a4a9b2),
+  'ai-chat-icon': (#3d424b, #b4b9c2),
+  'ai-chat-hover': (#f3f4f7, #262a31),
+  'ai-chat-primary': (var(--sd-primary), var(--sd-primary)),
+  'ai-chat-on-primary': (var(--sd-primary-contrast), var(--sd-primary-contrast)),
+  'ai-chat-ai': (var(--sd-primary-dark), var(--sd-primary)),
+  'ai-chat-ai-bg': (var(--sd-primary-light), #2a2e35),
+  'ai-chat-ai-soft': (var(--sd-primary-light), #2a2e35),
+  'ai-chat-ai-line': (#c6cad2, #454a54),
+  'ai-chat-success': (#18744a, #5cc28e),
+  'ai-chat-danger': (#b42318, #f2877e),
+  'ai-chat-danger-bg': (#fdedec, #3a1f1d),
+  'ai-chat-warn-bg': (#fff8ec, #33291a),
+  'ai-chat-warn-text': (#5c3700, #f2cf94),
+  'ai-chat-warn-line': (#f4e9db, #4a3a20),
+  'ai-chat-shadow': (rgba(20, 22, 28, 0.18), rgba(0, 0, 0, 0.38)),
+  'ai-chat-scrim': (rgba(22, 24, 29, 0.32), rgba(0, 0, 0, 0.54)),
+
   // Global chrome
   'scrollbar-track': (#f1f1f1, #1d1f23),
   'scrollbar-thumb': (#c5c5c5, #5a5d66),

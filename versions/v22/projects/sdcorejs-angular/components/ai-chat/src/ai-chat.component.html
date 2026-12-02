@@ -1,0 +1,798 @@
+<ng-content select="ng-template[sdAiBlock]" />
+
+@if (layout() === 'bubble') {
+  <div class="bubble-launch">
+    @if (!open() && teaser() && profile().teaser) {
+      <div class="teaser">
+        <button type="button" class="teaser-text" (click)="toggleFloating()">{{ profile().teaser }}</button>
+        <sd-button type="text" prefixIcon="close" [tooltip]="t('close', 'Đóng')" (click)="teaser.set(false)" />
+      </div>
+    }
+    <sd-button
+      class="fab"
+      size="lg"
+      color="primary"
+      type="fill"
+      [prefixIcon]="open() ? 'close' : 'auto_awesome'"
+      [tooltip]="open() ? t('minimize', 'Thu nhỏ') : profile().name"
+      [indicator]="running()"
+      [indicatorLabel]="t('running', 'AI đang chạy')"
+      (click)="toggleFloating()" />
+  </div>
+} @else if (layout() === 'panel' && isCollapsed()) {
+  <button
+    class="rail"
+    type="button"
+    aria-expanded="false"
+    [attr.aria-controls]="floatingId"
+    [attr.aria-label]="t('open-panel', 'Mở rộng (Ctrl J)')"
+    (click)="togglePanel()">
+    <ng-container [ngTemplateOutlet]="avatar" />
+    @if (running() || messages().length) {
+      <span class="rail-dot" [attr.aria-label]="running() ? t('running', 'AI đang chạy') : t('updated', 'Có câu trả lời mới')"></span>
+    }
+    <span class="rail-name">{{ profile().name }}</span>
+    <sd-icon class="rail-icon" fontIcon="right_panel_open" />
+  </button>
+} @else if (layout() !== 'command') {
+  <ng-container [ngTemplateOutlet]="frame" />
+}
+
+<ng-template #floating>
+  @if (layout() === 'command') {
+    <div cdkTrapFocus [cdkTrapFocusAutoCapture]="true" class="command-trap">
+      <ng-container [ngTemplateOutlet]="frame" />
+    </div>
+  } @else {
+    <ng-container [ngTemplateOutlet]="frame" />
+  }
+</ng-template>
+
+<ng-template #avatar>
+  <span class="avatar" aria-hidden="true">
+    @if (safeLink(profile().avatar); as url) {
+      <img [src]="url" alt="" />
+    } @else {
+      {{ profile().name.slice(0, 1) }}
+    }
+  </span>
+</ng-template>
+
+<ng-template #sessionItems>
+  @if (!sessions().length) {
+    <p class="session-empty">{{ t('no-history', 'Chưa có cuộc trò chuyện') }}</p>
+  }
+  @for (session of sessions(); track session.id) {
+    <button
+      type="button"
+      class="session"
+      [class.current]="session.id === channel().activeSessionId()"
+      [attr.aria-current]="session.id === channel().activeSessionId() ? 'true' : null"
+      (click)="selectSession(session.id)">
+      <sd-icon aria-hidden="true" fontIcon="chat_bubble" size="16px" />
+      <span>{{ session.label }}</span>
+      @if (session.id === channel().activeSessionId()) {
+        <small>{{ t('current-session', 'Đang mở') }}</small>
+      }
+    </button>
+  }
+</ng-template>
+
+<ng-template #frame>
+  <section
+    class="chat"
+    [class]="'chat ' + layout()"
+    [attr.id]="floatingId"
+    [attr.role]="layout() === 'panel' ? 'complementary' : layout() === 'command' || layout() === 'bubble' ? 'dialog' : 'region'"
+    [attr.aria-modal]="layout() === 'command' ? 'true' : null"
+    [attr.aria-label]="profile().name"
+    [class.dragging]="dragging()"
+    (dragover)="drag($event, true)"
+    (dragleave)="drag($event, false)"
+    (drop)="drag($event, false)">
+    @if (layout() === 'page') {
+      <aside class="history-sidebar">
+        <div class="sidebar-title">
+          <ng-container [ngTemplateOutlet]="avatar" /> <strong>{{ profile().name }}</strong>
+        </div>
+        <sd-button type="light" color="primary" prefixIcon="add" [title]="t('new', 'Cuộc trò chuyện mới')" (click)="newSession()" />
+        <h2>{{ t('history', 'Lịch sử trò chuyện') }}</h2>
+        <ng-container [ngTemplateOutlet]="sessionItems" />
+      </aside>
+    }
+    <div class="chat-main">
+      @if (layout() === 'command') {
+        <ng-container [ngTemplateOutlet]="compose" />
+      } @else {
+        <header class="chat-header">
+          @if (history()) {
+            <sd-button type="text" prefixIcon="arrow_back" [tooltip]="t('back', 'Quay lại')" (click)="showHistory(false)" />
+            <strong>{{ t('history', 'Lịch sử trò chuyện') }}</strong>
+          } @else {
+            <ng-container [ngTemplateOutlet]="avatar" />
+            <div class="identity">
+              <strong>{{ profile().name }}</strong>
+              @if (primaryContext(); as ctx) {
+                <div class="context">
+                  <sd-icon aria-hidden="true" [fontIcon]="ctx.icon || 'description'" size="13px" />
+                  <span
+                    >{{ t('context', 'Đang xem {label}').replace('{label}', ctx.label) }}
+                    @if (mentionedCount()) {
+                      · +{{ mentionedCount() }}
+                    }
+                  </span>
+                </div>
+              }
+            </div>
+            <div class="header-actions">
+              @if (layout() !== 'inline' && layout() !== 'page') {
+                <sd-button type="text" prefixIcon="history" [tooltip]="t('history', 'Lịch sử trò chuyện')" (click)="showHistory(true)" />
+              }
+              @if (layout() !== 'page') {
+                <sd-button type="text" prefixIcon="edit_square" [tooltip]="t('new', 'Cuộc trò chuyện mới')" (click)="newSession()" />
+              }
+              @if (layout() === 'panel') {
+                <sd-button
+                  type="text"
+                  prefixIcon="right_panel_close"
+                  [tooltip]="t('collapse', 'Thu gọn (Ctrl J)')"
+                  (click)="togglePanel()" />
+              }
+              @if (layout() === 'inline' || layout() === 'bubble') {
+                <sd-button
+                  type="text"
+                  [prefixIcon]="layout() === 'inline' ? 'open_in_new' : 'open_in_full'"
+                  [tooltip]="layout() === 'inline' ? t('open-frame', 'Mở trong khung chat') : t('open-page', 'Mở toàn trang')"
+                  (click)="expandView()" />
+              }
+              @if (layout() === 'bubble') {
+                <sd-button type="text" prefixIcon="remove" [tooltip]="t('minimize', 'Thu nhỏ')" (click)="closeFloating()" />
+              }
+            </div>
+          }
+        </header>
+      }
+
+      @if (effectiveNotice(); as banner) {
+        <div class="notice" [attr.role]="banner.kind === 'offline' ? 'alert' : 'status'">
+          <sd-icon
+            [fontIcon]="banner.kind === 'offline' ? 'cloud_off' : banner.kind === 'readonly' ? 'visibility' : 'info'"
+            size="16px"
+            aria-hidden="true" />
+          <span>{{ banner.text }}</span>
+          @if (banner.actionLabel) {
+            <sd-button type="fill" color="primary" [title]="banner.actionLabel" (click)="retryConnect.emit()" />
+          }
+        </div>
+      }
+
+      @if (history()) {
+        <div class="history-list"><ng-container [ngTemplateOutlet]="sessionItems" /></div>
+      } @else {
+        <div class="scroller" #scroll (scroll)="trackScroll($event)">
+          <div class="stream" role="log" aria-live="polite" [attr.aria-busy]="running() || channel().loading()">
+            @if (!messages().length && !channel().loading()) {
+              @if (layout() !== 'command') {
+                <div class="message ai welcome">
+                  <ng-container [ngTemplateOutlet]="avatar" />
+                  <p class="speech">
+                    {{ t('welcome', 'Chào bạn, mình là {name}.').replace('{name}', profile().name) }} {{ profile().intro }}
+                  </p>
+                </div>
+              }
+              @if (profile().suggestions.length) {
+                <div class="suggestions">
+                  <p>{{ layout() === 'command' ? t('suggestions-command', 'Gợi ý cho trang này') : t('suggestions', 'Bạn có thể hỏi') }}</p>
+                  <div class="suggestion-grid">
+                    @for (item of profile().suggestions; track item.label) {
+                      <sd-button
+                        type="outline"
+                        color="primary"
+                        [prefixIcon]="item.icon"
+                        [title]="item.label"
+                        [disabled]="disabled()"
+                        (click)="send(item.label)" />
+                    }
+                  </div>
+                </div>
+              }
+            }
+            @for (message of messages(); track message.id) {
+              @if (message.role === 'user') {
+                <article class="message user" data-role="user-msg">
+                  @for (file of message.attachments; track file.id) {
+                    <div class="user-file">
+                      @if (file.mime.startsWith('image/') && safeLink(file.href)) {
+                        <button type="button" class="thumbnail" [attr.aria-label]="file.name" (click)="showPhoto(file.name, file.href)">
+                          <img [src]="safeLink(file.href)" [alt]="file.name" />
+                        </button>
+                      } @else {
+                        <sd-icon aria-hidden="true" fontIcon="description" />
+                      }
+                      <span
+                        >{{ file.name }}<small>{{ fileSize(file.size) }}</small></span
+                      >
+                    </div>
+                  }
+                  @if (message.masked) {
+                    <span class="masked"><sd-icon fontIcon="lock" size="13px" /> {{ t('masked', 'Đã che mật khẩu') }}</span>
+                  }
+                  @for (part of message.parts; track $index) {
+                    @if (part.type === 'text' && part.markdown) {
+                      <div class="user-speech" [class.limited]="!fullMessages().has(message.id) && part.markdown.length > 560">
+                        {{ part.markdown }}
+                      </div>
+                      @if (part.markdown.length > 560) {
+                        <sd-button
+                          type="text"
+                          [title]="fullMessages().has(message.id) ? t('less', 'Thu gọn') : t('more', 'Xem đầy đủ')"
+                          (click)="toggleSize(message.id)" />
+                      }
+                    }
+                  }
+                </article>
+              } @else {
+                <article class="message ai" data-role="ai-msg" [attr.data-status]="message.status">
+                  <ng-container [ngTemplateOutlet]="avatar" />
+                  <div class="blocks">
+                    @if (!message.parts.length && message.status === 'running') {
+                      <span class="steps-pill" role="status"><span class="spinner"></span>{{ t('working', 'Đang làm') }}</span>
+                    }
+                    @for (part of visibleParts(message); track $index) {
+                      <ng-container [ngTemplateOutlet]="renderPart" [ngTemplateOutletContext]="{ $implicit: part, message }" />
+                    }
+                    @if (message.status === 'stopped') {
+                      <div class="stop-note">
+                        <sd-icon fontIcon="stop_circle" size="14px" /> {{ t('stopped', 'Đã dừng. Phần đã trả lời vẫn được giữ.') }}
+                        <sd-button
+                          type="text"
+                          [title]="t('retry', 'Thử lại')"
+                          [disabled]="disabled() || running()"
+                          (click)="channel().retry(message.id, effectiveNotice())" />
+                      </div>
+                    }
+                    @if (
+                      message.status === 'done' &&
+                      (message.parts.length > 1 ||
+                        message.parts[0]?.type === 'text' ||
+                        message.parts[0]?.type === 'file' ||
+                        message.parts[0]?.type === 'proposal')
+                    ) {
+                      @let vote = channel().feedback().get(message.id);
+                      <div class="message-actions">
+                        <sd-button type="text" prefixIcon="content_copy" [tooltip]="t('copy', 'Sao chép')" (click)="copyMessage(message)" />
+                        @if (channel().canRegenerate(message.id)) {
+                          <sd-button
+                            type="text"
+                            prefixIcon="refresh"
+                            [tooltip]="t('regenerate', 'Tạo lại')"
+                            [disabled]="disabled() || running()"
+                            (click)="channel().regenerate(message.id, effectiveNotice())" />
+                        }
+                        <sd-button
+                          type="text"
+                          [class.chosen]="vote?.value === 'up'"
+                          prefixIcon="thumb_up"
+                          [tooltip]="t('up', 'Hữu ích')"
+                          (click)="chooseFeedback(message.id, 'up')" />
+                        <sd-button
+                          type="text"
+                          [class.chosen]="vote?.value === 'down'"
+                          prefixIcon="thumb_down"
+                          [tooltip]="t('down', 'Chưa tốt')"
+                          (click)="chooseFeedback(message.id, 'down')" />
+                        @if (vote?.value) {
+                          <small>{{ t('thanks', 'Cảm ơn bạn đã góp ý') }}</small>
+                        }
+                      </div>
+                      @if (vote?.value === 'down') {
+                        <div class="feedback-reasons">
+                          @for (reason of feedbackReasons; track reason) {
+                            <sd-button
+                              type="outline"
+                              [color]="vote?.reason === reason ? 'primary' : 'secondary'"
+                              [title]="t('feedback-' + $index, reason)"
+                              (click)="chooseFeedback(message.id, 'down', reason)" />
+                          }
+                        </div>
+                      }
+                    }
+                  </div>
+                </article>
+              }
+            }
+            @if (shouldCloseSession() && !running()) {
+              <div class="unsaved">
+                {{ t('session-done', 'Các đề xuất đã được lưu.') }}
+                <sd-button type="outline" [title]="t('close-session', 'Đóng phiên')" (click)="closeSession()" />
+              </div>
+            }
+          </div>
+        </div>
+        @if (layout() === 'command') {
+          <footer class="command-footer">
+            <span><kbd>Enter</kbd> {{ t('send', 'Gửi') }}</span>
+            <span><kbd>Ctrl J</kbd> {{ t('open-chat', 'Mở khung chat') }}</span>
+            <sd-button
+              type="text"
+              color="primary"
+              suffixIcon="arrow_forward"
+              [title]="t('continue', 'Hỏi tiếp trong khung chat')"
+              (click)="expandView()" />
+          </footer>
+        } @else {
+          @if (following().length) {
+            <div class="followups">
+              @for (label of following(); track $index) {
+                <sd-button type="outline" color="primary" [title]="label" [disabled]="disabled()" (click)="send(label)" />
+              }
+            </div>
+          }
+          <ng-container [ngTemplateOutlet]="compose" />
+        }
+      }
+      @if (toast()) {
+        <div class="toast" role="status"><sd-icon aria-hidden="true" fontIcon="check" size="16px" /> {{ toast() }}</div>
+      }
+      @if (photo(); as active) {
+        <div class="photo" role="dialog" aria-modal="true" [attr.aria-label]="active.name" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+          <button type="button" tabindex="-1" aria-hidden="true" class="photo-backdrop" (click)="photo.set(null)"></button>
+          <sd-button type="fill" prefixIcon="close" [tooltip]="t('close', 'Đóng')" (click)="photo.set(null)" />
+          <img [src]="active.url" [alt]="active.name" />
+        </div>
+      }
+    </div>
+  </section>
+</ng-template>
+
+<ng-template #renderPart let-part let-message="message">
+  @switch (part.type) {
+    @case ('text') {
+      <div class="speech" data-part="text">
+        <sd-ai-chat-text [markdown]="part.markdown" [copyLabel]="t('copy', 'Sao chép')" (copyCode)="copy($event)" />
+        @if (part.citations?.length && can('cite')) {
+          <div class="citations">
+            @for (number of part.citations; track number) {
+              <span>[{{ number }}]</span>
+            }
+          </div>
+        }
+      </div>
+    }
+    @case ('steps') {
+      <div data-part="steps">
+        <button class="steps-pill" type="button" [attr.aria-expanded]="stepsOpen(message)" (click)="toggleSteps(message)">
+          @if (message.status === 'running') {
+            <span class="spinner"></span>
+          } @else {
+            <sd-icon [fontIcon]="message.status === 'stopped' ? 'stop_circle' : 'check_circle'" size="15px" />
+          }
+          @if (message.status === 'running') {
+            {{ t('working', 'Đang làm') }} · {{ t('step', 'bước') }} {{ part.current + 1 }}/{{ part.items.length }}
+          } @else if (message.status === 'stopped') {
+            {{ t('stopped-after', 'Đã dừng sau {n} bước').replace('{n}', (part.current + 1).toString()) }}
+          } @else {
+            {{ t('steps-done', 'Đã làm {n} bước').replace('{n}', part.items.length.toString()) }}
+          }
+        </button>
+        @if (stepsOpen(message)) {
+          <ol class="steps">
+            @for (item of part.items; track $index) {
+              <li [attr.aria-current]="message.status === 'running' && $index === part.current ? 'step' : null">{{ item }}</li>
+            }
+          </ol>
+        }
+      </div>
+    }
+    @case ('sources') {
+      <div class="sources" data-part="sources">
+        @for (item of part.items; track item.n) {
+          @if (safeLink(item.href); as href) {
+            <a [href]="href" target="_blank" rel="noopener noreferrer"
+              ><span>{{ item.n }}</span> {{ item.label }}</a
+            >
+          } @else {
+            <span class="source"
+              ><span>{{ item.n }}</span> {{ item.label }}</span
+            >
+          }
+        }
+      </div>
+    }
+    @case ('choices') {
+      <div class="speech choices" data-part="choices">
+        <p>{{ part.question }}</p>
+        @for (item of part.options; track item.id) {
+          @let picked = channel().selectedChoice().get(message.id) === item.id;
+          <sd-button
+            type="outline"
+            [color]="picked ? 'primary' : 'secondary'"
+            [title]="item.label"
+            [block]="true"
+            [prefixIcon]="picked ? 'check_circle' : 'radio_button_unchecked'"
+            [disabled]="messages().at(-1)?.id !== message.id || running() || disabled() || channel().uploading()"
+            (click)="pickChoice(message, item)" />
+        }
+      </div>
+    }
+    @case ('table') {
+      <div class="table-wrap" data-part="table" tabindex="0" [attr.aria-label]="t('table', 'Bảng kết quả')" role="region">
+        <table>
+          <thead>
+            <tr>
+              @for (heading of part.head; track $index) {
+                <th scope="col">{{ heading }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of part.rows; track $index) {
+              @let rowIndex = $index;
+              <tr>
+                @for (value of row; track $index) {
+                  <td [class.danger-text]="part.cellTone?.[rowIndex]?.[$index] === 'danger'">{{ value }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ('file') {
+      <div class="file-card" data-part="file">
+        <span class="file-icon"><sd-icon fontIcon="description" /></span>
+        <div>
+          <strong>{{ part.name }}</strong
+          ><small>{{ part.meta }}</small>
+        </div>
+        @if (safeLink(part.href); as href) {
+          <a class="file-action" [href]="href" target="_blank" rel="noopener noreferrer">{{ t('open', 'Mở') }}</a>
+          <a
+            class="download"
+            [href]="href"
+            [download]="part.name"
+            [attr.aria-label]="t('download', 'Tải xuống')"
+            [sdTooltip]="t('download', 'Tải xuống')">
+            <sd-icon fontIcon="download" size="19px" />
+          </a>
+        }
+      </div>
+    }
+    @case ('error') {
+      <div class="error-card" data-part="error">
+        <sd-icon aria-hidden="true" fontIcon="error" size="18px" />
+        <div>
+          @if (part.code === 'quota') {
+            {{ t('quota', 'Đã hết lượt dùng AI hôm nay.') }}
+            @if (part.retryAt) {
+              {{ t('retry-at', 'Thử lại sau {time}.').replace('{time}', part.retryAt) }}
+            }
+          } @else {
+            {{ t('failed', 'AI chưa trả lời được.') }} {{ part.text }}
+          }
+          @if (part.retryable && part.code !== 'quota' && channel().lastAi()?.id === message.id) {
+            <sd-button
+              type="outline"
+              [title]="t('retry', 'Thử lại')"
+              [disabled]="disabled() || running()"
+              (click)="channel().retry(message.id, effectiveNotice())" />
+          }
+        </div>
+      </div>
+    }
+    @case ('proposal') {
+      <ng-container [ngTemplateOutlet]="proposal" [ngTemplateOutletContext]="{ $implicit: part, message }" />
+    }
+    @case ('custom') {
+      @if (customTemplate(part.block); as custom) {
+        <div [attr.data-part]="part.block">
+          <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="{ $implicit: part.data }" />
+        </div>
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #proposal let-part let-message="message">
+  @let state = proposalState(message, part);
+  @let key = proposalKey(message, part);
+  @let selection = selectedChanges(message, part);
+  <section class="proposal" data-part="proposal" [attr.data-state]="state">
+    <header><sd-icon fontIcon="edit_note" size="16px" /> {{ part.title || t('proposal', 'Đề xuất sửa biểu mẫu') }}</header>
+    <div class="proposal-body">
+      @for (change of part.changes; track change.key) {
+        <div class="change">
+          @if (part.changes.length > 1 && (state === 'pending' || state === 'undone')) {
+            <input
+              type="checkbox"
+              [checked]="!excluded().get(key)?.has(change.key)"
+              [attr.aria-label]="change.label"
+              (change)="selectChange(message, part, change.key)" />
+          }
+          <div>
+            <small
+              >{{ change.label }}
+              @if (change.op) {
+                · {{ change.op === 'add' ? t('add', 'Thêm') : t('change', 'Thay đổi') }}
+              }
+            </small>
+            <div class="change-value">
+              <del>{{ change.from }}</del> <sd-icon fontIcon="arrow_forward" size="14px" /> <strong>{{ change.to }}</strong>
+            </div>
+          </div>
+        </div>
+      }
+      @switch (state) {
+        @case ('used') {
+          <div class="applied">
+            <sd-icon fontIcon="check_circle" size="17px" /> {{ t('used', 'Đã điền vào biểu mẫu. Bấm Lưu để lưu lại.') }}
+          </div>
+          <sd-button
+            type="outline"
+            prefixIcon="undo"
+            [title]="t('undo', 'Hoàn tác')"
+            [disabled]="pending().has(key)"
+            (click)="revertProposal(message, part)" />
+          @if (pageActions()?.save) {
+            <div class="unsaved">
+              {{ t('unsaved', 'Bản nháp chưa lưu. Kiểm tra trên trang rồi bấm Lưu.') }}
+              <sd-button type="fill" color="primary" [title]="t('save', 'Lưu')" (click)="saveDrafts()" />
+            </div>
+          }
+        }
+        @case ('saved') {
+          <div class="applied">{{ t('saved', 'Đã lưu') }}</div>
+        }
+        @case ('discarded') {
+          <div class="unsaved">{{ t('discarded', 'Không được lưu') }}</div>
+        }
+        @case ('skipped') {
+          <div>
+            {{ t('skipped', 'Đã bỏ qua đề xuất') }}
+            <sd-button type="text" [title]="t('revisit', 'Xem lại')" (click)="setProposal(message, part, 'pending')" />
+          </div>
+        }
+        @default {
+          @if (differentRoute(part); as target) {
+            <a class="file-action" [href]="target">{{
+              t('open-route', 'Mở {name} để dùng').replace('{name}', part.targetLabel || target)
+            }}</a>
+          } @else if (conflict() === key) {
+            <div class="unsaved">{{ t('conflict', 'Giá trị trên trang đã đổi từ khi AI đề xuất.') }}</div>
+            <div class="proposal-actions">
+              <sd-button type="outline" [title]="t('skip', 'Bỏ qua')" (click)="setProposal(message, part, 'skipped')" />
+              <sd-button
+                type="fill"
+                color="primary"
+                [title]="t('force', 'Vẫn dùng')"
+                [disabled]="disabled() || pending().has(key)"
+                (click)="applyProposal(message, part, true)" />
+            </div>
+          } @else {
+            <div class="proposal-actions">
+              <sd-button type="outline" [title]="t('skip', 'Bỏ qua')" (click)="setProposal(message, part, 'skipped')" />
+              <sd-button
+                type="fill"
+                color="primary"
+                [disabled]="disabled() || !selection.length || pending().has(key)"
+                [title]="
+                  part.changes.length === 1
+                    ? t('apply', 'Dùng')
+                    : selection.length === part.changes.length
+                      ? t('apply-all', 'Dùng tất cả ({n})').replace('{n}', selection.length.toString())
+                      : t('apply-count', 'Dùng {n} thay đổi').replace('{n}', selection.length.toString())
+                "
+                (click)="applyProposal(message, part)" />
+            </div>
+          }
+        }
+      }
+    </div>
+  </section>
+</ng-template>
+
+<ng-template #compose>
+  <div class="compose">
+    <div class="compose-inner" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+      @if (layout() !== 'command' && channel().attachments().length) {
+        <div class="attachments">
+          @for (attachment of channel().attachments(); track attachment.id) {
+            <div class="attachment" [class.invalid]="attachment.status === 'error'" [attr.data-status]="attachment.status">
+              @if (attachment.previewUrl; as preview) {
+                <button
+                  class="thumbnail"
+                  type="button"
+                  [attr.aria-label]="attachment.file.name"
+                  (click)="showLocalPhoto(attachment.file.name, preview)">
+                  <img [src]="preview" [alt]="attachment.file.name" />
+                </button>
+              } @else if (attachment.status === 'uploading') {
+                <span class="spinner" role="status" [attr.aria-label]="t('uploading', 'Đang tải lên…')"></span>
+              } @else if (attachment.file.type.startsWith('image/') && safeLink(attachment.uploaded?.href)) {
+                <button
+                  class="thumbnail"
+                  type="button"
+                  [attr.aria-label]="attachment.file.name"
+                  (click)="showPhoto(attachment.file.name, attachment.uploaded?.href)">
+                  <img [src]="safeLink(attachment.uploaded?.href)" [alt]="attachment.file.name" />
+                </button>
+              } @else {
+                <sd-icon [fontIcon]="attachment.status === 'error' ? 'error' : 'description'" size="16px" aria-hidden="true" />
+              }
+              <span
+                ><strong>{{ attachment.file.name }}</strong
+                ><small>
+                  @if (attachment.status === 'uploading') {
+                    {{ t('uploading', 'Đang tải lên…') }}
+                  } @else {
+                    {{ fileSize(attachment.file.size) }}
+                    @switch (attachment.error) {
+                      @case ('size') {
+                        · {{ t('size-limit', 'Quá {n} MB').replace('{n}', config.maxFileMB.toString()) }}
+                      }
+                      @case ('upload') {
+                        · {{ t('upload-error', 'Không tải lên được') }}
+                      }
+                      @case ('type') {
+                        · {{ t('invalid-type', 'Định dạng không được hỗ trợ') }}
+                      }
+                    }
+                  }
+                </small></span
+              >
+              <sd-button
+                type="text"
+                prefixIcon="close"
+                [tooltip]="t('remove-file', 'Bỏ tệp') + ' ' + attachment.file.name"
+                (click)="channel().removeAttachment(attachment.id)" />
+            </div>
+          }
+        </div>
+      }
+      <div class="input-row">
+        @if (layout() === 'command') {
+          <sd-icon class="command-icon" aria-hidden="true" fontIcon="auto_awesome" size="22px" />
+        }
+        <textarea
+          #composer
+          [value]="channel().draft()"
+          [placeholder]="fieldPlaceholder()"
+          [attr.aria-label]="fieldPlaceholder()"
+          [attr.aria-autocomplete]="can('mention') ? 'list' : null"
+          [disabled]="disabled()"
+          [attr.maxlength]="config.maxChars"
+          [rows]="layout() === 'command' ? 1 : 2"
+          (input)="onDraft($event)"
+          (keydown)="onComposerKey($event)"
+          (compositionend)="onCompose($event)"
+          (paste)="addFiles($event.clipboardData?.files ?? null)"></textarea>
+        @if (layout() === 'command') {
+          @if (running()) {
+            <sd-button type="outline" prefixIcon="stop" [title]="t('stop', 'Dừng')" (click)="channel().stop()" />
+          } @else {
+            <small class="command-tier">{{ t('tier-' + tierInfo().key, tierInfo().label) }}</small>
+          }
+          <sd-button type="text" title="Esc" [tooltip]="t('close', 'Đóng')" (click)="closeFloating()" />
+        }
+      </div>
+      @if (layout() !== 'command') {
+        <div class="composer-tools">
+          @if (can('attach-file') || can('attach-image')) {
+            <sd-button
+              type="text"
+              prefixIcon="attach_file"
+              [tooltip]="t('attach', 'Đính kèm tệp, ảnh')"
+              [disabled]="disabled()"
+              (click)="toggleMenu('attach')" />
+          }
+          @if (can('mention')) {
+            <sd-button
+              type="text"
+              prefixIcon="alternate_email"
+              [tooltip]="t('mention', 'Nhắc đối tượng (@)')"
+              [disabled]="disabled()"
+              (click)="insertMention()" />
+          }
+          @if (can('choose-tier')) {
+            <sd-button
+              type="text"
+              [prefixIcon]="tierInfo().icon"
+              [tooltip]="t('tier', 'Mức AI') + ': ' + t('tier-' + tierInfo().key, tierInfo().label)"
+              (click)="toggleMenu('tier')" />
+          } @else {
+            <span
+              class="tier-display"
+              role="img"
+              [attr.aria-label]="t('tier', 'Mức AI') + ': ' + t('tier-' + tierInfo().key, tierInfo().label)"
+              [sdTooltip]="t('tier', 'Mức AI') + ': ' + t('tier-' + tierInfo().key, tierInfo().label)">
+              <sd-icon [fontIcon]="tierInfo().icon" size="19px" aria-hidden="true" />
+            </span>
+          }
+          <span class="spacer"></span>
+          @if (channel().draft().length > config.counterFrom) {
+            <span class="counter" [class.danger-text]="channel().draft().length >= config.maxChars"
+              >{{ channel().draft().length }} / {{ config.maxChars }}</span
+            >
+          }
+          @if (running()) {
+            <sd-button type="outline" prefixIcon="stop" [title]="t('stop', 'Dừng')" (click)="channel().stop()" />
+          } @else {
+            <sd-button
+              type="fill"
+              color="primary"
+              prefixIcon="send"
+              [title]="t('send', 'Gửi')"
+              [tooltip]="channel().uploading() ? t('wait-upload-short', 'Chờ tệp tải xong') : null"
+              [disabled]="!canSend()"
+              (click)="send()" />
+          }
+        </div>
+        <small class="disclaimer">{{ t('disclaimer', config.disclaimer) }}</small>
+      }
+      <input #picker type="file" multiple tabindex="-1" hidden (change)="onFiles($event)" />
+      <ng-template
+        cdkConnectedOverlay
+        [cdkConnectedOverlayOrigin]="origin"
+        [cdkConnectedOverlayOpen]="menu() !== null"
+        [cdkConnectedOverlayPositions]="menuPositions"
+        (overlayOutsideClick)="dismissMenu()">
+        <div class="menu" [attr.data-menu]="menu()">
+          @switch (menu()) {
+            @case ('tier') {
+              <h2>{{ t('tier', 'Mức AI') }}</h2>
+              @for (item of tiers; track item.key) {
+                <button type="button" [class.current]="currentTier() === item.key" (click)="chooseTier(item.key)">
+                  <sd-icon [fontIcon]="item.icon" size="18px" />
+                  <span
+                    >{{ t('tier-' + item.key, item.label) }}<small>{{ t('tier-description-' + item.key, item.description) }}</small></span
+                  >
+                  @if (currentTier() === item.key) {
+                    <sd-icon fontIcon="check" size="16px" />
+                  }
+                </button>
+              }
+            }
+            @case ('attach') {
+              @if (can('attach-file')) {
+                <button type="button" (click)="chooseFiles(false)">
+                  <sd-icon fontIcon="attach_file" />
+                  <span
+                    >{{ t('file', 'Tệp')
+                    }}<small>{{
+                      t('file-description', 'PDF, Word, Excel · tối đa {n} MB').replace('{n}', config.maxFileMB.toString())
+                    }}</small></span
+                  >
+                </button>
+              }
+              @if (can('attach-image')) {
+                <button type="button" (click)="chooseFiles(true)">
+                  <sd-icon fontIcon="image" />
+                  <span
+                    >{{ t('image', 'Ảnh') }}<small>{{ t('image-description', 'Hoặc dán Ctrl V, kéo thả vào đây') }}</small></span
+                  >
+                </button>
+              }
+            }
+            @case ('mention') {
+              <h2>{{ t('mention-heading', 'Nhắc đối tượng') }}</h2>
+              @for (item of mentions(); track item.kind + ':' + item.id) {
+                <button
+                  type="button"
+                  [class.current]="highlight() === $index"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="chooseMention(item)">
+                  <sd-icon [fontIcon]="item.icon || 'description'" size="18px" />
+                  <span
+                    >{{ item.label }}<small>{{ item.description ?? item.kind }}</small></span
+                  >
+                </button>
+              } @empty {
+                <small class="empty">{{ t('no-results', 'Chưa tìm thấy đối tượng') }}</small>
+              }
+            }
+          }
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</ng-template>
