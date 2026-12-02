@@ -1,0 +1,82 @@
+{
+  "v19-desktop-elements.png": {
+    "width": 1280,
+    "height": 800,
+    "sha256": "22795ad4e9c7ca5430da18c3d7a190ef66f546b08426cf9a6affd70f0a3dd734"
+  },
+  "v19-desktop-export.png": {
+    "width": 1280,
+    "height": 800,
+    "sha256": "17438fa5efeb22f7f78570c6966798b5b51f533fc268ede95233e52d190d9184"
+  },
+  "v19-mobile-elements.png": {
+    "width": 1082,
+    "height": 2202,
+    "sha256": "13d5f9619737e1592256f8fd936796f63222cb71768e41d82d7b6a77d5e11f8c"
+  },
+  "v19-mobile-export.png": {
+    "width": 1082,
+    "height": 2202,
+    "sha256": "40b6fe205b46a1352c61fc409de3e5b49e8f04e715c5a55b2a0f3b821f10b84e"
+  },
+  "v20-desktop-elements.png": {
+    "width": 1280,
+    "height": 800,
+    "sha256": "10c6963b72be4ef4437f12553c85d2612e12766a32e145a070a7e0cade7c1556"
+  },
+  "v20-desktop-export.png": {
+    "width": 1280,
+    "height": 800,
+    "sha256": "067074dd0f5ed2d69b86506d766944d0a46d69a34fbe6033b7f3fe3785076664"
+  },
+  "v20-mobile-elements.png": {
+    "width": 1082,
+    "height": 2202,
+    "sha256": "13d5f9619737e1592256f8fd936796f63222cb71768e41d82d7b6a77d5e11f8c"
+  },
+  "v20-mobile-export.png": {
+    "width": 1082,
+    "height": 2202,
+    "sha256": "40b6fe205b46a1352c61fc409de3e5b49e8f04e715c5a55b2a0f3b821f10b84e"
+  },
+  "v21-desktop-elements.png": {
+    "width": 1280,
+    "height": 800,
+    "sha256": "c5b74db768484050afbf0fefdf8b03e097ae231a62160ddf30feb000c922523c"
+  },
+  "v21-desktop-export.png": {
+    "width": 1280,
+    "height": 800,
+    "sha256": "b57204f1570152f1981526f6763f654591eb1b2d939271436bfabf27e774cade"
+  },
+  "v21-mobile-elements.png": {
+    "width": 1082,
+    "height": 2202,
+    "sha256": "13d5f9619737e1592256f8fd936796f63222cb71768e41d82d7b6a77d5e11f8c"
+  },
+  "v21-mobile-export.png": {
+    "width": 1082,
+    "height": 2202,
+    "sha256": "40b6fe205b46a1352c61fc409de3e5b49e8f04e715c5a55b2a0f3b821f10b84e"
+  },
+  "v22-desktop-elements.png": {
+    "width": 1280,
+    "height": 800,
+    "sha256": "10c6963b72be4ef4437f12553c85d2612e12766a32e145a070a7e0cade7c1556"
+  },
+  "v22-desktop-export.png": {
+    "width": 1280,
+    "height": 800,
+    "sha256": "fa2a36613f77da5ef1b9663b6e3e1ec6db47a46a41926cdfc7f4c3791deb2bad"
+  },
+  "v22-mobile-elements.png": {
+    "width": 1082,
+    "height": 2202,
+    "sha256": "13d5f9619737e1592256f8fd936796f63222cb71768e41d82d7b6a77d5e11f8c"
+  },
+  "v22-mobile-export.png": {
+    "width": 1082,
+    "height": 2202,
+    "sha256": "40b6fe205b46a1352c61fc409de3e5b49e8f04e715c5a55b2a0f3b821f10b84e"
+  }
+}

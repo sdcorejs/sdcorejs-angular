@@ -9,7 +9,7 @@
 
 ## One-line purpose
 
-Floating dev/QA inspector — quét toàn bộ `[data-autoid]` trên page, audit element thiếu/trùng autoid, export danh sách ra CSV / JSON / Markdown POM skeleton, và có thể gọi backend để tạo E2E test ZIP.
+Floating dev/QA inspector — quét toàn bộ `[data-autoid]` trên page, audit element thiếu/trùng autoid, export danh sách ra CSV / JSON / Markdown POM skeleton.
 
 ## When to use
 
@@ -29,13 +29,12 @@ Floating dev/QA inspector — quét toàn bộ `[data-autoid]` trên page, audit
 | Name      | Type                                          | Default     | Notes                                                                                                                                                                             |
 | --------- | --------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled` | `boolean`                                     | `true`      | `transform: booleanAttribute` — bare attribute = true. Khi `false` FAB không render, mọi public method `openPanel()` no-op.                                                       |
-| `config`  | `SdAutoidInspectorConfiguration \| undefined` | `undefined` | Tuỳ biến scope scan và backend tạo test. `{ host?: string; root?: HTMLElement; extraRequireSelectors?: string[] }`. Mặc định scan `document.body` và tập selector Core UI nội bộ. |
+| `config`  | `SdAutoidInspectorConfiguration \| undefined` | `undefined` | Tuỳ biến scope scan qua `root` và `extraRequireSelectors`. Mặc định scan `document.body` và tập selector Core UI nội bộ. |
 
 ### `SdAutoidInspectorConfiguration`
 
 | Field                   | Type          | Notes                                                                                                                           |
 | ----------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `host`                  | `string`      | Base URL của backend `sdcorejs-forge`, ví dụ `http://localhost:3012`. Khi có `host`, tab Export hiển thị nhóm **Tạo E2E test**. |
 | `root`                  | `HTMLElement` | Root scan, mặc định `document.body`. Pass element cụ thể khi muốn audit 1 region.                                               |
 | `extraRequireSelectors` | `string[]`    | Selector phụ ngoài tập mặc định (vd component custom team không thuộc sd-\*).                                                   |
 
@@ -51,7 +50,7 @@ sd-chip, sd-chip-calendar, sd-button
 
 ## Outputs
 
-Không có `@Output()` event. Consumer có thể dùng `ViewChild(SdAutoidInspector)` để gọi các method public như `openPanel()`, `refresh()`, `exportJson()` hoặc `exportE2eTest()`. Các model dữ liệu scan/audit là chi tiết nội bộ và không được export qua public entrypoint.
+Không có `@Output()` event. Consumer có thể dùng `ViewChild(SdAutoidInspector)` để gọi các method public như `openPanel()`, `refresh()` hoặc `exportJson()`. Các model dữ liệu scan/audit là chi tiết nội bộ và không được export qua public entrypoint.
 
 ## Public API
 
@@ -69,7 +68,6 @@ Không có `@Output()` event. Consumer có thể dùng `ViewChild(SdAutoidInspec
 | `exportJson()`          | `void`          | Tải `.json` dạng `{ meta, elements }`.                                                          |
 | `exportMdPom()`         | `void`          | Tải `.pom.md` — TypeScript POM skeleton, AI copy thành Playwright/Cypress test.                 |
 | `exportMdTable()`       | `void`          | Tải `.reference.md` — bảng group theo tag sd-\*.                                                |
-| `exportE2eTest(target)` | `Promise<void>` | Gọi backend configured qua `host` để tạo ZIP. `target ∈ 'playwright' \| 'robot'`.               |
 
 ## Internal services
 
@@ -109,7 +107,7 @@ Các service này phục vụ implementation nội bộ của component và khô
 - **3 tab segment**:
   - **Audit** — toolbar pill toggle "Highlight DOM" (visibility ON/OFF), 3 stat card (Tổng / Trùng / Thiếu) với màu semantic (info / error / warning / success), bảng duplicate + missing.
   - **Elements** — filter input + **"Top-level elements"** section (elements không nằm trong `sd-table`), sau đó một section riêng cho mỗi `<sd-table>` (`Inside <code>components-table-...</code>`). Bảng có 6 cột: `STT | Name | Autoid (kèm copy xpath inline) | Tag (chip info) | State (chip per data-* key) | Text (ưu tiên data-value, fallback input.value/textContent, ellipsis + tooltip full)`. Sticky header với box-shadow inset.
-  - **Export** — các nút local: `Copy JSON / JSON / CSV / MD POM / MD Table`. Nếu `config.host` hoặc `SD_AUTOID_INSPECTOR_CONFIGURATION.host` có giá trị, hiển thị thêm nhóm **Tạo E2E test** với `Playwright` và `Robot Framework`.
+  - **Export** — các nút local: `Copy JSON / JSON / CSV / MD POM / MD Table`.
 - **Toast** copy thành công (success color).
 
 ## Highlight behavior
@@ -173,24 +171,14 @@ export class AppComponent {}
 </sd-autoid-inspector>
 ```
 
-### 4. Bật tạo E2E test qua backend forge
+## Migration cho tích hợp sinh test
 
-```ts
-import { SD_AUTOID_INSPECTOR_CONFIGURATION } from '@sdcorejs/angular/components/autoid-inspector';
+Tab **Export** cung cấp dữ liệu cục bộ. Sau khi quét lại trang nếu DOM đã đổi, dùng **Copy JSON**, tải **JSON**, hoặc gọi `copyJson()` / `exportJson()` để lấy `{ meta, elements }`. App hoặc công cụ riêng có thể nhận dữ liệu này và tự sinh Playwright hoặc Robot Framework test. Nhập ngữ cảnh QC trong công cụ đó.
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    {
-      provide: SD_AUTOID_INSPECTOR_CONFIGURATION,
-      useValue: {
-        host: 'http://localhost:3012',
-      },
-    },
-  ],
-};
-```
-
-Khi `host` có giá trị, tab **Export** hiển thị nhóm **Tạo E2E test**. Nút `Playwright` gọi `POST <host>/e2e/test-generator/playwright`, nút `Robot Framework` gọi `POST <host>/e2e/test-generator/robot`, body theo dạng `{ payload: { meta, elements }, options }`, response là file ZIP. API key AI nằm ở backend env, không đặt trên frontend.
+- Bỏ `host` khỏi `[config]` và giá trị của `SD_AUTOID_INSPECTOR_CONFIGURATION`. Có thể bỏ provider nếu nó chỉ chứa `host`. Giữ provider hoặc `[config]` nếu đang dùng `root` hoặc `extraRequireSelectors`.
+- `SdAutoidInspectorConfiguration.host` và các thành viên cũ vẫn có trong kiểu public trong giai đoạn chuyển tiếp. Inspector bỏ qua `host`, `e2eGeneratorHost()` trả `undefined`, và `exportE2eTest(target, context?)` resolve `false`.
+- Bỏ các lệnh gọi `openRobotExportContext`, `closeRobotExportContext`, `updateRobotExportContext` và `confirmRobotExport`. Chúng không còn tác động. Bỏ binding đến `e2eExporting`, `e2eExportOk`, `e2eExportError`, `robotContextOpen`, `robotExportContext` và `hasRobotExportContext`. Inspector không còn cập nhật các signal này.
+- `AutoidE2eTarget` và `AutoidRobotExportContext` chỉ còn phục vụ chữ ký chuyển tiếp. Khai báo kiểu đích và ngữ cảnh trong công cụ sinh test nếu công cụ cần chúng.
 
 ## Export formats
 
@@ -217,35 +205,6 @@ JSON export bọc trong envelope `{ meta, elements }` — `meta` mang thông tin
 ```
 
 > **Breaking (v0.0.1):** JSON export đổi từ mảng `[...]` → `{ meta, elements }`. Tool đọc thẳng mảng phải chuyển sang đọc `.elements`. CSV / MD-POM / MD-Table **không** đổi. `SdAutoidExportService.toJson(elements)` gọi KHÔNG kèm `meta` vẫn trả mảng thuần (back-compat).
-
-### E2E ZIP (`exportE2eTest`)
-
-Chỉ bật khi có `host` trong `[config]` hoặc `SD_AUTOID_INSPECTOR_CONFIGURATION`.
-
-```ts
-await inspector.exportE2eTest('playwright'); // POST <host>/e2e/test-generator/playwright
-await inspector.exportE2eTest('robot'); // POST <host>/e2e/test-generator/robot
-```
-
-Request body:
-
-```jsonc
-{
-  "payload": {
-    "meta": { "pageUrl": "/customers/create" },
-    "elements": [],
-  },
-  "options": {
-    "language": "vi",
-    "mode": "happy-path",
-    "outputName": "customer-create-playwright",
-    "testName": "Customer Create Playwright",
-    "baseUrl": "https://app.example.com",
-  },
-}
-```
-
-Backend trả `application/zip`; component đọc filename từ `Content-Disposition` nếu có, rồi tải file xuống.
 
 ### CSV
 

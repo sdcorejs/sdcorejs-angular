@@ -1,6 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { Utilities } from '@sdcorejs/utils/fns';
-import { sdIsExternalHttpUrl, sdIsSafeResourceUrl, sdOpenExternal, sdParseUrl } from './url-safety';
+import { sdIsExternalHttpUrl, sdIsSafeResourceUrl, sdOpenExternal } from './url-safety';
 
 // why: `console.*` trong code đã ship làm bẩn log của consumer và có thể lộ chi tiết nội bộ ở
 // production. Gate qua `isDevMode()` để chỉ nói chuyện với dev khi app chạy dev build.
@@ -328,39 +328,6 @@ const parseQueryParams = (queryString?: string): Record<string, string> => {
   return result;
 };
 
-/**
- * Lấy địa chỉ IP public của client từ `endpoint` do consumer chỉ định.
- *
- * why: bản cũ hardcode `https://api.ipify.org` — một UI library tự gọi ra bên thứ ba mà app không
- * khai báo là rò rỉ IP người dùng sang một bên không nằm trong hợp đồng xử lý dữ liệu (GDPR) và ép
- * mọi consumer nhận một network dependency cứng. Endpoint giờ là tham số BẮT BUỘC: không truyền thì
- * không có request nào rời khỏi app.
- *
- * @param endpoint URL tuyệt đối `http(s)` hoặc đường dẫn same-origin, trả về JSON dạng `{ "ip": "..." }`.
- *                 Ưu tiên endpoint first-party của chính app.
- * @returns IP đọc được, hoặc `null` khi endpoint không hợp lệ / request lỗi.
- */
-const getClientPublicIp = async (endpoint: string): Promise<string | null> => {
-  // why: fail-closed trước khi fetch — chặn `javascript:`/`file:`/chuỗi rác lọt vào network layer.
-  const parsed = sdParseUrl(endpoint, typeof window === 'undefined' ? undefined : window.location.origin);
-  if (!parsed || (parsed.protocol !== 'http:' && parsed.protocol !== 'https:')) {
-    devError('getClientPublicIp: endpoint must be an absolute http(s) URL or a same-origin path:', endpoint);
-    return null;
-  }
-  try {
-    const response = await fetch(parsed.toString());
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    const data = await response.json();
-    // Trả về địa chỉ IP
-    return data.ip;
-  } catch (error) {
-    devError('Failed to fetch client IP:', error);
-    return null; // Trả về null nếu có lỗi
-  }
-};
-
 // Helper function với fallback
 const generateUuid = (): string => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -401,7 +368,11 @@ const SdUtilities = {
   randomId,
   hash,
   parseQueryParams,
-  getClientPublicIp,
+  /**
+   * @deprecated The endpoint is ignored and the promise resolves to null without a request.
+   * Read the IP from first-party application state, or capture it on the server for audit logs.
+   */
+  getClientPublicIp: async (_endpoint: string): Promise<string | null> => null,
   generateUuid,
   getNestedValue,
 };

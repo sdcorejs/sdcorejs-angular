@@ -1,5 +1,7 @@
+/** @deprecated Retained for the legacy exportE2eTest signature. */
 export type AutoidE2eTarget = 'playwright' | 'robot';
 
+/** @deprecated Collect Robot context in the application or a separate tool. */
 export interface AutoidRobotExportContext {
   requirement?: string;
   testCases?: string;

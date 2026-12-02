@@ -1,0 +1,54 @@
+--- 20.3.8/components/autoid-inspector/index.d.ts
++++ 20.3.9-review.0/components/autoid-inspector/index.d.ts
+@@ -72 +72 @@
+-    /** Base URL cua backend sinh E2E test, vi du `http://localhost:3012`. */
++    /** @deprecated Ignored. Generate tests outside the inspector using the local exports. */
+@@ -81,0 +82 @@
++/** @deprecated Retained for the legacy exportE2eTest signature. */
+@@ -82,0 +84 @@
++/** @deprecated Collect Robot context in the application or a separate tool. */
+@@ -105,5 +106,0 @@
+-    e2eExporting: _angular_core.WritableSignal<AutoidE2eTarget | null>;
+-    e2eExportOk: _angular_core.WritableSignal<string | null>;
+-    e2eExportError: _angular_core.WritableSignal<string | null>;
+-    robotContextOpen: _angular_core.WritableSignal<boolean>;
+-    robotExportContext: _angular_core.WritableSignal<AutoidRobotExportContext>;
+@@ -112,2 +108,0 @@
+-    readonly e2eGeneratorHost: _angular_core.Signal<string | undefined>;
+-    readonly hasRobotExportContext: _angular_core.Signal<boolean>;
+@@ -146,0 +142,15 @@
++    /** @deprecated Test generation state is kept for source compatibility. Use the local exports. */
++    e2eExporting: _angular_core.WritableSignal<AutoidE2eTarget | null>;
++    /** @deprecated The inspector no longer reports test generation success. */
++    e2eExportOk: _angular_core.WritableSignal<string | null>;
++    /** @deprecated The inspector no longer reports test generation errors. */
++    e2eExportError: _angular_core.WritableSignal<string | null>;
++    /** @deprecated Collect Robot context in the application or a separate tool. */
++    robotContextOpen: _angular_core.WritableSignal<boolean>;
++    /** @deprecated Collect Robot context in the application or a separate tool. */
++    robotExportContext: _angular_core.WritableSignal<AutoidRobotExportContext>;
++    /** @deprecated The inspector ignores the configured test generator host. */
++    readonly e2eGeneratorHost: _angular_core.Signal<string | undefined>;
++    /** @deprecated The inspector no longer collects Robot context. */
++    readonly hasRobotExportContext: _angular_core.Signal<boolean>;
++    /** @deprecated No-op. Collect Robot context outside the inspector. */
+@@ -147,0 +158 @@
++    /** @deprecated No-op. Collect Robot context outside the inspector. */
+@@ -149 +160,3 @@
+-    updateRobotExportContext: (field: RobotContextField, value: string) => void;
++    /** @deprecated No-op. Collect Robot context outside the inspector. */
++    updateRobotExportContext: (_field: RobotContextField, _value: string) => void;
++    /** @deprecated No-op. Use the local exports and generate tests in a separate tool. */
+@@ -151 +164,2 @@
+-    exportE2eTest: (target: AutoidE2eTarget, context?: AutoidRobotExportContext) => Promise<boolean>;
++    /** @deprecated Resolves to false without generating a test. Use copyJson() or exportJson(). */
++    exportE2eTest: (_target: AutoidE2eTarget, _context?: AutoidRobotExportContext) => Promise<boolean>;
+--- 20.3.8/utilities/extensions/index.d.ts
++++ 20.3.9-review.0/utilities/extensions/index.d.ts
+@@ -31 +31,5 @@
+-    getClientPublicIp: (endpoint: string) => Promise<string | null>;
++    /**
++     * @deprecated The endpoint is ignored and the promise resolves to null without a request.
++     * Read the IP from first-party application state, or capture it on the server for audit logs.
++     */
++    getClientPublicIp: (_endpoint: string) => Promise<string | null>;

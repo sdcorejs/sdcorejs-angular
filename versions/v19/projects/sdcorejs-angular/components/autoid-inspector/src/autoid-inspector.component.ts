@@ -20,7 +20,7 @@ import {
   AUTOID_DEFAULT_REQUIRE_SELECTORS,
   SD_AUTOID_INSPECTOR_CONFIGURATION,
 } from './models/autoid-inspector-config.model';
-import { AutoidE2eTarget, AutoidExportJson, AutoidExportMeta, AutoidRobotExportContext } from './models/autoid-export-format.model';
+import { AutoidE2eTarget, AutoidExportMeta, AutoidRobotExportContext } from './models/autoid-export-format.model';
 import { SdAutoidScannerService } from './services/autoid-scanner.service';
 import { SdAutoidAuditService } from './services/autoid-audit.service';
 import { SdAutoidHighlightService } from './services/autoid-highlight.service';
@@ -56,19 +56,11 @@ export class SdAutoidInspector implements OnDestroy {
   elements = signal<AutoidElement[]>([]);
   audit = signal<AutoidAuditResult | null>(null);
   copyOk = signal(false);
-  e2eExporting = signal<AutoidE2eTarget | null>(null);
-  e2eExportOk = signal<string | null>(null);
-  e2eExportError = signal<string | null>(null);
-  robotContextOpen = signal(false);
-  robotExportContext = signal<AutoidRobotExportContext>({});
   // Default true để mở panel lần đầu là có highlight ngay. Đóng panel KHÔNG
   // tự tắt — user toggle qua nút trong tab Audit khi muốn nhìn DOM gốc.
   highlightOn = signal(true);
   // Ẩn tạm FAB — chỉ in-memory, reload trang sẽ hiện lại (theo thiết kế).
   dismissed = signal(false);
-
-  readonly e2eGeneratorHost = computed(() => this.#normalizeHost(this.#effectiveConfig().host));
-  readonly hasRobotExportContext = computed(() => Object.values(this.robotExportContext()).some(value => Boolean(value?.trim())));
 
   filteredElements = computed(() => {
     const q = this.filter().trim().toLowerCase();
@@ -204,63 +196,31 @@ export class SdAutoidInspector implements OnDestroy {
     this.#export.download(this.#export.toMarkdownTable(this.elements(), this.#meta()), this.#filename('reference.md'), 'text/markdown');
   };
 
-  openRobotExportContext = (): void => {
-    if (this.e2eExporting()) return;
-    this.e2eExportOk.set(null);
-    this.e2eExportError.set(null);
-    this.robotContextOpen.set(true);
-  };
+  /** @deprecated Test generation state is kept for source compatibility. Use the local exports. */
+  e2eExporting = signal<AutoidE2eTarget | null>(null);
+  /** @deprecated The inspector no longer reports test generation success. */
+  e2eExportOk = signal<string | null>(null);
+  /** @deprecated The inspector no longer reports test generation errors. */
+  e2eExportError = signal<string | null>(null);
+  /** @deprecated Collect Robot context in the application or a separate tool. */
+  robotContextOpen = signal(false);
+  /** @deprecated Collect Robot context in the application or a separate tool. */
+  robotExportContext = signal<AutoidRobotExportContext>({});
+  /** @deprecated The inspector ignores the configured test generator host. */
+  readonly e2eGeneratorHost = computed<string | undefined>(() => undefined);
+  /** @deprecated The inspector no longer collects Robot context. */
+  readonly hasRobotExportContext = computed(() => false);
 
-  closeRobotExportContext = (): void => {
-    if (this.e2eExporting()) return;
-    this.robotContextOpen.set(false);
-  };
-
-  updateRobotExportContext = (field: RobotContextField, value: string): void => {
-    this.robotExportContext.update(context => ({
-      ...context,
-      [field]: value,
-    }));
-  };
-
-  confirmRobotExport = async (): Promise<void> => {
-    const context = this.#cleanRobotExportContext();
-    if (!context) return;
-    const exported = await this.exportE2eTest('robot', context);
-    if (exported) this.robotContextOpen.set(false);
-  };
-
-  exportE2eTest = async (target: AutoidE2eTarget, context?: AutoidRobotExportContext): Promise<boolean> => {
-    const host = this.e2eGeneratorHost();
-    if (!host || this.e2eExporting()) return false;
-
-    this.e2eExporting.set(target);
-    this.e2eExportOk.set(null);
-    this.e2eExportError.set(null);
-
-    try {
-      this.refresh();
-      const response = await fetch(this.#e2eEndpoint(host, target), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(this.#testGenerationRequest(target, context)),
-      });
-
-      if (!response.ok) {
-        throw new Error(await this.#responseErrorMessage(response));
-      }
-
-      const blob = await response.blob();
-      this.#export.downloadBlob(blob, this.#zipFilename(response, target));
-      this.#flashE2eExportOk(this.#targetLabel(target));
-      return true;
-    } catch (err) {
-      this.e2eExportError.set(this.#toErrorMessage(err));
-      return false;
-    } finally {
-      this.e2eExporting.set(null);
-    }
-  };
+  /** @deprecated No-op. Collect Robot context outside the inspector. */
+  openRobotExportContext = (): void => undefined;
+  /** @deprecated No-op. Collect Robot context outside the inspector. */
+  closeRobotExportContext = (): void => undefined;
+  /** @deprecated No-op. Collect Robot context outside the inspector. */
+  updateRobotExportContext = (_field: RobotContextField, _value: string): void => undefined;
+  /** @deprecated No-op. Use the local exports and generate tests in a separate tool. */
+  confirmRobotExport = async (): Promise<void> => undefined;
+  /** @deprecated Resolves to false without generating a test. Use copyJson() or exportJson(). */
+  exportE2eTest = async (_target: AutoidE2eTarget, _context?: AutoidRobotExportContext): Promise<boolean> => false;
 
   // ==========================================
   // KEYBOARD: Esc đóng panel
@@ -345,133 +305,8 @@ export class SdAutoidInspector implements OnDestroy {
     return `${slug || 'autoid'}-${Date.now()}.${ext}`;
   }
 
-  #normalizeHost(host: string | undefined): string | undefined {
-    const trimmed = host?.trim();
-    if (!trimmed) return undefined;
-    return trimmed.replace(/\/+$/g, '');
-  }
-
-  #e2eEndpoint(host: string, target: AutoidE2eTarget): string {
-    const endpoint = target === 'playwright' ? 'playwright' : 'robot';
-    return `${host}/e2e/test-generator/${endpoint}`;
-  }
-
-  #testGenerationRequest(
-    target: AutoidE2eTarget,
-    context?: AutoidRobotExportContext
-  ): {
-    payload: AutoidExportJson;
-    options: {
-      language: 'vi';
-      mode: 'happy-path';
-      outputName: string;
-      testName: string;
-      baseUrl?: string;
-    };
-    prompt?: string;
-    context?: AutoidRobotExportContext;
-  } {
-    const baseUrl = this.#baseUrl();
-    const options = {
-      language: 'vi' as const,
-      mode: 'happy-path' as const,
-      outputName: this.#outputBaseName(target),
-      testName: `${document.title || 'AutoId'} ${this.#targetLabel(target)}`,
-      ...(baseUrl ? { baseUrl } : {}),
-    };
-
-    return {
-      payload: {
-        meta: this.#meta(),
-        elements: this.elements(),
-      },
-      options,
-      ...(context
-        ? {
-            prompt: 'Sinh Robot Framework E2E test bám theo ngữ cảnh QC, testcase, test data và requirement được cung cấp.',
-            context,
-          }
-        : {}),
-    };
-  }
-
-  #cleanRobotExportContext(): AutoidRobotExportContext | undefined {
-    const context = this.robotExportContext();
-    const cleaned: AutoidRobotExportContext = {};
-
-    for (const [key, value] of Object.entries(context) as [RobotContextField, string | undefined][]) {
-      const trimmed = value?.trim();
-      if (trimmed) cleaned[key] = trimmed;
-    }
-
-    return Object.keys(cleaned).length ? cleaned : undefined;
-  }
-
-  #baseUrl(): string | undefined {
-    const origin = window.location.origin;
-    return /^https?:\/\//.test(origin) ? origin : undefined;
-  }
-
-  #outputBaseName(target: AutoidE2eTarget): string {
-    const slug = (document.title || 'autoid')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-    return `${slug || 'autoid'}-${target === 'playwright' ? 'playwright' : 'robot-framework'}`;
-  }
-
-  #targetLabel(target: AutoidE2eTarget): string {
-    return target === 'playwright' ? 'Playwright' : 'Robot Framework';
-  }
-
-  #zipFilename(response: Response, target: AutoidE2eTarget): string {
-    const header = response.headers.get('Content-Disposition') ?? '';
-    const filenameStar = /filename\*=UTF-8''([^;]+)/i.exec(header)?.[1];
-    if (filenameStar) return this.#decodeFilename(filenameStar.replace(/^"|"$/g, ''));
-
-    const filename = /filename="?([^";]+)"?/i.exec(header)?.[1];
-    return filename?.trim() || this.#filename(`e2e-${target}.zip`);
-  }
-
-  #decodeFilename(value: string): string {
-    try {
-      return decodeURIComponent(value);
-    } catch {
-      return value;
-    }
-  }
-
-  async #responseErrorMessage(response: Response): Promise<string> {
-    const fallback = `Không sinh được E2E test (HTTP ${response.status}).`;
-    const text = await response.text().catch(() => '');
-    if (!text) return fallback;
-
-    try {
-      const parsed = JSON.parse(text) as { message?: unknown; error?: unknown };
-      const message = Array.isArray(parsed.message) ? parsed.message.join(', ') : parsed.message;
-      if (typeof message === 'string' && message.trim()) return message;
-      if (typeof parsed.error === 'string' && parsed.error.trim()) return parsed.error;
-    } catch {
-      return text.slice(0, 180);
-    }
-
-    return fallback;
-  }
-
-  #toErrorMessage(err: unknown): string {
-    if (err instanceof Error && err.message) return err.message;
-    return 'Không sinh được E2E test.';
-  }
-
   #flashCopyOk(): void {
     this.copyOk.set(true);
     setTimeout(() => this.copyOk.set(false), 1200);
-  }
-
-  #flashE2eExportOk(label: string): void {
-    this.e2eExportOk.set(label);
-    setTimeout(() => {
-      if (this.e2eExportOk() === label) this.e2eExportOk.set(null);
-    }, 1800);
   }
 }

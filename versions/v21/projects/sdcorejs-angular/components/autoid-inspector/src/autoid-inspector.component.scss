@@ -702,10 +702,6 @@ $surface-muted: var(--sd-surface-muted, #e7e8ed);
     grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
     gap: 8px;
 
-    &.is-e2e {
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    }
-
     button {
       border: 1px solid $border;
       background: var(--sd-autoid-inspector-surface, #ffffff);
@@ -730,12 +726,6 @@ $surface-muted: var(--sd-surface-muted, #e7e8ed);
         transform: translateY(-1px);
       }
 
-      &:disabled {
-        cursor: wait;
-        opacity: 0.68;
-        transform: none;
-      }
-
       span {
         font-size: var(--sd-font-size-12, 12px);
         font-weight: var(--sd-font-weight-semibold, 600);
@@ -754,182 +744,6 @@ $surface-muted: var(--sd-surface-muted, #e7e8ed);
         width: 22px;
         height: 22px;
         color: $primary;
-      }
-    }
-  }
-
-  &__export-section {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid $border;
-  }
-
-  &__context-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 10001;
-    background: rgba(20, 28, 38, 0.32);
-  }
-
-  &__context-dialog {
-    position: fixed;
-    z-index: 10002;
-    top: 50%;
-    left: 50%;
-    width: min(720px, calc(100vw - 28px));
-    max-height: min(720px, calc(100vh - 28px));
-    transform: translate(-50%, -50%);
-    display: flex;
-    flex-direction: column;
-    border: 1px solid $border;
-    border-radius: var(--sd-radius-8, 8px);
-    background: var(--sd-autoid-inspector-surface, #ffffff);
-    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
-    overflow: hidden;
-  }
-
-  &__context-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
-    border-bottom: 1px solid $border;
-
-    h4 {
-      margin: 0;
-      font-size: var(--sd-font-size-15, 15px);
-      font-weight: var(--sd-font-weight-bold, 700);
-      line-height: 1.3;
-      color: $text;
-    }
-
-    small {
-      display: block;
-      margin-top: 2px;
-      font-size: var(--sd-font-size-11, 11px);
-      color: $text-secondary;
-      line-height: 1.3;
-    }
-  }
-
-  &__context-form {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 14px 16px;
-    overflow: auto;
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-
-      &.is-full {
-        grid-column: 1 / -1;
-      }
-    }
-
-    span {
-      font-size: var(--sd-font-size-12, 12px);
-      font-weight: var(--sd-font-weight-semibold, 600);
-      color: $text;
-      line-height: 1.25;
-    }
-
-    input,
-    textarea {
-      width: 100%;
-      min-width: 0;
-      border: 1px solid $border;
-      border-radius: var(--sd-radius-6, 6px);
-      padding: 8px 10px;
-      color: $text;
-      font: inherit;
-      font-size: var(--sd-font-size-12, 12px);
-      line-height: 1.4;
-      outline: none;
-      resize: vertical;
-
-      &:focus {
-        border-color: $primary;
-        box-shadow: 0 0 0 2px color-mix(in srgb, var(--sd-primary, #005cbb) 18%, transparent);
-      }
-    }
-  }
-
-  &__context-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 12px 16px;
-    border-top: 1px solid $border;
-
-    button {
-      min-height: 34px;
-      border-radius: var(--sd-radius-6, 6px);
-      padding: 0 12px;
-      border: 1px solid $border;
-      background: var(--sd-autoid-inspector-surface, #ffffff);
-      color: $text;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: var(--sd-font-size-12, 12px);
-      font-weight: var(--sd-font-weight-semibold, 600);
-
-      &.is-primary {
-        border-color: $primary;
-        background: $primary;
-        color: var(--sd-text-on-solid, #ffffff);
-      }
-
-      &:disabled {
-        cursor: not-allowed;
-        opacity: 0.62;
-      }
-
-      sd-icon {
-        font-size: 17px;
-        width: 17px;
-        height: 17px;
-      }
-    }
-  }
-
-  &__export-message {
-    margin-top: 10px;
-    border-radius: var(--sd-radius-8, 8px);
-    padding: 8px 10px;
-    font-size: var(--sd-font-size-12, 12px);
-    line-height: 1.35;
-
-    &.is-success {
-      background: $success-light;
-      color: $success-dark;
-      border: 1px solid $success;
-    }
-
-    &.is-error {
-      background: $error-light;
-      color: $error-dark;
-      border: 1px solid $error;
-    }
-  }
-
-  @media (max-width: 560px) {
-    &__context-form {
-      grid-template-columns: 1fr;
-    }
-
-    &__context-actions {
-      flex-direction: column-reverse;
-
-      button {
-        width: 100%;
       }
     }
   }

@@ -34,6 +34,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed (BREAKING for consumers)
+
+#### AutoId Inspector
+
+- The Export tab now uses local copy and file export only. Remove `host` from `[config]` or `SD_AUTOID_INSPECTOR_CONFIGURATION`. Keep the provider if it sets the scan root or required selectors. Use **Copy JSON** or **JSON** as input to an app-owned test generator. The deprecated `exportE2eTest()` method resolves to `false`, and the Robot context methods have no effect.
+
+#### Utilities
+
+- `SdUtilities.getClientPublicIp(endpoint)` is deprecated and resolves to `null` without making a request. For audit logs, capture the IP from the request already received by the backend and trust only configured, authenticated proxies. For display, pass the optional value from first-party app bootstrap or session data to the view.
+
 ## [3.8] - 2026-12-01
 
 Packages `19.3.8` · `20.3.8` · `21.3.8` · `22.3.8`, validated against `*.3.7`.
