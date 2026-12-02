@@ -1,5 +1,20 @@
 # Reviewed release snapshots
 
+## Release 3.9
+
+The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/46923770529) came from `fd42915fbcb40cc2225eb32efb6f24ac24ae6c52` using Node `24.22.1` and npm `11.5.1`. The first run stopped at the package comparison before publication. The GitHub archive SHA-256, tarball SHA-256, npm SHA-512 integrity, SHA-1 shasum and file inventory match the retained metadata. The npm `*.3.8` baselines match the registry and all 16 candidate fingerprints in `3.8.json`.
+
+| Angular candidate | SHA-256 of first Linux tarball | Files added / removed | Declarations added / removed / changed |
+| --- | --- | --- | --- |
+| 19.3.9 | `ad1424c3f8e0335869d8f70af24f55f6f7e0d52ddda3eac4c84b7d21e94a102d` | 0 / 0 | 0 / 0 / 4 |
+| 20.3.9 | `9cc0c732c34279dce3994755500ebec315fccd77f3e3d7bf7c3086e792199d4e` | 0 / 0 | 0 / 0 / 2 |
+| 21.3.9 | `53e97b8994063c945c2d206237d6d7ec85606610b36a7cb0e70a83a28961da45` | 0 / 0 | 0 / 0 / 2 |
+| 22.3.9 | `a37eeb330fb379ba0ad96fbdc5fa6a4b4967a761f0bd7543321140b90581c7d5` | 0 / 0 | 0 / 0 / 2 |
+
+All four lines retain their dependencies, peer ranges, engines, export maps and 111 sets of named runtime exports. The `exceljs` alias still resolves to `npm:exceljs-lts@4.5.6`. Each line changes four authored sourcemap sources in the Inspector and utilities. The declaration changes preserve source compatibility while deprecating the two network flows. The [3.9 changelog](../../CHANGELOG.md#39---2026-12-02) describes the migration.
+
+The strict consumer compile passed for all four retained tarballs on Linux at the reviewed source SHA with Node `24.22.1` and npm `11.5.1`.
+
 ## Release 3.8
 
 All four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/46631745745) were built from `99b0a4fcbd779c2934988e0c6d5eac0b0395b410` with Node `24.22.1` and npm `11.5.1`. The first run stopped at the package comparison before publishing. SHA-256, SHA-1, npm SHA-512 integrity and packed file inventories were verified. The four same-major npm baselines reproduced all 16 candidate fingerprints in `3.7.json`.
