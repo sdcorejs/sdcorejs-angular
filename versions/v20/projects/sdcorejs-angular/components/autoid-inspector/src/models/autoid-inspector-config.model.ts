@@ -1,8 +1,10 @@
 import { InjectionToken } from '@angular/core';
 
 export interface SdAutoidInspectorConfiguration {
-  /** @deprecated Ignored. Generate tests outside the inspector using the local exports. */
-  host?: string;
+  /** Include open CDK overlay panes. Defaults to true. */
+  includeOverlays?: boolean;
+  /** Include app chrome outside the active outlet and scan root. Defaults to false. */
+  includeShell?: boolean;
   /** Selector phu them can audit (mac dinh component da cover sd-* form + sd-button). */
   extraRequireSelectors?: string[];
   /** Root scan, mac dinh document.body. */

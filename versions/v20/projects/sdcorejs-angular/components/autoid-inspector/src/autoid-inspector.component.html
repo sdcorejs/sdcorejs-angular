@@ -1,415 +1,316 @@
-@let _enabled = enabled();
-@let _open = open();
-@if (_enabled && !dismissed()) {
-  <div class="sd-autoid-inspector__fab-wrap">
+@if (enabled() && !dismissed()) {
+  <div class="sd-autoid-inspector__fab-wrap" [hidden]="open()">
     <button
       type="button"
       class="sd-autoid-inspector__fab"
       data-autoid="sd-autoid-inspector-fab"
-      [attr.data-opened]="dataOpened()"
-      [matTooltip]="_open ? 'Đóng AutoId Inspector' : 'Mở AutoId Inspector'"
-      matTooltipPosition="left"
-      (click)="togglePanel()">
-      <sd-icon [name]="_open ? 'close' : 'tag'"></sd-icon>
+      [attr.data-opened]="open()"
+      aria-label="Mở AutoId Inspector"
+      matTooltip="Mở AutoId Inspector"
+      (click)="openPanel()">
+      <sd-icon name="tag"></sd-icon>
     </button>
     <button
       type="button"
       class="sd-autoid-inspector__fab-dismiss"
-      matTooltip="Ẩn tạm — reload trang để hiện lại"
-      matTooltipPosition="left"
       aria-label="Ẩn tạm FAB"
+      matTooltip="Ẩn tạm FAB"
       (click)="dismissFab($event)">
       <sd-icon name="close"></sd-icon>
     </button>
   </div>
 }
 
-@if (_enabled && _open) {
-  @let _segment = segment();
-  <button type="button" class="sd-autoid-inspector__backdrop" aria-label="Đóng AutoId Inspector" (click)="closePanel()"></button>
-  <section
+@if (enabled() && open()) {
+  <aside
     class="sd-autoid-inspector__panel"
-    role="dialog"
     aria-label="AutoId Inspector"
     data-autoid="sd-autoid-inspector-panel"
-    [attr.data-segment]="dataSegment()"
-    [attr.data-highlight-on]="dataHighlightOn()"
-    [attr.data-element-count]="dataElementCount()"
-    [attr.data-missing-count]="dataMissingCount()"
-    [attr.data-duplicate-count]="dataDuplicateCount()">
+    [attr.data-view]="view()"
+    [attr.data-highlight-on]="highlightOn()"
+    [attr.data-picking]="picking()"
+    [attr.data-element-count]="elements().length"
+    [attr.data-missing-count]="audit().missingCount"
+    [attr.data-duplicate-count]="audit().duplicateCount"
+    [attr.data-step-count]="steps().length">
     <header class="sd-autoid-inspector__header">
-      <div class="sd-autoid-inspector__segments">
-        <button type="button" [class.is-active]="_segment === 'audit'" (click)="setSegment('audit')">
-          Audit
-          @if (audit(); as a) {
-            <span class="sd-autoid-inspector__badge" [class.is-warn]="a.missingCount + a.duplicateCount > 0">
-              {{ a.missingCount + a.duplicateCount }}
-            </span>
-          }
+      @if (view() === 'list') {
+        <span class="sd-autoid-inspector__mark" aria-hidden="true"><sd-icon name="tag"></sd-icon></span>
+        <h2>AutoId Inspector</h2>
+        <button
+          type="button"
+          class="sd-autoid-inspector__icon-btn"
+          aria-label="Chọn trên trang"
+          matTooltip="Chọn trên trang"
+          [attr.aria-pressed]="picking()"
+          (click)="picking() ? stopPick() : startPick()">
+          <sd-icon name="ads_click"></sd-icon>
         </button>
-        <button type="button" [class.is-active]="_segment === 'elements'" (click)="setSegment('elements')">
-          Elements
-          <span class="sd-autoid-inspector__badge">{{ elements().length }}</span>
+        <button
+          type="button"
+          class="sd-autoid-inspector__icon-btn"
+          aria-label="Highlight"
+          matTooltip="Highlight"
+          [attr.aria-pressed]="highlightOn()"
+          (click)="toggleHighlight()">
+          <sd-icon [name]="highlightOn() ? 'visibility' : 'visibility_off'"></sd-icon>
         </button>
-        <button type="button" [class.is-active]="_segment === 'export'" (click)="setSegment('export')">Export</button>
-      </div>
-      <div class="sd-autoid-inspector__actions">
-        <button type="button" class="sd-autoid-inspector__icon-btn" matTooltip="Quét lại" (click)="refresh()">
+        <button type="button" class="sd-autoid-inspector__icon-btn" aria-label="Quét lại" matTooltip="Quét lại" (click)="refresh()">
           <sd-icon name="refresh"></sd-icon>
         </button>
-        <button type="button" class="sd-autoid-inspector__close-btn" matTooltip="Đóng" aria-label="Đóng panel" (click)="closePanel()">
-          <sd-icon name="close"></sd-icon>
+      } @else {
+        <button
+          type="button"
+          class="sd-autoid-inspector__icon-btn"
+          aria-label="Quay lại danh sách"
+          matTooltip="Quay lại danh sách"
+          (click)="view.set('list')">
+          <sd-icon name="arrow_back"></sd-icon>
         </button>
-      </div>
+        <h2>Xuất cho AI</h2>
+      }
+      <button type="button" class="sd-autoid-inspector__icon-btn" aria-label="Đóng panel" matTooltip="Đóng panel" (click)="closePanel()">
+        <sd-icon name="close"></sd-icon>
+      </button>
     </header>
 
-    @if (copyOk()) {
-      <div class="sd-autoid-inspector__toast">Đã copy ✓</div>
-    }
-
-    <div class="sd-autoid-inspector__body">
-      @switch (_segment) {
-        @case ('audit') {
-          <ng-container *ngTemplateOutlet="auditTpl"></ng-container>
+    @if (view() === 'list') {
+      @let context = scope();
+      <div class="sd-autoid-inspector__context">
+        <sd-icon [name]="context.tabIcon"></sd-icon>
+        <div class="sd-autoid-inspector__context-main">
+          <strong [title]="context.tabName">{{ context.tabName }}</strong>
+          <code [title]="context.path">{{ context.path }}</code>
+        </div>
+        @if (context.inactiveTabs) {
+          <span class="sd-autoid-inspector__inactive"
+            ><sd-icon name="tab_unselected"></sd-icon> Bỏ qua {{ context.inactiveTabs }} tab khác</span
+          >
         }
-        @case ('elements') {
-          <ng-container *ngTemplateOutlet="elementsTpl"></ng-container>
-        }
-        @case ('export') {
-          <ng-container *ngTemplateOutlet="exportTpl"></ng-container>
-        }
-      }
-    </div>
-  </section>
-
-  <ng-template #auditTpl>
-    @if (audit(); as a) {
-      @let _highlightOn = highlightOn();
-      <div class="sd-autoid-inspector__audit-toolbar">
-        <button type="button" class="sd-autoid-inspector__toggle" [class.is-on]="_highlightOn" (click)="toggleHighlight()">
-          <sd-icon [name]="_highlightOn ? 'visibility' : 'visibility_off'"></sd-icon>
-          <span>Highlight DOM</span>
-          <span class="sd-autoid-inspector__toggle-state">{{ _highlightOn ? 'ON' : 'OFF' }}</span>
-        </button>
       </div>
-      <div class="sd-autoid-inspector__summary">
-        <div class="sd-autoid-inspector__stat is-info">
-          <div class="sd-autoid-inspector__stat-value">{{ a.total }}</div>
-          <div class="sd-autoid-inspector__stat-label">Tổng autoid</div>
-        </div>
-        <div class="sd-autoid-inspector__stat" [class.is-error]="a.duplicateCount > 0" [class.is-success]="a.duplicateCount === 0">
-          <div class="sd-autoid-inspector__stat-value">{{ a.duplicateCount }}</div>
-          <div class="sd-autoid-inspector__stat-label">Trùng</div>
-        </div>
-        <div class="sd-autoid-inspector__stat" [class.is-warning]="a.missingCount > 0" [class.is-success]="a.missingCount === 0">
-          <div class="sd-autoid-inspector__stat-value">{{ a.missingCount }}</div>
-          <div class="sd-autoid-inspector__stat-label">Thiếu</div>
-        </div>
-      </div>
-
-      @if (a.duplicateCount > 0) {
-        <h4 class="sd-autoid-inspector__section-title">
-          <sd-icon class="is-error" name="error"></sd-icon>
-          Autoid bị trùng
-        </h4>
-        <div class="sd-autoid-inspector__table-wrap">
-          <table class="sd-autoid-inspector__table">
-            <thead>
-              <tr>
-                <th>Autoid</th>
-                <th>Số lần</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (entry of a.duplicates | keyvalue; track entry.key) {
-                <tr class="is-error">
-                  <td>
-                    <code>{{ entry.key }}</code>
-                  </td>
-                  <td>{{ entry.value }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+      @if (issueSummary()) {
+        <div class="sd-autoid-inspector__issues" [class.is-filtered]="issuesOnly()">
+          <sd-icon [name]="issuesOnly() ? 'filter_alt' : 'warning'"></sd-icon>
+          <span>{{ issuesOnly() ? 'Đang lọc phần tử lỗi · ' : '' }}{{ issueSummary() }}</span>
+          <button type="button" [attr.aria-pressed]="issuesOnly()" (click)="issuesOnly.set(!issuesOnly())">
+            {{ issuesOnly() ? 'Bỏ lọc' : 'Xem' }}
+          </button>
         </div>
       }
+      <sd-search-field
+        class="sd-autoid-inspector__search"
+        size="sm"
+        clearLabel="Xoá tìm kiếm"
+        (cleared)="filter.set(''); searchInput.focus()">
+        <input
+          #searchInput
+          sdSearchFieldInput
+          type="text"
+          aria-label="Tìm theo tên, autoid, loại"
+          placeholder="Tìm theo tên, autoid, loại"
+          [value]="filter()"
+          (input)="filter.set(searchInput.value)" />
+        <span sdSearchFieldEnd>{{ filtered().length }}</span>
+      </sd-search-field>
 
-      @if (a.missingCount > 0) {
-        <h4 class="sd-autoid-inspector__section-title">
-          <sd-icon class="is-warning" name="warning_amber"></sd-icon>
-          Element thiếu autoid
-        </h4>
-        <div class="sd-autoid-inspector__table-wrap">
-          <table class="sd-autoid-inspector__table">
-            <thead>
-              <tr>
-                <th>Tag</th>
-                <th>Name hint</th>
-                <th>Selector</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (m of a.missing; track $index) {
-                <tr class="is-warning">
-                  <td>
-                    <code>{{ m.tag }}</code>
-                  </td>
-                  <td>{{ m.nameHint }}</td>
-                  <td>
-                    <code>{{ m.selector }}</code>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-
-      @if (a.duplicateCount === 0 && a.missingCount === 0) {
-        <div class="sd-autoid-inspector__success-card">
-          <sd-icon name="check_circle"></sd-icon>
-          <div>
-            <strong>Không có element thiếu hoặc trùng autoid.</strong>
-            <small>Trang đã đạt chuẩn convention autoid.</small>
-          </div>
-        </div>
-      }
-    }
-  </ng-template>
-
-  <ng-template #elementsTpl>
-    @let _filter = filter();
-    <div class="sd-autoid-inspector__filter">
-      <sd-icon name="search"></sd-icon>
-      <input type="text" placeholder="Lọc theo autoid / name / tag" [ngModel]="_filter" (ngModelChange)="filter.set($event)" />
-      @if (_filter) {
-        <button type="button" class="sd-autoid-inspector__icon-btn" matTooltip="Xoá filter" (click)="filter.set('')">
-          <sd-icon name="close"></sd-icon>
-        </button>
-      }
-    </div>
-
-    <!-- Top-level elements (not inside any sd-table) -->
-    <h4 class="sd-autoid-inspector__section-title">
-      Top-level elements
-      <span class="sd-autoid-inspector__badge">{{ topLevelElements().length }}</span>
-    </h4>
-    <div class="sd-autoid-inspector__table-wrap">
-      <table class="sd-autoid-inspector__table">
-        <thead>
-          <tr>
-            <th class="is-num">STT</th>
-            <th>Name</th>
-            <th>Autoid</th>
-            <th>Tag</th>
-            <th>State</th>
-            <th>Value</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (el of topLevelElements(); track el.autoid + $index) {
-            <tr [class.is-error]="el.duplicate">
-              <td class="is-num">{{ el.stt }}</td>
-              <td>{{ el.name || '—' }}</td>
-              <td>
-                <div class="sd-autoid-inspector__autoid-cell">
-                  <code>{{ el.autoid }}</code>
+      <div #list class="sd-autoid-inspector__list" (scroll)="clearActive()">
+        @for (group of groups(); track group.id) {
+          <section class="sd-autoid-inspector__group" [attr.data-region-kind]="group.kind">
+            <div class="sd-autoid-inspector__group-head">
+              <button
+                type="button"
+                class="sd-autoid-inspector__icon-btn"
+                [attr.aria-expanded]="!group.collapsed"
+                [attr.aria-label]="(group.collapsed ? 'Mở nhóm ' : 'Thu nhóm ') + group.title"
+                (click)="toggleGroup(group.id)">
+                <sd-icon [name]="group.collapsed ? 'chevron_right' : 'expand_more'"></sd-icon>
+              </button>
+              <sd-icon [name]="groupIcons[group.kind]"></sd-icon>
+              <div class="sd-autoid-inspector__group-name">
+                <strong [title]="group.title">{{ group.title }}</strong>
+                @if (group.scope) {
+                  <code [title]="group.scope">{{ group.scope }}</code>
+                }
+              </div>
+              <span class="sd-autoid-inspector__count">{{ group.rows.length }}</span>
+              <button
+                type="button"
+                class="sd-autoid-inspector__group-export"
+                [attr.aria-pressed]="group.included"
+                [attr.aria-label]="'Xuất nhóm ' + (group.scope || group.title)"
+                (click)="toggleExportGroup(group.id)">
+                <sd-icon [name]="group.included ? 'check_box' : 'check_box_outline_blank'"></sd-icon> Xuất
+              </button>
+            </div>
+            @if (!group.collapsed) {
+              @for (row of group.rows; track row.node) {
+                @let item = row.element;
+                <div
+                  class="sd-autoid-inspector__row"
+                  [class.is-hidden]="!item.visible"
+                  [class.is-selected]="selected() === row.node"
+                  (mouseenter)="hoverRow(row)"
+                  (mouseleave)="clearActive()">
+                  <span
+                    class="sd-autoid-inspector__dot"
+                    [class.is-missing]="item.missingAutoid"
+                    [class.is-duplicate]="item.duplicate"></span>
                   <button
                     type="button"
-                    class="sd-autoid-inspector__icon-btn is-primary"
-                    matTooltip="Copy xpath"
-                    (click)="copyXpath(el.autoid)">
+                    class="sd-autoid-inspector__row-select"
+                    [attr.data-stt]="item.stt"
+                    [attr.aria-pressed]="selected() === row.node"
+                    (focus)="hoverRow(row)"
+                    (blur)="clearActive()"
+                    (click)="selectRow(row)">
+                    <span class="sd-autoid-inspector__row-title"
+                      ><strong [title]="item.name">{{ item.name || '—' }}</strong
+                      ><code>{{ item.tag }}</code></span
+                    >
+                    <code class="sd-autoid-inspector__row-id" [class.is-missing]="item.missingAutoid">{{ item.autoid || item.xpath }}</code>
+                    @let constraints = autoidConstraints(item);
+                    @let states = rowStates(row);
+                    @let value = autoidValue(item);
+                    @if (constraints.length || states.length || value) {
+                      <span class="sd-autoid-inspector__row-details">
+                        @for (state of states; track state) {
+                          <span
+                            class="sd-autoid-inspector__chip"
+                            [class.is-alert]="state.startsWith('invalid') || state.startsWith('trùng')"
+                            [class.is-warning]="state === 'thiếu autoid' || state === 'loading'"
+                            >{{ state }}</span
+                          >
+                        }
+                        @if (constraints.length) {
+                          <span>{{ constraints.join(' · ') }}</span>
+                        }
+                        @if (value) {
+                          <span class="sd-autoid-inspector__value" [title]="value">“{{ value }}”</span>
+                        }
+                      </span>
+                    }
+                  </button>
+                  <button
+                    type="button"
+                    class="sd-autoid-inspector__icon-btn"
+                    aria-label="Copy XPath"
+                    matTooltip="Copy XPath"
+                    (click)="copyRow(row)">
                     <sd-icon name="content_copy"></sd-icon>
                   </button>
                 </div>
-              </td>
-              <td>
-                <span class="sd-autoid-inspector__tag-chip">{{ el.tag }}</span>
-              </td>
-              <td class="sd-autoid-inspector__state-cell">
-                @if (el.state.disabled !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip" [class.is-error]="el.state.disabled === 'true'">
-                    disabled={{ el.state.disabled }}
-                  </span>
-                }
-                @if (el.state.loading !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip" [class.is-warning]="el.state.loading === 'true'">
-                    loading={{ el.state.loading }}
-                  </span>
-                }
-                @if (el.state.empty !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip" [class.is-info]="el.state.empty === 'true'">
-                    empty={{ el.state.empty }}
-                  </span>
-                }
-                @if (el.state.invalid !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip" [class.is-error]="el.state.invalid === 'true'">
-                    invalid={{ el.state.invalid }}
-                  </span>
-                }
-                @if (el.state.opened !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip" [class.is-info]="el.state.opened === 'true'">
-                    opened={{ el.state.opened }}
-                  </span>
-                }
-                @if (el.state.count !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip is-info"> count={{ el.state.count }} </span>
-                }
-                @if (el.state.required !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip" [class.is-warning]="el.state.required === 'true'">
-                    required={{ el.state.required }}
-                  </span>
-                }
-                @if (el.state.maxlength !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip is-info"> maxlength={{ el.state.maxlength }} </span>
-                }
-                @if (el.state.minlength !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip is-info"> minlength={{ el.state.minlength }} </span>
-                }
-                @if (el.state.pattern !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip is-info"> pattern={{ el.state.pattern }} </span>
-                }
-                @if (el.state.errorMessage !== undefined) {
-                  <span class="sd-autoid-inspector__state-chip is-error"> error: {{ el.state.errorMessage }} </span>
-                }
-              </td>
-              <td class="sd-autoid-inspector__value" [matTooltip]="el.state.dataValue || el.text || ''">
-                {{ el.state.dataValue || el.text || '—' }}
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="6" class="sd-autoid-inspector__empty">Không có kết quả.</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-    <!-- One section per sd-table group -->
-    @for (group of tableGroups(); track group.scope) {
-      <h4 class="sd-autoid-inspector__section-title">
-        <sd-icon class="is-info" name="table_chart"></sd-icon>
-        Inside <code>{{ group.scope }}</code>
-        <span class="sd-autoid-inspector__badge">{{ group.items.length }}</span>
-      </h4>
-      <div class="sd-autoid-inspector__table-wrap">
-        <table class="sd-autoid-inspector__table">
-          <thead>
-            <tr>
-              <th class="is-num">STT</th>
-              <th>Name</th>
-              <th>Autoid</th>
-              <th>Tag</th>
-              <th>State</th>
-              <th>Value</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (el of group.items; track el.autoid + $index) {
-              <tr [class.is-error]="el.duplicate">
-                <td class="is-num">{{ el.stt }}</td>
-                <td>{{ el.name || '—' }}</td>
-                <td>
-                  <div class="sd-autoid-inspector__autoid-cell">
-                    <code>{{ el.autoid }}</code>
-                    <button
-                      type="button"
-                      class="sd-autoid-inspector__icon-btn is-primary"
-                      matTooltip="Copy xpath"
-                      (click)="copyXpath(el.autoid)">
-                      <sd-icon name="content_copy"></sd-icon>
-                    </button>
-                  </div>
-                </td>
-                <td>
-                  <span class="sd-autoid-inspector__tag-chip">{{ el.tag }}</span>
-                </td>
-                <td class="sd-autoid-inspector__state-cell">
-                  @if (el.state.disabled !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip" [class.is-error]="el.state.disabled === 'true'">
-                      disabled={{ el.state.disabled }}
-                    </span>
-                  }
-                  @if (el.state.loading !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip" [class.is-warning]="el.state.loading === 'true'">
-                      loading={{ el.state.loading }}
-                    </span>
-                  }
-                  @if (el.state.empty !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip" [class.is-info]="el.state.empty === 'true'">
-                      empty={{ el.state.empty }}
-                    </span>
-                  }
-                  @if (el.state.invalid !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip" [class.is-error]="el.state.invalid === 'true'">
-                      invalid={{ el.state.invalid }}
-                    </span>
-                  }
-                  @if (el.state.opened !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip" [class.is-info]="el.state.opened === 'true'">
-                      opened={{ el.state.opened }}
-                    </span>
-                  }
-                  @if (el.state.count !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip is-info"> count={{ el.state.count }} </span>
-                  }
-                  @if (el.state.required !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip" [class.is-warning]="el.state.required === 'true'">
-                      required={{ el.state.required }}
-                    </span>
-                  }
-                  @if (el.state.maxlength !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip is-info"> maxlength={{ el.state.maxlength }} </span>
-                  }
-                  @if (el.state.minlength !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip is-info"> minlength={{ el.state.minlength }} </span>
-                  }
-                  @if (el.state.pattern !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip is-info"> pattern={{ el.state.pattern }} </span>
-                  }
-                  @if (el.state.errorMessage !== undefined) {
-                    <span class="sd-autoid-inspector__state-chip is-error"> error: {{ el.state.errorMessage }} </span>
-                  }
-                </td>
-                <td class="sd-autoid-inspector__value" [matTooltip]="el.state.dataValue || el.text || ''">
-                  {{ el.state.dataValue || el.text || '—' }}
-                </td>
-              </tr>
+              }
             }
-          </tbody>
-        </table>
+          </section>
+        } @empty {
+          <p class="sd-autoid-inspector__empty">Không có phần tử khớp.</p>
+        }
       </div>
+      <footer class="sd-autoid-inspector__footer">
+        <span class="sd-autoid-inspector__summary"
+          ><sd-icon name="layers"></sd-icon> <span>{{ stepSummary() }}</span></span
+        >
+        <sd-button size="sm" type="outline" color="primary" prefixIcon="add" title="Thêm bước" (click)="captureStep()" />
+        <sd-button size="sm" type="fill" color="primary" suffixIcon="arrow_forward" title="Xuất cho AI" (click)="openExport()" />
+      </footer>
+    } @else {
+      <div class="sd-autoid-inspector__export-view">
+        <section aria-label="Các bước">
+          <h3>Các bước ({{ steps().length }})</h3>
+          @for (step of steps(); track step.id; let index = $index) {
+            <div class="sd-autoid-inspector__step">
+              <span class="sd-autoid-inspector__step-index">{{ index + 1 }}</span>
+              <div class="sd-autoid-inspector__step-detail">
+                <strong [title]="step.label">{{ step.label }}</strong>
+                <span [title]="step.meta.pageUrl"
+                  >{{ step.tabName || step.meta.pageTitle }} · {{ step.meta.pageUrl }} · {{ step.elements.length }} phần tử</span
+                >
+              </div>
+              <button
+                type="button"
+                class="sd-autoid-inspector__icon-btn"
+                [attr.aria-label]="'Bỏ bước ' + (index + 1)"
+                (click)="removeStep(step.id)">
+                <sd-icon name="close"></sd-icon>
+              </button>
+            </div>
+          }
+          @if (canAddCurrentStep() && stepLabel()) {
+            <button type="button" class="sd-autoid-inspector__add-current" (click)="captureStep()">
+              Thêm màn hình hiện tại · {{ stepLabel() }}
+            </button>
+          }
+          <p>
+            Đổi tab hoặc mở hộp thoại trên trang, quay lại danh sách rồi bấm Thêm bước để ghi tiếp. Gói giữ đến khi đóng tab trình duyệt.
+          </p>
+        </section>
+        <label class="sd-autoid-inspector__requirement">
+          <span>Yêu cầu, tiêu chí chấp nhận (tuỳ chọn)</span>
+          <textarea
+            #requirementInput
+            rows="4"
+            placeholder="Dán user story, AC hoặc business rule…"
+            [value]="requirement()"
+            (input)="setRequirement(requirementInput.value)"></textarea>
+        </label>
+        <section aria-label="Định dạng">
+          <h3>Định dạng</h3>
+          <sd-segmented
+            size="sm"
+            ariaLabel="Chọn định dạng xuất"
+            [option]="{ stretch: true }"
+            [items]="formats"
+            [model]="format()"
+            (modelChange)="setFormat($event)" />
+        </section>
+        <section aria-label="Xem trước">
+          <div class="sd-autoid-inspector__preview-head">
+            <h3>Xem trước</h3>
+            <span>{{ outputSize() }}</span>
+          </div>
+          <pre tabindex="0">{{ output() }}</pre>
+        </section>
+      </div>
+      <footer class="sd-autoid-inspector__footer">
+        <span class="sd-autoid-inspector__summary"
+          ><sd-icon name="layers"></sd-icon> <span>{{ stepSummary() }}</span></span
+        >
+        <sd-button
+          size="sm"
+          type="outline"
+          color="primary"
+          prefixIcon="download"
+          [title]="'Tải .' + format()"
+          [disabled]="!steps().length"
+          (click)="exportBundle(format())" />
+        <sd-button
+          size="sm"
+          type="fill"
+          color="primary"
+          prefixIcon="content_copy"
+          title="Copy"
+          [disabled]="!steps().length"
+          (click)="copyBundle(format())" />
+      </footer>
     }
-  </ng-template>
-
-  <ng-template #exportTpl>
-    <div class="sd-autoid-inspector__export-grid">
-      <button type="button" matTooltip="Copy JSON vào clipboard" (click)="copyJson()">
-        <sd-icon name="content_copy"></sd-icon>
-        <span>Copy JSON</span>
-        <small>clipboard</small>
-      </button>
-      <button type="button" matTooltip="Tải file JSON" (click)="exportJson()">
-        <sd-icon name="download"></sd-icon>
-        <span>JSON</span>
-        <small>.json</small>
-      </button>
-      <button type="button" matTooltip="Tải file CSV" (click)="exportCsv()">
-        <sd-icon name="table_view"></sd-icon>
-        <span>CSV</span>
-        <small>.csv</small>
-      </button>
-      <button type="button" matTooltip="Tải MD POM skeleton — cho AI viết auto-test" (click)="exportMdPom()">
-        <sd-icon name="code"></sd-icon>
-        <span>MD POM</span>
-        <small>AI test</small>
-      </button>
-      <button type="button" matTooltip="Tải MD reference table — group theo tag sd-*" (click)="exportMdTable()">
-        <sd-icon name="view_list"></sd-icon>
-        <span>MD Table</span>
-        <small>reference</small>
-      </button>
+    @if (toast()) {
+      <div class="sd-autoid-inspector__toast" role="status"><sd-icon name="check_circle"></sd-icon>{{ toast() }}</div>
+    }
+  </aside>
+  @if (picking()) {
+    <div class="sd-autoid-inspector__pick-hint">
+      <span role="status">Bấm vào phần tử để tìm trong danh sách · Esc để thoát</span>
+      <button type="button" (click)="stopPick()">Thoát</button>
     </div>
-  </ng-template>
+  }
+  @if (activeLabel(); as label) {
+    <span
+      class="sd-autoid-inspector__active-label"
+      aria-hidden="true"
+      [class.is-above]="label.above"
+      [style.top.px]="label.top"
+      [style.left.px]="label.left"
+      >{{ label.text }}</span
+    >
+  }
 }
