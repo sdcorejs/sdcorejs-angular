@@ -1,0 +1,56 @@
+[
+  {
+    "viewport": "desktop",
+    "browser": "156.0.8078.79",
+    "dimensions": {
+      "width": 1280,
+      "height": 800
+    },
+    "copiedSelector": "//*[@data-autoid=\"sample-save\"]",
+    "autoIdsAfterRefresh": 4,
+    "localDownloads": 4,
+    "compatibility": {
+      "generatorHost": null,
+      "robotDialog": false,
+      "playwright": false,
+      "robot": false,
+      "ip": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "networkFromStartup": true,
+    "requests": [],
+    "pageErrors": [],
+    "status": "PASS"
+  },
+  {
+    "viewport": "mobile",
+    "browser": "156.0.8078.79",
+    "dimensions": {
+      "width": 412,
+      "height": 839
+    },
+    "copiedSelector": "//*[@data-autoid=\"sample-save\"]",
+    "autoIdsAfterRefresh": 4,
+    "localDownloads": 4,
+    "compatibility": {
+      "generatorHost": null,
+      "robotDialog": false,
+      "playwright": false,
+      "robot": false,
+      "ip": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "networkFromStartup": true,
+    "requests": [],
+    "pageErrors": [],
+    "status": "PASS"
+  }
+]

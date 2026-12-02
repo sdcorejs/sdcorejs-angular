@@ -1,0 +1,30 @@
+{
+  "baseline": "19.3.8",
+  "candidate": "19.3.9-review.0",
+  "tarball": "sdcorejs-angular-19.3.9-review.0.tgz",
+  "sha256": "1cc3993bb6461edf920e42db7dcaadb9d8ab8ea72ab3fe1c78b4613b58b9a916",
+  "integrity": "sha512-BqevT5yBzJVjNNqRz0L9tX9CL//n2ahrw6TicB06DrZ1cssld0b0kD5mlkoKvs9L5CgjjS125vzg5YcfEgyJ9g==",
+  "fileCount": 1372,
+  "runtimeEntryPointsCompared": 111,
+  "changedDeclarations": [
+    "components/autoid-inspector/src/autoid-inspector.component.d.ts",
+    "components/autoid-inspector/src/models/autoid-export-format.model.d.ts",
+    "components/autoid-inspector/src/models/autoid-inspector-config.model.d.ts",
+    "utilities/extensions/src/utility.extension.d.ts"
+  ],
+  "networkCallSites": [
+    "./fesm2022/sdcorejs-angular-components-autoid-inspector.mjs",
+    "./fesm2022/sdcorejs-angular-utilities-extensions.mjs"
+  ],
+  "excelAlias": "npm:exceljs-lts@4.5.6",
+  "strictConsumer": "PASS",
+  "fetchCallCountPerTargetBefore": [
+    1,
+    1
+  ],
+  "fetchCallCountPerTargetAfter": [
+    0,
+    0
+  ],
+  "publishedArtifactSocketScan": "NOT RUN"
+}

@@ -124,33 +124,16 @@ General-purpose facade of this library (upload/download, clipboard, paging, hash
 | `randomId` | `(prefix?: string) => string` | Base-36 timestamp ID, optionally prefixed. |
 | `hash` | `(obj: any) => string` | Stable 32-bit non-crypto hash — `h` + abs(int). Uses `stableStringify` (sorted keys, special-cases `Date` → ISO string and `File`). |
 | `parseQueryParams` | `(queryString?: string) => Record<string, string>` | Wrap `URLSearchParams` into a plain object. |
-| `getClientPublicIp` | `(endpoint: string) => Promise<string \| null>` | See below — endpoint is required. |
+| `getClientPublicIp` | `(endpoint: string) => Promise<string \| null>` | Deprecated. Resolves to `null` without a request. |
 | `generateUuid` | `() => string` | `crypto.randomUUID()` with timestamp+random fallback for legacy browsers. |
 | `getNestedValue` | `(obj: any, path: string) => any` | Read nested value by dotted path; safe against `undefined` segments. |
 
-### `SdUtilities.getClientPublicIp` — endpoint is required (BREAKING)
+### Migrate `SdUtilities.getClientPublicIp`
 
-```ts
-getClientPublicIp(endpoint: string): Promise<string | null>
-```
+`getClientPublicIp(endpoint: string): Promise<string | null>` remains available for source compatibility. It ignores the endpoint and always resolves to `null`.
 
-| Before | After |
-| --- | --- |
-| `SdUtilities.getClientPublicIp()` — always called `https://api.ipify.org?format=json` | `SdUtilities.getClientPublicIp('/api/client-ip')` — calls only what you name |
-
-The hard-coded third-party call is gone. A UI library that silently ships a user's IP address to an
-endpoint the application never declared is a privacy/GDPR exposure and a network dependency every
-consumer inherited without asking. `endpoint` is now a required argument, so **no request leaves the
-app unless the app asks for one** — prefer a first-party endpoint.
-
-- `endpoint` must be an absolute `http:`/`https:` URL or a same-origin path (`/api/client-ip`); it is
-  parsed with `sdParseUrl` and anything else (`javascript:`, `file:`, garbage) returns `null` without
-  issuing a request.
-- The endpoint must answer with JSON shaped `{ "ip": "..." }`.
-- Failures (bad endpoint, network error, non-2xx) resolve to `null` and log **only in dev mode**.
-
-To keep the old behaviour, name the third-party endpoint yourself and disclose it in your privacy
-policy: `SdUtilities.getClientPublicIp('https://api.ipify.org?format=json')`.
+- **Audit and logs** — record the client IP at the backend from the request it already receives. Trust forwarded IP data only along a configured and authenticated proxy chain. Ignore client-supplied forwarding headers outside that chain.
+- **Display** — read the optional IP from the app's existing first-party bootstrap or session data and pass it to the view. If the app supplies no value, omit the IP or show an unavailable state.
 
 ### `SdUtilities.download` — unsafe URLs are refused (BREAKING)
 
@@ -162,7 +145,7 @@ dev-mode warning. `mailto:`/`tel:` are not downloads — open them with a normal
 
 ### Developer logging is dev-mode only
 
-`download` / `downloadBlob` / `isIncognito` / `getClientPublicIp` used to `console.warn` /
+`download` / `downloadBlob` / `isIncognito` used to `console.warn` /
 `console.error` in shipped code. Those calls are now gated behind Angular's `isDevMode()`, so a
 production build stays silent. Return values are unchanged — keep handling `null` / no-op results
 rather than reading the console.

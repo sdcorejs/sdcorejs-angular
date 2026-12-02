@@ -845,55 +845,14 @@ describe('SdUtilities', () => {
   // ---------------------------------------------------------------------------
   // getClientPublicIp
   // ---------------------------------------------------------------------------
-  describe('getClientPublicIp', () => {
-    it('returns the IP string on success', async () => {
-      const fetchSpy = spyOn(window, 'fetch').and.returnValue(
-        Promise.resolve(new Response(JSON.stringify({ ip: '1.2.3.4' }), { status: 200 }))
-      );
-      const result = await SdUtilities.getClientPublicIp('https://ip.my-company.example/json');
-      expect(result).toBe('1.2.3.4');
-      expect(fetchSpy).toHaveBeenCalledWith('https://ip.my-company.example/json');
-    });
-
-    // why: bản cũ hardcode `https://api.ipify.org` — lib tự gọi bên thứ ba mà app không khai báo.
-    it('never calls a third-party endpoint on its own', async () => {
-      const fetchSpy = spyOn(window, 'fetch').and.returnValue(Promise.resolve(new Response(JSON.stringify({ ip: '1.2.3.4' }))));
-      spyOn(console, 'error');
-      await SdUtilities.getClientPublicIp('');
-      expect(fetchSpy).not.toHaveBeenCalled();
-    });
-
-    it('resolves a same-origin path against the current origin', async () => {
-      const fetchSpy = spyOn(window, 'fetch').and.returnValue(Promise.resolve(new Response(JSON.stringify({ ip: '10.0.0.1' }))));
-      const result = await SdUtilities.getClientPublicIp('/api/client-ip');
-      expect(result).toBe('10.0.0.1');
-      expect(fetchSpy).toHaveBeenCalledWith(`${window.location.origin}/api/client-ip`);
-    });
-
-    it('refuses a non-http(s) endpoint without issuing a request', async () => {
-      const fetchSpy = spyOn(window, 'fetch');
-      const errorSpy = spyOn(console, 'error');
-      const result = await SdUtilities.getClientPublicIp('javascript:alert(1)');
-      expect(result).toBeNull();
-      expect(fetchSpy).not.toHaveBeenCalled();
-      expect(errorSpy).toHaveBeenCalled();
-    });
-
-    it('returns null when fetch throws', async () => {
-      spyOn(window, 'fetch').and.returnValue(Promise.reject(new Error('network error')));
-      const errorSpy = spyOn(console, 'error');
-      const result = await SdUtilities.getClientPublicIp('https://ip.my-company.example/json');
-      expect(result).toBeNull();
-      expect(errorSpy).toHaveBeenCalled();
-    });
-
-    it('returns null when response is not ok', async () => {
-      spyOn(window, 'fetch').and.returnValue(Promise.resolve(new Response('Not Found', { status: 404 })));
-      const errorSpy = spyOn(console, 'error');
-      const result = await SdUtilities.getClientPublicIp('https://ip.my-company.example/json');
-      expect(result).toBeNull();
-      expect(errorSpy).toHaveBeenCalled();
-    });
+  describe('getClientPublicIp compatibility', () => {
+    for (const endpoint of ['/api/client-ip', 'https://ip.example.test/json', '']) {
+      it(`returns null without a request for ${JSON.stringify(endpoint)}`, async () => {
+        const fetchSpy = spyOn(window, 'fetch');
+        expect(await SdUtilities.getClientPublicIp(endpoint)).toBeNull();
+        expect(fetchSpy).not.toHaveBeenCalled();
+      });
+    }
   });
 
   // ---------------------------------------------------------------------------
@@ -933,14 +892,6 @@ describe('SdUtilities', () => {
       spyOn(window.URL, 'createObjectURL').and.throwError('boom');
       globalRef.ngDevMode = false;
       SdUtilities.downloadBlob(new Blob(['x']), 'x.txt');
-      expect(errorSpy).not.toHaveBeenCalled();
-    });
-
-    it('stays silent in production mode when getClientPublicIp() is given a bad endpoint', async () => {
-      const errorSpy = spyOn(console, 'error');
-      globalRef.ngDevMode = false;
-      const result = await SdUtilities.getClientPublicIp('javascript:alert(1)');
-      expect(result).toBeNull();
       expect(errorSpy).not.toHaveBeenCalled();
     });
   });

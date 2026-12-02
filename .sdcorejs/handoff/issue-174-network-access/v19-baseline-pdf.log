@@ -1,0 +1,130 @@
+- Generating browser application bundles (phase: setup)...
+[karma] Jasmine random seed = 961671  (re-run with JASMINE_SEED=961671; see caveat in karma.conf.js)
+✔ Browser application bundle generation complete.
+02 12 2026 18:17:08.529:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9889/
+02 12 2026 18:17:08.531:INFO [launcher]: Launching browsers ChromeHeadlessCI with concurrency unlimited
+02 12 2026 18:17:08.547:INFO [launcher]: Starting browser ChromeHeadless
+02 12 2026 18:17:10.733:INFO [Chrome Headless 156.0.0.0 (Linux 0.0.0)]: Connected on socket YKiYEHxZ0qxxdrBqAAAB with id 8719511
+....
+Chrome Headless 156.0.0.0 (Linux 0.0.0) SdPreviewPdf browser boundaries browser print lifecycle cleans up on timeout and explicit cancellation FAILED
+	Expected null not to be null.
+	    at <Jasmine>
+	    at startJob (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:78:25)
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:109:23)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	Expected null not to be null.
+	    at <Jasmine>
+	    at startJob (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:80:31)
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:109:23)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	TypeError: Cannot read properties of null (reading 'dispatchEvent')
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:110:21)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:17:1)
+	    at executor (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+	    at new ZoneAwarePromise (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:2701:25)
+	    at UserContext.apply (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:14:1)
+	    at _ZoneDelegate.invoke (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:398:28)
+	    at ProxyZoneSpec.onInvoke (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone-testing.js:2132:39)
+	    at _ZoneDelegate.invoke (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:397:34)
+Chrome Headless 156.0.0.0 (Linux 0.0.0) SdPreviewPdf browser boundaries browser print lifecycle rejects and cleans up when the print frame fails to load FAILED
+	Expected null not to be null.
+	    at <Jasmine>
+	    at startJob (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:78:25)
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:96:30)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	Expected null not to be null.
+	    at <Jasmine>
+	    at startJob (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:80:31)
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:96:30)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	TypeError: Cannot read properties of null (reading 'dispatchEvent')
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:99:13)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:17:1)
+	    at executor (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+	    at new ZoneAwarePromise (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:2701:25)
+	    at UserContext.apply (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:14:1)
+	    at _ZoneDelegate.invoke (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:398:28)
+	    at ProxyZoneSpec.onInvoke (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone-testing.js:2132:39)
+	    at _ZoneDelegate.invoke (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:397:34)
+Chrome Headless 156.0.0.0 (Linux 0.0.0) SdPreviewPdf browser boundaries browser print lifecycle settles cancel, afterprint, error, and timeout even when cleanup operations throw FAILED
+	Expected null not to be null.
+	    at <Jasmine>
+	    at startJob (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:78:25)
+	    at projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:129:47
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	Expected null not to be null.
+	    at <Jasmine>
+	    at startJob (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:80:31)
+	    at projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:129:47
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	TypeError: Cannot read properties of null (reading 'remove')
+	    at projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:131:38
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:17:1)
+	    at executor (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+	    at new ZoneAwarePromise (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:2701:25)
+	    at apply (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:14:1)
+	    at exercise (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:128:23)
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:157:15)
+	    at Generator.next (<anonymous>)
+Chrome Headless 156.0.0.0 (Linux 0.0.0) SdPreviewPdf browser boundaries browser print lifecycle prints after frame load and cleans the frame and object URL after afterprint FAILED
+	Expected null not to be null.
+	    at <Jasmine>
+	    at startJob (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:78:25)
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:85:43)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	Expected null not to be null.
+	    at <Jasmine>
+	    at startJob (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:80:31)
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:85:43)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	TypeError: Cannot read properties of null (reading 'dispatchEvent')
+	    at UserContext.<anonymous> (projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:87:13)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at _next (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:17:1)
+	    at executor (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+	    at new ZoneAwarePromise (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:2701:25)
+	    at UserContext.apply (workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:14:1)
+	    at _ZoneDelegate.invoke (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:398:28)
+	    at ProxyZoneSpec.onInvoke (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone-testing.js:2132:39)
+	    at _ZoneDelegate.invoke (workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:397:34)
+Chrome Headless 156.0.0.0 (Linux 0.0.0) ERROR
+  An error was thrown in afterAll
+  Expected a promise to be rejected but it was resolved.
+      at <Jasmine>
+      at UserContext.<anonymous> (http://localhost:9889/_karma_webpack_/webpack:/projects/sdcorejs-angular/components/preview/src/preview-pdf/preview-pdf.adapters.spec.ts:97:50)
+      at Generator.next (<anonymous>)
+      at asyncGeneratorStep (http://localhost:9889/_karma_webpack_/webpack:/workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+      at _next (http://localhost:9889/_karma_webpack_/webpack:/workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:17:1)
+      at executor (http://localhost:9889/_karma_webpack_/webpack:/workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:22:1)
+      at new ZoneAwarePromise (http://localhost:9889/_karma_webpack_/webpack:/workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:2701:25)
+      at UserContext.apply (http://localhost:9889/_karma_webpack_/webpack:/workspace/sdcorejs-angular/versions/v19/node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:14:1)
+      at _ZoneDelegate.invoke (http://localhost:9889/_karma_webpack_/webpack:/workspace/sdcorejs-angular/versions/v19/node_modules/zone.js/fesm2015/zone.js:398:28)
+Chrome Headless 156.0.0.0 (Linux 0.0.0): Executed 8 of 8 (4 FAILED) ERROR (0.059 secs / 0.049 secs)
+✔ Browser application bundle generation complete.
+Chrome Headless 156.0.0.0 (Linux 0.0.0) ERROR
+  An error was thrown in afterAll
+  Spec "SdPreviewPdf browser boundaries browser print lifecycle rejects and cleans up when the print frame fails to load" ran a "toBeRejectedWithError" expectation after it finished.
+  Message: "Expected a promise to be rejected but it was resolved."
+  1. Did you forget to return or await the result of expectAsync?
+  2. Was done() invoked before an async operation completed?
+  3. Did an expectation follow a call to done()?
+Chrome Headless 156.0.0.0 (Linux 0.0.0): Executed 8 of 8 (4 FAILED) ERROR (0.073 secs / 0.049 secs)
+Chrome Headless 156.0.0.0 (Linux 0.0.0): Executed 8 of 8 (4 FAILED) ERROR (0.073 secs / 0.049 secs)
+✔ Browser application bundle generation complete.
+✔ Browser application bundle generation complete.
+✔ Browser application bundle generation complete.

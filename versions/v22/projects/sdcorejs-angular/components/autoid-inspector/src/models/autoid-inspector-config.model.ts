@@ -1,7 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
 export interface SdAutoidInspectorConfiguration {
-  /** Base URL cua backend sinh E2E test, vi du `http://localhost:3012`. */
+  /** @deprecated Ignored. Generate tests outside the inspector using the local exports. */
   host?: string;
   /** Selector phu them can audit (mac dinh component da cover sd-* form + sd-button). */
   extraRequireSelectors?: string[];

@@ -169,6 +169,27 @@ describe('SdAutoidInspector', () => {
     expect(captured).toContain('forms-input-email');
   });
 
+  it('refresh tracks a new AutoId, highlights it and copies its selector', async () => {
+    inspector.openPanel();
+    await settle();
+    const root = fixture.nativeElement.querySelector('#harness-root') as HTMLElement;
+    const button = root.appendChild(document.createElement('button'));
+    button.dataset['autoid'] = 'button-added';
+    expect(inspector.elements().some(element => element.autoid === 'button-added')).toBeFalse();
+
+    fixture.nativeElement.querySelector('.sd-autoid-inspector__actions button').click();
+    inspector.setSegment('elements');
+    await settle();
+    expect(inspector.elements().some(element => element.autoid === 'button-added')).toBeTrue();
+    expect(button.hasAttribute('data-sd-autoid-highlight')).toBeTrue();
+
+    const writeText = spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+    const rows = Array.from(fixture.nativeElement.querySelectorAll('tr')) as HTMLTableRowElement[];
+    const row = rows.find(candidate => candidate.querySelector('code')?.textContent === 'button-added');
+    row?.querySelector('button')?.click();
+    expect(writeText).toHaveBeenCalledOnceWith('//*[@data-autoid="button-added"]');
+  });
+
   it('dismissFab ẩn FAB + đóng panel; reset signal hiện lại', async () => {
     inspector.openPanel();
     await settle();
@@ -305,166 +326,6 @@ describe('SdAutoidInspector', () => {
   });
 });
 
-describe('SdAutoidInspector E2E test generation', () => {
-  let fixture: ComponentFixture<HostComponent>;
-  let inspector: SdAutoidInspector;
-
-  const settle = async () => {
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-  };
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [HostComponent, NoopAnimationsModule],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(HostComponent);
-    fixture.componentInstance.cfg = { root: document.querySelector('#harness-root') as HTMLElement };
-    await settle();
-
-    inspector = fixture.debugElement.query(By.directive(SdAutoidInspector)).componentInstance as SdAutoidInspector;
-  });
-
-  afterEach(() => {
-    inspector?.closePanel();
-    fixture?.destroy();
-  });
-
-  it('hides E2E test generation when config host is missing', async () => {
-    inspector.openPanel();
-    inspector.setSegment('export');
-    await settle();
-
-    expect(fixture.nativeElement.querySelector('.sd-autoid-inspector__export-section')).toBeNull();
-  });
-
-  it('shows Playwright and Robot Framework actions when config has host', async () => {
-    fixture.componentInstance.cfg = {
-      root: document.querySelector('#harness-root') as HTMLElement,
-      host: 'http://forge.test',
-    };
-    await settle();
-
-    inspector.openPanel();
-    inspector.setSegment('export');
-    await settle();
-
-    const section = fixture.nativeElement.querySelector('.sd-autoid-inspector__export-section');
-    expect(section).toBeTruthy();
-    expect(section.textContent).toContain('Tạo E2E test');
-    expect(section.textContent).toContain('Playwright');
-    expect(section.textContent).toContain('Robot Framework');
-  });
-
-  it('exportE2eTest posts to forge backend and downloads the returned zip', async () => {
-    fixture.componentInstance.cfg = {
-      root: document.querySelector('#harness-root') as HTMLElement,
-      host: 'http://forge.test/',
-    };
-    await settle();
-
-    const fetchSpy = spyOn(window, 'fetch').and.resolveTo(
-      new Response(new Blob(['zip'], { type: 'application/zip' }), {
-        status: 200,
-        headers: { 'Content-Disposition': 'attachment; filename="customer-playwright.zip"' },
-      })
-    );
-    const clickSpy = spyOn(HTMLAnchorElement.prototype, 'click');
-
-    inspector.openPanel();
-    await settle();
-    await inspector.exportE2eTest('playwright');
-
-    expect(fetchSpy).toHaveBeenCalled();
-    const [url, init] = fetchSpy.calls.mostRecent().args;
-    expect(String(url)).toBe('http://forge.test/e2e/test-generator/playwright');
-    expect((init as RequestInit).method).toBe('POST');
-    expect((init as RequestInit).headers).toEqual({ 'Content-Type': 'application/json' });
-
-    const body = JSON.parse((init as RequestInit).body as string);
-    expect(body.payload.meta).toBeDefined();
-    expect(body.payload.elements.length).toBe(6);
-    expect(body.options.language).toBe('vi');
-    expect(body.options.mode).toBe('happy-path');
-    expect(body.options.outputName).toContain('playwright');
-    expect(clickSpy).toHaveBeenCalled();
-    expect(inspector.e2eExportError()).toBeNull();
-    expect(inspector.e2eExportOk()).toBe('Playwright');
-  });
-
-  it('opens Robot context dialog and sends QC context before export', async () => {
-    fixture.componentInstance.cfg = {
-      root: document.querySelector('#harness-root') as HTMLElement,
-      host: 'http://forge.test/',
-    };
-    await settle();
-
-    const fetchSpy = spyOn(window, 'fetch').and.resolveTo(
-      new Response(new Blob(['zip'], { type: 'application/zip' }), {
-        status: 200,
-        headers: { 'Content-Disposition': 'attachment; filename="customer-robot.zip"' },
-      })
-    );
-    spyOn(HTMLAnchorElement.prototype, 'click');
-
-    inspector.openPanel();
-    inspector.setSegment('export');
-    await settle();
-
-    inspector.openRobotExportContext();
-    await settle();
-    expect(fixture.nativeElement.querySelector('.sd-autoid-inspector__context-dialog')).toBeTruthy();
-    expect(inspector.hasRobotExportContext()).toBe(false);
-
-    inspector.updateRobotExportContext('requirement', 'AC1: Người dùng tạo giao dịch ví thành công.');
-    inspector.updateRobotExportContext('testCases', 'TC-001 Tạo giao dịch ví thành công');
-    inspector.updateRobotExportContext('testData', 'wallet=Ví A');
-    inspector.updateRobotExportContext('component', 'SP-Wallet');
-    inspector.updateRobotExportContext('storyLinkages', 'US-001');
-    expect(inspector.hasRobotExportContext()).toBe(true);
-
-    await inspector.confirmRobotExport();
-
-    expect(fetchSpy).toHaveBeenCalled();
-    const [url, init] = fetchSpy.calls.mostRecent().args;
-    expect(String(url)).toBe('http://forge.test/e2e/test-generator/robot');
-
-    const body = JSON.parse((init as RequestInit).body as string);
-    expect(body.prompt).toContain('Robot Framework');
-    expect(body.context.requirement).toContain('AC1');
-    expect(body.context.testCases).toContain('TC-001');
-    expect(body.context.testData).toBe('wallet=Ví A');
-    expect(body.context.component).toBe('SP-Wallet');
-    expect(body.context.storyLinkages).toBe('US-001');
-    expect(inspector.robotContextOpen()).toBe(false);
-    expect(inspector.e2eExportOk()).toBe('Robot Framework');
-  });
-
-  it('exportE2eTest stores backend validation errors', async () => {
-    fixture.componentInstance.cfg = {
-      root: document.querySelector('#harness-root') as HTMLElement,
-      host: 'http://forge.test',
-    };
-    await settle();
-
-    spyOn(window, 'fetch').and.resolveTo(
-      new Response(JSON.stringify({ message: 'Invalid test generation request.' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
-
-    inspector.openPanel();
-    await settle();
-    await inspector.exportE2eTest('robot');
-
-    expect(inspector.e2eExportOk()).toBeNull();
-    expect(inspector.e2eExportError()).toBe('Invalid test generation request.');
-  });
-});
-
 describe('SdAutoidInspector global configuration', () => {
   let fixture: ComponentFixture<HostComponent>;
   let inspector: SdAutoidInspector;
@@ -481,7 +342,7 @@ describe('SdAutoidInspector global configuration', () => {
       providers: [
         {
           provide: SD_AUTOID_INSPECTOR_CONFIGURATION,
-          useValue: { host: 'http://global-forge.test/' },
+          useValue: { host: 'https://generator.example.test/', extraRequireSelectors: ['.extra-required'] },
         },
       ],
     }).compileComponents();
@@ -498,7 +359,34 @@ describe('SdAutoidInspector global configuration', () => {
     fixture?.destroy();
   });
 
-  it('reads host from SD_AUTOID_INSPECTOR_CONFIGURATION', () => {
-    expect(inspector.e2eGeneratorHost()).toBe('http://global-forge.test');
+  it('keeps tracking configuration and ignores legacy generator hosts', async () => {
+    const root = fixture.nativeElement.querySelector('#harness-root') as HTMLElement;
+    root.appendChild(document.createElement('div')).classList.add('extra-required');
+    fixture.componentInstance.cfg = { root, host: 'https://local-generator.example.test/' };
+    await settle();
+
+    const fetchSpy = spyOn(window, 'fetch');
+    inspector.openPanel();
+    inspector.setSegment('export');
+    await settle();
+
+    const exportButtons = fixture.nativeElement.querySelectorAll('.sd-autoid-inspector__export-grid button');
+    expect(Array.from(exportButtons, (button: Element) => button.querySelector('span')?.textContent?.trim())).toEqual([
+      'Copy JSON',
+      'JSON',
+      'CSV',
+      'MD POM',
+      'MD Table',
+    ]);
+    expect(inspector.audit()?.missingCount).toBe(2);
+    expect(inspector.e2eGeneratorHost()).toBeUndefined();
+    expect(await inspector.exportE2eTest('playwright')).toBeFalse();
+    inspector.openRobotExportContext();
+    inspector.updateRobotExportContext('requirement', 'Fixture');
+    await inspector.confirmRobotExport();
+    expect(await inspector.exportE2eTest('robot', { requirement: 'Fixture' })).toBeFalse();
+    expect(inspector.robotContextOpen()).toBeFalse();
+    expect(inspector.hasRobotExportContext()).toBeFalse();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
