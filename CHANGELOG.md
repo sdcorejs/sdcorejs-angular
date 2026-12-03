@@ -34,11 +34,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.10] - 2026-12-03
+
+Packages `19.3.10` · `20.3.10` · `21.3.10` · `22.3.10`, validated against `*.3.9`.
+
+**Highlights**
+
+- SD AI Chat includes five layouts, three example profiles and a live Showcase demo at `/demo/ai-chat`.
+
 ### Added
 
 #### AI Chat
 
 - Added `sd-ai-chat` with five layouts, pluggable streaming and upload adapters, and profile capabilities. Form proposals wait for explicit user approval and apply through the application's draft handlers.
+  - Proposal actions align to the right and wrap on narrow layouts. The integration guide covers the adapter, capabilities and draft handlers.
 
 ## [3.9] - 2026-12-02
 
@@ -3552,7 +3561,8 @@ Packages `19.0.0` · `20.0.0` · `21.0.0`.
 
 ---
 
-[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.9...HEAD
+[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.10...HEAD
+[3.10]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.9...v3.10
 [3.9]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.8...v3.9
 [3.8]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.7...v3.8
 [3.7]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.6...v3.7

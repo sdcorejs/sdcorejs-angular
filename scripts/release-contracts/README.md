@@ -1,5 +1,18 @@
 # Reviewed release snapshots
 
+## Release 3.10
+
+The four Linux preflight tarballs were built from `fc20e260fa4bb264d76bfc6229818318e7347a5e` with clean installs, Node `24.22.1` and npm `11.5.1`. SHA-256, npm integrity, SHA-1 and file inventories match the recorded metadata. All 16 fingerprints for the npm `*.3.9` baselines match the reviewed `3.9.json` candidates. Tag CI packs its own artifacts from the release commit and checks them against these fingerprints.
+
+| Version | Preflight SHA-256 | Added packed files | Declarations added / changed | Authored sources added |
+| --- | --- | ---: | ---: | ---: |
+| 19.3.10 | `a5090286726c4f3aa5458742e8fcfffffa11a3e752611ec92433e7b3f4688d5a` | 8 | 6 / 1 | 7 |
+| 20.3.10 | `c38578e51ab92742b3c16514d82918bb35fb106a437e6afbef08de7d9f8265dd` | 3 | 1 / 1 | 7 |
+| 21.3.10 | `763a981fcb8e198b459638aee0634bf22feb19950d1fc2bc4ce4328e0f46e1cd` | 3 | 1 / 1 | 7 |
+| 22.3.10 | `7e892d46ee2c5da2bb019d729f8a6f18134d3169a0c5cadb50793d1d6e386325` | 3 | 1 / 1 | 7 |
+
+The new entry point `./components/ai-chat` exports nine runtime symbols and is re-exported by the components barrel. Every existing export mapping and named runtime export is preserved. The existing declarations change only in that barrel. All four packages retain their dependency and peer ranges, engines and the ExcelJS alias `npm:exceljs-lts@4.5.6`. The packed file comparison found no removals.
+
 ## Release 3.9
 
 The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/46923770529) came from `fd42915fbcb40cc2225eb32efb6f24ac24ae6c52` using Node `24.22.1` and npm `11.5.1`. The first run stopped at the package comparison before publication. The GitHub archive SHA-256, tarball SHA-256, npm SHA-512 integrity, SHA-1 shasum and file inventory match the retained metadata. The npm `*.3.8` baselines match the registry and all 16 candidate fingerprints in `3.8.json`.
