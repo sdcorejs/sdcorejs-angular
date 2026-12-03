@@ -52,7 +52,17 @@ test('waits for confirmation before applying and keeps undo available', async ({
   const proposal = reply(page).locator('[data-part="proposal"]');
   await expect(proposal).toHaveAttribute('data-state', 'pending');
   await expect(draft(page)).toHaveValue('5%');
-  await proposal.getByRole('button', { name: 'Dùng', exact: true }).click();
+  const skip = proposal.getByRole('button', { name: 'Bỏ qua', exact: true });
+  const apply = proposal.getByRole('button', { name: 'Dùng', exact: true });
+  const [skipBounds, applyBounds, rowBounds] = await Promise.all([
+    skip.evaluate(button => button.getBoundingClientRect().toJSON()),
+    apply.evaluate(button => button.getBoundingClientRect().toJSON()),
+    proposal.locator('.proposal-actions').evaluate(row => row.getBoundingClientRect().toJSON()),
+  ]);
+  expect(skipBounds.left).toBeGreaterThan(rowBounds.left);
+  expect(applyBounds.left - skipBounds.right).toBeCloseTo(8);
+  expect(applyBounds.right).toBeCloseTo(rowBounds.right);
+  await apply.click();
   await expect(draft(page)).toHaveValue('8%');
   await expect(page.getByText('Từ AI', { exact: false })).toBeVisible();
   await expect(reply(page).getByRole('button', { name: 'Tạo lại' })).toHaveCount(0);
