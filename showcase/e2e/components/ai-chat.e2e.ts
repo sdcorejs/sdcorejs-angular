@@ -17,6 +17,9 @@ test('streams steps, citations and follow-up chips after a greeting suggestion',
   await expect(reply(page).locator('[data-part="steps"]')).toContainText('Đã làm 3 bước');
   await expect(reply(page).getByRole('button', { name: 'Đã làm 3 bước' })).toHaveAttribute('aria-expanded', 'false');
   await expect(reply(page).getByRole('link', { name: /Điều khoản hợp đồng/ })).toHaveAttribute('href', '/assets/demo-ai-chat.csv');
+  const csv = await page.request.get('/assets/demo-ai-chat.csv');
+  await expect(csv).toBeOK();
+  expect(await csv.text()).toContain('Gói,Mức phạt,Hỗ trợ');
   await expect(page.getByRole('button', { name: 'So sánh các gói', exact: true })).toBeVisible();
 });
 

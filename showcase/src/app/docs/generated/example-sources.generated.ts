@@ -89,6 +89,7 @@ const PROPOSAL = {
 } satisfies SdAiStreamEvent;
 
 function demoAdapter(): SdAiChatAdapter {
+  const csvHref = new URL('assets/demo-ai-chat.csv', inject(DOCUMENT).baseURI).pathname;
   let fail = true;
   return {
     send(request) {
@@ -109,7 +110,7 @@ function demoAdapter(): SdAiChatAdapter {
           },
         ];
       } else if (/xuất/u.test(text)) {
-        body = [{ type: 'file', name: 'So sánh điều khoản', meta: 'CSV · 1 KB', href: '/assets/demo-ai-chat.csv' }];
+        body = [{ type: 'file', name: 'So sánh điều khoản', meta: 'CSV · 1 KB', href: csvHref }];
       } else if (/so sánh/u.test(text)) {
         body = [
           {
@@ -130,7 +131,7 @@ function demoAdapter(): SdAiChatAdapter {
       } else {
         body = [
           { type: 'text', markdown: '**Điểm chính**\\n\\n- Thời hạn 12 tháng.\\n- Kiểm tra điều khoản bàn giao và mức phạt.', citations: [1] },
-          { type: 'sources', items: [{ n: 1, label: 'Điều khoản hợp đồng', href: '/assets/demo-ai-chat.csv' }] },
+          { type: 'sources', items: [{ n: 1, label: 'Điều khoản hợp đồng', href: csvHref }] },
         ];
       }
       return concat(
@@ -151,7 +152,7 @@ function demoAdapter(): SdAiChatAdapter {
         )
       ),
     upload: file => {
-      const result: SdAiUploadEvent = { kind: 'done', id: 'demo:' + file.name, href: '/assets/demo-ai-chat.csv' };
+      const result: SdAiUploadEvent = { kind: 'done', id: 'demo:' + file.name, href: csvHref };
       return of(result).pipe(delay(700));
     },
   };
