@@ -1,5 +1,18 @@
 # Reviewed release snapshots
 
+## Release 3.11
+
+The four preflight packages were built from `9d4abb08b475bc6067d06213380fb53e5605183f` on Linux with Node `24.22.1`, npm `11.5.1` and clean dependency installs. Their SHA-256, SHA-1, npm integrity and packed file inventories were verified. All 16 fingerprints for the published same-major `*.3.10` baselines match the reviewed `3.10.json` snapshot.
+
+| Version | Preflight SHA-256 | Added packed files | Declarations added / changed | Authored sources added / changed |
+| --- | --- | ---: | ---: | ---: |
+| 19.3.11 | `44b7ebe2da34533bd3634a30ac1166d6138e2e84d57da30b8d54bf4d7f9481e1` | 3 | 3 / 6 | 3 / 6 |
+| 20.3.11 | `5ad4c63b9cf1867086a5dcfc5af5784838e3fab30240e340ca08918d106a120f` | 0 | 0 / 1 | 3 / 6 |
+| 21.3.11 | `69ac3e57285cfe15ffff91088d114a154290545bb90be6513f7635755da0adc5` | 0 | 0 / 1 | 3 / 6 |
+| 22.3.11 | `ee34a8a20b9766e155002ecfdf9635cdced624f80e9467c0934b9ed4b6504813` | 0 | 0 / 1 | 3 / 6 |
+
+AI Chat adds four runtime exports for translated labels and projected templates. Existing runtime names, re-exports, export maps and packed file paths are preserved across all four majors. Dependency and peer ranges, engines and the ExcelJS alias `npm:exceljs-lts@4.5.6` match each published baseline. The [3.11 changelog](../../CHANGELOG.md#311---2026-12-03) covers the TypeScript migrations.
+
 ## Release 3.10
 
 The four Linux preflight tarballs were built from `d9895b2caf17dda88c88196378e63dae495b2883` with clean installs, Node `24.22.1` and npm `11.5.1`. SHA-256, npm integrity, SHA-1 and file inventories match the recorded metadata. All 16 fingerprints for the npm `*.3.9` baselines match the reviewed `3.9.json` candidates. Tag CI packs its own artifacts from the release commit and checks them against these fingerprints.

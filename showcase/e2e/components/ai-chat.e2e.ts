@@ -303,8 +303,12 @@ test.describe('English project workspace integration', () => {
     await expect(chat.locator('[data-role=user-msg]').last()).not.toContainText('separate.pdf');
     await expect(chat.locator('.attachments')).toContainText('separate.pdf');
     await input.fill('Plan a project');
+    const composerSend = chat.getByRole('button', { name: 'Send', exact: true });
+    await expect(composerSend).toBeEnabled();
     await input.press('Enter');
+    await expect(chat.locator('[data-part=ask]')).toHaveCount(2);
     await input.fill('Something else');
+    await expect(composerSend).toBeEnabled();
     await input.press('Enter');
     await expect(chat.locator('[data-part=ask]').last()).toContainText('Questions closed');
   });

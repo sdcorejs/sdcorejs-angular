@@ -58,13 +58,72 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
     "unreleased": true,
     "packageVersions": [],
     "summaryMarkdown": "",
-    "markdown": "### Added\n\n#### SD AI Chat\n\n- Support structured questions, per-field proposal results, pinned references, shared message authors and resumable streams. Applications can handle allowance requests, open internal sources and project their own composer tools and reply actions. A complete English label set and a project workspace example are included.\n\n### Changed\n\n#### SD AI Chat\n\n- Group input and tools in a rounded focusable card. Render inline citations, selectable choices, source chips and progress indicators across layouts. Small button icons can be sized with `--sd-button-icon-size`.",
+    "markdown": "",
+    "sections": []
+  },
+  {
+    "id": "release-3-11",
+    "title": "Release 3.11",
+    "suffix": "3.11",
+    "date": "2026-12-03",
+    "anchor": "release-3-11",
+    "unreleased": false,
+    "packageVersions": [
+      {
+        "angularMajor": 19,
+        "version": "19.3.11"
+      },
+      {
+        "angularMajor": 20,
+        "version": "20.3.11"
+      },
+      {
+        "angularMajor": 21,
+        "version": "21.3.11"
+      },
+      {
+        "angularMajor": 22,
+        "version": "22.3.11"
+      }
+    ],
+    "summaryMarkdown": "Packages `19.3.11` · `20.3.11` · `21.3.11` · `22.3.11`, validated against `*.3.10`.\n\n> [!IMPORTANT]\n> **Before upgrading**, update callers that consume mention results directly or exhaustively switch on chat events and parts.",
+    "markdown": "Packages `19.3.11` · `20.3.11` · `21.3.11` · `22.3.11`, validated against `*.3.10`.\n\n> [!IMPORTANT]\n> **Before upgrading**, update callers that consume mention results directly or exhaustively switch on chat events and parts.\n\n### Changed (BREAKING for consumers)\n\n#### SD AI Chat\n\n- `SdAiChatAdapter.mention` accepts either the existing array or a result object containing items and a pin limit. Direct consumers can normalize both shapes before applying array methods. Existing adapters can continue returning arrays.\n  ```ts\n  const items = 'items' in result ? result.items : result;\n  const labels = items.map(item => item.label);\n  ```\n- Handle `ask` and `limit` in exhaustive part switches and the new stream events in exhaustive event switches. Proposal handlers can continue acknowledging the whole proposal with `complete(true)` or return a result for each changed field.\n\n### Added\n\n#### SD AI Chat\n\n- Support structured questions, per-field proposal results, pinned references, shared message authors and resumable streams. Applications can handle allowance requests, open internal sources and project their own composer tools and reply actions. A complete English label set and a project workspace example are included.\n\n### Changed\n\n#### SD AI Chat\n\n- Group input and tools in a rounded focusable card. Render inline citations, selectable choices, source chips and progress indicators across layouts. Small button icons can be sized with `--sd-button-icon-size`.\n\n### Fixed\n\n#### SD AI Chat\n\n- Keep masking policies and language overrides scoped to the correct chat. Submitting an inline choice or questionnaire preserves staged text, mentions and files.\n- Restore quota locks consistently, wait for final proposal values before applying changes, and reset interaction state when replaying a reply.\n- Expose actions on table and source replies. Announce active mention suggestions and support keyboard navigation between questionnaire answers.",
     "sections": [
+      {
+        "key": "changed",
+        "title": "Changed (BREAKING for consumers)",
+        "level": 3,
+        "anchor": "release-3-11-changed-breaking-for-consumers",
+        "markdown": "#### SD AI Chat\n\n- `SdAiChatAdapter.mention` accepts either the existing array or a result object containing items and a pin limit. Direct consumers can normalize both shapes before applying array methods. Existing adapters can continue returning arrays.\n  ```ts\n  const items = 'items' in result ? result.items : result;\n  const labels = items.map(item => item.label);\n  ```\n- Handle `ask` and `limit` in exhaustive part switches and the new stream events in exhaustive event switches. Proposal handlers can continue acknowledging the whole proposal with `complete(true)` or return a result for each changed field.",
+        "items": [],
+        "children": [
+          {
+            "key": "sd-ai-chat",
+            "title": "SD AI Chat",
+            "level": 4,
+            "anchor": "release-3-11-changed-breaking-for-consumers-sd-ai-chat",
+            "markdown": "- `SdAiChatAdapter.mention` accepts either the existing array or a result object containing items and a pin limit. Direct consumers can normalize both shapes before applying array methods. Existing adapters can continue returning arrays.\n  ```ts\n  const items = 'items' in result ? result.items : result;\n  const labels = items.map(item => item.label);\n  ```\n- Handle `ask` and `limit` in exhaustive part switches and the new stream events in exhaustive event switches. Proposal handlers can continue acknowledging the whole proposal with `complete(true)` or return a result for each changed field.",
+            "items": [
+              {
+                "text": "`SdAiChatAdapter.mention` accepts either the existing array or a result object containing items and a pin limit. Direct consumers can normalize both shapes before applying array methods. Existing adapters can continue returning arrays.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Handle `ask` and `limit` in exhaustive part switches and the new stream events in exhaustive event switches. Proposal handlers can continue acknowledging the whole proposal with `complete(true)` or return a result for each changed field.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
       {
         "key": "added",
         "title": "Added",
         "level": 3,
-        "anchor": "unreleased-added",
+        "anchor": "release-3-11-added",
         "markdown": "#### SD AI Chat\n\n- Support structured questions, per-field proposal results, pinned references, shared message authors and resumable streams. Applications can handle allowance requests, open internal sources and project their own composer tools and reply actions. A complete English label set and a project workspace example are included.",
         "items": [],
         "children": [
@@ -72,7 +131,7 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
             "key": "sd-ai-chat",
             "title": "SD AI Chat",
             "level": 4,
-            "anchor": "unreleased-added-sd-ai-chat",
+            "anchor": "release-3-11-added-sd-ai-chat",
             "markdown": "- Support structured questions, per-field proposal results, pinned references, shared message authors and resumable streams. Applications can handle allowance requests, open internal sources and project their own composer tools and reply actions. A complete English label set and a project workspace example are included.",
             "items": [
               {
@@ -89,7 +148,7 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
         "key": "changed",
         "title": "Changed",
         "level": 3,
-        "anchor": "unreleased-changed",
+        "anchor": "release-3-11-changed",
         "markdown": "#### SD AI Chat\n\n- Group input and tools in a rounded focusable card. Render inline citations, selectable choices, source chips and progress indicators across layouts. Small button icons can be sized with `--sd-button-icon-size`.",
         "items": [],
         "children": [
@@ -97,11 +156,46 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
             "key": "sd-ai-chat",
             "title": "SD AI Chat",
             "level": 4,
-            "anchor": "unreleased-changed-sd-ai-chat",
+            "anchor": "release-3-11-changed-sd-ai-chat",
             "markdown": "- Group input and tools in a rounded focusable card. Render inline citations, selectable choices, source chips and progress indicators across layouts. Small button icons can be sized with `--sd-button-icon-size`.",
             "items": [
               {
                 "text": "Group input and tools in a rounded focusable card. Render inline citations, selectable choices, source chips and progress indicators across layouts. Small button icons can be sized with `--sd-button-icon-size`.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "key": "fixed",
+        "title": "Fixed",
+        "level": 3,
+        "anchor": "release-3-11-fixed",
+        "markdown": "#### SD AI Chat\n\n- Keep masking policies and language overrides scoped to the correct chat. Submitting an inline choice or questionnaire preserves staged text, mentions and files.\n- Restore quota locks consistently, wait for final proposal values before applying changes, and reset interaction state when replaying a reply.\n- Expose actions on table and source replies. Announce active mention suggestions and support keyboard navigation between questionnaire answers.",
+        "items": [],
+        "children": [
+          {
+            "key": "sd-ai-chat",
+            "title": "SD AI Chat",
+            "level": 4,
+            "anchor": "release-3-11-fixed-sd-ai-chat",
+            "markdown": "- Keep masking policies and language overrides scoped to the correct chat. Submitting an inline choice or questionnaire preserves staged text, mentions and files.\n- Restore quota locks consistently, wait for final proposal values before applying changes, and reset interaction state when replaying a reply.\n- Expose actions on table and source replies. Announce active mention suggestions and support keyboard navigation between questionnaire answers.",
+            "items": [
+              {
+                "text": "Keep masking policies and language overrides scoped to the correct chat. Submitting an inline choice or questionnaire preserves staged text, mentions and files.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Restore quota locks consistently, wait for final proposal values before applying changes, and reset interaction state when replaying a reply.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Expose actions on table and source replies. Announce active mention suggestions and support keyboard navigation between questionnaire answers.",
                 "ordered": false,
                 "children": []
               }
