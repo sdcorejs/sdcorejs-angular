@@ -1243,6 +1243,30 @@ export class AuditDiffDemoComponent {
   color: #1849a9;
 }`,
   },
+  "components/autoid-inspector": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { SdAutoidInspector } from '@sdcorejs/angular/components/autoid-inspector';
+
+@Component({
+  standalone: true,
+  selector: 'app-autoid-inspector-demo',
+  imports: [SdAutoidInspector],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: \`
+    <section #root>
+      <label>
+        <input #toggle type="checkbox" data-autoid="disable-inspector" [checked]="disabled()" (change)="disabled.set(toggle.checked)" />
+        Tắt AutoID Inspector
+      </label>
+    </section>
+    <sd-autoid-inspector [disabled]="disabled()" [config]="{ root }" />
+  \`,
+})
+export class AutoidInspectorDemoComponent {
+  protected readonly disabled = signal(false);
+}
+`,
+  },
   "components/avatar": {
     typescript: `import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Color } from '@sdcorejs/utils/models';
@@ -30144,6 +30168,16 @@ export const SHOWCASE_EXAMPLE_SOURCES = {
       note="Reorder không sinh diff giả; item thêm/xóa vẫn đi qua rule của field con.">
       <sd-audit-diff [before]="linesBefore" [after]="linesAfter" [options]="linesOptions" mode="detail-list"></sd-audit-diff>
     </demo-section>`,
+  },
+  "components/autoid-inspector": {
+    ...SHOWCASE_PAGE_SOURCES["components/autoid-inspector"],
+    html: `<section #root>
+  <label>
+    <input #toggle type="checkbox" data-autoid="disable-inspector" [checked]="disabled()" (change)="disabled.set(toggle.checked)" />
+    Tắt AutoID Inspector
+  </label>
+</section>
+<sd-autoid-inspector [disabled]="disabled()" [config]="{ root }" />`,
   },
   "components/avatar-group/example-du-dung-mot-nguoi": {
     ...SHOWCASE_PAGE_SOURCES["components/avatar-group"],

@@ -1202,7 +1202,7 @@ const PUBLISHED_ONLY_PAGES = [
     demoSectionCount: 1,
     loadComponent: () => import('../../pages/components/ai-chat/ai-chat-demo.component').then(module => module.AiChatDemoComponent),
   }),
-  definePublishedDocPage({
+  defineDocPage({
     category: 'components',
     slug: 'autoid-inspector',
     title: 'Auto ID Inspector',
@@ -1211,6 +1211,9 @@ const PUBLISHED_ONLY_PAGES = [
     importPath: '@sdcorejs/angular/components/autoid-inspector',
     publishedDocId: 'components/autoid-inspector/sd-autoid-inspector',
     keywords: ['auto id', 'e2e', 'inspector', 'testing'],
+    status: 'stable',
+    demoSectionCount: 1,
+    loadComponent: () => import('../../pages/components/autoid-inspector/autoid-inspector-demo.component').then(module => module.AutoidInspectorDemoComponent),
   }),
   definePublishedDocPage({
     category: 'components',

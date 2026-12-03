@@ -12,14 +12,15 @@ import { SdAutoidInspector } from '@sdcorejs/angular/components/autoid-inspector
 
 @Component({
   imports: [SdAutoidInspector],
-  template: `<sd-autoid-inspector [enabled]="showInspector" />`,
+  template: `<sd-autoid-inspector [disabled]="production" />`,
 })
 export class App {
-  readonly showInspector = isDevMode();
+  readonly production = !isDevMode();
 }
 ```
 
-- `[enabled]` mặc định `true`. `false` ẩn Inspector và gỡ highlight. Thuộc tính hỗ trợ dạng boolean attribute.
+- `disabled` mặc định `false`. Dùng `<sd-autoid-inspector />` để bật Inspector hoặc `<sd-autoid-inspector disabled />` để ẩn nút mở, đóng panel và gỡ highlight. Đổi về `false` để hiện lại nút mở.
+- Khi nâng cấp từ 3.10, đổi `[enabled]="showInspector"` thành `[disabled]="!showInspector"`. Nếu đang dùng `enabled` hoặc `[enabled]="true"`, có thể bỏ thuộc tính.
 - `[config]` nhận `SdAutoidInspectorConfiguration`. Dùng `SD_AUTOID_INSPECTOR_CONFIGURATION` để đặt mặc định cho ứng dụng. Giá trị tại component có ưu tiên, riêng `extraRequireSelectors` được hợp nhất.
 
 | Trường config | Mặc định | Công dụng |

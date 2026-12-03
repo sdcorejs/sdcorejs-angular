@@ -39,9 +39,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Packages `19.3.11` · `20.3.11` · `21.3.11` · `22.3.11`, validated against `*.3.10`.
 
 > [!IMPORTANT]
-> **Before upgrading**, update callers that consume mention results directly or exhaustively switch on chat events and parts.
+> **Before upgrading**, migrate the AutoID Inspector input and update callers that consume mention results directly or exhaustively switch on chat events and parts.
 
 ### Changed (BREAKING for consumers)
+
+#### AutoID Inspector
+
+- Replace the `enabled` input with `disabled` (default `false`). Omit the attribute for an active Inspector, or use the bare `disabled` attribute to hide it. Applications reading the component instance can migrate `inspector.enabled()` to `!inspector.disabled()`.
+  ```diff
+  - <sd-autoid-inspector [enabled]="showInspector" />
+  + <sd-autoid-inspector [disabled]="!showInspector" />
+  ```
 
 #### SD AI Chat
 
