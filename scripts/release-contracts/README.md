@@ -2,14 +2,14 @@
 
 ## Release 3.11
 
-The four preflight packages were built from `714392ba1a09fcfc25084ac597631fa31e0e2611` on Linux with Node `24.22.1`, npm `11.5.1` and clean dependency installs. Their SHA-256, SHA-1, npm integrity and packed file inventories were verified. All 16 fingerprints for the published same-major `*.3.10` baselines match the reviewed `3.10.json` snapshot.
+The four preflight packages were built from `3ca5b727ff6fa1634459bdb9d93a48004e301f10` on Linux with Node `24.22.1`, npm `11.5.1` and clean dependency installs. Their SHA-256, SHA-1, npm integrity and packed file inventories were verified. All 16 fingerprints for the published same-major `*.3.10` baselines match the reviewed `3.10.json` snapshot.
 
 | Version | Preflight SHA-256 | Added packed files | Declarations added / changed | Authored sources added / changed |
 | --- | --- | ---: | ---: | ---: |
-| 19.3.11 | `776e5f2137e6ae43cdb7ec0a836e9878c47fb5cea01f161122d806924c34db76` | 3 | 3 / 7 | 3 / 8 |
-| 20.3.11 | `6ffe4d02dca1b34552098ccd6eb153aa1f98f40f7b713d50dac5ababd74568b3` | 0 | 0 / 2 | 3 / 8 |
-| 21.3.11 | `c6b236c77a07d61dd4a3b2f4b170633a0d5497e0649872f9df33608ff77f284f` | 0 | 0 / 2 | 3 / 8 |
-| 22.3.11 | `a25f952b8b58bb3da79af20ade7b5319ad24e2ceb3f0d19a6236760b67aa1706` | 0 | 0 / 2 | 3 / 8 |
+| 19.3.11 | `3ef29e9e21e82d44b3868687d6c5d543433d53485c67c969df2c5ff11aa7fea3` | 3 | 3 / 7 | 3 / 8 |
+| 20.3.11 | `e8193aea45c3185dc5258ad39c2fcc1f67d06769fd090786e4c1391cb54c4289` | 0 | 0 / 2 | 3 / 8 |
+| 21.3.11 | `369a930ae7a06e151db3cc2acff341607912752c1897acafbfd5b4518be5c7a9` | 0 | 0 / 2 | 3 / 8 |
+| 22.3.11 | `96c18a0b360b3fbb699ba1fc89af1a123c8c97ee772c9221526c5243a553d578` | 0 | 0 / 2 | 3 / 8 |
 
 AutoID Inspector replaces its enabled input with disabled. AI Chat adds four runtime exports for translated labels and projected templates. Existing runtime names, re-exports, export maps and packed file paths are preserved across all four majors. Dependency and peer ranges, engines and the ExcelJS alias `npm:exceljs-lts@4.5.6` match each published baseline. The [3.11 changelog](../../CHANGELOG.md#311---2026-12-03) covers the TypeScript migrations.
 

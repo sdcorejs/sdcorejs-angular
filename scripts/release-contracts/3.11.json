@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suffix": "3.11",
   "baselineSuffix": "3.10",
-  "reviewedSourceSha": "714392ba1a09fcfc25084ac597631fa31e0e2611",
+  "reviewedSourceSha": "3ca5b727ff6fa1634459bdb9d93a48004e301f10",
   "artifactSource": "Linux preflight tarballs built from a clean dependency install on Node 24.22.1 with npm 11.5.1. Candidate SHA-256, SHA-1 and npm integrity match retained metadata. Same-major 3.10 baselines match npm registry integrity and the reviewed 3.10 snapshots. The release workflow compares its independently packed candidates with these normalized fingerprints.",
   "targets": {
     "19.3.11": {
