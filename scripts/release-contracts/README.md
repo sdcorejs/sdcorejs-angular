@@ -2,14 +2,14 @@
 
 ## Release 3.11
 
-The four preflight packages were built from `9d4abb08b475bc6067d06213380fb53e5605183f` on Linux with Node `24.22.1`, npm `11.5.1` and clean dependency installs. Their SHA-256, SHA-1, npm integrity and packed file inventories were verified. All 16 fingerprints for the published same-major `*.3.10` baselines match the reviewed `3.10.json` snapshot.
+The four preflight packages were built from `b934927f098100653cc5e71976eb752f1dc7b883` on Linux with Node `24.22.1`, npm `11.5.1` and clean dependency installs. Their SHA-256, SHA-1, npm integrity and packed file inventories were verified. All 16 fingerprints for the published same-major `*.3.10` baselines match the reviewed `3.10.json` snapshot.
 
 | Version | Preflight SHA-256 | Added packed files | Declarations added / changed | Authored sources added / changed |
 | --- | --- | ---: | ---: | ---: |
-| 19.3.11 | `44b7ebe2da34533bd3634a30ac1166d6138e2e84d57da30b8d54bf4d7f9481e1` | 3 | 3 / 6 | 3 / 6 |
-| 20.3.11 | `5ad4c63b9cf1867086a5dcfc5af5784838e3fab30240e340ca08918d106a120f` | 0 | 0 / 1 | 3 / 6 |
-| 21.3.11 | `69ac3e57285cfe15ffff91088d114a154290545bb90be6513f7635755da0adc5` | 0 | 0 / 1 | 3 / 6 |
-| 22.3.11 | `ee34a8a20b9766e155002ecfdf9635cdced624f80e9467c0934b9ed4b6504813` | 0 | 0 / 1 | 3 / 6 |
+| 19.3.11 | `c133b8fc940cdd33e186de0f70b9f2fc92a451be83ce501f2aaa52189dd23a2f` | 3 | 3 / 6 | 3 / 6 |
+| 20.3.11 | `769f8d806b1c7033d4fc4c25bf18a6a1a73931b51b68ea32aa22065f4a6a1eb7` | 0 | 0 / 1 | 3 / 6 |
+| 21.3.11 | `ce172b4b1903cbd37c0e09104a690f0182b0c6a32e05cf22776f2a24d4eecd4b` | 0 | 0 / 1 | 3 / 6 |
+| 22.3.11 | `8f00db5e21a8ae0ef1cc61789ab150a12a61725ef211265b48c7526111e54402` | 0 | 0 / 1 | 3 / 6 |
 
 AI Chat adds four runtime exports for translated labels and projected templates. Existing runtime names, re-exports, export maps and packed file paths are preserved across all four majors. Dependency and peer ranges, engines and the ExcelJS alias `npm:exceljs-lts@4.5.6` match each published baseline. The [3.11 changelog](../../CHANGELOG.md#311---2026-12-03) covers the TypeScript migrations.
 
