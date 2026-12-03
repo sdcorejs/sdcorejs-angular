@@ -1,13 +1,13 @@
 {
   "repository": "sdcorejs-angular",
-  "latest": "3.9",
+  "latest": "3.10",
   "retentionPerLeadingDigit": 5,
   "suffixes": [
+    "3.10",
     "3.9",
     "3.8",
     "3.7",
     "3.6",
-    "3.5",
     "2.15",
     "2.14",
     "2.13",
