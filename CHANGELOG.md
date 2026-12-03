@@ -34,6 +34,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+#### SD AI Chat
+
+- Support structured questions, per-field proposal results, pinned references, shared message authors and resumable streams. Applications can handle allowance requests, open internal sources and project their own composer tools and reply actions. A complete English label set and a project workspace example are included.
+
+### Changed
+
+#### SD AI Chat
+
+- Group input and tools in a rounded focusable card. Render inline citations, selectable choices, source chips and progress indicators across layouts. Small button icons can be sized with `--sd-button-icon-size`.
+
 ## [3.10] - 2026-12-03
 
 Packages `19.3.10` · `20.3.10` · `21.3.10` · `22.3.10`, validated against `*.3.9`.

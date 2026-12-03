@@ -1,5 +1,5 @@
 import { Directive, ElementRef, Renderer2, TemplateRef, booleanAttribute, effect, inject, input, output } from '@angular/core';
-import { SD_AI_CHAT_I18N } from './ai-chat.models';
+import { SD_AI_CHAT_I18N, type SdAiMessage } from './ai-chat.models';
 
 @Directive({ selector: 'ng-template[sdAiBlock]', standalone: true })
 export class SdAiBlockDirective {
@@ -7,6 +7,19 @@ export class SdAiBlockDirective {
   readonly template = inject<TemplateRef<{ $implicit: unknown }>>(TemplateRef);
 
   static ngTemplateContextGuard(_directive: SdAiBlockDirective, context: unknown): context is { $implicit: unknown } {
+    return true;
+  }
+}
+
+@Directive({ selector: 'ng-template[sdAiComposerTools]', standalone: true })
+export class SdAiComposerToolsDirective {
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
+@Directive({ selector: 'ng-template[sdAiMessageActions]', standalone: true })
+export class SdAiMessageActionsDirective {
+  readonly template = inject<TemplateRef<{ $implicit: SdAiMessage }>>(TemplateRef);
+  static ngTemplateContextGuard(_directive: SdAiMessageActionsDirective, context: unknown): context is { $implicit: SdAiMessage } {
     return true;
   }
 }

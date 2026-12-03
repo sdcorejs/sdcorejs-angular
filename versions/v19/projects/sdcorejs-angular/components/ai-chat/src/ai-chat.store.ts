@@ -1,9 +1,18 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { chatStream } from './ai-chat-stream';
 import { Subscription, take } from 'rxjs';
 import {
   DEFAULT_AI_CHAT_CONFIG,
   SD_AI_CHAT_ADAPTER,
   SD_AI_CHAT_CONFIG,
+  SD_AI_CHAT_I18N,
+  type SdAiAnswer,
+  type SdAiAsk,
+  type SdAiAuthor,
+  type SdAiChangeResult,
+  type SdAiLimit,
+  type SdAiPin,
+  type SdAiStreamStatus,
   type SdAiAttachment,
   type SdAiChatAdapter,
   type SdAiChange,
@@ -37,6 +46,8 @@ interface SendOptions {
   text?: string;
   choiceId?: string;
   replace?: boolean;
+  answers?: readonly SdAiAnswer[];
+  author?: SdAiAuthor | null;
 }
 
 interface Turn {
@@ -44,6 +55,23 @@ interface Turn {
   request: SdAiRequest;
   subscription: Subscription;
   parts: Map<string, number>;
+}
+
+class SessionInteractions {
+  readonly pins = signal<readonly SdAiPin[]>([]);
+  readonly limit = signal<SdAiLimit | null>(null);
+  readonly limitActions = signal<ReadonlyMap<string, 'pending' | 'done'>>(new Map());
+  readonly answers = signal<ReadonlyMap<string, readonly SdAiAnswer[]>>(new Map());
+  readonly submitted = signal<ReadonlySet<string>>(new Set());
+  readonly pendingProposals = signal<ReadonlySet<string>>(new Set());
+  readonly selection = signal<ReadonlyMap<string, readonly string[]>>(new Map());
+  readonly results = signal<ReadonlyMap<string, readonly SdAiChangeResult[]>>(new Map());
+  readonly proposals = signal<ReadonlyMap<string, SdAiProposalState>>(new Map());
+  readonly applied = new Map<string, readonly SdAiChange[]>();
+}
+
+export function askKey(messageId: string, askId: string): string {
+  return JSON.stringify([messageId, askId]);
 }
 
 let sequence = 0;
@@ -65,13 +93,16 @@ function noticeLocksInput(notice: SdAiNotice | null): boolean {
 export class SdAiChatStore {
   readonly adapter = inject(SD_AI_CHAT_ADAPTER, { optional: true });
   readonly config = { ...DEFAULT_AI_CHAT_CONFIG, ...inject(SD_AI_CHAT_CONFIG, { optional: true }) };
-  readonly #channels = new Map<string, AiChatChannel>();
+  readonly labels = inject(SD_AI_CHAT_I18N, { optional: true });
+  readonly #channels = new Map<SdAiChatAdapter | null, Map<string, AiChatChannel>>();
 
-  channel(key: string, adapter = this.adapter): AiChatChannel {
-    const current = this.#channels.get(key);
-    if (current && current.adapter === adapter) return current;
-    const channel = new AiChatChannel(key, adapter, this.config);
-    this.#channels.set(key, channel);
+  channel(key: string, adapter = this.adapter, config = this.config, labels = this.labels): AiChatChannel {
+    const channels = this.#channels.get(adapter) ?? new Map<string, AiChatChannel>();
+    const current = channels.get(key);
+    if (current) return current;
+    const channel = new AiChatChannel(key, adapter, config, labels);
+    channels.set(key, channel);
+    this.#channels.set(adapter, channels);
     return channel;
   }
 }
@@ -87,7 +118,7 @@ export class AiChatChannel {
   readonly loading = signal(false);
   readonly selectedChoice = signal<ReadonlyMap<string, string>>(new Map());
   readonly feedback = signal<ReadonlyMap<string, SdAiFeedback>>(new Map());
-  readonly proposals = signal<ReadonlyMap<string, SdAiProposalState>>(new Map());
+  readonly proposals = computed(() => this.details().proposals());
   readonly uploading = computed(() => this.attachments().some(attachment => attachment.status === 'uploading'));
   readonly lastAi = computed(() =>
     this.messages()
@@ -96,7 +127,17 @@ export class AiChatChannel {
   );
 
   readonly #requests = new Map<string, SdAiRequest>();
-  readonly #applied = new Map<string, readonly SdAiChange[]>();
+  readonly streamStatus = signal<SdAiStreamStatus | null>(null);
+  readonly #interactions = new Map<string, SessionInteractions>();
+  readonly details = computed(() => {
+    const id = this.activeSessionId();
+    let state = this.#interactions.get(id);
+    if (!state) {
+      state = new SessionInteractions();
+      this.#interactions.set(id, state);
+    }
+    return state;
+  });
   readonly #saved = new Map<string, SdAiSession>();
   readonly #uploads = new Map<string, Subscription>();
   readonly #ui = new Map<
@@ -104,7 +145,6 @@ export class AiChatChannel {
     {
       choices: ReadonlyMap<string, string>;
       feedback: ReadonlyMap<string, SdAiFeedback>;
-      proposals: ReadonlyMap<string, SdAiProposalState>;
     }
   >();
   #turn?: Turn;
@@ -114,7 +154,8 @@ export class AiChatChannel {
   constructor(
     readonly key: string,
     readonly adapter: SdAiChatAdapter | null,
-    readonly config: typeof DEFAULT_AI_CHAT_CONFIG
+    readonly config: typeof DEFAULT_AI_CHAT_CONFIG,
+    readonly labels: Readonly<Record<string, string>> | null = null
   ) {}
 
   canSend(options: Pick<SendOptions, 'notice' | 'text'>): boolean {
@@ -124,6 +165,7 @@ export class AiChatChannel {
       !this.running() &&
       !this.loading() &&
       !this.uploading() &&
+      !this.details().limit() &&
       !noticeLocksInput(options.notice) &&
       text.length <= this.config.maxChars &&
       (text || this.attachments().some(attachment => attachment.status === 'ready'))
@@ -146,6 +188,12 @@ export class AiChatChannel {
       attachments,
       tier: options.tier,
       choiceId: options.choiceId,
+      ...(options.answers && {
+        answers: options.answers.map(answer =>
+          this.config.maskSecrets && answer.otherText ? { ...answer, otherText: maskSecrets(answer.otherText) } : answer
+        ),
+      }),
+      ...(this.details().pins().length && { pins: [...this.details().pins()] }),
     };
     const createdAt = new Date().toISOString();
     const message: SdAiMessage = {
@@ -156,6 +204,8 @@ export class AiChatChannel {
       createdAt,
       attachments,
       masked: text !== outbound,
+      ...(options.author && { author: options.author }),
+      ...(request.pins && { pins: request.pins }),
     };
     this.#resetDraft();
     this.messages.update(messages => [...(options.replace ? [] : messages), message]);
@@ -174,10 +224,22 @@ export class AiChatChannel {
     }
   }
 
+  canReplayProposal(message: SdAiMessage): boolean {
+    return !message.parts.some(
+      part =>
+        part.type === 'proposal' &&
+        (this.details()
+          .pendingProposals()
+          .has(message.id + '/' + part.id) ||
+          ['used', 'saved'].includes(this.proposalState(message.id, part.id)))
+    );
+  }
+
   retry(messageId: string, notice: SdAiNotice | null): boolean {
     const last = this.lastAi();
     return Boolean(
       last?.id === messageId &&
+      this.canReplayProposal(last) &&
       (last.status === 'stopped' || last.parts.some(part => part.type === 'error' && part.retryable && part.code !== 'quota')) &&
       this.#replay(messageId, notice)
     );
@@ -185,12 +247,7 @@ export class AiChatChannel {
 
   canRegenerate(messageId: string): boolean {
     const last = this.lastAi();
-    return (
-      last?.id === messageId &&
-      last.status === 'done' &&
-      this.#requests.has(messageId) &&
-      !last.parts.some(part => part.type === 'proposal' && ['used', 'saved'].includes(this.proposalState(messageId, part.id)))
-    );
+    return last?.id === messageId && last.status === 'done' && this.#requests.has(messageId) && this.canReplayProposal(last);
   }
 
   regenerate(messageId: string, notice: SdAiNotice | null): boolean {
@@ -200,7 +257,7 @@ export class AiChatChannel {
       next.delete(messageId);
       return next;
     });
-    this.proposals.update(entries => new Map([...entries].filter(([id]) => !id.startsWith(messageId + '/'))));
+    this.details().proposals.update(entries => new Map([...entries].filter(([id]) => !id.startsWith(messageId + '/'))));
     return true;
   }
 
@@ -208,6 +265,36 @@ export class AiChatChannel {
     if (this.messages().at(-1)?.id !== messageId || this.selectedChoice().has(messageId)) return false;
     if (!this.send({ ...options, text: option.label, choiceId: option.id })) return false;
     this.selectedChoice.update(picked => new Map(picked).set(messageId, option.id));
+    return true;
+  }
+
+  answerAsk(messageId: string, ask: SdAiAsk, options: SendOptions): boolean {
+    const key = askKey(messageId, ask.id);
+    const details = this.details();
+    if (this.messages().at(-1)?.id !== messageId || details.submitted().has(key) || !options.profile.capabilities.includes('ask-back'))
+      return false;
+    const drafts = details.answers().get(key) ?? [];
+    const answers: SdAiAnswer[] = [];
+    const lines: string[] = [];
+    for (const question of ask.questions) {
+      const draft = drafts.find(answer => answer.questionKey === question.key);
+      const option = question.options.find(item => item.id === draft?.optionId);
+      const other = question.allowOther ? draft?.otherText?.trim().slice(0, 200) : undefined;
+      if (option || other) {
+        answers.push(option ? { questionKey: question.key, optionId: option.id } : { questionKey: question.key, otherText: other });
+        lines.push((question.short ?? question.question) + ': ' + (option?.label ?? other));
+      } else if (question.required !== false) return false;
+    }
+    if (!answers.length || !this.send({ ...options, text: lines.join('\n'), answers })) return false;
+    details.answers.update(all =>
+      new Map(all).set(
+        key,
+        answers.map(answer =>
+          this.config.maskSecrets && answer.otherText ? { ...answer, otherText: maskSecrets(answer.otherText) } : answer
+        )
+      )
+    );
+    details.submitted.update(all => new Set(all).add(key));
     return true;
   }
 
@@ -220,14 +307,20 @@ export class AiChatChannel {
   }
 
   appliedChanges(messageId: string, proposalId: string): readonly SdAiChange[] | undefined {
-    return this.#applied.get(`${messageId}/${proposalId}`);
+    return this.details().applied.get(`${messageId}/${proposalId}`);
   }
 
-  setProposalState(messageId: string, proposalId: string, state: SdAiProposalState, changes?: readonly SdAiChange[]): void {
+  setProposalState(
+    messageId: string,
+    proposalId: string,
+    state: SdAiProposalState,
+    changes?: readonly SdAiChange[],
+    details = this.details()
+  ): void {
     const key = `${messageId}/${proposalId}`;
-    if (state === 'used' && changes) this.#applied.set(key, changes);
-    else if (state !== 'used') this.#applied.delete(key);
-    this.proposals.update(states => new Map(states).set(key, state));
+    if (state === 'used' && changes) details.applied.set(key, changes);
+    else if (state !== 'used' && state !== 'saved') details.applied.delete(key);
+    details.proposals.update(states => new Map(states).set(key, state));
   }
 
   addAttachment(file: File): 'limit' | undefined {
@@ -352,7 +445,16 @@ export class AiChatChannel {
   #activate(session: SdAiSession): void {
     this.#resetDraft();
     this.activeSessionId.set(session.id);
+    const firstLoad = !this.#interactions.has(session.id);
     this.#setMessages(session.messages);
+    if (firstLoad) {
+      const limit = session.messages
+        .flatMap(message => message.parts)
+        .filter(part => part.type === 'limit' && (part.lockInput ?? part.code === 'quota'))
+        .at(-1);
+      this.details().pins.set(session.pins ?? []);
+      this.details().limit.set(session.limit !== undefined ? session.limit : limit?.type === 'limit' ? limit : null);
+    }
   }
 
   #setMessages(messages: readonly SdAiMessage[]): void {
@@ -360,7 +462,6 @@ export class AiChatChannel {
     const ui = this.#ui.get(this.activeSessionId());
     this.selectedChoice.set(ui?.choices ?? new Map());
     this.feedback.set(ui?.feedback ?? new Map());
-    this.proposals.set(ui?.proposals ?? new Map());
   }
 
   #resetDraft(): void {
@@ -377,18 +478,27 @@ export class AiChatChannel {
     const firstText = first?.parts.find(part => part.type === 'text')?.markdown;
     const summary = {
       id,
-      label: current?.label ?? (firstText?.slice(0, 80) || first?.attachments?.[0]?.name || 'Cuộc trò chuyện'),
+      label: current?.label ?? (firstText?.slice(0, 80) || first?.attachments?.[0]?.name || this.labels?.['session'] || 'Cuộc trò chuyện'),
       updatedAt: messages.at(-1)?.createdAt ?? new Date().toISOString(),
       closed: current?.closed,
     };
     this.#saved.set(id, { ...summary, messages });
-    this.#ui.set(id, { choices: this.selectedChoice(), feedback: this.feedback(), proposals: this.proposals() });
+    this.#ui.set(id, { choices: this.selectedChoice(), feedback: this.feedback() });
     this.sessions.update(sessions => [summary, ...sessions.filter(session => session.id !== id)]);
   }
 
   #replay(messageId: string, notice: SdAiNotice | null): boolean {
     const request = this.#requests.get(messageId);
-    if (!this.adapter || !request || this.running() || this.loading() || this.uploading() || noticeLocksInput(notice)) return false;
+    if (
+      !this.adapter ||
+      !request ||
+      this.running() ||
+      this.loading() ||
+      this.uploading() ||
+      this.details().limit() ||
+      noticeLocksInput(notice)
+    )
+      return false;
     this.#start({ ...request, requestId: nextId() }, messageId);
     return true;
   }
@@ -397,6 +507,7 @@ export class AiChatChannel {
     const turn: Turn = { request, messageId: id, subscription: new Subscription(), parts: new Map() };
     this.#turn = turn;
     this.#requests.set(id, request);
+    this.streamStatus.set(null);
     this.running.set(true);
     this.messages.update(messages => [
       ...messages.filter(message => message.id !== id),
@@ -404,18 +515,23 @@ export class AiChatChannel {
     ]);
     try {
       turn.subscription.add(
-        this.adapter?.send(request).subscribe({
+        chatStream(this.adapter!, request, this.config.reconnectTimeoutMs).subscribe({
           next: event => this.#receive(turn, event),
           error: () => {
             if (this.#turn !== turn) return;
-            this.#receive(turn, { type: 'error', code: 'network', text: 'Mất kết nối. Hãy thử lại.', retryable: true });
+            this.#receive(turn, {
+              type: 'error',
+              code: 'network',
+              text: this.labels?.['disconnected'] ?? 'Mất kết nối giữa chừng. Phần đã trả lời vẫn được giữ.',
+              retryable: true,
+            });
             this.#finish(turn, 'error');
           },
           complete: () => this.#finish(turn, 'done'),
         })
       );
     } catch {
-      this.#receive(turn, { type: 'error', code: 'unknown', text: 'Hãy thử lại.', retryable: true });
+      this.#receive(turn, { type: 'error', code: 'unknown', text: this.labels?.['retry'] ?? 'Thử lại', retryable: true });
       this.#finish(turn, 'error');
     }
   }
@@ -426,8 +542,24 @@ export class AiChatChannel {
       this.#finish(turn, 'done', event.followups);
       return;
     }
+    if ('kind' in event && event.kind === 'status') {
+      this.streamStatus.set(event.status);
+      return;
+    }
+    if ('kind' in event && event.kind === 'patch') {
+      this.#patchMessage(turn.messageId, message => {
+        const current = message.parts[event.index];
+        if (!current || (event.part.type && event.part.type !== current.type)) return message;
+        const parts = [...message.parts];
+        parts[event.index] = { ...current, ...event.part, type: current.type } as typeof current;
+        this.#observeLimit(parts[event.index]);
+        return { ...message, parts };
+      });
+      return;
+    }
     const part = 'kind' in event ? event.part : event;
-    const id = ('kind' in event ? event.id : undefined) ?? (part.type === 'steps' ? 'steps' : undefined);
+    this.#observeLimit(part);
+    const id = ('kind' in event && event.kind === 'part' ? event.id : undefined) ?? (part.type === 'steps' ? 'steps' : undefined);
     this.#patchMessage(turn.messageId, message => {
       const parts = [...message.parts];
       const index = id === undefined ? undefined : turn.parts.get(id);
@@ -437,7 +569,7 @@ export class AiChatChannel {
       } else {
         const previous = parts[index];
         parts[index] =
-          'kind' in event && event.append && previous.type === 'text' && part.type === 'text'
+          'kind' in event && event.kind === 'part' && event.append && previous.type === 'text' && part.type === 'text'
             ? { ...part, markdown: previous.markdown + part.markdown, citations: part.citations ?? previous.citations }
             : part;
       }
@@ -445,10 +577,15 @@ export class AiChatChannel {
     });
   }
 
+  #observeLimit(part: SdAiMessage['parts'][number]): void {
+    if (part.type === 'limit' && (part.lockInput ?? part.code === 'quota')) this.details().limit.set(part);
+  }
+
   #finish(turn: Turn, status: SdAiMessage['status'], followups?: readonly string[]): void {
     if (this.#turn !== turn) return;
     this.#turn = undefined;
     this.running.set(false);
+    this.streamStatus.set(null);
     turn.subscription.unsubscribe();
     this.#patchMessage(turn.messageId, message => ({
       ...message,

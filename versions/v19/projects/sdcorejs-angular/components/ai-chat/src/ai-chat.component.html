@@ -1,4 +1,4 @@
-<ng-content select="ng-template[sdAiBlock]" />
+<ng-content select="ng-template[sdAiBlock],ng-template[sdAiComposerTools],ng-template[sdAiMessageActions]" />
 
 @if (layout() === 'bubble') {
   <div class="bubble-launch">
@@ -185,13 +185,16 @@
                   <p>{{ layout() === 'command' ? t('suggestions-command', 'Gợi ý cho trang này') : t('suggestions', 'Bạn có thể hỏi') }}</p>
                   <div class="suggestion-grid">
                     @for (item of profile().suggestions; track item.label) {
-                      <sd-button
-                        type="outline"
-                        color="primary"
-                        [prefixIcon]="item.icon"
-                        [title]="item.label"
-                        [disabled]="disabled()"
-                        (click)="send(item.label)" />
+                      <button
+                        type="button"
+                        class="chip"
+                        [disabled]="disabled() || !!channel().details().limit()"
+                        (click)="send(item.label)">
+                        @if (item.icon) {
+                          <sd-icon [fontIcon]="item.icon" size="16px" />
+                        }
+                        {{ item.label }}
+                      </button>
                     }
                   </div>
                 </div>
@@ -199,7 +202,23 @@
             }
             @for (message of messages(); track message.id) {
               @if (message.role === 'user') {
-                <article class="message user" data-role="user-msg">
+                @let other = message.author && currentUser() && message.author.id !== currentUser()?.id ? message.author : null;
+                <article class="message user" [class.peer]="!!other" data-role="user-msg">
+                  @if (other) {
+                    <span class="peer-avatar" aria-hidden="true">
+                      @if (safeLink(other.avatar); as url) {
+                        <img [src]="url" alt="" />
+                      } @else {
+                        {{ initials(other.name) }}
+                      }
+                    </span>
+                    <small class="byline"
+                      >{{ other.name }} · <time [attr.datetime]="message.createdAt">{{ message.createdAt | date: 'HH:mm' }}</time></small
+                    >
+                  }
+                  @for (pin of message.pins; track pin.kind + ':' + pin.id) {
+                    <span class="pin"><sd-icon fontIcon="keep" size="15px" />{{ pin.label }} {{ pin.version }}</span>
+                  }
                   @for (file of message.attachments; track file.id) {
                     <div class="user-file">
                       @if (file.mime.startsWith('image/') && safeLink(file.href)) {
@@ -235,8 +254,10 @@
                 <article class="message ai" data-role="ai-msg" [attr.data-status]="message.status">
                   <ng-container [ngTemplateOutlet]="avatar" />
                   <div class="blocks">
-                    @if (!message.parts.length && message.status === 'running') {
-                      <span class="steps-pill" role="status"><span class="spinner"></span>{{ t('working', 'Đang làm') }}</span>
+                    @if (message.status === 'running' && !hasSteps(message) && (streamLabel() || !message.parts.length)) {
+                      <span class="steps-pill" role="status"
+                        ><span class="spinner"></span>{{ streamLabel() || t('working', 'Đang làm') }}</span
+                      >
                     }
                     @for (part of visibleParts(message); track $index) {
                       <ng-container [ngTemplateOutlet]="renderPart" [ngTemplateOutletContext]="{ $implicit: part, message }" />
@@ -247,7 +268,7 @@
                         <sd-button
                           type="text"
                           [title]="t('retry', 'Thử lại')"
-                          [disabled]="disabled() || running()"
+                          [disabled]="disabled() || running() || !channel().canReplayProposal(message)"
                           (click)="channel().retry(message.id, effectiveNotice())" />
                       </div>
                     }
@@ -256,7 +277,8 @@
                       (message.parts.length > 1 ||
                         message.parts[0]?.type === 'text' ||
                         message.parts[0]?.type === 'file' ||
-                        message.parts[0]?.type === 'proposal')
+                        message.parts[0]?.type === 'proposal' ||
+                        (messageActions() && message.parts[0]?.type === 'custom'))
                     ) {
                       @let vote = channel().feedback().get(message.id);
                       <div class="message-actions">
@@ -272,15 +294,20 @@
                         <sd-button
                           type="text"
                           [class.chosen]="vote?.value === 'up'"
+                          [color]="vote?.value === 'up' ? 'primary' : 'secondary'"
                           prefixIcon="thumb_up"
                           [tooltip]="t('up', 'Hữu ích')"
                           (click)="chooseFeedback(message.id, 'up')" />
                         <sd-button
                           type="text"
                           [class.chosen]="vote?.value === 'down'"
+                          [color]="vote?.value === 'down' ? 'primary' : 'secondary'"
                           prefixIcon="thumb_down"
                           [tooltip]="t('down', 'Chưa tốt')"
                           (click)="chooseFeedback(message.id, 'down')" />
+                        @if (messageActions(); as slot) {
+                          <ng-container [ngTemplateOutlet]="slot.template" [ngTemplateOutletContext]="{ $implicit: message }" />
+                        }
                         @if (vote?.value) {
                           <small>{{ t('thanks', 'Cảm ơn bạn đã góp ý') }}</small>
                         }
@@ -324,7 +351,9 @@
           @if (following().length) {
             <div class="followups">
               @for (label of following(); track $index) {
-                <sd-button type="outline" color="primary" [title]="label" [disabled]="disabled()" (click)="send(label)" />
+                <button type="button" class="chip" [disabled]="disabled() || !!channel().details().limit()" (click)="send(label)">
+                  {{ label }}
+                </button>
               }
             </div>
           }
@@ -349,14 +378,11 @@
   @switch (part.type) {
     @case ('text') {
       <div class="speech" data-part="text">
-        <sd-ai-chat-text [markdown]="part.markdown" [copyLabel]="t('copy', 'Sao chép')" (copyCode)="copy($event)" />
-        @if (part.citations?.length && can('cite')) {
-          <div class="citations">
-            @for (number of part.citations; track number) {
-              <span>[{{ number }}]</span>
-            }
-          </div>
-        }
+        <sd-ai-chat-text
+          [markdown]="part.markdown"
+          [citations]="can('cite') ? (part.citations ?? []) : []"
+          [copyLabel]="t('copy', 'Sao chép')"
+          (copyCode)="copy($event)" />
       </div>
     }
     @case ('steps') {
@@ -367,20 +393,35 @@
           } @else {
             <sd-icon [fontIcon]="message.status === 'stopped' ? 'stop_circle' : 'check_circle'" size="15px" />
           }
-          @if (message.status === 'running') {
+          @if (
+            message.status === 'running' &&
+            (channel().streamStatus() === 'reconnecting' || (part.phase === 'reconnecting' && channel().streamStatus() !== 'resumed'))
+          ) {
+            {{ t('reconnecting', 'Mất kết nối, đang kết nối lại…') }}
+          } @else if (message.status === 'running') {
             {{ t('working', 'Đang làm') }} · {{ t('step', 'bước') }} {{ part.current + 1 }}/{{ part.items.length }}
           } @else if (message.status === 'stopped') {
             {{ t('stopped-after', 'Đã dừng sau {n} bước').replace('{n}', (part.current + 1).toString()) }}
           } @else {
             {{ t('steps-done', 'Đã làm {n} bước').replace('{n}', part.items.length.toString()) }}
           }
+          <sd-icon [fontIcon]="stepsOpen(message) ? 'expand_less' : 'expand_more'" size="16px" />
         </button>
         @if (stepsOpen(message)) {
-          <ol class="steps">
+          <ul class="steps">
             @for (item of part.items; track $index) {
-              <li [attr.aria-current]="message.status === 'running' && $index === part.current ? 'step' : null">{{ item }}</li>
+              <li [attr.aria-current]="message.status === 'running' && $index === part.current ? 'step' : null">
+                @if (message.status === 'running' && $index === part.current) {
+                  <span class="spinner"></span>
+                } @else if (message.status === 'done' || $index < part.current) {
+                  <sd-icon class="step-done" fontIcon="check_circle" size="15px" />
+                } @else {
+                  <sd-icon fontIcon="radio_button_unchecked" size="15px" />
+                }
+                {{ item }}
+              </li>
             }
-          </ol>
+          </ul>
         }
       </div>
     }
@@ -391,6 +432,10 @@
             <a [href]="href" target="_blank" rel="noopener noreferrer"
               ><span>{{ item.n }}</span> {{ item.label }}</a
             >
+          } @else if (!item.href) {
+            <button type="button" class="source" (click)="sourceClick.emit({ messageId: message.id, source: item })">
+              <span>{{ item.n }}</span> {{ item.label }}
+            </button>
           } @else {
             <span class="source"
               ><span>{{ item.n }}</span> {{ item.label }}</span
@@ -399,20 +444,63 @@
         }
       </div>
     }
+    @case ('ask') {
+      @let key = askKey(message.id, part.id);
+      <sd-ai-chat-ask
+        class="speech"
+        data-part="ask"
+        [ask]="part"
+        [answers]="channel().details().answers().get(key) ?? []"
+        [submitted]="channel().details().submitted().has(key)"
+        [closed]="messages().at(-1)?.id !== message.id || channel().details().submitted().has(key)"
+        [busy]="running() || disabled() || channel().uploading() || !!channel().details().limit()"
+        (update)="updateAnswer(message.id, part, $event)"
+        (submit)="submitAnswers(message.id, part)" />
+    }
+    @case ('limit') {
+      <div class="limit" data-part="limit" role="status">
+        <sd-icon [fontIcon]="part.code === 'quota' ? 'hourglass_empty' : 'block'" size="18px" />
+        <div>
+          {{ part.text }}
+          @if (part.retryAt) {
+            <small>{{ t('retry-at', 'Thử lại sau {time}.').replace('{time}', part.retryAt) }}</small>
+          }
+          @if (part.action; as action) {
+            @let state = channel().details().limitActions().get(askKey(message.id, action.id));
+            @if (state === 'done') {
+              <small>✓ {{ action.doneLabel || t('request-sent', 'Đã gửi yêu cầu') }}</small>
+            } @else {
+              <sd-button
+                type="outline"
+                [title]="action.label"
+                [disabled]="state === 'pending'"
+                (click)="requestLimitAction(message, part)" />
+            }
+          }
+        </div>
+      </div>
+    }
     @case ('choices') {
       <div class="speech choices" data-part="choices">
         <p>{{ part.question }}</p>
-        @for (item of part.options; track item.id) {
-          @let picked = channel().selectedChoice().get(message.id) === item.id;
-          <sd-button
-            type="outline"
-            [color]="picked ? 'primary' : 'secondary'"
-            [title]="item.label"
-            [block]="true"
-            [prefixIcon]="picked ? 'check_circle' : 'radio_button_unchecked'"
-            [disabled]="messages().at(-1)?.id !== message.id || running() || disabled() || channel().uploading()"
-            (click)="pickChoice(message, item)" />
-        }
+        <div class="options" role="radiogroup" [attr.aria-label]="part.question">
+          @for (item of part.options; track item.id) {
+            @let picked = channel().selectedChoice().get(message.id) === item.id;
+            <button
+              type="button"
+              class="option"
+              role="radio"
+              [attr.tabindex]="$first ? 0 : -1"
+              (keydown)="moveChoiceFocus($event)"
+              [attr.aria-checked]="picked"
+              [disabled]="
+                messages().at(-1)?.id !== message.id || running() || disabled() || channel().uploading() || !!channel().details().limit()
+              "
+              (click)="pickChoice(message, item)">
+              <sd-icon [fontIcon]="picked ? 'check_circle' : 'radio_button_unchecked'" size="18px" />{{ item.label }}
+            </button>
+          }
+        </div>
       </div>
     }
     @case ('table') {
@@ -474,7 +562,7 @@
             <sd-button
               type="outline"
               [title]="t('retry', 'Thử lại')"
-              [disabled]="disabled() || running()"
+              [disabled]="disabled() || running() || !channel().canReplayProposal(message)"
               (click)="channel().retry(message.id, effectiveNotice())" />
           }
         </div>
@@ -498,41 +586,86 @@
   @let key = proposalKey(message, part);
   @let selection = selectedChanges(message, part);
   <section class="proposal" data-part="proposal" [attr.data-state]="state">
-    <header><sd-icon fontIcon="edit_note" size="16px" /> {{ part.title || t('proposal', 'Đề xuất sửa biểu mẫu') }}</header>
+    <header>
+      <sd-icon fontIcon="edit_note" size="16px" /> {{ part.title || t('proposal', 'Đề xuất sửa biểu mẫu') }}
+      @if (part.changes.length > 1) {
+        · {{ t('changes', '{n} thay đổi').replace('{n}', part.changes.length.toString()) }}
+      }
+    </header>
     <div class="proposal-body">
       @for (change of part.changes; track change.key) {
-        <div class="change">
-          @if (part.changes.length > 1 && (state === 'pending' || state === 'undone')) {
-            <input
-              type="checkbox"
-              [checked]="!excluded().get(key)?.has(change.key)"
-              [attr.aria-label]="change.label"
-              (change)="selectChange(message, part, change.key)" />
-          }
-          <div>
-            <small
-              >{{ change.label }}
-              @if (change.op) {
-                · {{ change.op === 'add' ? t('add', 'Thêm') : t('change', 'Thay đổi') }}
+        @let result = rowResult(message, part, change.key);
+        <div class="change" [class.omitted]="state === 'used' && !rowApplied(message, part, change.key)">
+          <label class="change-select" [for]="floatingId + key + change.key">
+            @if ((part.changes.length > 1 || change.selected === false) && (state === 'pending' || state === 'undone')) {
+              <input
+                type="checkbox"
+                [id]="floatingId + key + change.key"
+                [disabled]="pending().has(key)"
+                [checked]="isSelected(message, part, change.key)"
+                [attr.aria-label]="change.label"
+                (change)="selectChange(message, part, change.key)" />
+            } @else if (state === 'used' || state === 'saved') {
+              <sd-icon
+                [fontIcon]="result?.ok === false ? 'error' : rowApplied(message, part, change.key) ? 'check_circle' : 'do_not_disturb_on'"
+                size="18px" />
+            }
+            <span class="change-info">
+              <small
+                >{{ change.label }}
+                @if (change.op || part.changes.length > 1) {
+                  <span class="operation">{{
+                    change.op === 'add' ? t('add', 'Thêm') : change.op === 'remove' ? t('remove', 'Xoá') : t('change', 'Thay đổi')
+                  }}</span>
+                }
+              </small>
+              <span class="change-value">
+                @if (change.op !== 'add') {
+                  <del>{{ change.from }}</del>
+                }
+                @if (change.op !== 'remove') {
+                  @if (change.op !== 'add') {
+                    <sd-icon fontIcon="arrow_forward" size="14px" />
+                  }
+                  <strong>{{ change.to }}</strong>
+                }
+              </span>
+              @if (result?.ok === false) {
+                <small class="danger-text">{{
+                  t('apply-failed', 'Không dùng được: {reason}').replace(
+                    '{reason}',
+                    result?.reason || t('failed-change', 'Thay đổi bị từ chối')
+                  )
+                }}</small>
               }
-            </small>
-            <div class="change-value">
-              <del>{{ change.from }}</del> <sd-icon fontIcon="arrow_forward" size="14px" /> <strong>{{ change.to }}</strong>
-            </div>
-          </div>
+            </span></label
+          >
+          <sd-button
+            type="text"
+            prefixIcon="arrow_outward"
+            [tooltip]="t('reveal', 'Xem trên trang')"
+            (click)="reveal.emit({ messageId: message.id, proposalId: part.id, key: change.key })" />
         </div>
       }
       @switch (state) {
         @case ('used') {
           <div class="applied">
-            <sd-icon fontIcon="check_circle" size="17px" /> {{ t('used', 'Đã điền vào biểu mẫu. Bấm Lưu để lưu lại.') }}
+            <sd-icon fontIcon="check_circle" size="17px" />
+            {{
+              (channel().appliedChanges(message.id, part.id)?.length ?? 0) > 1
+                ? t('used-count', 'Đã điền {k} thay đổi vào biểu mẫu. Bấm Lưu để lưu lại.').replace(
+                    '{k}',
+                    (channel().appliedChanges(message.id, part.id)?.length ?? 0).toString()
+                  )
+                : t('used', 'Đã điền vào biểu mẫu. Bấm Lưu để lưu lại.')
+            }}
+            <sd-button
+              type="outline"
+              prefixIcon="undo"
+              [title]="t('undo', 'Hoàn tác')"
+              [disabled]="pending().has(key)"
+              (click)="revertProposal(message, part)" />
           </div>
-          <sd-button
-            type="outline"
-            prefixIcon="undo"
-            [title]="t('undo', 'Hoàn tác')"
-            [disabled]="pending().has(key)"
-            (click)="revertProposal(message, part)" />
           @if (pageActions()?.save) {
             <div class="unsaved">
               {{ t('unsaved', 'Bản nháp chưa lưu. Kiểm tra trên trang rồi bấm Lưu.') }}
@@ -560,8 +693,9 @@
           } @else if (conflict() === key) {
             <div class="unsaved">{{ t('conflict', 'Giá trị trên trang đã đổi từ khi AI đề xuất.') }}</div>
             <div class="proposal-actions">
-              <sd-button type="outline" [title]="t('skip', 'Bỏ qua')" (click)="setProposal(message, part, 'skipped')" />
+              <sd-button [block]="true" type="outline" [title]="t('skip', 'Bỏ qua')" (click)="setProposal(message, part, 'skipped')" />
               <sd-button
+                [block]="true"
                 type="fill"
                 color="primary"
                 [title]="t('force', 'Vẫn dùng')"
@@ -570,8 +704,9 @@
             </div>
           } @else {
             <div class="proposal-actions">
-              <sd-button type="outline" [title]="t('skip', 'Bỏ qua')" (click)="setProposal(message, part, 'skipped')" />
+              <sd-button [block]="true" type="outline" [title]="t('skip', 'Bỏ qua')" (click)="setProposal(message, part, 'skipped')" />
               <sd-button
+                [block]="true"
                 type="fill"
                 color="primary"
                 [disabled]="disabled() || !selection.length || pending().has(key)"
@@ -594,6 +729,17 @@
 <ng-template #compose>
   <div class="compose">
     <div class="compose-inner" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+      @if (channel().details().pins().length) {
+        <div class="pin-list">
+          @for (pin of channel().details().pins(); track pin.kind + ':' + pin.id) {
+            <span class="pin"
+              ><sd-icon [fontIcon]="pin.icon || 'keep'" size="15px" /><span>{{ pin.label }}</span
+              ><small>{{ pin.version }}</small
+              ><button type="button" [attr.aria-label]="t('unpin', 'Bỏ ghim') + ' ' + pin.label" (click)="removePin(pin)">×</button></span
+            >
+          }
+        </div>
+      }
       @if (layout() !== 'command' && channel().attachments().length) {
         <div class="attachments">
           @for (attachment of channel().attachments(); track attachment.id) {
@@ -670,7 +816,11 @@
           @if (running()) {
             <sd-button type="outline" prefixIcon="stop" [title]="t('stop', 'Dừng')" (click)="channel().stop()" />
           } @else {
-            <small class="command-tier">{{ t('tier-' + tierInfo().key, tierInfo().label) }}</small>
+            @if (composerTools(); as slot) {
+              <div class="composer-slot"><ng-container [ngTemplateOutlet]="slot.template" /></div>
+            } @else {
+              <small class="command-tier">{{ t('tier-' + tierInfo().key, tierInfo().label) }}</small>
+            }
           }
           <sd-button type="text" title="Esc" [tooltip]="t('close', 'Đóng')" (click)="closeFloating()" />
         }
@@ -693,7 +843,9 @@
               [disabled]="disabled()"
               (click)="insertMention()" />
           }
-          @if (can('choose-tier')) {
+          @if (composerTools(); as slot) {
+            <div class="composer-slot"><ng-container [ngTemplateOutlet]="slot.template" /></div>
+          } @else if (can('choose-tier')) {
             <sd-button
               type="text"
               [prefixIcon]="tierInfo().icon"
@@ -722,13 +874,21 @@
               color="primary"
               prefixIcon="send"
               [title]="t('send', 'Gửi')"
-              [tooltip]="channel().uploading() ? t('wait-upload-short', 'Chờ tệp tải xong') : null"
+              [tooltip]="
+                channel().details().limit()
+                  ? channel().details().limit()?.code === 'quota'
+                    ? t('locked', 'Đã hết lượt dùng AI')
+                    : t('policy-lock', 'Yêu cầu bị chặn theo chính sách')
+                  : channel().uploading()
+                    ? t('wait-upload-short', 'Chờ tệp tải xong')
+                    : null
+              "
               [disabled]="!canSend()"
               (click)="send()" />
           }
         </div>
-        <small class="disclaimer">{{ t('disclaimer', config.disclaimer) }}</small>
       }
+
       <input #picker type="file" multiple tabindex="-1" hidden (change)="onFiles($event)" />
       <ng-template
         cdkConnectedOverlay
@@ -775,24 +935,49 @@
             }
             @case ('mention') {
               <h2>{{ t('mention-heading', 'Nhắc đối tượng') }}</h2>
-              @for (item of mentions(); track item.kind + ':' + item.id) {
-                <button
-                  type="button"
-                  [class.current]="highlight() === $index"
-                  (mousedown)="$event.preventDefault()"
-                  (click)="chooseMention(item)">
-                  <sd-icon [fontIcon]="item.icon || 'description'" size="18px" />
-                  <span
-                    >{{ item.label }}<small>{{ item.description ?? item.kind }}</small></span
-                  >
-                </button>
-              } @empty {
-                <small class="empty">{{ t('no-results', 'Chưa tìm thấy đối tượng') }}</small>
+              @if (mentionStatus() === 'loading') {
+                <small class="empty" role="status">{{ t('searching', 'Đang tìm…') }}</small>
+              } @else if (mentionStatus() === 'error') {
+                <small class="empty" role="status">{{ t('mention-error', 'Không tải được danh sách.') }}</small
+                ><button type="button" (click)="retryMentions()">{{ t('retry', 'Thử lại') }}</button>
+              } @else {
+                @for (item of mentions(); track item.kind + ':' + item.id) {
+                  @if (item.group && item.group !== mentions()[$index - 1]?.group) {
+                    <small class="mention-group">{{ item.group }}</small>
+                  }
+                  <button
+                    type="button"
+                    [disabled]="!!mentionDisabled(item)"
+                    [class.current]="highlight() === $index"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="chooseMention(item)">
+                    <sd-icon [fontIcon]="item.icon || 'description'" size="18px" />
+                    <span
+                      >{{ item.label }}<small>{{ mentionDisabled(item) || item.sub || item.description || item.kind }}</small></span
+                    >
+                  </button>
+                } @empty {
+                  <small class="empty" role="status">{{
+                    mentionQuery()
+                      ? t('empty-query', 'Không tìm thấy “{q}”').replace('{q}', mentionQuery())
+                      : t('no-results', 'Chưa tìm thấy đối tượng')
+                  }}</small>
+                }
+              }
+              @if (mentionLimit() !== undefined || channel().details().pins().length) {
+                <small class="mention-summary">{{
+                  t('pin-count', 'Đã ghim {k}/{n} tệp. Tệp đang xử lý chưa dùng được.')
+                    .replace('{k}', pinCount().toString())
+                    .replace('{n}', pinLimit().toString())
+                }}</small>
               }
             }
           }
         </div>
       </ng-template>
     </div>
+    @if (layout() !== 'command') {
+      <small class="disclaimer">{{ t('disclaimer', config.disclaimer) }}</small>
+    }
   </div>
 </ng-template>

@@ -100,9 +100,10 @@ $sd-button-black-color: map.get(color.$basic_color_map, 'black');
       }
 
       sd-icon {
-        height: 16px !important;
-        width: 16px !important;
-        font-size: var(--sd-font-size-16, 16px) !important;
+        height: var(--sd-button-icon-size, 16px) !important;
+        width: var(--sd-button-icon-size, 16px) !important;
+        min-width: var(--sd-button-icon-size, 16px);
+        font-size: var(--sd-button-icon-size, var(--sd-font-size-16, 16px)) !important;
       }
       &.c-square {
         width: var(--sd-control-height-sm, 32px) !important;
@@ -115,9 +116,10 @@ $sd-button-black-color: map.get(color.$basic_color_map, 'black');
       padding: 2px 16px !important;
 
       sd-icon {
-        height: 20px !important;
-        width: 20px !important;
-        font-size: var(--sd-font-size-20, 20px) !important;
+        height: var(--sd-button-icon-size, 20px) !important;
+        width: var(--sd-button-icon-size, 20px) !important;
+        min-width: var(--sd-button-icon-size, 20px);
+        font-size: var(--sd-button-icon-size, var(--sd-font-size-20, 20px)) !important;
       }
       &.c-square {
         width: var(--sd-control-height-md, 40px) !important;
@@ -134,9 +136,10 @@ $sd-button-black-color: map.get(color.$basic_color_map, 'black');
       }
 
       sd-icon {
-        height: 24px !important;
-        width: 24px !important;
-        font-size: var(--sd-font-size-24, 24px) !important;
+        height: var(--sd-button-icon-size, 24px) !important;
+        width: var(--sd-button-icon-size, 24px) !important;
+        min-width: var(--sd-button-icon-size, 24px);
+        font-size: var(--sd-button-icon-size, var(--sd-font-size-24, 24px)) !important;
       }
     }
 

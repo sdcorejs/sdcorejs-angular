@@ -11,10 +11,17 @@ const SHOWCASE_PAGE_SOURCES = {
   "components/ai-chat": {
     typescript: `import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, viewChild, computed, inject, signal } from '@angular/core';
 import {
   SD_AI_CHAT_ADAPTER,
   SD_AI_PRESET,
+  SD_AI_CHAT_EN,
+  provideSdAiChatI18n,
+  SdAiComposerToolsDirective,
+  SdAiMessageActionsDirective,
+  type SdAiRequest,
+  type SdAiSession,
+  type SdAiMentionItem,
   SdAiChat,
   SdAiDraftFieldDirective,
   type SdAiChatAdapter,
@@ -158,10 +165,208 @@ function demoAdapter(): SdAiChatAdapter {
   };
 }
 
+function workspaceAdapter(): SdAiChatAdapter {
+  const catalog: SdAiMentionItem[] = [
+    { id: 'prices', kind: 'file', label: 'Bảng giá', group: 'Project files', pin: true, version: 'v2' },
+    { id: 'draft', kind: 'file', label: 'Bảng nháp', group: 'Project files', pin: true, disabled: 'Processing' },
+    { id: 'schedule', kind: 'file', label: 'Schedule', group: 'Project files', pin: true },
+    { id: 'notes', kind: 'file', label: 'Meeting notes', group: 'Project files', pin: true },
+    { id: 'guide', kind: 'guide', label: 'Bảng hướng dẫn', group: 'Documentation' },
+  ];
+  let mentionFailures = 0;
+  const fold = (value: string) => value.normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase().replace(/đ/gu, 'd');
+  const session: SdAiSession = {
+    id: 'team',
+    label: 'Team planning',
+    updatedAt: '2026-10-12T10:20:00Z',
+    messages: [
+      {
+        id: 'from-ava',
+        role: 'user',
+        author: { id: 'ava', name: 'Ava Tran' },
+        createdAt: '2026-10-12T10:20:00Z',
+        status: 'done',
+        parts: [{ type: 'text', markdown: 'Can we review the plan together?' }],
+      },
+    ],
+  };
+  return {
+    ...demoAdapter(),
+    sessions: () => of([session]),
+    load: () => of(session),
+    mention: query =>
+      query === 'unavailable' && mentionFailures++ === 0
+        ? throwError(() => new Error('Unavailable'))
+        : of({ items: catalog.filter(item => fold(item.label).includes(fold(query))), limit: 2 }).pipe(delay(200)),
+    send(request: SdAiRequest): Observable<SdAiStreamEvent> {
+      if (request.answers?.length) return of({ type: 'text', markdown: 'Planning answers received.' });
+      switch (request.text.toLowerCase()) {
+        case 'plan a project':
+          return of({
+            type: 'ask',
+            id: 'brief',
+            intro: 'A few details for the brief.',
+            questions: [
+              {
+                key: 'scope',
+                short: 'Scope',
+                question: 'What is the scope?',
+                options: [
+                  { id: 'pilot', label: 'Pilot' },
+                  { id: 'full', label: 'Full rollout' },
+                ],
+              },
+              {
+                key: 'owner',
+                short: 'Owner',
+                question: 'Who owns delivery?',
+                options: [{ id: 'team', label: 'Our team' }],
+                allowOther: true,
+              },
+              {
+                key: 'timing',
+                short: 'When',
+                question: 'When should we start?',
+                options: [{ id: 'now', label: 'This week' }],
+                allowOther: true,
+              },
+            ],
+          });
+        case 'review changes':
+          return of({
+            type: 'proposal',
+            id: 'plan',
+            title: 'Project settings',
+            changes: [
+              { key: 'title', label: 'Project title', from: 'Draft', to: 'Pilot' },
+              { key: 'reviewer', label: 'Reviewer', from: '', to: 'Ava', op: 'add' },
+              { key: 'archive', label: 'Archived category', from: 'Legacy', to: '', op: 'remove', selected: false },
+            ],
+          });
+        case 'check allowance':
+          return of({
+            type: 'limit',
+            code: 'quota',
+            text: 'Your project has used its allowance.',
+            action: { id: 'quota', label: 'Request more', doneLabel: 'Request sent to the owner' },
+          });
+        case 'resume a reply':
+          return concat(
+            of<SdAiStreamEvent>({ kind: 'status', status: 'reading' }),
+            of<SdAiStreamEvent>({ kind: 'part', eventId: '1', part: { type: 'text', markdown: 'Reading the brief…' } }).pipe(delay(250)),
+            of<SdAiStreamEvent>({ kind: 'status', status: 'reconnecting' }).pipe(delay(300))
+          );
+        default:
+          return of<SdAiStreamEvent[]>(
+            {
+              type: 'text',
+              markdown: request.pins?.length
+                ? 'Using ' + request.pins.map(pin => pin.label).join(', ')
+                : request.context.some(item => item.kind === 'response-length' && item.id === 'Detailed')
+                  ? 'Project brief is ready. It covers scope, ownership and timing.'
+                  : 'Project brief is ready.',
+            },
+            { type: 'sources', items: [{ n: 1, label: 'Project brief', kind: 'document', ref: 'brief' }] }
+          );
+      }
+    },
+    resume: () =>
+      of<SdAiStreamEvent[]>(
+        { kind: 'status', status: 'resumed' },
+        { kind: 'patch', index: 0, eventId: '2', part: { type: 'text', markdown: 'Reading the brief… Complete.' } },
+        { kind: 'done' }
+      ),
+  };
+}
+
+@Component({
+  selector: 'app-ai-chat-workspace-example',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SdAiChat, SdAiComposerToolsDirective, SdAiMessageActionsDirective],
+  providers: [{ provide: SD_AI_CHAT_ADAPTER, useFactory: workspaceAdapter }, provideSdAiChatI18n(SD_AI_CHAT_EN)],
+  template: \`
+    <sd-ai-chat
+      #chat
+      layout="page"
+      [profile]="profile"
+      [currentUser]="user"
+      [context]="responseContext()"
+      (apply)="apply($event)"
+      (undo)="undo($event)"
+      (reveal)="activity.set('Field: ' + $event.key)"
+      (sourceClick)="activity.set('Opened: ' + $event.source.label)"
+      (limitAction)="$event.complete(true)">
+      <ng-template sdAiComposerTools
+        ><select aria-label="Response length" [value]="length()" (change)="setLength($event)">
+          <option>Brief</option>
+          <option>Detailed</option>
+        </select></ng-template
+      >
+      <ng-template sdAiMessageActions let-message><button type="button" (click)="saved.set(message.id)">Save reply</button></ng-template>
+    </sd-ai-chat>
+    <p aria-live="polite">
+      Project title: {{ title() }}. {{ activity() }}
+      @if (saved()) {
+        Reply saved.
+      }
+    </p>
+    <button type="button" (click)="chat.clearLimit()">Restore allowance</button>
+  \`,
+  styles: \`
+    :host {
+      display: block;
+    }
+    sd-ai-chat {
+      height: min(660px, 76vh);
+      min-height: 400px;
+    }
+    select {
+      max-width: 100%;
+      height: 32px;
+    }
+  \`,
+})
+export class AiChatWorkspaceExample {
+  protected readonly user = { id: 'me', name: 'Alex' };
+  protected readonly profile: SdAiProfile = {
+    key: 'workspace-example',
+    name: 'Studio',
+    intro: 'I can help plan your project.',
+    capabilities: SD_AI_PRESET.editor,
+    suggestions: ['Plan a project', 'Review changes', 'Check allowance', 'Resume a reply', 'Find sources'].map(label => ({ label })),
+  };
+  protected readonly title = signal('Draft');
+  protected readonly activity = signal('');
+  protected readonly saved = signal('');
+  protected readonly length = signal('Brief');
+  protected readonly responseContext = computed(() => [
+    { kind: 'response-length', id: this.length(), label: this.length() + ' responses' },
+  ]);
+  protected setLength(event: Event): void {
+    this.length.set((event.target as HTMLSelectElement).value);
+  }
+  protected apply(event: SdAiProposalEvent): void {
+    event.complete(
+      event.changes.map(change => {
+        if (change.key === 'title') {
+          this.title.set(change.to);
+          return { key: change.key, ok: true };
+        }
+        return { key: change.key, ok: false, reason: 'Read-only setting' };
+      })
+    );
+  }
+  protected undo(event: SdAiProposalEvent): void {
+    for (const change of event.changes) if (change.key === 'title') this.title.set(change.from);
+    event.complete(true);
+  }
+}
+
 @Component({
   selector: 'app-ai-chat-demo',
   standalone: true,
-  imports: [SdAiChat, SdAiDraftFieldDirective, SdButton],
+  imports: [SdAiChat, SdAiDraftFieldDirective, SdButton, AiChatWorkspaceExample],
   providers: [{ provide: SD_AI_CHAT_ADAPTER, useFactory: demoAdapter }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: \`
@@ -192,7 +397,7 @@ function demoAdapter(): SdAiChatAdapter {
             <h2>Hợp đồng thuê kho</h2>
             <div class="field" [sdAiDraftField]="previous() !== null" (sdAiDraftUndo)="chat.undoDraftField('penalty')">
               <label for="demo-penalty">Mức phạt</label>
-              <input id="demo-penalty" [value]="penalty()" (input)="setPenalty($event)" />
+              <input #penaltyField id="demo-penalty" [value]="penalty()" (input)="setPenalty($event)" />
             </div>
           </div>
         }
@@ -207,9 +412,16 @@ function demoAdapter(): SdAiChatAdapter {
           [(collapsed)]="collapsed"
           (apply)="apply($event)"
           (undo)="undo($event)"
+          (reveal)="penaltyInput?.focus()"
           (retryConnect)="offline.set(false)"
           (expand)="selectLayout(layout() === 'bubble' ? 'page' : 'panel')" />
       </div>
+      <details #integration (toggle)="integrationOpen.set(integration.open)">
+        <summary>Ví dụ tích hợp ứng dụng · Project workspace (EN)</summary>
+        @if (integrationOpen()) {
+          <app-ai-chat-workspace-example />
+        }
+      </details>
       <details class="capabilities">
         <summary>Capability và khối trả lời</summary>
         <table>
@@ -297,6 +509,11 @@ export class AiChatDemoComponent {
     destroy.onDestroy(() => root.removeAttribute('data-sd-ai-chat-demo'));
   }
 
+  protected readonly integrationOpen = signal(false);
+  private readonly penaltyField = viewChild<ElementRef<HTMLInputElement>>('penaltyField');
+  protected get penaltyInput() {
+    return this.penaltyField()?.nativeElement;
+  }
   protected readonly layouts = LAYOUTS;
   protected readonly layout = signal<SdAiLayout>('panel');
   protected readonly profileKey = signal<ProfileKey>('contract');
@@ -331,7 +548,7 @@ export class AiChatDemoComponent {
   protected readonly capabilityRows = [
     ['show-steps', 'steps'],
     ['cite', 'sources'],
-    ['ask-back', 'choices'],
+    ['ask-back', 'choices, ask'],
     ['show-table', 'table'],
     ['generate-file', 'file'],
     ['propose, fill-form, run-action', 'proposal'],
@@ -29588,7 +29805,7 @@ export const SHOWCASE_EXAMPLE_SOURCES = {
         <h2>Hợp đồng thuê kho</h2>
         <div class="field" [sdAiDraftField]="previous() !== null" (sdAiDraftUndo)="chat.undoDraftField('penalty')">
           <label for="demo-penalty">Mức phạt</label>
-          <input id="demo-penalty" [value]="penalty()" (input)="setPenalty($event)" />
+          <input #penaltyField id="demo-penalty" [value]="penalty()" (input)="setPenalty($event)" />
         </div>
       </div>
     }
@@ -29603,9 +29820,16 @@ export const SHOWCASE_EXAMPLE_SOURCES = {
       [(collapsed)]="collapsed"
       (apply)="apply($event)"
       (undo)="undo($event)"
+      (reveal)="penaltyInput?.focus()"
       (retryConnect)="offline.set(false)"
       (expand)="selectLayout(layout() === 'bubble' ? 'page' : 'panel')" />
   </div>
+  <details #integration (toggle)="integrationOpen.set(integration.open)">
+    <summary>Ví dụ tích hợp ứng dụng · Project workspace (EN)</summary>
+    @if (integrationOpen()) {
+      <app-ai-chat-workspace-example />
+    }
+  </details>
   <details class="capabilities">
     <summary>Capability và khối trả lời</summary>
     <table>

@@ -1,4 +1,4 @@
-import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { A11yModule } from '@angular/cdk/a11y';
 import { Overlay, OverlayModule, type OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
@@ -13,6 +13,7 @@ import {
   afterRenderEffect,
   computed,
   contentChildren,
+  contentChild,
   effect,
   inject,
   input,
@@ -27,10 +28,21 @@ import { Router } from '@angular/router';
 import { SdButton } from '@sdcorejs/angular/components/button';
 import { SD_ICON_CONFIGURATION, SdIcon } from '@sdcorejs/angular/modules/icon';
 import { SdTooltipDirective } from '@sdcorejs/angular/directives';
-import { Subscription, take } from 'rxjs';
-import { SdAiBlockDirective } from './ai-chat.directives';
+import { Subscription, defer, take } from 'rxjs';
+import { SdAiChatAsk } from './ai-chat-ask.component';
+import { SdAiBlockDirective, SdAiComposerToolsDirective, SdAiMessageActionsDirective } from './ai-chat.directives';
 import {
   SD_AI_CHAT_ADAPTER,
+  SD_AI_CHAT_CONFIG,
+  DEFAULT_AI_CHAT_CONFIG,
+  type SdAiAsk,
+  type SdAiAnswer,
+  type SdAiAuthor,
+  type SdAiLimit,
+  type SdAiLimitActionEvent,
+  type SdAiSource,
+  type SdAiMentionResult,
+  type SdAiPin,
   SD_AI_CHAT_I18N,
   type SdAiCapability,
   type SdAiContext,
@@ -46,7 +58,7 @@ import {
   type SdAiProposalEvent,
   type SdAiTier,
 } from './ai-chat.models';
-import { SdAiChatStore } from './ai-chat.store';
+import { SdAiChatStore, askKey } from './ai-chat.store';
 import { SdAiChatText, safeAiLink } from './ai-chat-text.component';
 
 const TIERS = [
@@ -59,6 +71,7 @@ const CAPABILITY: Partial<Record<SdAiPart['type'], SdAiCapability>> = {
   steps: 'show-steps',
   sources: 'cite',
   choices: 'ask-back',
+  ask: 'ask-back',
   table: 'show-table',
   file: 'generate-file',
   proposal: 'propose',
@@ -71,7 +84,7 @@ let instance = 0;
   selector: 'sd-ai-chat',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, OverlayModule, A11yModule, SdButton, SdIcon, SdTooltipDirective, SdAiChatText],
+  imports: [DatePipe, SdAiChatAsk, NgTemplateOutlet, OverlayModule, A11yModule, SdButton, SdIcon, SdTooltipDirective, SdAiChatText],
   templateUrl: './ai-chat.component.html',
   styleUrl: './ai-chat.component.scss',
   // The chat uses Material Symbols ligatures that are absent from the legacy Material Icons fonts.
@@ -97,6 +110,10 @@ export class SdAiChat {
   readonly open = model(false);
   readonly notice = input<SdAiNotice | null>(null);
   readonly placeholder = input<string>();
+  readonly currentUser = input<SdAiAuthor | null>(null);
+  readonly sourceClick = output<{ messageId: string; source: SdAiSource }>();
+  readonly reveal = output<{ messageId: string; proposalId: string; key: string }>();
+  readonly limitAction = output<SdAiLimitActionEvent>();
   readonly pageActions = input<SdAiPageActions>();
   readonly apply = output<SdAiProposalEvent>();
   readonly undo = output<SdAiProposalEvent>();
@@ -112,6 +129,8 @@ export class SdAiChat {
   readonly #router = inject(Router, { optional: true });
   readonly #overlay = inject(Overlay);
   readonly #views = inject(ViewContainerRef);
+  protected readonly composerTools = contentChild(SdAiComposerToolsDirective);
+  protected readonly messageActions = contentChild(SdAiMessageActionsDirective);
   protected readonly blocks = contentChildren(SdAiBlockDirective);
   protected readonly composer = viewChild<ElementRef<HTMLTextAreaElement>>('composer');
   protected readonly scroll = viewChild<ElementRef<HTMLElement>>('scroll');
@@ -129,11 +148,11 @@ export class SdAiChat {
   #mentionFloor = 0;
 
   protected readonly floatingId = `sd-ai-chat-${this.#id}`;
-  protected readonly config = this.#store.config;
+  protected readonly config = { ...DEFAULT_AI_CHAT_CONFIG, ...inject(SD_AI_CHAT_CONFIG, { optional: true }) };
   protected readonly tiers = TIERS;
   protected readonly menuPositions = [...MENU_POSITION];
   protected readonly key = computed(() => this.sessionKey() ?? this.profile().key);
-  protected readonly channel = computed(() => this.#store.channel(this.key(), this.#adapter));
+  protected readonly channel = computed(() => this.#store.channel(this.key(), this.#adapter, this.config, this.#labels));
   protected readonly messages = computed(() => this.channel().messages());
   protected readonly running = computed(() => this.channel().running());
   protected readonly currentTier = computed(() => this.tier() ?? this.channel().tier() ?? this.profile().tier ?? 'standard');
@@ -153,6 +172,12 @@ export class SdAiChat {
   protected readonly primaryContext = computed(() => this.context()[0]);
   protected readonly mentioned = signal<readonly SdAiMentionItem[]>([]);
   protected readonly mentions = signal<readonly SdAiMentionItem[]>([]);
+  protected readonly mentionStatus = signal<'loading' | 'ready' | 'error'>('ready');
+  protected readonly mentionQuery = signal('');
+  protected readonly mentionLimit = signal<number | undefined>(undefined);
+  protected readonly remotePinned = signal(0);
+  protected readonly pinLimit = computed(() => Math.min(this.config.maxPins, this.mentionLimit() ?? this.config.maxPins));
+  protected readonly pinCount = computed(() => this.remotePinned() + this.channel().details().pins().length);
   protected readonly mentionedCount = computed(() => Math.max(0, this.context().length - 1) + this.mentioned().length);
   protected readonly menu = signal<'tier' | 'attach' | 'mention' | null>(null);
   protected readonly highlight = signal(0);
@@ -162,8 +187,9 @@ export class SdAiChat {
   protected readonly photo = signal<{ name: string; url: string } | null>(null);
   protected readonly dragging = signal(false);
   protected readonly conflict = signal<string | null>(null);
-  protected readonly pending = signal<ReadonlySet<string>>(new Set());
-  protected readonly excluded = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
+  protected readonly pending = computed(() => this.channel().details().pendingProposals());
+  protected readonly askKey = askKey;
+  protected readonly streamLabel = computed(() => this.statusLabel());
   protected readonly fullMessages = signal<ReadonlySet<string>>(new Set());
   protected readonly changedSteps = signal<ReadonlyMap<string, boolean>>(new Map());
   protected readonly feedbackReasons = ['Sai thông tin', 'Không đúng ý', 'Thiếu nguồn', 'Khác'];
@@ -232,9 +258,12 @@ export class SdAiChat {
     effect(() => {
       const channel = this.channel();
       const mode = this.layout();
+      channel.activeSessionId();
       untracked(() => {
         this.history.set(false);
         this.mentioned.set([]);
+        this.remotePinned.set(0);
+        this.mentionLimit.set(undefined);
         this.#mentionFloor = 0;
         this.dismissMenu();
         this.#stick = true;
@@ -307,12 +336,102 @@ export class SdAiChat {
     return this.channel().canSend({ notice: this.effectiveNotice() });
   }
 
+  clearLimit(): void {
+    this.channel().details().limit.set(null);
+  }
+
+  protected requestLimitAction(message: SdAiMessage, part: SdAiLimit): void {
+    if (!part.action) return;
+    const state = this.channel().details().limitActions;
+    const key = askKey(message.id, part.action.id);
+    if (state().has(key)) return;
+    let confirmed = false;
+    state.update(all => new Map(all).set(key, 'pending'));
+    const complete = (result: boolean | Promise<boolean>) => {
+      if (confirmed) return;
+      confirmed = true;
+      Promise.resolve(result)
+        .catch(() => false)
+        .then(ok =>
+          state.update(all => {
+            const next = new Map(all);
+            if (ok) next.set(key, 'done');
+            else next.delete(key);
+            return next;
+          })
+        );
+    };
+    this.limitAction.emit({ messageId: message.id, actionId: part.action.id, complete });
+    if (!confirmed) complete(false);
+  }
+
+  protected updateAnswer(messageId: string, ask: SdAiAsk, answer: SdAiAnswer): void {
+    const key = askKey(messageId, ask.id);
+    const state = this.channel().details().answers;
+    state.update(all => new Map(all).set(key, [...(all.get(key) ?? []).filter(old => old.questionKey !== answer.questionKey), answer]));
+  }
+  protected submitAnswers(messageId: string, ask: SdAiAsk): void {
+    if (this.channel().answerAsk(messageId, ask, this.options())) this.afterSend();
+  }
+
+  protected initials(name: string): string {
+    return name
+      .trim()
+      .split(/\s+/u)
+      .filter(Boolean)
+      .filter((_, i, words) => i === 0 || i === words.length - 1)
+      .map(word => Array.from(word)[0])
+      .join('')
+      .toLocaleUpperCase();
+  }
+  private statusLabel(): string {
+    switch (this.channel().streamStatus()) {
+      case 'reading':
+        return this.t('reading', 'Đang đọc ngữ cảnh…');
+      case 'generating':
+        return this.t('generating', 'Đang viết câu trả lời…');
+      case 'saving':
+        return this.t('saving', 'Đang lưu câu trả lời…');
+      case 'reconnecting':
+        return this.t('reconnecting', 'Mất kết nối, đang kết nối lại…');
+      default:
+        return '';
+    }
+  }
+
   protected send(text?: string): void {
+    if (this.channel().details().limit()) {
+      this.flash(
+        this.channel().details().limit()?.code === 'policy'
+          ? this.t('policy-lock', 'Yêu cầu bị chặn theo chính sách')
+          : this.t('quota-lock', 'Đã hết lượt dùng AI tháng này')
+      );
+      return;
+    }
     if (this.channel().uploading()) {
       this.flash(this.t('wait-upload', 'Chờ tệp tải xong rồi gửi'));
       return;
     }
     if (this.channel().send({ ...this.options(), text })) this.afterSend();
+  }
+
+  protected moveChoiceFocus(event: KeyboardEvent): void {
+    if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const buttons = Array.from(
+      (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLButtonElement>('button:enabled') ?? []
+    );
+    const index = buttons.indexOf(event.target as HTMLButtonElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? buttons.length - 1
+          : (index + (event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length;
+    buttons[index].tabIndex = -1;
+    buttons[next].tabIndex = 0;
+    buttons[next].focus();
   }
 
   protected pickChoice(message: SdAiMessage, option: { id: string; label: string }): void {
@@ -336,18 +455,35 @@ export class SdAiChat {
   }
 
   protected selectedChanges(message: SdAiMessage, part: SdAiProposal) {
-    const excluded = this.excluded().get(this.proposalKey(message, part));
-    return part.changes.filter(change => !excluded?.has(change.key));
+    const selection = this.channel().details().selection().get(this.proposalKey(message, part));
+    return part.changes.filter(change => (selection ? selection.includes(change.key) : change.selected !== false));
   }
 
   protected selectChange(message: SdAiMessage, part: SdAiProposal, key: string): void {
     const id = this.proposalKey(message, part);
-    this.excluded.update(parts => {
-      const next = new Set(parts.get(id));
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return new Map(parts).set(id, next);
-    });
+    const selected = this.selectedChanges(message, part).map(change => change.key);
+    this.channel()
+      .details()
+      .selection.update(all => new Map(all).set(id, selected.includes(key) ? selected.filter(item => item !== key) : [...selected, key]));
+  }
+
+  protected rowResult(message: SdAiMessage, part: SdAiProposal, key: string) {
+    return this.channel()
+      .details()
+      .results()
+      .get(this.proposalKey(message, part))
+      ?.find(item => item.key === key);
+  }
+  protected rowApplied(message: SdAiMessage, part: SdAiProposal, key: string): boolean {
+    return !!this.channel()
+      .appliedChanges(message.id, part.id)
+      ?.some(change => change.key === key);
+  }
+  protected isSelected(message: SdAiMessage, part: SdAiProposal, key: string): boolean {
+    return this.selectedChanges(message, part).some(change => change.key === key);
+  }
+  protected hasSteps(message: SdAiMessage): boolean {
+    return this.can('show-steps') && message.parts.some(part => part.type === 'steps');
   }
 
   protected differentRoute(part: SdAiProposal): string | null {
@@ -542,7 +678,10 @@ export class SdAiChat {
     if (this.menu() === 'mention' && (event.key === 'ArrowDown' || event.key === 'ArrowUp') && this.mentions().length) {
       event.preventDefault();
       const direction = event.key === 'ArrowDown' ? 1 : -1;
-      this.highlight.update(index => (index + direction + this.mentions().length) % this.mentions().length);
+      const enabled = this.mentions()
+        .map((item, i) => (this.mentionDisabled(item) ? -1 : i))
+        .filter(i => i >= 0);
+      if (enabled.length) this.highlight.update(index => enabled[(enabled.indexOf(index) + direction + enabled.length) % enabled.length]);
     } else if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       if (this.menu() === 'mention') {
@@ -570,15 +709,47 @@ export class SdAiChat {
 
   protected chooseMention(mention: SdAiMentionItem): void {
     const area = this.composer()?.nativeElement;
-    if (!area || !this.#anchor) return;
-    area.setRangeText(`@${mention.label} `, this.#anchor.start, this.#anchor.end, 'end');
+    if (!area || !this.#anchor || this.mentionDisabled(mention)) return;
+    area.setRangeText(mention.pin ? '' : `@${mention.label} `, this.#anchor.start, this.#anchor.end, 'end');
     this.channel().draft.set(area.value);
     this.#mentionFloor = area.selectionStart;
-    this.mentioned.update(items =>
-      items.some(item => item.id === mention.id && item.kind === mention.kind) ? items : [...items, mention]
-    );
+    if (mention.pin) {
+      const { id, kind, label, icon, version } = mention;
+      this.channel()
+        .details()
+        .pins.update(items => [...items, { id, kind, label, icon, version }]);
+    } else
+      this.mentioned.update(items =>
+        items.some(item => item.id === mention.id && item.kind === mention.kind) ? items : [...items, mention]
+      );
     this.dismissMenu();
     area.focus();
+  }
+
+  protected mentionDisabled(item: SdAiMentionItem): string {
+    if (item.disabled) return item.disabled;
+    if (!item.pin) return '';
+    if (
+      this.channel()
+        .details()
+        .pins()
+        .some(pin => pin.kind === item.kind && pin.id === item.id)
+    )
+      return this.t('pinned', 'Đã ghim');
+    return this.pinCount() >= this.pinLimit() ? this.t('pin-limit', 'Đã đủ {n} tệp').replace('{n}', String(this.pinLimit())) : '';
+  }
+  protected removePin(item: SdAiPin): void {
+    this.channel()
+      .details()
+      .pins.update(items => items.filter(pin => pin.kind !== item.kind || pin.id !== item.id));
+  }
+
+  protected retryMentions(): void {
+    const area = this.composer()?.nativeElement;
+    if (area) {
+      area.focus();
+      this.updateMentions(area);
+    }
   }
 
   protected chooseTier(tier: SdAiTier): void {
@@ -697,6 +868,7 @@ export class SdAiChat {
   private options() {
     return {
       profile: this.profile(),
+      author: this.currentUser(),
       context: [...this.context(), ...this.mentioned()],
       tier: this.currentTier(),
       notice: this.effectiveNotice(),
@@ -727,24 +899,30 @@ export class SdAiChat {
       return;
     }
     const query = match[1];
+    this.mentionQuery.set(query);
+    this.mentionStatus.set('loading');
     this.#anchor = { start: end - query.length - 1, end };
     this.menu.set('mention');
     this.highlight.set(0);
     this.mentions.set([]);
     this.#mentionRequest?.unsubscribe();
     clearTimeout(this.#mentionTimer);
-    this.#mentionTimer = setTimeout(
-      () => {
-        this.#mentionRequest = this.#adapter
-          ?.mention(query, this.context())
-          .pipe(take(1))
-          .subscribe({
-            next: matches => this.mentions.set(matches),
-            error: () => this.mentions.set([]),
-          });
-      },
-      query ? 120 : 0
-    );
+    this.#mentionTimer = setTimeout(() => {
+      this.#mentionRequest = defer(() => this.#adapter!.mention(query, this.context()))
+        .pipe(take(1))
+        .subscribe({
+          next: matches => {
+            const result: SdAiMentionResult = 'items' in matches ? matches : { items: matches };
+            this.mentionLimit.set(result.limit);
+            this.remotePinned.set(result.pinned ?? 0);
+            this.mentions.set(result.items);
+            this.highlight.set(result.items.findIndex(item => !this.mentionDisabled(item)));
+            this.mentionStatus.set('ready');
+          },
+          error: () => this.mentionStatus.set('error'),
+          complete: () => this.mentionStatus.set('ready'),
+        });
+    }, 180);
   }
 
   private changeProposal(
@@ -757,7 +935,7 @@ export class SdAiChat {
     const id = this.proposalKey(message, part);
     if (this.pending().has(id)) return;
     const channel = this.channel();
-    const session = channel.activeSessionId();
+    const details = channel.details();
     const result = action === 'apply' ? this.apply : this.undo;
     let answered = false;
     result.emit({
@@ -768,16 +946,35 @@ export class SdAiChat {
       complete: value => {
         if (answered) return;
         answered = true;
-        this.pending.update(current => new Set(current).add(id));
+        details.pendingProposals.update(current => new Set(current).add(id));
         Promise.resolve(value)
           .then(accepted => {
-            if (!accepted || channel.activeSessionId() !== session) return;
-            channel.setProposalState(message.id, part.id, action === 'apply' ? 'used' : 'undone', changes);
-            if (action === 'undo') this.flash(this.t('undone', 'Đã hoàn tác'));
+            if (!accepted) return;
+            if (accepted === true) {
+              details.results.update(all => {
+                const next = new Map(all);
+                next.delete(id);
+                return next;
+              });
+              channel.setProposalState(message.id, part.id, action === 'apply' ? 'used' : 'undone', changes, details);
+            } else {
+              const results = changes.map(change => accepted.find(row => row.key === change.key) ?? { key: change.key, ok: false });
+              details.results.update(all => new Map(all).set(id, results));
+              const applied = changes.filter(change => results.some(row => row.key === change.key && row.ok === (action === 'apply')));
+              channel.setProposalState(
+                message.id,
+                part.id,
+                applied.length ? 'used' : action === 'undo' ? 'undone' : 'pending',
+                applied,
+                details
+              );
+            }
+            if (action === 'undo' && details.proposals().get(id) === 'undone' && this.channel().details() === details)
+              this.flash(this.t('undone', 'Đã hoàn tác'));
           })
           .catch(() => undefined)
           .finally(() =>
-            this.pending.update(current => {
+            details.pendingProposals.update(current => {
               const next = new Set(current);
               next.delete(id);
               return next;
