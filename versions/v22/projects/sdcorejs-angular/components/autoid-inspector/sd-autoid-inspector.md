@@ -20,7 +20,8 @@ export class App {
 ```
 
 - `disabled` mặc định `false`. Dùng `<sd-autoid-inspector />` để bật Inspector hoặc `<sd-autoid-inspector disabled />` để ẩn nút mở, đóng panel và gỡ highlight. Đổi về `false` để hiện lại nút mở.
-- Khi nâng cấp từ 3.10, đổi `[enabled]="showInspector"` thành `[disabled]="!showInspector"`. Nếu đang dùng `enabled` hoặc `[enabled]="true"`, có thể bỏ thuộc tính.
+- Khi nâng cấp từ 3.10, với cờ boolean, đổi `[enabled]="showInspector"` thành `[disabled]="!showInspector"`. Bỏ thuộc tính `enabled` hoặc `[enabled]="true"`. Đổi `enabled="false"` hoặc `[enabled]="false"` thành `disabled`. Angular có thể giữ `enabled="false"` cũ như một thuộc tính HTML tĩnh và vẫn mở Inspector.
+- Nếu cờ cũ có thể là chuỗi hoặc `null`, hãy giữ quy tắc ép kiểu của Angular trước khi đảo giá trị. Import `booleanAttribute` từ `@angular/core`, khai báo `readonly asBoolean = booleanAttribute;` trong component và dùng `[disabled]="!asBoolean(flag)"`.
 - `[config]` nhận `SdAutoidInspectorConfiguration`. Dùng `SD_AUTOID_INSPECTOR_CONFIGURATION` để đặt mặc định cho ứng dụng. Giá trị tại component có ưu tiên, riêng `extraRequireSelectors` được hợp nhất.
 
 | Trường config | Mặc định | Công dụng |

@@ -46,6 +46,7 @@ Packages `19.3.11` · `20.3.11` · `21.3.11` · `22.3.11`, validated against `*.
 #### AutoID Inspector
 
 - Replace the `enabled` input with `disabled` (default `false`). Omit the attribute for an active Inspector, or use the bare `disabled` attribute to hide it. Applications reading the component instance can migrate `inspector.enabled()` to `!inspector.disabled()`.
+  - Convert static `enabled="false"` to bare `disabled`. Leaving the old static attribute in a template activates the Inspector by default. For string-valued flags, apply Angular's `booleanAttribute` before inverting the value.
   ```diff
   - <sd-autoid-inspector [enabled]="showInspector" />
   + <sd-autoid-inspector [disabled]="!showInspector" />
