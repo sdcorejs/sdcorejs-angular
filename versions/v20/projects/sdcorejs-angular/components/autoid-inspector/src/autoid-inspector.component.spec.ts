@@ -27,12 +27,12 @@ const STORAGE_KEY = 'sd-autoid-inspector.steps';
       <div class="custom-required"></div>
     </main>
     <sd-autoid-inspector
-      [enabled]="enabled"
+      [disabled]="disabled"
       [config]="{ root, includeOverlays: config.includeOverlays, includeShell: config.includeShell }" />
   `,
 })
 class TestHost {
-  enabled = true;
+  disabled = false;
   clicked = 0;
   config: SdAutoidInspectorConfiguration = {};
 }
@@ -111,12 +111,40 @@ describe('SdAutoidInspector', () => {
   it('does not open when disabled and clears styling when disabled after opening', () => {
     open();
     expect(root().querySelector('button')?.hasAttribute('data-sd-autoid-highlight')).toBeTrue();
-    fixture.componentInstance.enabled = false;
+    const originalCursor = document.documentElement.style.cursor;
+    inspector.startPick();
+    expect(document.documentElement.style.cursor).toBe('crosshair');
+    fixture.componentInstance.disabled = true;
     fixture.detectChanges();
     inspector.openPanel();
     fixture.detectChanges();
     expect(panel()).toBeNull();
     expect(root().querySelector('button')?.hasAttribute('data-sd-autoid-highlight')).toBeFalse();
+    expect(document.documentElement.style.cursor).toBe(originalCursor);
+    expect(fixture.nativeElement.querySelector('[data-autoid="sd-autoid-inspector-fab"]')).toBeNull();
+    fixture.componentInstance.disabled = false;
+    fixture.detectChanges();
+    open();
+    expect(panel()).not.toBeNull();
+    expect(root().querySelector('button')?.hasAttribute('data-sd-autoid-highlight')).toBeTrue();
+  });
+
+  it('defaults to active and coerces the disabled boolean attribute', () => {
+    const standalone = TestBed.createComponent(SdAutoidInspector);
+    try {
+      standalone.detectChanges();
+      const fab = () => standalone.nativeElement.querySelector('[data-autoid="sd-autoid-inspector-fab"]');
+      expect(standalone.componentInstance.disabled()).toBeFalse();
+      expect(fab()).not.toBeNull();
+      standalone.componentRef.setInput('disabled', '');
+      standalone.detectChanges();
+      expect(fab()).toBeNull();
+      standalone.componentRef.setInput('disabled', 'false');
+      standalone.detectChanges();
+      expect(fab()).not.toBeNull();
+    } finally {
+      standalone.destroy();
+    }
   });
 
   it('AI-04 refreshes after switching tabs and removes highlight from the old pane', fakeAsync(() => {

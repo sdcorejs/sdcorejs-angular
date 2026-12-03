@@ -1,4 +1,4 @@
-@if (enabled() && !dismissed()) {
+@if (!disabled() && !dismissed()) {
   <div class="sd-autoid-inspector__fab-wrap" [hidden]="open()">
     <button
       type="button"
@@ -21,7 +21,7 @@
   </div>
 }
 
-@if (enabled() && open()) {
+@if (!disabled() && open()) {
   <aside
     class="sd-autoid-inspector__panel"
     aria-label="AutoId Inspector"

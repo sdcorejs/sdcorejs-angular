@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { SdButton } from '@sdcorejs/angular/components/button';
 
@@ -74,9 +75,15 @@ function markdownBlocks(markdown: string): MarkdownBlock[] {
   selector: 'sd-ai-chat-text',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdButton],
+  imports: [SdButton, NgTemplateOutlet],
   template: `
+    <ng-template #badges>
+      @for (number of citations(); track $index) {
+        <sup class="citation">{{ number }}</sup>
+      }
+    </ng-template>
     @for (block of blocks(); track $index) {
+      @let cited = $index === citationBlock();
       @switch (block.kind) {
         @case ('paragraph') {
           <p>
@@ -95,6 +102,9 @@ function markdownBlocks(markdown: string): MarkdownBlock[] {
                   {{ run.text }}
                 }
               }
+            }
+            @if (cited) {
+              <ng-container [ngTemplateOutlet]="badges" />
             }
           </p>
         }
@@ -118,6 +128,9 @@ function markdownBlocks(markdown: string): MarkdownBlock[] {
                     }
                   }
                 }
+                @if ($last && cited) {
+                  <ng-container [ngTemplateOutlet]="badges" />
+                }
               </li>
             }
           </ul>
@@ -127,6 +140,9 @@ function markdownBlocks(markdown: string): MarkdownBlock[] {
             <sd-button type="text" prefixIcon="content_copy" [tooltip]="copyLabel()" (click)="copyCode.emit(block.code)" />
             <pre><code>{{ block.code }}</code></pre>
           </div>
+          @if (cited) {
+            <ng-container [ngTemplateOutlet]="badges" />
+          }
         }
       }
     }
@@ -161,6 +177,20 @@ function markdownBlocks(markdown: string): MarkdownBlock[] {
       font-family: 'Roboto Mono', monospace;
       background: var(--sd-ai-chat-sunken, var(--sd-surface-muted));
     }
+    .citation {
+      display: inline-grid;
+      place-items: center;
+      min-inline-size: 16px;
+      height: 16px;
+      vertical-align: text-top;
+      border-radius: 8px;
+      margin-inline-start: 3px;
+      background: var(--sd-ai-chat-ai-bg, var(--sd-primary-light));
+      color: var(--sd-ai-chat-primary, var(--sd-primary));
+      font-size: 10.5px;
+      line-height: 16px;
+      font-weight: 500;
+    }
     .code-block {
       background: var(--sd-ai-chat-sunken, var(--sd-surface-muted));
       border-radius: 8px;
@@ -178,7 +208,13 @@ function markdownBlocks(markdown: string): MarkdownBlock[] {
 })
 export class SdAiChatText {
   readonly markdown = input.required<string>();
+  readonly citations = input<readonly number[]>([]);
   readonly copyLabel = input.required<string>();
   readonly copyCode = output<string>();
   protected readonly blocks = computed(() => markdownBlocks(this.markdown()));
+  protected readonly citationBlock = computed(() => {
+    const blocks = this.blocks();
+    for (let i = blocks.length - 1; i >= 0; i--) if (blocks[i].kind !== 'code') return i;
+    return blocks.length - 1;
+  });
 }

@@ -1,4 +1,4 @@
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, type Provider } from '@angular/core';
 import type { Observable } from 'rxjs';
 
 export type SdAiTier = 'fast' | 'standard' | 'strong';
@@ -50,7 +50,73 @@ export interface SdAiContext {
 
 export interface SdAiMentionItem extends SdAiContext {
   description?: string;
+  group?: string;
+  sub?: string;
+  disabled?: string;
+  pin?: boolean;
+  version?: string;
 }
+
+export interface SdAiMentionResult {
+  items: readonly SdAiMentionItem[];
+  pinned?: number;
+  limit?: number;
+}
+
+export interface SdAiPin extends SdAiContext {
+  version?: string;
+}
+export interface SdAiAuthor {
+  id: string;
+  name: string;
+  avatar?: string;
+}
+export interface SdAiSource {
+  n: number;
+  label: string;
+  href?: string;
+  kind?: string;
+  ref?: unknown;
+}
+export interface SdAiQuestion {
+  key: string;
+  question: string;
+  short?: string;
+  options: readonly { id: string; label: string }[];
+  allowOther?: boolean;
+  required?: boolean;
+}
+export interface SdAiAsk {
+  type: 'ask';
+  id: string;
+  intro?: string;
+  questions: readonly SdAiQuestion[];
+}
+export interface SdAiAnswer {
+  questionKey: string;
+  optionId?: string;
+  otherText?: string;
+}
+export interface SdAiLimit {
+  type: 'limit';
+  code: 'quota' | 'policy';
+  text: string;
+  retryAt?: string;
+  action?: { id: string; label: string; doneLabel?: string };
+  lockInput?: boolean;
+}
+export interface SdAiLimitActionEvent {
+  messageId: string;
+  actionId: string;
+  complete(result: boolean | Promise<boolean>): void;
+}
+export interface SdAiChangeResult {
+  key: string;
+  ok: boolean;
+  reason?: string;
+}
+export type SdAiApplyResult = boolean | readonly SdAiChangeResult[];
+export type SdAiStreamStatus = 'reading' | 'generating' | 'saving' | 'reconnecting' | 'resumed';
 
 export interface SdAiNotice {
   kind: 'offline' | 'readonly' | 'info';
@@ -64,7 +130,8 @@ export interface SdAiChange {
   label: string;
   from: string;
   to: string;
-  op?: 'add' | 'change';
+  op?: 'add' | 'change' | 'remove';
+  selected?: boolean;
 }
 
 export interface SdAiProposal {
@@ -77,10 +144,12 @@ export interface SdAiProposal {
 }
 
 export type SdAiPart = (
-  | { type: 'steps'; items: readonly string[]; current: number }
+  | { type: 'steps'; items: readonly string[]; current: number; phase?: 'reconnecting' }
   | { type: 'text'; markdown: string; citations?: readonly number[] }
   | SdAiProposal
-  | { type: 'sources'; items: readonly { n: number; label: string; href?: string }[] }
+  | SdAiAsk
+  | SdAiLimit
+  | { type: 'sources'; items: readonly SdAiSource[] }
   | { type: 'choices'; question: string; options: readonly { id: string; label: string }[] }
   | {
       type: 'table';
@@ -95,8 +164,13 @@ export type SdAiPart = (
 
 export type SdAiStreamEvent =
   | SdAiPart
-  | { kind: 'part'; part: SdAiPart; id?: string; append?: boolean }
-  | { kind: 'done'; followups?: readonly string[] };
+  | ({ eventId?: string } & (
+      | { kind: 'part'; part: SdAiPart; id?: string; append?: boolean }
+      | { kind: 'patch'; index: number; part: Partial<SdAiPart> }
+      | { kind: 'status'; status: SdAiStreamStatus }
+      | { kind: 'error'; part: Extract<SdAiPart, { type: 'error' }> }
+      | { kind: 'done'; followups?: readonly string[] }
+    ));
 
 export interface SdAiAttachment {
   id: string;
@@ -118,6 +192,8 @@ export interface SdAiMessage {
   tier?: SdAiTier;
   attachments?: readonly SdAiAttachment[];
   masked?: boolean;
+  author?: SdAiAuthor;
+  pins?: readonly SdAiPin[];
 }
 
 export interface SdAiSessionSummary {
@@ -128,6 +204,8 @@ export interface SdAiSessionSummary {
 }
 
 export interface SdAiSession extends SdAiSessionSummary {
+  pins?: readonly SdAiPin[];
+  limit?: SdAiLimit | null;
   messages: readonly SdAiMessage[];
 }
 
@@ -142,15 +220,18 @@ export interface SdAiRequest {
   text: string;
   attachments: readonly SdAiAttachment[];
   choiceId?: string;
+  answers?: readonly SdAiAnswer[];
+  pins?: readonly SdAiPin[];
 }
 
 export interface SdAiChatAdapter {
   send(request: SdAiRequest): Observable<SdAiStreamEvent>;
+  resume?(requestId: string, lastEventId?: string): Observable<SdAiStreamEvent>;
   stop(requestId: string): void;
   sessions(key: string): Observable<readonly SdAiSessionSummary[]>;
   load(sessionId: string): Observable<SdAiSession>;
   closeSession(id: string): Observable<void>;
-  mention(query: string, context: readonly SdAiContext[]): Observable<readonly SdAiMentionItem[]>;
+  mention(query: string, context: readonly SdAiContext[]): Observable<readonly SdAiMentionItem[] | SdAiMentionResult>;
   upload(file: File): Observable<SdAiUploadEvent>;
 }
 
@@ -167,7 +248,7 @@ export interface SdAiProposalEvent {
   proposalId: string;
   changes: readonly SdAiChange[];
   force: boolean;
-  complete(result: boolean | Promise<boolean>): void;
+  complete(result: SdAiApplyResult | Promise<SdAiApplyResult>): void;
 }
 
 export interface SdAiPageActions {
@@ -181,6 +262,8 @@ export interface SdAiChatConfig {
   counterFrom?: number;
   maxFileMB?: number;
   maxImages?: number;
+  maxPins?: number;
+  reconnectTimeoutMs?: number;
   accept?: string;
   disclaimer?: string;
   maskSecrets?: boolean;
@@ -190,12 +273,18 @@ export const SD_AI_CHAT_ADAPTER = new InjectionToken<SdAiChatAdapter>('SD_AI_CHA
 export const SD_AI_CHAT_CONFIG = new InjectionToken<SdAiChatConfig>('SD_AI_CHAT_CONFIG');
 export const SD_AI_CHAT_I18N = new InjectionToken<Readonly<Record<string, string>>>('SD_AI_CHAT_I18N');
 
+export function provideSdAiChatI18n(labels: Readonly<Record<string, string>>): Provider {
+  return { provide: SD_AI_CHAT_I18N, useValue: labels };
+}
+
 export const DEFAULT_AI_CHAT_CONFIG: Required<SdAiChatConfig> = {
   shortcuts: { panel: 'mod+j', command: 'mod+k' },
   maxChars: 4000,
   counterFrom: 3500,
   maxFileMB: 10,
   maxImages: 4,
+  maxPins: 5,
+  reconnectTimeoutMs: 30_000,
   accept: '.pdf,.docx,.xlsx,.png,.jpg,.jpeg,.gif,.webp',
   disclaimer: 'AI có thể sai. Hãy kiểm tra trước khi dùng.',
   maskSecrets: true,

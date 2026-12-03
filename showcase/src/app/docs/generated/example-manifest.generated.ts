@@ -20,6 +20,7 @@ export type ShowcaseExampleSourceKey =
   | "components/audit-diff/example-format-redact-va-order"
   | "components/audit-diff/example-nested-table"
   | "components/audit-diff/example-stable-key-array"
+  | "components/autoid-inspector"
   | "components/avatar-group/example-du-dung-mot-nguoi"
   | "components/avatar-group/example-kich-thuoc"
   | "components/avatar-group/example-nhom-avatar"
@@ -665,6 +666,13 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-custom-value-template",
     title: "Custom value template",
     description: "Existing “Custom value template” scenario preserved from the showcase.",
+  },
+  {
+    sourceKey: "components/autoid-inspector",
+    pageKey: "components/autoid-inspector",
+    sectionId: null,
+    title: "autoid-inspector",
+    description: "Existing autoid-inspector showcase.",
   },
   {
     sourceKey: "components/avatar/example-chu-cai-dau-tu-ten",

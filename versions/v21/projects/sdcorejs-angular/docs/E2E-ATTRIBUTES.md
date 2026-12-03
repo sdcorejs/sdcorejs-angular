@@ -266,6 +266,6 @@ sd-autoid-inspector:
   loading: false
   notes:
     - "Devtool — does not expose data-value/empty/invalid (no FormControl)."
-    - "FAB absent when enabled=false or dismissed=true."
+    - "FAB absent when disabled=true or dismissed=true."
     - "Panel only rendered when open()=true."
 ```

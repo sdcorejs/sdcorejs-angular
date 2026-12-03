@@ -58,7 +58,7 @@ const GROUP_ICONS = { overlay: 'web_asset', page: 'web', table: 'table_chart', s
   providers: [SdAutoidHighlightService, SdAutoidScopeService],
 })
 export class SdAutoidInspector implements OnDestroy {
-  readonly enabled = input(true, { transform: booleanAttribute });
+  readonly disabled = input(false, { transform: booleanAttribute });
   readonly config = input<SdAutoidInspectorConfiguration | undefined>(undefined);
 
   readonly #document = inject(DOCUMENT);
@@ -168,11 +168,12 @@ export class SdAutoidInspector implements OnDestroy {
 
   constructor() {
     effect(() => {
-      const enabled = this.enabled();
+      const disabled = this.disabled();
       this.#effectiveConfig();
       untracked(() => {
-        if (enabled) this.#scheduleRefresh();
+        if (!disabled) this.#scheduleRefresh();
         else {
+          clearTimeout(this.#refreshTimer);
           this.closePanel();
           this.#highlight.clear();
           this.#scanned = false;
@@ -187,7 +188,7 @@ export class SdAutoidInspector implements OnDestroy {
   };
 
   openPanel = (): void => {
-    if (!this.enabled()) return;
+    if (this.disabled()) return;
     this.view.set('list');
     this.open.set(true);
     this.refresh();
@@ -211,7 +212,7 @@ export class SdAutoidInspector implements OnDestroy {
     this.#scan.set(scan);
     if (!scan.rows.some(row => row.node === this.selected())) this.selected.set(undefined);
     this.#scanned = true;
-    if (this.highlightOn() && this.enabled()) this.#highlight.apply(scan.rows);
+    if (this.highlightOn() && !this.disabled()) this.#highlight.apply(scan.rows);
   };
 
   toggleHighlight = (): void => {
@@ -276,7 +277,7 @@ export class SdAutoidInspector implements OnDestroy {
   };
 
   startPick = (): void => {
-    if (!this.enabled() || !this.open() || this.view() !== 'list' || this.picking()) return;
+    if (this.disabled() || !this.open() || this.view() !== 'list' || this.picking()) return;
     const root = this.#document.documentElement;
     this.#lastCursor = root.style.cursor;
     root.style.cursor = 'crosshair';
@@ -420,7 +421,7 @@ export class SdAutoidInspector implements OnDestroy {
 
   #scheduleRefresh(): void {
     clearTimeout(this.#refreshTimer);
-    if (!this.enabled() || !this.#scanned || !(this.open() || this.highlightOn())) return;
+    if (this.disabled() || !this.#scanned || !(this.open() || this.highlightOn())) return;
     this.#refreshTimer = setTimeout(() => this.refresh(), 150);
   }
 
