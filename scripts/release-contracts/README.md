@@ -2,16 +2,16 @@
 
 ## Release 3.10
 
-The four Linux preflight tarballs were built from `fc20e260fa4bb264d76bfc6229818318e7347a5e` with clean installs, Node `24.22.1` and npm `11.5.1`. SHA-256, npm integrity, SHA-1 and file inventories match the recorded metadata. All 16 fingerprints for the npm `*.3.9` baselines match the reviewed `3.9.json` candidates. Tag CI packs its own artifacts from the release commit and checks them against these fingerprints.
+The four Linux preflight tarballs were built from `d9895b2caf17dda88c88196378e63dae495b2883` with clean installs, Node `24.22.1` and npm `11.5.1`. SHA-256, npm integrity, SHA-1 and file inventories match the recorded metadata. All 16 fingerprints for the npm `*.3.9` baselines match the reviewed `3.9.json` candidates. Tag CI packs its own artifacts from the release commit and checks them against these fingerprints.
 
-| Version | Preflight SHA-256 | Added packed files | Declarations added / changed | Authored sources added |
+| Version | Preflight SHA-256 | Added packed files | Declarations added / changed | Authored sources added / changed |
 | --- | --- | ---: | ---: | ---: |
-| 19.3.10 | `a5090286726c4f3aa5458742e8fcfffffa11a3e752611ec92433e7b3f4688d5a` | 8 | 6 / 1 | 7 |
-| 20.3.10 | `c38578e51ab92742b3c16514d82918bb35fb106a437e6afbef08de7d9f8265dd` | 3 | 1 / 1 | 7 |
-| 21.3.10 | `763a981fcb8e198b459638aee0634bf22feb19950d1fc2bc4ce4328e0f46e1cd` | 3 | 1 / 1 | 7 |
-| 22.3.10 | `7e892d46ee2c5da2bb019d729f8a6f18134d3169a0c5cadb50793d1d6e386325` | 3 | 1 / 1 | 7 |
+| 19.3.10 | `004539d670e7a8a75f709bb8ec41f0f1ebc482b7eb29d6df291ebad2958dd4c2` | 9 | 7 / 10 | 8 / 7 |
+| 20.3.10 | `9b001ecf8d1834e3d66ec6a4094e801a8c3eb6210853a80d464f987b4e4f2d6a` | 3 | 1 / 2 | 8 / 7 |
+| 21.3.10 | `ce0d80614cdf09bec6798781a3999782c60cf089c3fe639ed3f0afa3ed5f8d12` | 3 | 1 / 2 | 8 / 7 |
+| 22.3.10 | `2196623eab41d905e82213d831bdb15e217eaf64dfae3526db583a0cdf5ab6d3` | 3 | 1 / 2 | 8 / 7 |
 
-The new entry point `./components/ai-chat` exports nine runtime symbols and is re-exported by the components barrel. Every existing export mapping and named runtime export is preserved. The existing declarations change only in that barrel. All four packages retain their dependency and peer ranges, engines and the ExcelJS alias `npm:exceljs-lts@4.5.6`. The packed file comparison found no removals.
+The new entry point `./components/ai-chat` exports nine runtime symbols through the components barrel. Existing export mappings and named runtime exports are preserved. Declaration and authored source changes are confined to AI Chat, the components barrel and AutoID Inspector. The Inspector API replaces its single-screen export with a multi-step bundle. The [3.10 changelog](../../CHANGELOG.md#310---2026-12-03) explains the migration. All four packages retain their dependency and peer ranges, engines and the ExcelJS alias `npm:exceljs-lts@4.5.6`. The packed file comparison found no removals.
 
 ## Release 3.9
 

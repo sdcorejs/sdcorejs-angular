@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suffix": "3.10",
   "baselineSuffix": "3.9",
-  "reviewedSourceSha": "fc20e260fa4bb264d76bfc6229818318e7347a5e",
+  "reviewedSourceSha": "d9895b2caf17dda88c88196378e63dae495b2883",
   "artifactSource": "Linux preflight tarballs built from a clean dependency install on Node 24.22.1 with npm 11.5.1. Candidate SHA-256, SHA-1 and npm integrity match retained metadata. Same-major 3.9 baselines match npm registry integrity and the reviewed 3.9 snapshots. The release workflow compares its independently packed candidates with these normalized fingerprints.",
   "targets": {
     "19.3.10": {
@@ -18,11 +18,11 @@
       },
       "files": {
         "baseline": "7497274aff8056857ab56f2ee48c7a002bf4383c9d058244047009db8032fb73",
-        "candidate": "3013e90142497703b0711b5a044b9ca3db72b9544970b161b5cdda2117fb3f72"
+        "candidate": "e1bcb784f67e30fc51a7b306787b696a1715ac8b8d9a109c42c36381b4cd0efe"
       },
       "publicSurface": {
         "baseline": "6a9b2522c392eb7bb0dbfb4c572844ed5607556dd73f9144569b10f6b79b939d",
-        "candidate": "e15826f8323729f7b8a8386369de699664aa9ce44a4d90da8c6dadb0f3304193"
+        "candidate": "bc7e91a5a135f29cef6dc42d8aae32f4654a59462c985d551f1f7b57a67bfe9a"
       }
     },
     "20.3.10": {
@@ -42,7 +42,7 @@
       },
       "publicSurface": {
         "baseline": "13e65bb2cdfcb8c1e78d6cc1e1213eb1f72a72d719de77072a295a7f2fa13858",
-        "candidate": "46725a5b6864061cc5d858fca2759c442bff2c42d3b7dafda8febb8a4a7e576a"
+        "candidate": "daff63c44a008adad5cb5558919fd974304cf0c59cf36644b8cc7d3839ad59e7"
       }
     },
     "21.3.10": {
@@ -62,7 +62,7 @@
       },
       "publicSurface": {
         "baseline": "565d5107696e4a605b961576139950ff37215f8e730976523ce02d1cbf5c9ce1",
-        "candidate": "a7b2cd8dd1a420353015edba8dd91d1a633a1cb5d69f379f830ee5f27d12cd19"
+        "candidate": "1c532102edb3f0fdd0299a2ea6086ea8e2b12a030dec09d3af8150dd066e8fa2"
       }
     },
     "22.3.10": {
@@ -82,7 +82,7 @@
       },
       "publicSurface": {
         "baseline": "9f783b4a0f6254a11320bd61202855bc5cac2078fd0fb15bc024cfe6ba2c2a2a",
-        "candidate": "ecee6332bb340c4a9a79f691cb426355049552a732f0f9b1360385e596b476a9"
+        "candidate": "33d6ff7d7d1d64486ec3338c840a53a95cde95ef9f76765c64814e6167e9f166"
       }
     }
   }

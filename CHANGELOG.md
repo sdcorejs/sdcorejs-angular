@@ -52,7 +52,7 @@ Packages `19.3.10` · `20.3.10` · `21.3.10` · `22.3.10`, validated against `*.
 
 - Local export now uses a multi-step bundle. Replace `copyJson()` and the individual download methods (`exportCsv()`, `exportJson()`, `exportMdPom()`, `exportMdTable()`) with `copyBundle(format)` or `exportBundle(format)`. Use `captureStep()` before either call to capture the current screen. JSON changes from `{ meta, elements }` to `{ version: 2, meta, steps }`. Read elements from `steps[].regions[].elements`.
 - Remove `host` from `[config]` and `SD_AUTOID_INSPECTOR_CONFIGURATION`. The deprecated E2E and Robot context methods and types have been removed. Pass the local bundle to your app's test generator.
-- Update panel automation selectors from `data-segment` to `data-view="list|export"`.
+- Update panel automation selectors from `data-segment` to `data-view="list|export"`. Replace `setSegment('audit')` and `setSegment('elements')` with `openPanel()` to open the unified list. Use **Xuất cho AI** to open the export view or call the bundle methods to export from code.
 
   ```diff
   - inspector.exportJson();
