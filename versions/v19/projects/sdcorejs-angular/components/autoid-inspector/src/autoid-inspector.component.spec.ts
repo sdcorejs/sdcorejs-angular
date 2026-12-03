@@ -111,14 +111,16 @@ describe('SdAutoidInspector', () => {
   it('does not open when disabled and clears styling when disabled after opening', () => {
     open();
     expect(root().querySelector('button')?.hasAttribute('data-sd-autoid-highlight')).toBeTrue();
+    const originalCursor = document.documentElement.style.cursor;
     inspector.startPick();
+    expect(document.documentElement.style.cursor).toBe('crosshair');
     fixture.componentInstance.disabled = true;
     fixture.detectChanges();
     inspector.openPanel();
     fixture.detectChanges();
     expect(panel()).toBeNull();
     expect(root().querySelector('button')?.hasAttribute('data-sd-autoid-highlight')).toBeFalse();
-    expect(inspector.picking()).toBeFalse();
+    expect(document.documentElement.style.cursor).toBe(originalCursor);
     expect(fixture.nativeElement.querySelector('[data-autoid="sd-autoid-inspector-fab"]')).toBeNull();
     fixture.componentInstance.disabled = false;
     fixture.detectChanges();
