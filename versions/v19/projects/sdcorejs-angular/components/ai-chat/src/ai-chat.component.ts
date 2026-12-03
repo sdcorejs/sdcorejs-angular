@@ -371,7 +371,7 @@ export class SdAiChat {
     state.update(all => new Map(all).set(key, [...(all.get(key) ?? []).filter(old => old.questionKey !== answer.questionKey), answer]));
   }
   protected submitAnswers(messageId: string, ask: SdAiAsk): void {
-    if (this.channel().answerAsk(messageId, ask, this.options())) this.afterSend();
+    if (this.channel().answerAsk(messageId, ask, this.inlineOptions())) this.scrollToLatest();
   }
 
   protected initials(name: string): string {
@@ -435,7 +435,7 @@ export class SdAiChat {
   }
 
   protected pickChoice(message: SdAiMessage, option: { id: string; label: string }): void {
-    if (this.channel().pickChoice(message.id, option, this.options())) this.afterSend();
+    if (this.channel().pickChoice(message.id, option, this.inlineOptions())) this.scrollToLatest();
   }
 
   protected chooseFeedback(messageId: string, value: SdAiFeedback['value'], reason?: string): void {
@@ -461,6 +461,7 @@ export class SdAiChat {
 
   protected selectChange(message: SdAiMessage, part: SdAiProposal, key: string): void {
     const id = this.proposalKey(message, part);
+    if (message.status !== 'done' || this.pending().has(id)) return;
     const selected = this.selectedChanges(message, part).map(change => change.key);
     this.channel()
       .details()
@@ -494,6 +495,7 @@ export class SdAiChat {
 
   protected applyProposal(message: SdAiMessage, part: SdAiProposal, force = false): void {
     if (
+      message.status !== 'done' ||
       this.disabled() ||
       this.effectiveNotice()?.kind === 'readonly' ||
       (part.targetRoute && !safeAiLink(part.targetRoute)) ||
@@ -565,6 +567,7 @@ export class SdAiChat {
   }
 
   protected setProposal(message: SdAiMessage, part: SdAiProposal, state: 'pending' | 'skipped'): void {
+    if (message.status !== 'done' || this.pending().has(this.proposalKey(message, part))) return;
     this.conflict.set(null);
     this.channel().setProposalState(message.id, part.id, state);
   }
@@ -876,10 +879,18 @@ export class SdAiChat {
     };
   }
 
+  private inlineOptions() {
+    return { ...this.options(), context: this.context() };
+  }
+
   private afterSend(): void {
     this.mentioned.set([]);
     this.#mentionFloor = 0;
     this.dismissMenu();
+    this.scrollToLatest();
+  }
+
+  private scrollToLatest(): void {
     this.#stick = true;
     const scroll = this.scroll()?.nativeElement;
     if (scroll) scroll.scrollTop = scroll.scrollHeight;

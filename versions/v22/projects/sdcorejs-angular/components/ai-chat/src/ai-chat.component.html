@@ -277,6 +277,8 @@
                       (message.parts.length > 1 ||
                         message.parts[0]?.type === 'text' ||
                         message.parts[0]?.type === 'file' ||
+                        message.parts[0]?.type === 'table' ||
+                        message.parts[0]?.type === 'sources' ||
                         message.parts[0]?.type === 'proposal' ||
                         (messageActions() && message.parts[0]?.type === 'custom'))
                     ) {
@@ -453,7 +455,7 @@
         [answers]="channel().details().answers().get(key) ?? []"
         [submitted]="channel().details().submitted().has(key)"
         [closed]="messages().at(-1)?.id !== message.id || channel().details().submitted().has(key)"
-        [busy]="running() || disabled() || channel().uploading() || !!channel().details().limit()"
+        [busy]="running() || disabled() || !!channel().details().limit()"
         (update)="updateAnswer(message.id, part, $event)"
         (submit)="submitAnswers(message.id, part)" />
     }
@@ -493,9 +495,7 @@
               [attr.tabindex]="$first ? 0 : -1"
               (keydown)="moveChoiceFocus($event)"
               [attr.aria-checked]="picked"
-              [disabled]="
-                messages().at(-1)?.id !== message.id || running() || disabled() || channel().uploading() || !!channel().details().limit()
-              "
+              [disabled]="messages().at(-1)?.id !== message.id || running() || disabled() || !!channel().details().limit()"
               (click)="pickChoice(message, item)">
               <sd-icon [fontIcon]="picked ? 'check_circle' : 'radio_button_unchecked'" size="18px" />{{ item.label }}
             </button>
@@ -601,7 +601,7 @@
               <input
                 type="checkbox"
                 [id]="floatingId + key + change.key"
-                [disabled]="pending().has(key)"
+                [disabled]="message.status !== 'done' || pending().has(key)"
                 [checked]="isSelected(message, part, change.key)"
                 [attr.aria-label]="change.label"
                 (change)="selectChange(message, part, change.key)" />
@@ -693,23 +693,33 @@
           } @else if (conflict() === key) {
             <div class="unsaved">{{ t('conflict', 'Giá trị trên trang đã đổi từ khi AI đề xuất.') }}</div>
             <div class="proposal-actions">
-              <sd-button [block]="true" type="outline" [title]="t('skip', 'Bỏ qua')" (click)="setProposal(message, part, 'skipped')" />
+              <sd-button
+                [block]="true"
+                type="outline"
+                [disabled]="message.status !== 'done' || pending().has(key)"
+                [title]="t('skip', 'Bỏ qua')"
+                (click)="setProposal(message, part, 'skipped')" />
               <sd-button
                 [block]="true"
                 type="fill"
                 color="primary"
                 [title]="t('force', 'Vẫn dùng')"
-                [disabled]="disabled() || pending().has(key)"
+                [disabled]="message.status !== 'done' || disabled() || pending().has(key)"
                 (click)="applyProposal(message, part, true)" />
             </div>
           } @else {
             <div class="proposal-actions">
-              <sd-button [block]="true" type="outline" [title]="t('skip', 'Bỏ qua')" (click)="setProposal(message, part, 'skipped')" />
+              <sd-button
+                [block]="true"
+                type="outline"
+                [disabled]="message.status !== 'done' || pending().has(key)"
+                [title]="t('skip', 'Bỏ qua')"
+                (click)="setProposal(message, part, 'skipped')" />
               <sd-button
                 [block]="true"
                 type="fill"
                 color="primary"
-                [disabled]="disabled() || !selection.length || pending().has(key)"
+                [disabled]="message.status !== 'done' || disabled() || !selection.length || pending().has(key)"
                 [title]="
                   part.changes.length === 1
                     ? t('apply', 'Dùng')
@@ -805,6 +815,10 @@
           [placeholder]="fieldPlaceholder()"
           [attr.aria-label]="fieldPlaceholder()"
           [attr.aria-autocomplete]="can('mention') ? 'list' : null"
+          [attr.aria-controls]="menu() === 'mention' ? floatingId + '-mentions' : null"
+          [attr.aria-activedescendant]="
+            menu() === 'mention' && highlight() >= 0 && mentions()[highlight()] ? floatingId + '-mention-' + highlight() : null
+          "
           [disabled]="disabled()"
           [attr.maxlength]="config.maxChars"
           [rows]="layout() === 'command' ? 1 : 2"
@@ -934,36 +948,42 @@
               }
             }
             @case ('mention') {
-              <h2>{{ t('mention-heading', 'Nhắc đối tượng') }}</h2>
-              @if (mentionStatus() === 'loading') {
-                <small class="empty" role="status">{{ t('searching', 'Đang tìm…') }}</small>
-              } @else if (mentionStatus() === 'error') {
-                <small class="empty" role="status">{{ t('mention-error', 'Không tải được danh sách.') }}</small
-                ><button type="button" (click)="retryMentions()">{{ t('retry', 'Thử lại') }}</button>
-              } @else {
-                @for (item of mentions(); track item.kind + ':' + item.id) {
-                  @if (item.group && item.group !== mentions()[$index - 1]?.group) {
-                    <small class="mention-group">{{ item.group }}</small>
+              <h2 [id]="floatingId + '-mention-label'">{{ t('mention-heading', 'Nhắc đối tượng') }}</h2>
+              <div role="listbox" [id]="floatingId + '-mentions'" [attr.aria-labelledby]="floatingId + '-mention-label'">
+                @if (mentionStatus() === 'loading') {
+                  <small class="empty" role="status">{{ t('searching', 'Đang tìm…') }}</small>
+                } @else if (mentionStatus() === 'error') {
+                  <small class="empty" role="status">{{ t('mention-error', 'Không tải được danh sách.') }}</small
+                  ><button type="button" (click)="retryMentions()">{{ t('retry', 'Thử lại') }}</button>
+                } @else {
+                  @for (item of mentions(); track item.kind + ':' + item.id) {
+                    @if (item.group && item.group !== mentions()[$index - 1]?.group) {
+                      <small class="mention-group">{{ item.group }}</small>
+                    }
+                    <button
+                      type="button"
+                      role="option"
+                      [id]="floatingId + '-mention-' + $index"
+                      [attr.aria-selected]="highlight() === $index"
+                      [attr.aria-disabled]="!!mentionDisabled(item)"
+                      [disabled]="!!mentionDisabled(item)"
+                      [class.current]="highlight() === $index"
+                      (mousedown)="$event.preventDefault()"
+                      (click)="chooseMention(item)">
+                      <sd-icon [fontIcon]="item.icon || 'description'" size="18px" />
+                      <span
+                        >{{ item.label }}<small>{{ mentionDisabled(item) || item.sub || item.description || item.kind }}</small></span
+                      >
+                    </button>
+                  } @empty {
+                    <small class="empty" role="status">{{
+                      mentionQuery()
+                        ? t('empty-query', 'Không tìm thấy “{q}”').replace('{q}', mentionQuery())
+                        : t('no-results', 'Chưa tìm thấy đối tượng')
+                    }}</small>
                   }
-                  <button
-                    type="button"
-                    [disabled]="!!mentionDisabled(item)"
-                    [class.current]="highlight() === $index"
-                    (mousedown)="$event.preventDefault()"
-                    (click)="chooseMention(item)">
-                    <sd-icon [fontIcon]="item.icon || 'description'" size="18px" />
-                    <span
-                      >{{ item.label }}<small>{{ mentionDisabled(item) || item.sub || item.description || item.kind }}</small></span
-                    >
-                  </button>
-                } @empty {
-                  <small class="empty" role="status">{{
-                    mentionQuery()
-                      ? t('empty-query', 'Không tìm thấy “{q}”').replace('{q}', mentionQuery())
-                      : t('no-results', 'Chưa tìm thấy đối tượng')
-                  }}</small>
                 }
-              }
+              </div>
               @if (mentionLimit() !== undefined || channel().details().pins().length) {
                 <small class="mention-summary">{{
                   t('pin-count', 'Đã ghim {k}/{n} tệp. Tệp đang xử lý chưa dùng được.')

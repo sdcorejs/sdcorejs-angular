@@ -15,14 +15,24 @@ import { SD_AI_CHAT_I18N, type SdAiAnswer, type SdAiAsk } from './ai-chat.models
       @let answer = byKey().get(question.key);
       <fieldset [disabled]="closed() || busy()">
         <legend>{{ $index + 1 }}. {{ question.question }}</legend>
-        <div class="options">
+        <div class="options" role="radiogroup" [attr.aria-label]="question.question" (keydown)="moveOption($event)">
           @for (option of question.options; track option.id) {
-            <button type="button" [attr.aria-pressed]="answer?.optionId === option.id" (click)="select(question.key, option.id)">
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="answer?.optionId === option.id"
+              [tabIndex]="answer?.optionId === option.id || ($first && !answer?.optionId && answer?.otherText === undefined) ? 0 : -1"
+              (click)="select(question.key, option.id)">
               {{ option.label }}
             </button>
           }
           @if (question.allowOther) {
-            <button type="button" [attr.aria-pressed]="answer?.otherText !== undefined" (click)="select(question.key)">
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="answer?.otherText !== undefined"
+              [tabIndex]="answer?.otherText !== undefined || !question.options.length ? 0 : -1"
+              (click)="select(question.key)">
               {{ (labels?.['other'] ?? 'Khác') + (closed() && answer?.otherText ? ': ' + answer?.otherText : '') }}
             </button>
           }
@@ -99,7 +109,7 @@ import { SD_AI_CHAT_I18N, type SdAiAnswer, type SdAiAsk } from './ai-chat.models
       min-height: 32px;
       cursor: pointer;
     }
-    button[aria-pressed='true'] {
+    button[aria-checked='true'] {
       background: var(--sd-ai-chat-ai-bg);
       border-color: var(--sd-ai-chat-primary);
       font-weight: 500;
@@ -141,6 +151,18 @@ export class SdAiChatAsk {
   protected readonly ready = computed(
     () => this.count() > 0 && this.ask().questions.every(q => q.required === false || this.answered().includes(q))
   );
+  protected moveOption(event: KeyboardEvent): void {
+    const step = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 0;
+    if (!step) return;
+    const radios = Array.from((event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+    const current = radios.indexOf(event.target as HTMLButtonElement);
+    if (current < 0) return;
+    event.preventDefault();
+    const next = radios[(current + step + radios.length) % radios.length];
+    next.focus();
+    if (next.getAttribute('aria-checked') !== 'true') next.click();
+  }
+
   protected select(questionKey: string, optionId?: string): void {
     const old = this.byKey().get(questionKey);
     const deselect = optionId === undefined ? old?.otherText !== undefined : old?.optionId === optionId;

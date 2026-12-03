@@ -94,15 +94,29 @@ export class SdAiChatStore {
   readonly adapter = inject(SD_AI_CHAT_ADAPTER, { optional: true });
   readonly config = { ...DEFAULT_AI_CHAT_CONFIG, ...inject(SD_AI_CHAT_CONFIG, { optional: true }) };
   readonly labels = inject(SD_AI_CHAT_I18N, { optional: true });
-  readonly #channels = new Map<SdAiChatAdapter | null, Map<string, AiChatChannel>>();
+  readonly #channels = new WeakMap<SdAiChatAdapter, Map<string, AiChatChannel>>();
+  readonly #withoutAdapter = new Map<string, AiChatChannel>();
 
   channel(key: string, adapter = this.adapter, config = this.config, labels = this.labels): AiChatChannel {
-    const channels = this.#channels.get(adapter) ?? new Map<string, AiChatChannel>();
-    const current = channels.get(key);
+    let channels = adapter ? this.#channels.get(adapter) : this.#withoutAdapter;
+    if (!channels) {
+      channels = new Map();
+      if (adapter) this.#channels.set(adapter, channels);
+    }
+    const scope = JSON.stringify([
+      key,
+      Object.keys(DEFAULT_AI_CHAT_CONFIG).map(name =>
+        name === 'shortcuts' ? [config.shortcuts.panel, config.shortcuts.command] : config[name as keyof typeof config]
+      ),
+      labels &&
+        Object.keys(labels)
+          .sort()
+          .map(name => [name, labels[name]]),
+    ]);
+    const current = channels.get(scope);
     if (current) return current;
     const channel = new AiChatChannel(key, adapter, config, labels);
-    channels.set(key, channel);
-    this.#channels.set(adapter, channels);
+    channels.set(scope, channel);
     return channel;
   }
 }
@@ -158,17 +172,18 @@ export class AiChatChannel {
     readonly labels: Readonly<Record<string, string>> | null = null
   ) {}
 
-  canSend(options: Pick<SendOptions, 'notice' | 'text'>): boolean {
+  canSend(options: Pick<SendOptions, 'notice' | 'text' | 'answers' | 'choiceId'>): boolean {
+    const inline = options.answers !== undefined || options.choiceId !== undefined;
     const text = (options.text ?? this.draft()).trim();
     return Boolean(
       this.adapter &&
       !this.running() &&
       !this.loading() &&
-      !this.uploading() &&
+      (inline || !this.uploading()) &&
       !this.details().limit() &&
       !noticeLocksInput(options.notice) &&
-      text.length <= this.config.maxChars &&
-      (text || this.attachments().some(attachment => attachment.status === 'ready'))
+      (inline || text.length <= this.config.maxChars) &&
+      (text || (!inline && this.attachments().some(attachment => attachment.status === 'ready')))
     );
   }
 
@@ -176,7 +191,8 @@ export class AiChatChannel {
     if (!this.canSend(options)) return false;
     const text = (options.text ?? this.draft()).trim();
     const outbound = this.config.maskSecrets ? maskSecrets(text) : text;
-    const attachments = this.attachments().flatMap(draft => (draft.uploaded ? [draft.uploaded] : []));
+    const inline = options.answers !== undefined || options.choiceId !== undefined;
+    const attachments = inline ? [] : this.attachments().flatMap(draft => (draft.uploaded ? [draft.uploaded] : []));
     const request: SdAiRequest = {
       requestId: nextId(),
       sessionId: this.activeSessionId(),
@@ -207,7 +223,7 @@ export class AiChatChannel {
       ...(options.author && { author: options.author }),
       ...(request.pins && { pins: request.pins }),
     };
-    this.#resetDraft();
+    if (!inline) this.#resetDraft();
     this.messages.update(messages => [...(options.replace ? [] : messages), message]);
     this.#start(request, nextId());
     return true;
@@ -227,11 +243,12 @@ export class AiChatChannel {
   canReplayProposal(message: SdAiMessage): boolean {
     return !message.parts.some(
       part =>
-        part.type === 'proposal' &&
-        (this.details()
-          .pendingProposals()
-          .has(message.id + '/' + part.id) ||
-          ['used', 'saved'].includes(this.proposalState(message.id, part.id)))
+        (part.type === 'limit' && part.action && this.details().limitActions().get(askKey(message.id, part.action.id)) === 'pending') ||
+        (part.type === 'proposal' &&
+          (this.details()
+            .pendingProposals()
+            .has(message.id + '/' + part.id) ||
+            ['used', 'saved'].includes(this.proposalState(message.id, part.id))))
     );
   }
 
@@ -251,14 +268,7 @@ export class AiChatChannel {
   }
 
   regenerate(messageId: string, notice: SdAiNotice | null): boolean {
-    if (!this.canRegenerate(messageId) || !this.#replay(messageId, notice)) return false;
-    this.feedback.update(entries => {
-      const next = new Map(entries);
-      next.delete(messageId);
-      return next;
-    });
-    this.details().proposals.update(entries => new Map([...entries].filter(([id]) => !id.startsWith(messageId + '/'))));
-    return true;
+    return this.canRegenerate(messageId) && this.#replay(messageId, notice);
   }
 
   pickChoice(messageId: string, option: { id: string; label: string }, options: SendOptions): boolean {
@@ -448,12 +458,13 @@ export class AiChatChannel {
     const firstLoad = !this.#interactions.has(session.id);
     this.#setMessages(session.messages);
     if (firstLoad) {
-      const limit = session.messages
+      const historicalLimit = session.messages
         .flatMap(message => message.parts)
         .filter(part => part.type === 'limit' && (part.lockInput ?? part.code === 'quota'))
         .at(-1);
       this.details().pins.set(session.pins ?? []);
-      this.details().limit.set(session.limit !== undefined ? session.limit : limit?.type === 'limit' ? limit : null);
+      const limit = session.limit !== undefined ? session.limit : historicalLimit?.type === 'limit' ? historicalLimit : null;
+      this.details().limit.set(limit && (limit.lockInput ?? limit.code === 'quota') ? limit : null);
     }
   }
 
@@ -499,6 +510,32 @@ export class AiChatChannel {
       noticeLocksInput(notice)
     )
       return false;
+    const message = this.lastAi();
+    if (!message || message.id !== messageId || !this.canReplayProposal(message)) return false;
+    const details = this.details();
+    function removeKey<T>(entries: ReadonlyMap<string, T>, key: string): Map<string, T> {
+      const next = new Map(entries);
+      next.delete(key);
+      return next;
+    }
+    for (const part of message.parts) {
+      if (part.type === 'proposal') {
+        const key = messageId + '/' + part.id;
+        details.selection.update(entries => removeKey(entries, key));
+        details.results.update(entries => removeKey(entries, key));
+        details.proposals.update(entries => removeKey(entries, key));
+        details.applied.delete(key);
+      } else if (part.type === 'ask') {
+        const key = askKey(messageId, part.id);
+        details.answers.update(entries => removeKey(entries, key));
+        details.submitted.update(entries => new Set([...entries].filter(id => id !== key)));
+      } else if (part.type === 'limit' && part.action) {
+        const key = askKey(messageId, part.action.id);
+        details.limitActions.update(entries => removeKey(entries, key));
+      }
+    }
+    this.feedback.update(entries => removeKey(entries, messageId));
+    this.selectedChoice.update(entries => removeKey(entries, messageId));
     this.#start({ ...request, requestId: nextId() }, messageId);
     return true;
   }

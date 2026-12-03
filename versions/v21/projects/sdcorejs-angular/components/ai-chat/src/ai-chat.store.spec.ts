@@ -200,7 +200,7 @@ describe('SdAiChatStore', () => {
   }));
 
   it('validates required answers and masks free text in structured answers, history and retries', () => {
-    const channel = store.channel('ask');
+    const channel = store.channel('ask', adapter, { ...store.config, maxChars: 8 });
     const ask: SdAiAsk = {
       type: 'ask',
       id: 'q',
@@ -217,7 +217,14 @@ describe('SdAiChatStore', () => {
     channel.details().answers.set(new Map([[key, [{ questionKey: 'owner', otherText: '  ' }]]]));
     expect(channel.answerAsk(id, ask, options)).toBeFalse();
     channel.details().answers.set(new Map([[key, [{ questionKey: 'owner', otherText: 'token=secret' }]]]));
+    channel.draft.set('next');
+    channel.addAttachment(new File(['draft'], 'notes.pdf', { type: 'application/pdf' }));
     expect(channel.answerAsk(id, ask, options)).toBeTrue();
+    expect(channel.draft()).toBe('next');
+    expect(channel.uploading()).toBeTrue();
+    upload.next({ kind: 'done', id: 'draft' });
+    expect(channel.attachments()[0].uploaded?.id).toBe('draft');
+    expect(adapter.send.calls.mostRecent().args[0].attachments).toEqual([]);
     const request = adapter.send.calls.mostRecent().args[0];
     expect(request.answers).toEqual([{ questionKey: 'owner', otherText: 'token=••••••' }]);
     expect(request.text).toBe('Owner: token=••••••');
@@ -248,6 +255,46 @@ describe('SdAiChatStore', () => {
     expect(channel.details().limit()?.code).toBe('quota');
     channel.details().limit.set(null);
     expect(channel.send({ ...options, text: 'new' })).toBeTrue();
+  });
+
+  it('shares equivalent scopes and isolates masking policies and label overrides', () => {
+    const open = store.channel('same', adapter, { ...store.config, maskSecrets: false });
+    const safe = store.channel('same');
+    expect(store.channel('same', adapter, { ...store.config, shortcuts: { ...store.config.shortcuts } })).toBe(safe);
+    expect(store.channel('same', adapter, store.config, { session: 'Session' })).not.toBe(safe);
+    expect(open).not.toBe(safe);
+    open.send({ ...options, text: 'token=first' });
+    safe.send({ ...options, text: 'token=second' });
+    expect(adapter.send.calls.mostRecent().args[0].text).toBe('token=••••••');
+    expect(JSON.stringify(safe.messages())).not.toContain('first');
+  });
+
+  it('respects explicit remote limit snapshots including a cleared historical lock', () => {
+    const channel = store.channel('remote');
+    const quota = { type: 'limit', code: 'quota', text: 'Limit' } as const;
+    const messages = [{ id: 'm', role: 'ai', status: 'done', createdAt: '', parts: [quota] }] as const;
+    for (const [i, limit] of [undefined, null, { ...quota, lockInput: false }, quota].entries()) {
+      const id = 'remote-' + i;
+      adapter.load.and.returnValue(of({ id, label: id, updatedAt: '', messages, limit }));
+      channel.openSession(id);
+      expect(channel.canSend({ text: 'go', notice: null })).toBe(i === 1 || i === 2);
+    }
+  });
+
+  it('resets per-field results and selection when regenerating a proposal with the same ID', () => {
+    const channel = store.channel('replay');
+    channel.send({ ...options, text: 'review' });
+    const proposal = { type: 'proposal', id: 'p', title: 'Review', changes: [] } as const;
+    replies[0].next(proposal);
+    replies[0].complete();
+    const id = channel.lastAi()!.id;
+    const key = id + '/p';
+    channel.details().results.set(new Map([[key, [{ key: 'old', ok: false }]]]));
+    channel.details().selection.set(new Map([[key, ['old']]]));
+    expect(channel.regenerate(id, null)).toBeTrue();
+    replies[1].next(proposal);
+    expect(channel.details().selection().has(key)).toBeFalse();
+    expect(channel.details().results().has(key)).toBeFalse();
   });
 
   it('blocks sending while offline and skips unexpectedly empty uploads', () => {

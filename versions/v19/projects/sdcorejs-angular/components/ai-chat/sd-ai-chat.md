@@ -46,7 +46,7 @@ export class ContractChat {
 
 Adapter có thể gửi `SdAiPart` trực tiếp. Để cập nhật hoặc nối văn bản, dùng `{ kind: 'part', id, part, append }` với cùng `id`. Kết thúc bằng `{ kind: 'done', followups }` hoặc hoàn thành Observable. Với `steps`, `current` bắt đầu từ 0. Adapter nên lấy `sessionId` và `requestId` từ yêu cầu để nối đúng phiên và hủy đúng lượt.
 
-`sessionKey` mặc định lấy `profile.key`. Dùng chung key và adapter để tiếp tục cuộc trò chuyện khi chuyển layout. Output `(expand)` cung cấp `sessionId` và layout nguồn. Lịch sử cục bộ chỉ lưu các phiên có tin nhắn. Việc khôi phục qua lần tải trang mới do adapter đảm nhiệm.
+`sessionKey` mặc định lấy `profile.key`. Dùng chung key, adapter, cấu hình hiệu lực và bộ nhãn để tiếp tục cuộc trò chuyện khi chuyển layout. Output `(expand)` cung cấp `sessionId` và layout nguồn. Lịch sử cục bộ chỉ lưu các phiên có tin nhắn. Việc khôi phục qua lần tải trang mới do adapter đảm nhiệm.
 
 ## Layout và cấu hình
 
