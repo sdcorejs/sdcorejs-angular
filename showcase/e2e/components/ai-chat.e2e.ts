@@ -278,11 +278,13 @@ test.describe('English project workspace integration', () => {
       chat = app.locator('sd-ai-chat');
     await chat.getByRole('button', { name: 'Plan a project', exact: true }).click();
     const ask = chat.locator('[data-part=ask]').last();
-    const pilot = ask.getByRole('radiogroup').first().getByRole('radio', { name: 'Pilot', exact: true });
+    await expect(ask.getByRole('radio', { checked: true })).toHaveCount(0);
+    const scope = ask.getByRole('radiogroup').first();
+    const pilot = scope.getByRole('radio', { name: 'Pilot', exact: true });
     await pilot.click();
     await pilot.press('ArrowRight');
     await expect(pilot).not.toBeChecked();
-    await ask.getByRole('radio', { checked: true }).press('ArrowLeft');
+    await scope.getByRole('radio', { checked: true }).press('ArrowLeft');
     await expect(pilot).toBeChecked();
     await ask.getByRole('radio', { name: 'Other', exact: true }).first().click();
     await ask.getByRole('radio', { name: 'This week', exact: true }).click();

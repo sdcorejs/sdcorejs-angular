@@ -13,15 +13,16 @@ import { SD_AI_CHAT_I18N, type SdAiAnswer, type SdAiAsk } from './ai-chat.models
     }
     @for (question of ask().questions; track question.key) {
       @let answer = byKey().get(question.key);
+      @let otherSelected = (answer?.otherText ?? null) !== null;
       <fieldset [disabled]="closed() || busy()">
         <legend>{{ $index + 1 }}. {{ question.question }}</legend>
-        <div class="options" role="radiogroup" [attr.aria-label]="question.question" (keydown)="moveOption($event)">
+        <div class="options" role="radiogroup" tabindex="-1" [attr.aria-label]="question.question" (keydown)="moveOption($event)">
           @for (option of question.options; track option.id) {
             <button
               type="button"
               role="radio"
               [attr.aria-checked]="answer?.optionId === option.id"
-              [tabIndex]="answer?.optionId === option.id || ($first && !answer?.optionId && answer?.otherText === undefined) ? 0 : -1"
+              [tabIndex]="answer?.optionId === option.id || ($first && !answer?.optionId && !otherSelected) ? 0 : -1"
               (click)="select(question.key, option.id)">
               {{ option.label }}
             </button>
@@ -30,14 +31,14 @@ import { SD_AI_CHAT_I18N, type SdAiAnswer, type SdAiAsk } from './ai-chat.models
             <button
               type="button"
               role="radio"
-              [attr.aria-checked]="answer?.otherText !== undefined"
-              [tabIndex]="answer?.otherText !== undefined || !question.options.length ? 0 : -1"
+              [attr.aria-checked]="otherSelected"
+              [tabIndex]="otherSelected || !question.options.length ? 0 : -1"
               (click)="select(question.key)">
               {{ (labels?.['other'] ?? 'Khác') + (closed() && answer?.otherText ? ': ' + answer?.otherText : '') }}
             </button>
           }
         </div>
-        @if (answer?.otherText !== undefined && !closed()) {
+        @if (otherSelected && !closed()) {
           <input
             #other
             maxlength="200"
