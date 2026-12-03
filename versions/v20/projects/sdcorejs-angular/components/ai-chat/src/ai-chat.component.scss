@@ -775,7 +775,7 @@ tr:last-child td {
 @media (forced-colors: active) {
   .compose-inner:focus-within,
   .command .compose:focus-within {
-    outline: 2px solid Highlight;
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, Highlight);
   }
   .change input {
     appearance: auto;
