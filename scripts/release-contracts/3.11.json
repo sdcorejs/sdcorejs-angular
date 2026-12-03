@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "suffix": "3.11",
   "baselineSuffix": "3.10",
-  "reviewedSourceSha": "b934927f098100653cc5e71976eb752f1dc7b883",
+  "reviewedSourceSha": "714392ba1a09fcfc25084ac597631fa31e0e2611",
   "artifactSource": "Linux preflight tarballs built from a clean dependency install on Node 24.22.1 with npm 11.5.1. Candidate SHA-256, SHA-1 and npm integrity match retained metadata. Same-major 3.10 baselines match npm registry integrity and the reviewed 3.10 snapshots. The release workflow compares its independently packed candidates with these normalized fingerprints.",
   "targets": {
     "19.3.11": {
@@ -22,7 +22,7 @@
       },
       "publicSurface": {
         "baseline": "bc7e91a5a135f29cef6dc42d8aae32f4654a59462c985d551f1f7b57a67bfe9a",
-        "candidate": "999ea052946c5a17741deca440c3013c29dc46b4258e197defcdba78d9387cf8"
+        "candidate": "ce98471f69a0f9ec1d0ae4ef8e91d0995c6ffe41019fb14dd2e6eb9baffb7b92"
       }
     },
     "20.3.11": {
@@ -42,7 +42,7 @@
       },
       "publicSurface": {
         "baseline": "daff63c44a008adad5cb5558919fd974304cf0c59cf36644b8cc7d3839ad59e7",
-        "candidate": "2532eaf1186974dd2d15bde0cab987b72c5f595e1eec182774350793475ab15a"
+        "candidate": "b34353facee3203fbb0b2ff0ccb7639c235a607e5f459c3d3b9dcb7edd64014f"
       }
     },
     "21.3.11": {
@@ -62,7 +62,7 @@
       },
       "publicSurface": {
         "baseline": "1c532102edb3f0fdd0299a2ea6086ea8e2b12a030dec09d3af8150dd066e8fa2",
-        "candidate": "2750ca58730fadf0fe203f9f9c632fadc3fae65621da7aacf58264edde9a2fcb"
+        "candidate": "eb080bebd39a6163756106e67f8422efa87e91ddfaed5ce71c2c5d4c1baf8cc3"
       }
     },
     "22.3.11": {
@@ -82,7 +82,7 @@
       },
       "publicSurface": {
         "baseline": "33d6ff7d7d1d64486ec3338c840a53a95cde95ef9f76765c64814e6167e9f166",
-        "candidate": "c2cf60f956e560ebb140a57954c6d5116a22256f94f10c465f68dff7f6749b48"
+        "candidate": "c7fbac0477b5bf63aaa1189310a725b41f28225698b7d09bf7b298fa0636375d"
       }
     }
   }
