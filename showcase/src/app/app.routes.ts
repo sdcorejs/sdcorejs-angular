@@ -87,6 +87,12 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'demo/ai-chat',
+    data: { standaloneAiChat: true },
+    title: `SD AI Chat | ${PACKAGE_TITLE}`,
+    loadComponent: () => import('./pages/components/ai-chat/ai-chat-demo.component').then(m => m.AiChatDemoComponent),
+  },
+  {
     // Live sd-tab-router-outlet of the Tab Router page: child routes are screens decorated with @SdTabComponent.
     path: 'demo/tab-router',
     title: `Tab router demo | ${PACKAGE_TITLE}`,

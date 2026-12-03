@@ -3,11 +3,8 @@
 $primary: var(--sd-primary, #005cbb);
 $primary-light: var(--sd-primary-light, #d7e3ff);
 $primary-dark: var(--sd-primary-dark, #00458f);
-$info: var(--sd-info, #006a6a);
-$info-light: var(--sd-info-light, #d4f7f6);
 $success: var(--sd-success, #2e7d32);
 $success-light: var(--sd-success-light, #d8f0d3);
-$success-dark: var(--sd-success-dark, #1b5e20);
 $warning: var(--sd-warning, #a66300);
 $warning-light: var(--sd-warning-light, #ffddb0);
 $warning-dark: var(--sd-warning-dark, #7a4d00);
@@ -117,634 +114,567 @@ $surface-muted: var(--sd-surface-muted, #e7e8ed);
     }
   }
 
-  &__backdrop {
-    position: fixed;
-    inset: 0;
-    padding: 0;
-    border: none;
-    background: rgba(0, 0, 0, 0.32);
-    z-index: 100001;
-    backdrop-filter: blur(2px);
-  }
-
   &__panel {
     position: fixed;
-    right: 20px;
-    bottom: 80px;
-    width: min(860px, calc(100vw - 40px));
-    max-height: calc(100vh - 110px);
-    background: var(--sd-autoid-inspector-surface, #ffffff);
-    border-radius: var(--sd-radius-12, 12px);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22);
+    inset: 0 0 auto auto;
+    width: min(420px, 100vw);
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    z-index: 100002;
-    overflow: hidden;
-    border: 1px solid $border;
+    background: var(--sd-autoid-inspector-surface, #ffffff);
+    border-left: 1px solid $border;
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.12);
   }
 
   &__header {
+    flex: 0 0 52px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-bottom: 1px solid $border;
-    background: $surface-muted;
-    flex-shrink: 0;
+    gap: 3px;
+    padding: 0 8px 0 12px;
+
+    h2 {
+      flex: 1;
+      min-width: 0;
+      margin: 0 5px;
+      font-size: var(--sd-font-size-14, 14px);
+      font-weight: var(--sd-font-weight-semibold, 600);
+    }
   }
 
-  &__segments {
-    display: inline-flex;
-    border: 1px solid $border;
+  &__mark {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
     border-radius: var(--sd-radius-8, 8px);
-    background: var(--sd-autoid-inspector-surface, #ffffff);
-    overflow: hidden;
-
-    button {
-      border: none;
-      background: transparent;
-      padding: 5px 12px;
-      cursor: pointer;
-      font-size: var(--sd-font-size-12, 12px);
-      font-weight: var(--sd-font-weight-medium, 500);
-      color: $text-secondary;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border-right: 1px solid $border;
-      transition:
-        background var(--sd-duration-fast, 120ms) ease,
-        color var(--sd-duration-fast, 120ms) ease;
-
-      &:last-child {
-        border-right: none;
-      }
-
-      &:hover:not(.is-active) {
-        background: $surface-muted;
-        color: $text;
-      }
-
-      &.is-active {
-        background: $primary;
-        color: var(--sd-text-on-solid, #ffffff);
-      }
-    }
-  }
-
-  &__badge {
-    background: $border;
-    color: $text;
-    border-radius: var(--sd-radius-10, 10px);
-    padding: 0 7px;
-    font-size: var(--sd-font-size-11, 11px);
-    font-weight: var(--sd-font-weight-semibold, 600);
-    line-height: var(--sd-line-height-16, 16px);
-
-    .is-active & {
-      background: rgba(255, 255, 255, 0.25);
-      color: var(--sd-text-on-solid, #ffffff);
-    }
-
-    &.is-warn {
-      background: $error;
-      color: var(--sd-text-on-solid, #ffffff);
-    }
-  }
-
-  &__actions {
-    display: inline-flex;
-    gap: 4px;
-    margin-left: auto;
+    background: $primary;
+    color: var(--sd-text-on-solid, #ffffff);
   }
 
   &__icon-btn {
-    border: none;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: $text-secondary;
     background: transparent;
     cursor: pointer;
-    padding: 4px;
-    border-radius: var(--sd-radius-6, 6px);
-    color: $text-secondary;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition:
-      background var(--sd-duration-fast, 120ms) ease,
-      color var(--sd-duration-fast, 120ms) ease;
 
     &:hover {
       background: $surface-muted;
-      color: $text;
     }
 
-    &.is-primary {
-      color: $primary;
-
-      &:hover {
-        background: $primary-light;
-        color: $primary-dark;
-      }
-    }
-
-    sd-icon {
-      font-size: var(--sd-font-size-18, 18px);
-      width: 18px;
-      height: 18px;
-    }
-  }
-
-  &__close-btn {
-    border: none;
-    cursor: pointer;
-    padding: 4px;
-    border-radius: 50%;
-    width: 28px;
-    height: 28px;
-    background: transparent;
-    color: $text-secondary;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition:
-      background var(--sd-duration-fast, 120ms) ease,
-      color var(--sd-duration-fast, 120ms) ease;
-
-    &:hover {
-      background: $error-light;
-      color: $error-dark;
-    }
-
-    sd-icon {
-      font-size: var(--sd-font-size-18, 18px);
-      width: 18px;
-      height: 18px;
-    }
-  }
-
-  &__body {
-    padding: 14px;
-    overflow: auto;
-    flex: 1;
-    background: var(--sd-autoid-inspector-surface, #ffffff);
-  }
-
-  &__toast {
-    position: absolute;
-    top: 56px;
-    right: 14px;
-    background: $success;
-    color: var(--sd-text-on-solid, #ffffff);
-    padding: 6px 12px;
-    border-radius: var(--sd-radius-6, 6px);
-    font-size: var(--sd-font-size-12, 12px);
-    z-index: 2;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-  }
-
-  // ==========================================
-  // AUDIT TAB
-  // ==========================================
-  &__audit-toolbar {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 12px;
-  }
-
-  &__toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: 1px solid $border;
-    background: var(--sd-autoid-inspector-surface, #ffffff);
-    border-radius: var(--sd-radius-999, 999px);
-    padding: 5px 12px 5px 10px;
-    cursor: pointer;
-    font-size: var(--sd-font-size-12, 12px);
-    font-weight: var(--sd-font-weight-medium, 500);
-    color: $text-secondary;
-    transition: all 0.15s ease;
-
-    &:hover {
-      border-color: $primary;
-      color: $primary;
-    }
-
-    &.is-on {
-      border-color: $primary;
-      color: $primary;
+    &[aria-pressed='true'] {
+      color: $primary-dark;
       background: $primary-light;
     }
 
     sd-icon {
-      font-size: var(--sd-font-size-16, 16px);
-      width: 16px;
-      height: 16px;
+      font-size: 18px;
     }
   }
 
-  &__toggle-state {
-    font-size: var(--sd-font-size-10, 10px);
-    font-weight: var(--sd-font-weight-bold, 700);
-    padding: 1px 7px;
-    border-radius: var(--sd-radius-999, 999px);
-    background: $border;
-    color: $text-secondary;
+  &__context,
+  &__issues {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 12px 10px;
+    border-radius: 10px;
+  }
 
-    .is-on & {
-      background: $primary;
-      color: var(--sd-text-on-solid, #ffffff);
+  &__context {
+    border: 1px solid color-mix(in srgb, $border 65%, transparent);
+    padding: 8px 10px;
+    color: $primary-dark;
+  }
+
+  &__context-main,
+  &__group-name,
+  &__step-detail {
+    flex: 1;
+    min-width: 0;
+
+    strong,
+    code,
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 
-  &__summary {
+  &__context-main,
+  &__step-detail {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  &__stat {
-    background: $surface-muted;
-    border-radius: var(--sd-radius-10, 10px);
-    padding: 12px;
-    text-align: center;
-    border: 1px solid transparent;
-
-    &.is-info {
-      background: $info-light;
-      border-color: $info;
-
-      .sd-autoid-inspector__stat-value {
-        color: $info;
-      }
-    }
-
-    &.is-success {
-      background: $success-light;
-      border-color: $success;
-
-      .sd-autoid-inspector__stat-value {
-        color: $success-dark;
-      }
-    }
-
-    &.is-warning {
-      background: $warning-light;
-      border-color: $warning;
-
-      .sd-autoid-inspector__stat-value {
-        color: $warning-dark;
-      }
-    }
-
-    &.is-error {
-      background: $error-light;
-      border-color: $error;
-
-      .sd-autoid-inspector__stat-value {
-        color: $error-dark;
-      }
-    }
-  }
-
-  &__stat-value {
-    font-size: var(--sd-font-size-22, 22px);
-    font-weight: var(--sd-font-weight-bold, 700);
-    line-height: 1;
-    margin-bottom: 4px;
-  }
-
-  &__stat-label {
-    font-size: var(--sd-font-size-11, 11px);
-    color: $text-secondary;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    font-weight: var(--sd-font-weight-semibold, 600);
-  }
-
-  &__section-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 14px 0 8px;
-    font-size: var(--sd-font-size-13, 13px);
-    font-weight: var(--sd-font-weight-semibold, 600);
-    color: $text;
-
-    sd-icon {
-      font-size: var(--sd-font-size-18, 18px);
-      width: 18px;
-      height: 18px;
-
-      &.is-error {
-        color: $error;
-      }
-
-      &.is-warning {
-        color: $warning;
-      }
-
-      &.is-info {
-        color: $info;
-      }
-    }
-  }
-
-  &__success-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    background: $success-light;
-    border: 1px solid $success;
-    border-radius: var(--sd-radius-10, 10px);
-    color: $success-dark;
-
-    sd-icon {
-      font-size: var(--sd-font-size-28, 28px);
-      width: 28px;
-      height: 28px;
-      color: $success;
-    }
+    gap: 2px;
 
     strong {
-      display: block;
-      font-size: var(--sd-font-size-13, 13px);
-      margin-bottom: 2px;
-    }
-
-    small {
-      font-size: var(--sd-font-size-11, 11px);
-      opacity: 0.85;
-    }
-  }
-
-  // ==========================================
-  // TABLE — sticky header fix
-  // ==========================================
-  &__table-wrap {
-    border: 1px solid $border;
-    border-radius: var(--sd-radius-8, 8px);
-    overflow: auto;
-    max-height: 60vh;
-    background: var(--sd-autoid-inspector-surface, #ffffff);
-  }
-
-  &__table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: var(--sd-font-size-12, 12px);
-
-    th,
-    td {
-      padding: 8px 10px;
-      text-align: left;
-      vertical-align: middle;
-      border-bottom: 1px solid $border;
-    }
-
-    // Sticky header: phải có background SOLID + box-shadow + z-index để
-    // row scroll dưới không lộ ra phía sau. border-bottom của <th> không
-    // sticky theo, nên dùng box-shadow inset bottom thay thế.
-    thead th {
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      background: $surface-muted;
-      font-weight: var(--sd-font-weight-semibold, 600);
       color: $text;
-      text-transform: none;
-      font-size: var(--sd-font-size-11, 11px);
-      letter-spacing: 0.3px;
-      border-bottom: none;
-      box-shadow:
-        inset 0 -1px 0 $border,
-        0 2px 4px rgba(0, 0, 0, 0.04);
+      font-weight: var(--sd-font-weight-medium, 500);
+    }
+
+    code,
+    span {
+      color: $text-secondary;
+      font-size: 11.5px;
+    }
+  }
+
+  &__inactive {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    color: $text-secondary;
+    white-space: nowrap;
+
+    sd-icon {
+      font-size: 15px;
+    }
+  }
+
+  &__issues {
+    padding: 6px 6px 6px 10px;
+    background: $warning-light;
+    color: $warning-dark;
+    font-size: 12.5px;
+
+    &.is-filtered {
+      background: $primary-light;
+      color: $primary-dark;
+    }
+
+    span {
+      flex: 1;
+    }
+    button {
       white-space: nowrap;
-
-      &.is-num {
-        text-align: right;
-        width: 50px;
-      }
     }
+  }
 
-    tbody tr {
-      transition: background 0.1s ease;
+  &__issues button,
+  &__group-export,
+  &__add-current,
+  &__pick-hint button {
+    border: 0;
+    padding: 4px 8px;
+    border-radius: var(--sd-radius-8, 8px);
+    background: transparent;
+    color: $primary-dark;
+    font: inherit;
+    font-weight: var(--sd-font-weight-semibold, 600);
+    cursor: pointer;
 
-      &:hover {
-        background: $primary-light;
-      }
-
-      &:last-child td {
-        border-bottom: none;
-      }
-
-      &.is-error {
-        background: $error-light;
-
-        &:hover {
-          background: $error-light;
-          filter: brightness(0.98);
-        }
-      }
-
-      &.is-warning {
-        background: $warning-light;
-
-        &:hover {
-          background: $warning-light;
-          filter: brightness(0.98);
-        }
-      }
+    &:hover {
+      background: color-mix(in srgb, $primary 10%, transparent);
     }
+  }
 
-    td.is-num {
-      text-align: right;
+  &__search {
+    margin: 0 12px 10px;
+    flex: 0 0 auto;
+
+    span {
+      font-size: 12px;
       color: $text-secondary;
       font-variant-numeric: tabular-nums;
     }
+  }
 
-    code {
-      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
-      font-size: var(--sd-font-size-11, 11px);
-      background: $surface-muted;
-      padding: 2px 6px;
-      border-radius: var(--sd-radius-4, 4px);
-      color: $primary-dark;
-      border: 1px solid $border;
+  &__list,
+  &__export-view {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  &__group-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    border-bottom: 1px solid $border;
+    background: $surface-muted;
+    font-size: 12.5px;
+
+    .sd-autoid-inspector__icon-btn {
+      width: 28px;
+      height: 28px;
+    }
+    > sd-icon {
+      font-size: 16px;
     }
   }
 
-  &__autoid-cell {
+  &__group-name {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+
+    strong {
+      flex-shrink: 0;
+    }
+    code {
+      font-size: 11.5px;
+      color: $text-secondary;
+    }
+  }
+
+  &__group-export {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-  }
-
-  &__tag-chip {
-    display: inline-block;
-    font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
-    font-size: var(--sd-font-size-11, 11px);
-    background: $info-light;
-    color: $info;
-    border: 1px solid $info;
-    padding: 1px 8px;
-    border-radius: var(--sd-radius-999, 999px);
-    font-weight: var(--sd-font-weight-medium, 500);
-  }
-
-  &__value {
-    max-width: 220px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    gap: 3px;
     white-space: nowrap;
     color: $text-secondary;
-    font-style: italic;
+
+    &[aria-pressed='true'] {
+      color: $primary-dark;
+    }
+    sd-icon {
+      font-size: 18px;
+    }
   }
 
-  &__state-cell {
+  &__count,
+  &__step-index {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: $primary-light;
+    color: $primary-dark;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr) 28px;
+    align-items: start;
+    gap: 10px;
+    padding: 8px 6px 8px 14px;
+    border-bottom: 1px solid color-mix(in srgb, $border 55%, transparent);
+
+    &.is-hidden {
+      opacity: 0.6;
+    }
+    &.is-selected {
+      background: $primary-light;
+    }
+    &:hover:not(.is-selected) {
+      background: color-mix(in srgb, $surface-muted 60%, transparent);
+    }
+    .sd-autoid-inspector__icon-btn {
+      width: 28px;
+      height: 28px;
+      color: $primary-dark;
+    }
+  }
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: $success;
+
+    &.is-missing {
+      background: $warning;
+    }
+    &.is-duplicate {
+      background: $error;
+    }
+  }
+
+  &__row-select {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &__row-title {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+    gap: 6px;
+
+    strong,
+    code {
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    strong {
+      font-weight: var(--sd-font-weight-medium, 500);
+    }
+    code {
+      font-size: 11px;
+      color: $text-secondary;
+    }
+  }
+
+  &__row-id {
+    display: block;
+    color: $primary-dark;
+    font-size: 11.5px;
+    font-weight: var(--sd-font-weight-medium, 500);
+    overflow-wrap: anywhere;
+
+    &.is-missing {
+      color: $warning-dark;
+    }
+  }
+
+  &__row-details {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
     align-items: center;
-    min-width: 0;
+    color: $text-secondary;
+    font-size: 11.5px;
   }
 
-  &__state-chip {
-    display: inline-block;
-    font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
-    font-size: var(--sd-font-size-10, 10px);
+  &__chip {
+    padding: 1px 4px;
+    border-radius: 4px;
     background: $surface-muted;
-    color: $text-secondary;
-    border: 1px solid $border;
-    padding: 1px 6px;
-    border-radius: var(--sd-radius-999, 999px);
-    font-weight: var(--sd-font-weight-medium, 500);
-    white-space: nowrap;
 
-    &.is-error {
+    &.is-alert {
       background: $error-light;
       color: $error-dark;
-      border-color: $error;
     }
-
     &.is-warning {
       background: $warning-light;
       color: $warning-dark;
-      border-color: $warning;
     }
+  }
 
-    &.is-info {
-      background: $info-light;
-      color: $info;
-      border-color: $info;
-    }
+  &__value {
+    max-width: min(180px, 100%);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__empty {
+    padding: 22px 12px;
     text-align: center;
     color: $text-secondary;
-    padding: 24px;
-    font-style: italic;
   }
 
-  // ==========================================
-  // FILTER + EXPORT
-  // ==========================================
-  &__filter {
+  &__footer {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 10px 12px;
+    border-top: 1px solid $border;
+  }
+
+  &__summary {
+    flex: 1 1 auto;
+    min-width: 75px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: $text-secondary;
+    font-size: 12.5px;
+
+    span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &__export-view {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 0 16px 16px;
+    color: $text-secondary;
+
+    h3,
+    .sd-autoid-inspector__requirement > span {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: var(--sd-font-weight-semibold, 600);
+    }
+
+    p {
+      margin: 8px 0 0;
+      font-size: 12px;
+    }
+    sd-segmented {
+      display: block;
+    }
+    pre {
+      box-sizing: border-box;
+      max-height: 260px;
+      overflow: auto;
+      margin: 0;
+      padding: 10px;
+      border-radius: 10px;
+      background: $surface-muted;
+      color: $text;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+  }
+
+  &__step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    padding: 6px 4px 6px 10px;
+    border: 1px solid color-mix(in srgb, $border 65%, transparent);
+    border-radius: 10px;
+  }
+
+  &__step-index {
+    width: 22px;
+    height: 22px;
+  }
+
+  &__add-current {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    border: 1px dashed $border-strong;
+  }
+
+  &__requirement {
+    display: grid;
+    gap: 4px;
+
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      resize: vertical;
+      padding: 8px;
+      border: 1px solid $border;
+      border-radius: var(--sd-radius-8, 8px);
+      background: var(--sd-autoid-inspector-surface, #ffffff);
+      color: $text;
+      font: inherit;
+    }
+  }
+
+  &__preview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    span {
+      font-size: 11.5px;
+    }
+  }
+
+  &__toast,
+  &__pick-hint {
     display: flex;
     align-items: center;
     gap: 6px;
-    background: $surface-muted;
-    border: 1px solid $border;
-    border-radius: var(--sd-radius-8, 8px);
-    padding: 6px 10px;
-    margin-bottom: 12px;
-    transition: border-color 0.15s ease;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: var(--sd-text, #1a1b1f);
+    color: var(--sd-autoid-inspector-surface, #ffffff);
+    pointer-events: none;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    width: max-content;
+    max-width: calc(100% - 24px);
+  }
 
-    &:focus-within {
-      border-color: $primary;
-      background: var(--sd-autoid-inspector-surface, #ffffff);
-    }
-
-    input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: var(--sd-font-size-13, 13px);
-      color: $text;
-
-      &::placeholder {
-        color: $border-strong;
-      }
-
-      // why: ô này không có border riêng nên `outline: none` xoá SẠCH chỉ báo focus. Trả lại vòng
-      // focus cho điều hướng bàn phím (chuột vẫn sạch).
-      &:focus-visible {
-        outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, var(--sd-primary));
-        outline-offset: 1px;
-        border-radius: var(--sd-radius-4, 4px);
-      }
-    }
-
-    > sd-icon {
-      font-size: var(--sd-font-size-18, 18px);
-      width: 18px;
-      height: 18px;
-      color: $text-secondary;
+  &__toast {
+    position: absolute;
+    bottom: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    sd-icon {
+      color: $success-light;
     }
   }
 
-  &__export-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-    gap: 8px;
+  &__pick-hint {
+    position: fixed;
+    top: 12px;
+    left: max(12px, calc((100vw - 420px) / 2));
+    transform: translateX(-50%);
+    z-index: 3;
 
     button {
-      border: 1px solid $border;
-      background: var(--sd-autoid-inspector-surface, #ffffff);
-      border-radius: var(--sd-radius-10, 10px);
-      padding: 12px 10px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-width: 0;
-      transition:
-        border-color 0.15s ease,
-        background 0.15s ease,
-        transform var(--sd-duration-fast, 120ms) ease;
-      text-align: center;
-
-      &:hover {
-        border-color: $primary;
-        background: $primary-light;
-        transform: translateY(-1px);
-      }
-
-      span {
-        font-size: var(--sd-font-size-12, 12px);
-        font-weight: var(--sd-font-weight-semibold, 600);
-        color: $text;
-        line-height: 1.25;
-      }
-
-      small {
-        font-size: var(--sd-font-size-10, 10px);
-        color: $text-secondary;
-        line-height: 1.2;
-      }
-
-      sd-icon {
-        font-size: var(--sd-font-size-22, 22px);
-        width: 22px;
-        height: 22px;
-        color: $primary;
-      }
+      display: none;
+      color: inherit;
+      pointer-events: auto;
     }
   }
+
+  &__active-label {
+    position: fixed;
+    z-index: 2;
+    max-width: calc(100vw - 12px);
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: $primary;
+    color: var(--sd-text-on-solid, #ffffff);
+    pointer-events: none;
+    font: 500 10.5px/14px monospace;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.is-above {
+      transform: translateY(-100%);
+    }
+  }
+
+  @media (max-width: 640px) {
+    &__pick-hint {
+      left: 50%;
+    }
+  }
+
+  @media (max-width: 420px) {
+    &__panel[data-picking='true'] {
+      visibility: hidden;
+    }
+    &__pick-hint button {
+      display: block;
+    }
+  }
+
+  @media (max-width: 340px) {
+    &__inactive {
+      white-space: normal;
+    }
+  }
+}
+
+:host button:focus-visible {
+  outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, $primary);
+  outline-offset: var(--sd-focus-ring-offset, 1px);
 }

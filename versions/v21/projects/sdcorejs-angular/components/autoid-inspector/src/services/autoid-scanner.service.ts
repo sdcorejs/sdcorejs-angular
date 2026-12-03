@@ -1,99 +1,92 @@
 import { Injectable } from '@angular/core';
-import { AutoidElement, AutoidElementState } from '../models/autoid-element.model';
+import type {
+  AutoidElement,
+  AutoidElementState,
+  AutoidRegion,
+  AutoidScannedElement,
+  AutoidScanResult,
+  AutoidScanRoot,
+} from '../models/autoid-element.model';
 
 @Injectable({ providedIn: 'root' })
 export class SdAutoidScannerService {
-  /**
-   * Quét element có [data-autoid] trong root, gắn name/tag/value/xpath.
-   * Khi truyền `requireSelectors` (vd các sd-* form/button), những node khớp selector
-   * mà KHÔNG có data-autoid (self lẫn con) sẽ được thêm vào dưới dạng phần tử fallback
-   * (`autoid: ''`, xpath theo vị trí thẻ + cờ `missingAutoid` + warning) — để JSON xuất ra
-   * vẫn dùng được và dev biết chỗ cần bổ sung autoid.
-   */
-  scan(root: HTMLElement = document.body, requireSelectors: readonly string[] = []): AutoidElement[] {
-    const nodes = root.querySelectorAll<HTMLElement>('[data-autoid]');
-    const dupCount: Record<string, number> = {};
-    nodes.forEach(n => {
-      const id = n.getAttribute('data-autoid');
-      if (!id) return;
-      dupCount[id] = (dupCount[id] ?? 0) + 1;
-    });
+  scan(roots: readonly AutoidScanRoot[], requireSelectors: readonly string[] = []): AutoidScanResult {
+    const rows: AutoidScannedElement[] = [];
+    const regions: AutoidRegion[] = [];
+    const counts = new Map<string, number>();
+    const selectors = requireSelectors.join(',');
 
-    const result: AutoidElement[] = [];
-    let stt = 1;
-    nodes.forEach(node => {
-      const autoid = node.getAttribute('data-autoid');
-      if (!autoid) return;
-      const state = this.readState(node);
-      const tableScope = this.resolveTableScope(node);
-      result.push({
-        stt: stt++,
-        name: this.resolveName(node),
-        autoid,
-        tag: this.resolveSdTag(node),
-        text: this.resolveText(node),
-        xpath: `//*[@data-autoid="${autoid}"]`,
-        duplicate: dupCount[autoid] > 1,
-        state,
-        tableScope,
-      });
-    });
-
-    if (requireSelectors.length) {
-      stt = this.appendMissing(root, requireSelectors, result, stt);
+    for (const root of roots) {
+      const groups = new Map<string, AutoidScannedElement[]>([[root.region.id, []]]);
+      const regionByTable = new Map<HTMLElement, AutoidRegion>();
+      const tablesByScope = new Map<string, number>();
+      regions.push(root.region);
+      const add = (node: HTMLElement, autoid: string) => {
+        let region = root.region;
+        const table = root.region.kind === 'shell' || node.matches('sd-table') ? null : node.closest<HTMLElement>('sd-table');
+        const tableScope = table?.getAttribute('data-autoid');
+        if (table && tableScope && root.el.contains(table)) {
+          const existing = regionByTable.get(table);
+          if (existing) {
+            region = existing;
+          } else {
+            const ordinal = (tablesByScope.get(tableScope) ?? 0) + 1;
+            tablesByScope.set(tableScope, ordinal);
+            region = { id: `${root.region.id}:table:${tableScope}:${ordinal}`, title: 'Bảng', kind: 'table', scope: tableScope };
+            regionByTable.set(table, region);
+            regions.push(region);
+            groups.set(region.id, []);
+          }
+        }
+        const tag = node.tagName.toLowerCase();
+        const element: AutoidElement = {
+          region: region.id,
+          visible: node.checkVisibility?.({ checkOpacity: false, checkVisibilityCSS: true }) ?? node.getClientRects().length > 0,
+          stt: 0,
+          name: this.resolveName(node, root.el),
+          autoid,
+          tag: autoid ? this.resolveSdTag(node, root.el) : tag,
+          text: this.resolveText(node),
+          xpath: autoid ? `//*[@data-autoid="${autoid}"]` : this.fallbackXpath(node, tag),
+          duplicate: false,
+          state: this.readState(node),
+          tableScope: region.scope,
+        };
+        if (autoid) {
+          counts.set(autoid, (counts.get(autoid) ?? 0) + 1);
+        } else {
+          element.missingAutoid = true;
+          element.warning = 'Thiếu data-autoid — dùng xpath fallback theo tag (dev nên bổ sung autoid)';
+        }
+        groups.get(region.id)?.push({ element, node, root: root.el });
+      };
+      const inScope = (node: HTMLElement) =>
+        !node.closest('sd-autoid-inspector') && !root.excluded?.some(excluded => excluded.contains(node));
+      for (const node of root.el.querySelectorAll<HTMLElement>('[data-autoid]')) {
+        const autoid = node.getAttribute('data-autoid');
+        if (autoid && inScope(node)) add(node, autoid);
+      }
+      if (selectors) {
+        for (const node of root.el.querySelectorAll<HTMLElement>(selectors)) {
+          if (inScope(node) && !node.hasAttribute('data-autoid') && !node.querySelector('[data-autoid]')) add(node, '');
+        }
+      }
+      for (const group of groups.values()) rows.push(...group);
     }
-    return result;
-  }
 
-  /**
-   * Tìm các node khớp `requireSelectors` nhưng thiếu data-autoid (self + mọi descendant),
-   * thêm vào `result` dưới dạng phần tử fallback. Trả về `stt` kế tiếp.
-   */
-  private appendMissing(root: HTMLElement, requireSelectors: readonly string[], result: AutoidElement[], startStt: number): number {
-    let stt = startStt;
-    const joined = requireSelectors.join(',');
-    root.querySelectorAll<HTMLElement>(joined).forEach(node => {
-      // Cùng quy ước với audit: bỏ qua khi self hoặc con đã có data-autoid.
-      if (node.hasAttribute('data-autoid')) return;
-      if (node.querySelector('[data-autoid]')) return;
-      const tag = node.tagName.toLowerCase();
-      result.push({
-        stt: stt++,
-        name: this.resolveName(node),
-        autoid: '',
-        tag,
-        text: this.resolveText(node),
-        xpath: this.fallbackXpath(node, tag),
-        duplicate: false,
-        state: this.readState(node),
-        tableScope: this.resolveTableScope(node),
-        missingAutoid: true,
-        warning: 'Thiếu data-autoid — dùng xpath fallback theo tag (dev nên bổ sung autoid)',
-      });
+    rows.forEach(({ element }, index) => {
+      element.stt = index + 1;
+      element.duplicate = (counts.get(element.autoid) ?? 0) > 1;
     });
-    return stt;
+    return { rows, regions };
   }
 
   /** XPath theo vị trí thẻ trong document, vd `(//sd-button)[2]`, khi không có autoid. */
   private fallbackXpath(node: HTMLElement, tag: string): string {
-    const all = Array.from(document.querySelectorAll(tag));
-    const idx = all.indexOf(node);
-    return `(//${tag})[${idx >= 0 ? idx + 1 : 1}]`;
+    const index = [...node.ownerDocument.querySelectorAll(tag)].indexOf(node);
+    return `(//${tag})[${Math.max(0, index) + 1}]`;
   }
 
-  /** Group element theo autoid để consumer lấy duplicate map. */
-  groupByAutoid(elements: AutoidElement[]): Record<string, AutoidElement[]> {
-    const map: Record<string, AutoidElement[]> = {};
-    for (const el of elements) {
-      (map[el.autoid] ??= []).push(el);
-    }
-    return map;
-  }
-
-  /**
-   * Read the optional `data-*` E2E state attributes off the same node.
-   * Only includes fields actually present on the DOM (skipped fields stay undefined).
-   */
   private readState(node: HTMLElement): AutoidElementState {
     const get = (n: string): string | undefined => {
       const v = node.getAttribute(n);
@@ -118,33 +111,20 @@ export class SdAutoidScannerService {
     };
   }
 
-  /**
-   * If the node is inside an `<sd-table>` element, return that table's `data-autoid`.
-   * Walks up via closest('sd-table') — skips the node itself if it IS the table.
-   */
-  private resolveTableScope(node: HTMLElement): string | undefined {
-    // Skip self if the node itself is the sd-table host.
-    const start = node.tagName.toLowerCase() === 'sd-table' ? node.parentElement : node;
-    const table = start?.closest('sd-table') as HTMLElement | null;
-    if (!table || table === node) return undefined;
-    const id = table.getAttribute('data-autoid');
-    return id ?? undefined;
-  }
-
-  private resolveName(node: HTMLElement): string {
+  private resolveName(node: HTMLElement, root: HTMLElement): string {
     if (node.id) {
       // CSS.escape phòng id chứa ký tự đặc biệt làm vỡ selector.
       const sel = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(node.id) : node.id;
-      const label = document.querySelector(`label[for="${sel}"]`);
+      const label = root.querySelector(`label[for="${sel}"]`);
       const text = label?.textContent?.trim();
       if (text) return text;
     }
     return node.getAttribute('aria-label')?.trim() ?? node.getAttribute('placeholder')?.trim() ?? node.getAttribute('title')?.trim() ?? '';
   }
 
-  private resolveSdTag(node: HTMLElement): string {
+  private resolveSdTag(node: HTMLElement, root: HTMLElement): string {
     let cur: HTMLElement | null = node;
-    while (cur) {
+    while (cur && cur !== root) {
       const tag = cur.tagName.toLowerCase();
       if (tag.startsWith('sd-')) return tag;
       cur = cur.parentElement;

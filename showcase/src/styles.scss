@@ -211,6 +211,19 @@ h3 {
   @include sd.theme($preset: 'graphite');
 }
 
+
+// Scope the demo to Graphite, including popovers that CDK mounts below the document root.
+html[data-sd-ai-chat-demo]:not([data-sd-theme='dark']) {
+  @include sd.theme($preset: 'graphite');
+}
+
+html[data-sd-ai-chat-demo][data-sd-theme='dark'] {
+  @include sd.theme(
+    (primary: #eceef2, primary-light: #2a2e35, primary-contrast: #16181d, surface: #1a1c21),
+    $mode: 'dark'
+  );
+}
+
 // Theme & tokens page, "Preset có sẵn": one card per palette, each under exactly the include it prints. Default light is
 // emitted too, so its card stays light while the page is dark.
 .tt-preset--default {

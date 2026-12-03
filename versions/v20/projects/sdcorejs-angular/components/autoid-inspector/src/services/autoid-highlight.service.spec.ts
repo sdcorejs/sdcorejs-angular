@@ -1,8 +1,14 @@
+import { SdAutoidScannerService } from './autoid-scanner.service';
 import { SdAutoidHighlightService } from './autoid-highlight.service';
 
 describe('SdAutoidHighlightService', () => {
   let svc: SdAutoidHighlightService;
   let root: HTMLElement;
+
+  const apply = (selectors: readonly string[] = []) => {
+    const scanner = new SdAutoidScannerService();
+    svc.apply(scanner.scan([{ el: root, region: { id: 'page', kind: 'page', title: 'Trang' } }], selectors).rows);
+  };
 
   beforeEach(() => {
     svc = new SdAutoidHighlightService();
@@ -14,7 +20,7 @@ describe('SdAutoidHighlightService', () => {
 
   it('apply outline trên element unique với marker ok (target = chính node khi không có sd-* ancestor)', () => {
     root.innerHTML = `<input data-autoid="a"/>`;
-    svc.apply(root);
+    apply();
     const el = root.querySelector('input') as HTMLElement;
     expect(el.style.outline).toContain('solid');
     expect(el.style.outline).toContain('var(--sd-success');
@@ -24,7 +30,7 @@ describe('SdAutoidHighlightService', () => {
 
   it('apply outline đỏ trên target = sd-* host cha (không phải input con)', () => {
     root.innerHTML = `<sd-input><input data-autoid="d"/></sd-input><sd-input><input data-autoid="d"/></sd-input>`;
-    svc.apply(root);
+    apply();
     // Highlight ở sd-input host, KHÔNG ở <input> con.
     root.querySelectorAll('sd-input').forEach(el => {
       const e = el as HTMLElement;
@@ -41,7 +47,7 @@ describe('SdAutoidHighlightService', () => {
       <input data-autoid="forms-date-range-from"/>
       <input data-autoid="forms-date-range-to"/>
     </sd-date-range>`;
-    svc.apply(root);
+    apply();
     const host = root.querySelector('sd-date-range') as HTMLElement;
     expect(host.getAttribute('data-sd-autoid-highlight')).toBe('ok');
     // Chỉ 1 marker trên host (không apply 2 lần).
@@ -52,9 +58,9 @@ describe('SdAutoidHighlightService', () => {
     root.innerHTML = `<input data-autoid="a" style="outline: 1px solid blue;"/>`;
     const el = root.querySelector('input') as HTMLElement;
     const originalOutline = el.style.outline;
-    svc.apply(root);
-    svc.apply(root);
-    svc.clear(root);
+    apply();
+    apply();
+    svc.clear();
     expect(el.style.outline).toBe(originalOutline);
   });
 
@@ -62,8 +68,8 @@ describe('SdAutoidHighlightService', () => {
     root.innerHTML = `<input data-autoid="a"/>`;
     const el = root.querySelector('input') as HTMLElement;
     el.style.backgroundColor = 'yellow';
-    svc.apply(root);
-    svc.clear(root);
+    apply();
+    svc.clear();
     expect(el.hasAttribute('data-sd-autoid-highlight')).toBe(false);
     expect(el.hasAttribute('data-sd-autoid-prev-outline')).toBe(false);
     expect(el.hasAttribute('data-sd-autoid-prev-outline-offset')).toBe(false);
@@ -71,20 +77,33 @@ describe('SdAutoidHighlightService', () => {
     expect(el.style.backgroundColor).toBe('yellow');
   });
 
-  it('applyMissing đánh dấu dashed warning', () => {
+  it('highlights missing AutoIDs with a dashed warning', () => {
     root.innerHTML = `<sd-input></sd-input>`;
     const node = root.querySelector('sd-input') as HTMLElement;
-    svc.applyMissing([node]);
+    apply(['sd-input']);
     expect(node.style.outline).toContain('dashed');
     expect(node.style.outline).toContain('var(--sd-warning');
     expect(node.getAttribute('data-sd-autoid-highlight')).toBe('missing');
   });
 
-  it('applyMissing skip element đã có marker từ apply', () => {
+  it('preserves the OK marker for selected controls with an AutoID', () => {
     root.innerHTML = `<sd-input data-autoid="a"></sd-input>`;
-    svc.apply(root);
+    apply();
     const node = root.querySelector('sd-input') as HTMLElement;
-    svc.applyMissing([node]);
+    apply(['sd-input']);
     expect(node.getAttribute('data-sd-autoid-highlight')).toBe('ok');
+  });
+  it('AI-10 restores both the temporary active outline and the original inline style', () => {
+    root.innerHTML = '<input data-autoid="a" style="outline: 1px solid blue; box-shadow: none;">';
+    const node = root.querySelector('input') as HTMLElement;
+    const originalOutline = node.style.outline;
+    apply();
+    svc.applyActive(node);
+    expect(node.style.outline).toContain('var(--sd-primary');
+    svc.clearActive();
+    expect(node.style.outline).toContain('var(--sd-success');
+    svc.clear();
+    expect(node.style.outline).toBe(originalOutline);
+    expect(node.style.boxShadow).toBe('none');
   });
 });

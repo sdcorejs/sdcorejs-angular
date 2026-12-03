@@ -25,7 +25,16 @@ export interface AutoidElementState {
   message?: string;
 }
 
+export interface AutoidRegion {
+  id: string;
+  kind: 'overlay' | 'page' | 'table' | 'shell';
+  title: string;
+  scope?: string;
+}
+
 export interface AutoidElement {
+  region: string;
+  visible: boolean;
   stt: number;
   name: string;
   autoid: string;
@@ -69,4 +78,21 @@ export interface AutoidAuditResult {
   duplicateCount: number;
   missing: AutoidMissing[];
   missingCount: number;
+}
+
+export interface AutoidScanRoot {
+  region: AutoidRegion;
+  el: HTMLElement;
+  excluded?: readonly HTMLElement[];
+}
+
+export interface AutoidScannedElement {
+  element: AutoidElement;
+  node: HTMLElement;
+  root: HTMLElement;
+}
+
+export interface AutoidScanResult {
+  rows: AutoidScannedElement[];
+  regions: AutoidRegion[];
 }

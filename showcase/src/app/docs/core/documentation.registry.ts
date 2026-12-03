@@ -10,7 +10,7 @@ import type {
 import { DOC_CATEGORIES, DOC_CATEGORY_LABELS } from './documentation.models';
 import { SHOWCASE_EXAMPLE_MANIFEST } from '../generated/example-manifest.generated';
 
-const INTERACTION_GATED_PREVIEWS = new Set(['components/editor', 'components/form-generic', 'components/upload-file']);
+const INTERACTION_GATED_PREVIEWS = new Set(['components/ai-chat', 'components/editor', 'components/form-generic', 'components/upload-file']);
 
 /** Repo-relative folder of the showcase demo pages; "View demo source" links on GitHub resolve under it. */
 const DEMO_SOURCE_ROOT = 'showcase/src/app/pages';
@@ -1188,6 +1188,19 @@ const PUBLISHED_ONLY_PAGES = [
     importPath: '@sdcorejs/angular',
     publishedDocId: 'docs/E2E-ATTRIBUTES',
     keywords: ['testing', 'selectors', 'playwright', 'cypress', 'automation'],
+  }),
+  defineDocPage({
+    category: 'components',
+    slug: 'ai-chat',
+    title: 'AI Chat',
+    description: 'Reusable chat layouts, streaming responses and page-owned proposals.',
+    selector: 'sd-ai-chat',
+    importPath: '@sdcorejs/angular/components/ai-chat',
+    publishedDocId: 'components/ai-chat/sd-ai-chat',
+    keywords: ['chat', 'streaming', 'adapter', 'proposal'],
+    status: 'stable',
+    demoSectionCount: 1,
+    loadComponent: () => import('../../pages/components/ai-chat/ai-chat-demo.component').then(module => module.AiChatDemoComponent),
   }),
   definePublishedDocPage({
     category: 'components',

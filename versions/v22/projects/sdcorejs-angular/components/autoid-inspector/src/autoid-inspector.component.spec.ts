@@ -1,392 +1,283 @@
 import { ChangeDetectionStrategy as SdAngular22ChangeDetectionStrategy } from '@angular/core';
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
-
+import { ReplaySubject } from 'rxjs';
+import { SdTabRouterService } from '@sdcorejs/angular/components/tab-router';
+import type { SdTabInfo } from '@sdcorejs/angular/components/tab-router';
 import { SdAutoidInspector } from './autoid-inspector.component';
-import { SD_AUTOID_INSPECTOR_CONFIGURATION, SdAutoidInspectorConfiguration } from './models/autoid-inspector-config.model';
+import { SD_AUTOID_INSPECTOR_CONFIGURATION } from './models/autoid-inspector-config.model';
+import type { SdAutoidInspectorConfiguration } from './models/autoid-inspector-config.model';
+import { SdAutoidExportService } from './services/autoid-export.service';
+
+const STORAGE_KEY = 'sd-autoid-inspector.steps';
 
 @Component({
   changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+  selector: 'sd-inspector-test-host',
   standalone: true,
   imports: [SdAutoidInspector],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div id="harness-root">
-      <sd-input><input data-autoid="forms-input-email" placeholder="Email" data-disabled="false" data-empty="true" /></sd-input>
-      <sd-input><input placeholder="No autoid" /></sd-input>
-      <sd-button><button data-autoid="button-submit">Submit</button></sd-button>
-      <sd-button><button data-autoid="button-submit">Dup</button></sd-button>
-      <sd-table data-autoid="components-table-employees">
-        <input data-autoid="table-input-search" data-invalid="false" />
-      </sd-table>
-    </div>
-    <sd-autoid-inspector [enabled]="enabled" [config]="cfg"></sd-autoid-inspector>
+    <main #root id="inspector-test-root">
+      <button data-autoid="save" aria-label="Lưu bộ lọc" (click)="clicked = clicked + 1">Save</button>
+      <button data-autoid="save" data-invalid="true" data-error-message="Bắt buộc">Duplicate</button>
+      <input data-autoid="hidden-field" style="display: none" />
+      <sd-input><input placeholder="Thiếu AutoID" /></sd-input>
+      <sd-table data-autoid="orders"><input data-autoid="table-search" /></sd-table>
+      <div class="custom-required"></div>
+    </main>
+    <sd-autoid-inspector
+      [enabled]="enabled"
+      [config]="{ root, includeOverlays: config.includeOverlays, includeShell: config.includeShell }" />
   `,
 })
-class HostComponent {
+class TestHost {
   enabled = true;
-  cfg: SdAutoidInspectorConfiguration = { root: undefined };
+  clicked = 0;
+  config: SdAutoidInspectorConfiguration = {};
 }
 
 describe('SdAutoidInspector', () => {
-  let fixture: ComponentFixture<HostComponent>;
+  let fixture: ComponentFixture<TestHost>;
   let inspector: SdAutoidInspector;
+  let overlayContainer: HTMLElement | undefined;
+  let testOutlet: HTMLElement | undefined;
 
-  const settle = async () => {
+  function mount(): void {
+    fixture = TestBed.createComponent(TestHost);
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-  };
+    inspector = fixture.debugElement.query(By.directive(SdAutoidInspector)).componentInstance as SdAutoidInspector;
+  }
 
   beforeEach(async () => {
+    sessionStorage.removeItem(STORAGE_KEY);
     await TestBed.configureTestingModule({
-      imports: [HostComponent, NoopAnimationsModule],
+      imports: [TestHost, NoopAnimationsModule],
+      providers: [{ provide: SD_AUTOID_INSPECTOR_CONFIGURATION, useValue: { extraRequireSelectors: ['.custom-required'] } }],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(HostComponent);
-    // Trỏ root scan vào harness để tránh quét toàn body (test khác).
-    fixture.componentInstance.cfg = { root: document.querySelector('#harness-root') as HTMLElement };
-    await settle();
-
-    inspector = fixture.debugElement.query(By.directive(SdAutoidInspector)).componentInstance as SdAutoidInspector;
+    mount();
   });
 
   afterEach(() => {
-    // closePanel KHÔNG còn clear highlight — phải destroy fixture để ngOnDestroy chạy.
-    inspector?.closePanel();
-    fixture?.destroy();
-    // Guard cleanup phòng leak marker khi test fail trước ngOnDestroy.
-    document.querySelectorAll('[data-sd-autoid-highlight]').forEach(n => {
-      (n as HTMLElement).removeAttribute('data-sd-autoid-highlight');
-      (n as HTMLElement).style.outline = '';
-      (n as HTMLElement).style.backgroundColor = '';
-    });
-  });
-
-  it('mount với FAB hiển thị khi enabled=true', () => {
-    const fab = fixture.nativeElement.querySelector('.sd-autoid-inspector__fab');
-    expect(fab).toBeTruthy();
-  });
-
-  it('ẩn FAB khi enabled=false', async () => {
-    fixture.componentInstance.enabled = false;
-    await settle();
-    expect(fixture.nativeElement.querySelector('.sd-autoid-inspector__fab')).toBeNull();
-  });
-
-  it('togglePanel mở panel + scan elements', async () => {
-    inspector.togglePanel();
-    await settle();
-    expect(inspector.open()).toBe(true);
-    // 5 autoid elements (forms-input-email, button-submit×2, components-table-employees,
-    // table-input-search) + 1 fallback cho sd-input thiếu autoid = 6
-    expect(inspector.elements().length).toBe(6);
-    expect(inspector.elements().filter(e => e.missingAutoid).length).toBe(1);
-    expect(fixture.nativeElement.querySelector('.sd-autoid-inspector__panel')).toBeTruthy();
-  });
-
-  it('audit báo duplicate cho button-submit', async () => {
-    inspector.openPanel();
-    await settle();
-    const a = inspector.audit();
-    expect(a).not.toBeNull();
-    expect(a!.duplicateCount).toBe(1);
-    expect(a!.duplicates['button-submit']).toBe(2);
-  });
-
-  it('audit báo missing cho sd-input thứ 2', async () => {
-    inspector.openPanel();
-    await settle();
-    expect(inspector.audit()!.missingCount).toBe(1);
-  });
-
-  it('togglePanel lần 2 đóng panel NHƯNG vẫn giữ highlight (clear chỉ qua toggleHighlight)', async () => {
-    inspector.togglePanel();
-    await settle();
-    expect(document.querySelectorAll('[data-sd-autoid-highlight]').length).toBeGreaterThan(0);
-    inspector.togglePanel();
-    await settle();
-    expect(inspector.open()).toBe(false);
-    expect(document.querySelectorAll('[data-sd-autoid-highlight]').length).toBeGreaterThan(0);
-  });
-
-  it('toggleHighlight ON→OFF clear DOM, OFF→ON re-apply', async () => {
-    inspector.openPanel();
-    await settle();
-    expect(inspector.highlightOn()).toBe(true);
-    inspector.toggleHighlight();
-    expect(inspector.highlightOn()).toBe(false);
-    expect(document.querySelectorAll('[data-sd-autoid-highlight]').length).toBe(0);
-    inspector.toggleHighlight();
-    expect(inspector.highlightOn()).toBe(true);
-    expect(document.querySelectorAll('[data-sd-autoid-highlight]').length).toBeGreaterThan(0);
-  });
-
-  it('openPanel khi highlightOn=false KHÔNG apply highlight', async () => {
-    inspector.highlightOn.set(false);
-    inspector.openPanel();
-    await settle();
-    expect(document.querySelectorAll('[data-sd-autoid-highlight]').length).toBe(0);
-  });
-
-  it('Esc đóng panel', async () => {
-    inspector.openPanel();
-    await settle();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    await settle();
-    expect(inspector.open()).toBe(false);
-  });
-
-  it('setSegment switch active segment', () => {
-    inspector.setSegment('export');
-    expect(inspector.segment()).toBe('export');
-  });
-
-  it('filter computed lọc theo autoid / name / tag', async () => {
-    inspector.openPanel();
-    await settle();
-    inspector.filter.set('button');
-    expect(inspector.filteredElements().every(e => e.autoid.includes('button') || e.tag.includes('button'))).toBe(true);
-  });
-
-  it('copyJson gọi export.copyToClipboard với JSON', async () => {
-    // Spy clipboard navigator API.
-    let captured = '';
-    spyOn(navigator.clipboard, 'writeText').and.callFake((text: string) => {
-      captured = text;
-      return Promise.resolve();
-    });
-    inspector.openPanel();
-    await settle();
-    await inspector.copyJson();
-    // JSON export giờ bọc { meta, elements } để mang theo url/route.
-    const parsed = JSON.parse(captured);
-    expect(Array.isArray(parsed)).toBe(false);
-    expect(parsed.meta).toBeDefined();
-    expect(typeof parsed.meta.url).toBe('string');
-    expect(captured).toContain('forms-input-email');
-  });
-
-  it('refresh tracks a new AutoId, highlights it and copies its selector', async () => {
-    inspector.openPanel();
-    await settle();
-    const root = fixture.nativeElement.querySelector('#harness-root') as HTMLElement;
-    const button = root.appendChild(document.createElement('button'));
-    button.dataset['autoid'] = 'button-added';
-    expect(inspector.elements().some(element => element.autoid === 'button-added')).toBeFalse();
-
-    fixture.nativeElement.querySelector('.sd-autoid-inspector__actions button').click();
-    inspector.setSegment('elements');
-    await settle();
-    expect(inspector.elements().some(element => element.autoid === 'button-added')).toBeTrue();
-    expect(button.hasAttribute('data-sd-autoid-highlight')).toBeTrue();
-
-    const writeText = spyOn(navigator.clipboard, 'writeText').and.resolveTo();
-    const rows = Array.from(fixture.nativeElement.querySelectorAll('tr')) as HTMLTableRowElement[];
-    const row = rows.find(candidate => candidate.querySelector('code')?.textContent === 'button-added');
-    row?.querySelector('button')?.click();
-    expect(writeText).toHaveBeenCalledOnceWith('//*[@data-autoid="button-added"]');
-  });
-
-  it('dismissFab ẩn FAB + đóng panel; reset signal hiện lại', async () => {
-    inspector.openPanel();
-    await settle();
-    inspector.dismissFab(new MouseEvent('click'));
-    await settle();
-    expect(inspector.dismissed()).toBe(true);
-    expect(inspector.open()).toBe(false);
-    expect(fixture.nativeElement.querySelector('.sd-autoid-inspector__fab')).toBeNull();
-    // Mô phỏng "reload trang": reset signal.
-    inspector.dismissed.set(false);
-    await settle();
-    expect(fixture.nativeElement.querySelector('.sd-autoid-inspector__fab')).toBeTruthy();
-  });
-
-  it('openPanel khi disabled=false → no-op', async () => {
-    fixture.componentInstance.enabled = false;
-    await settle();
-    inspector.openPanel();
-    expect(inspector.open()).toBe(false);
-  });
-
-  it('ngOnDestroy clear highlight', async () => {
-    inspector.openPanel();
-    await settle();
-    expect(document.querySelectorAll('[data-sd-autoid-highlight]').length).toBeGreaterThan(0);
     fixture.destroy();
-    expect(document.querySelectorAll('[data-sd-autoid-highlight]').length).toBe(0);
+    overlayContainer?.remove();
+    testOutlet?.remove();
+    overlayContainer = undefined;
+    testOutlet = undefined;
+    sessionStorage.removeItem(STORAGE_KEY);
   });
 
-  describe('topLevelElements / tableGroups computeds', () => {
-    it('topLevelElements excludes elements with tableScope', async () => {
-      inspector.openPanel();
-      await settle();
-      const topLevel = inspector.topLevelElements();
-      // table-input-search has tableScope → must not appear in topLevelElements
-      expect(topLevel.some(e => e.autoid === 'table-input-search')).toBe(false);
-      // forms-input-email, button-submit×2, components-table-employees → 4 top-level
-      expect(topLevel.every(e => !e.tableScope)).toBe(true);
-    });
+  const panel = () => fixture.nativeElement.querySelector('aside[aria-label="AutoId Inspector"]') as HTMLElement;
+  const root = () => fixture.nativeElement.querySelector('main') as HTMLElement;
+  const rows = () => [...panel().querySelectorAll<HTMLElement>('.sd-autoid-inspector__row')];
+  const button = (label: string) =>
+    [...panel().querySelectorAll<HTMLButtonElement>('button')].find(
+      el =>
+        el.getAttribute('aria-label') === label ||
+        el.textContent?.trim() === label ||
+        el.querySelector('.c-title:not([hidden])')?.textContent?.trim() === label
+    ) as HTMLButtonElement;
 
-    it('tableGroups groups elements under their table scope', async () => {
-      inspector.openPanel();
-      await settle();
-      const groups = inspector.tableGroups();
-      expect(groups.length).toBe(1);
-      expect(groups[0].scope).toBe('components-table-employees');
-      expect(groups[0].items.length).toBe(1);
-      expect(groups[0].items[0].autoid).toBe('table-input-search');
-    });
-
-    it('state column renders chips for each defined state key', async () => {
-      inspector.openPanel();
-      await settle();
-      inspector.setSegment('elements');
-      fixture.detectChanges();
-      // forms-input-email has data-disabled + data-empty on the DOM
-      const chips = fixture.nativeElement.querySelectorAll('.sd-autoid-inspector__state-chip');
-      expect(chips.length).toBeGreaterThan(0);
-      const chipTexts = Array.from(chips).map(c => (c as HTMLElement).textContent?.trim() ?? '');
-      expect(chipTexts.some((t: string) => t.includes('disabled='))).toBe(true);
-      expect(chipTexts.some((t: string) => t.includes('empty='))).toBe(true);
-    });
-
-    it('renders validation meta chips when state contains those fields', async () => {
-      // Inject an element with all 5 new attrs into the harness root.
-      const harness = document.querySelector('#harness-root') as HTMLElement;
-      const el = document.createElement('input');
-      el.setAttribute('data-autoid', 'forms-input-validation-test');
-      el.setAttribute('data-required', 'true');
-      el.setAttribute('data-maxlength', '100');
-      el.setAttribute('data-minlength', '5');
-      el.setAttribute('data-pattern', 'VN_PHONE');
-      el.setAttribute('data-error-message', 'Lỗi bắt buộc');
-      harness.appendChild(el);
-
-      inspector.openPanel();
-      await settle();
-      inspector.setSegment('elements');
-      fixture.detectChanges();
-
-      const allChips = fixture.nativeElement.querySelectorAll('.sd-autoid-inspector__state-chip');
-      const texts = Array.from(allChips).map(c => (c as HTMLElement).textContent?.trim() ?? '');
-
-      expect(texts.some((t: string) => t.includes('required='))).toBe(true);
-      expect(texts.some((t: string) => t.includes('maxlength='))).toBe(true);
-      expect(texts.some((t: string) => t.includes('minlength='))).toBe(true);
-      expect(texts.some((t: string) => t.includes('pattern='))).toBe(true);
-      expect(texts.some((t: string) => t.includes('error:'))).toBe(true);
-
-      // Cleanup
-      harness.removeChild(el);
-    });
-  });
-
-  describe('E2E attributes', () => {
-    it('renders data-opened on the FAB reflecting open() signal', async () => {
-      const fab = fixture.nativeElement.querySelector('[data-autoid="sd-autoid-inspector-fab"]');
-      expect(fab).toBeTruthy();
-      expect(fab.getAttribute('data-opened')).toBe('false');
-
-      inspector.openPanel();
-      await settle();
-      expect(fab.getAttribute('data-opened')).toBe('true');
-
-      inspector.closePanel();
-      await settle();
-      expect(fab.getAttribute('data-opened')).toBe('false');
-    });
-
-    it('renders data-segment / data-highlight-on / data-*-count on the panel', async () => {
-      inspector.openPanel();
-      await settle();
-
-      const panel = fixture.nativeElement.querySelector('[data-autoid="sd-autoid-inspector-panel"]');
-      expect(panel).toBeTruthy();
-      expect(panel.getAttribute('data-segment')).toBe('audit');
-      expect(panel.getAttribute('data-highlight-on')).toBe('true');
-      // 5 elements with data-autoid (forms-input-email, button-submit×2,
-      // components-table-employees, table-input-search) + 1 fallback (sd-input thiếu autoid) = 6
-      expect(panel.getAttribute('data-element-count')).toBe('6');
-      // harness has 1 missing (sd-input without autoid) → missingCount = 1
-      expect(panel.getAttribute('data-missing-count')).toBe('1');
-      // harness has 1 duplicate (button-submit appears twice) → duplicateCount = 1
-      expect(panel.getAttribute('data-duplicate-count')).toBe('1');
-
-      inspector.setSegment('elements');
-      await settle();
-      expect(panel.getAttribute('data-segment')).toBe('elements');
-
-      inspector.toggleHighlight();
-      await settle();
-      expect(panel.getAttribute('data-highlight-on')).toBe('false');
-    });
-  });
-});
-
-describe('SdAutoidInspector global configuration', () => {
-  let fixture: ComponentFixture<HostComponent>;
-  let inspector: SdAutoidInspector;
-
-  const settle = async () => {
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-  };
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [HostComponent, NoopAnimationsModule],
-      providers: [
-        {
-          provide: SD_AUTOID_INSPECTOR_CONFIGURATION,
-          useValue: { host: 'https://generator.example.test/', extraRequireSelectors: ['.extra-required'] },
-        },
-      ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(HostComponent);
-    fixture.componentInstance.cfg = { root: document.querySelector('#harness-root') as HTMLElement };
-    await settle();
-
-    inspector = fixture.debugElement.query(By.directive(SdAutoidInspector)).componentInstance as SdAutoidInspector;
-  });
-
-  afterEach(() => {
-    inspector?.closePanel();
-    fixture?.destroy();
-  });
-
-  it('keeps tracking configuration and ignores legacy generator hosts', async () => {
-    const root = fixture.nativeElement.querySelector('#harness-root') as HTMLElement;
-    root.appendChild(document.createElement('div')).classList.add('extra-required');
-    fixture.componentInstance.cfg = { root, host: 'https://local-generator.example.test/' };
-    await settle();
-
-    const fetchSpy = spyOn(window, 'fetch');
+  function open(): void {
     inspector.openPanel();
-    inspector.setSegment('export');
-    await settle();
+    fixture.detectChanges();
+  }
 
-    const exportButtons = fixture.nativeElement.querySelectorAll('.sd-autoid-inspector__export-grid button');
-    expect(Array.from(exportButtons, (button: Element) => button.querySelector('span')?.textContent?.trim())).toEqual([
-      'Copy JSON',
-      'JSON',
-      'CSV',
-      'MD POM',
-      'MD Table',
-    ]);
-    expect(inspector.audit()?.missingCount).toBe(2);
-    expect(inspector.e2eGeneratorHost()).toBeUndefined();
-    expect(await inspector.exportE2eTest('playwright')).toBeFalse();
-    inspector.openRobotExportContext();
-    inspector.updateRobotExportContext('requirement', 'Fixture');
-    await inspector.confirmRobotExport();
-    expect(await inspector.exportE2eTest('robot', { requirement: 'Fixture' })).toBeFalse();
-    expect(inspector.robotContextOpen()).toBeFalse();
-    expect(inspector.hasRobotExportContext()).toBeFalse();
-    expect(fetchSpy).not.toHaveBeenCalled();
+  function click(label: string): void {
+    button(label).click();
+    fixture.detectChanges();
+  }
+
+  it('AI-01 and AI-16 open a 420px complementary panel without blocking app interaction', () => {
+    const fab = fixture.nativeElement.querySelector('[data-autoid="sd-autoid-inspector-fab"]') as HTMLButtonElement;
+    expect(fab.getAttribute('data-opened')).toBe('false');
+    fab.click();
+    fixture.detectChanges();
+    expect(fab.getAttribute('data-opened')).toBe('true');
+    expect(fab.closest('[hidden]')).not.toBeNull();
+    expect(getComputedStyle(panel()).position).toBe('fixed');
+    expect(panel().getBoundingClientRect().right).toBe(document.documentElement.clientWidth);
+    expect(panel().getBoundingClientRect().width).toBe(Math.min(420, innerWidth));
+    expect(getComputedStyle(panel()).height).toBe(`${window.innerHeight}px`);
+    expect(fixture.nativeElement.querySelector('.sd-autoid-inspector__backdrop')).toBeNull();
+    expect(panel().dataset['view']).toBe('list');
+    expect(panel().dataset['highlightOn']).toBe('true');
+    expect(panel().dataset['picking']).toBe('false');
+    expect(panel().dataset['stepCount']).toBe('0');
+    root().querySelector('button')?.click();
+    expect(fixture.componentInstance.clicked).toBe(1);
+  });
+
+  it('does not open when disabled and clears styling when disabled after opening', () => {
+    open();
+    expect(root().querySelector('button')?.hasAttribute('data-sd-autoid-highlight')).toBeTrue();
+    fixture.componentInstance.enabled = false;
+    fixture.detectChanges();
+    inspector.openPanel();
+    fixture.detectChanges();
+    expect(panel()).toBeNull();
+    expect(root().querySelector('button')?.hasAttribute('data-sd-autoid-highlight')).toBeFalse();
+  });
+
+  it('AI-04 refreshes after switching tabs and removes highlight from the old pane', fakeAsync(() => {
+    testOutlet = document.createElement('sd-tab-router-outlet');
+    testOutlet.innerHTML = `<div id="first" class="tab-router__pane active"><button data-autoid="first-item"></button></div>
+      <div id="second" class="tab-router__pane"><button data-autoid="next-item"></button></div>
+      <div id="third" class="tab-router__pane"><button data-autoid="other-item"></button></div>`;
+    document.body.appendChild(testOutlet);
+    const router = TestBed.inject(SdTabRouterService);
+    const first = new ReplaySubject<SdTabInfo>(1);
+    const second = new ReplaySubject<SdTabInfo>(1);
+    first.next({ name: 'First' });
+    second.next({ name: 'Next' });
+    router.setCurrentTab({ component: TestHost, key: 'first', url: '/first', isActive: true, tabInfoChanges: first });
+    open();
+    const marked = (id: string) => testOutlet?.querySelector(`#${id} button`)?.hasAttribute('data-sd-autoid-highlight');
+    expect(inspector.elements().map(e => e.autoid)).toEqual(['first-item']);
+    expect(marked('first')).toBeTrue();
+    testOutlet.querySelector('#first')?.classList.remove('active');
+    testOutlet.querySelector('#second')?.classList.add('active');
+    router.setCurrentTab({ component: TestHost, key: 'second', url: '/second', isActive: true, tabInfoChanges: second });
+    tick(149);
+    expect(marked('first')).toBeTrue();
+    tick(1);
+    fixture.detectChanges();
+    expect(inspector.elements().map(e => e.autoid)).toEqual(['next-item']);
+    expect(marked('first')).toBeFalse();
+    expect(marked('second')).toBeTrue();
+    expect(panel().textContent).toContain('Bỏ qua 2 tab khác');
+  }));
+
+  it('AI-03 rescans when an overlay opens and detaches', async () => {
+    open();
+    overlayContainer = document.createElement('div');
+    overlayContainer.className = 'cdk-overlay-container';
+    overlayContainer.innerHTML =
+      '<div class="cdk-overlay-pane"><h2 mat-dialog-title>Xác nhận</h2><button data-autoid="confirm"></button></div>';
+    document.body.appendChild(overlayContainer);
+    await new Promise(resolve => setTimeout(resolve, 170));
+    fixture.detectChanges();
+    expect(panel().querySelector('[data-region-kind]')?.getAttribute('data-region-kind')).toBe('overlay');
+    expect(panel().textContent).toContain('Xác nhận');
+    expect(inspector.elements()[0].autoid).toBe('confirm');
+    overlayContainer.replaceChildren();
+    await new Promise(resolve => setTimeout(resolve, 170));
+    fixture.detectChanges();
+    expect(panel().querySelector('[data-region-kind="overlay"]')).toBeNull();
+    expect(inspector.elements().some(e => e.autoid === 'confirm')).toBeFalse();
+  });
+
+  it('AI-06 and AI-09 exclude Inspector AutoIDs and filter audit results and text', () => {
+    open();
+    expect(inspector.elements().some(e => e.autoid.startsWith('sd-autoid-inspector'))).toBeFalse();
+    expect(inspector.audit().missingCount).toBe(2);
+    expect(panel().dataset['elementCount']).toBe('7');
+    expect(panel().dataset['missingCount']).toBe('2');
+    expect(panel().dataset['duplicateCount']).toBe('1');
+    expect(panel().textContent).toContain('2 thiếu autoid · 1 autoid trùng');
+    click('Xem');
+    expect(rows().length).toBe(4);
+    click('Bỏ lọc');
+    expect(rows().length).toBe(7);
+    const search = panel().querySelector('input[sdSearchFieldInput]') as HTMLInputElement;
+    search.value = 'LƯU BỘ';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(rows().length).toBe(1);
+    expect(rows()[0].textContent).toContain('Lưu bộ lọc');
+  });
+
+  it('AI-07 and AI-10 show active states and identify a hidden element', () => {
+    open();
+    const hidden = rows().find(row => row.textContent?.includes('hidden-field'));
+    expect(hidden?.classList.contains('is-hidden')).toBeTrue();
+    expect(hidden?.textContent).toContain('ẩn');
+    expect(panel().textContent).toContain('invalid: Bắt buộc');
+    const save = rows().find(row => row.textContent?.includes('Lưu bộ lọc'));
+    save?.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(root().querySelector('button')?.style.outline).toContain('var(--sd-primary');
+    save?.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(root().querySelector('button')?.style.outline).toContain('var(--sd-error');
+    inspector.closePanel();
+    expect(root().querySelector('button')?.hasAttribute('data-sd-autoid-highlight')).toBeTrue();
+  });
+
+  it('AI-11 selects a page element without triggering its handler and expands its group', fakeAsync(() => {
+    open();
+    click('Thu nhóm Trang');
+    click('Chọn trên trang');
+    expect(panel().dataset['picking']).toBe('true');
+    expect(document.documentElement.style.cursor).toBe('crosshair');
+    root().querySelector('button')?.click();
+    fixture.detectChanges();
+    tick(20);
+    expect(fixture.componentInstance.clicked).toBe(0);
+    expect(panel().dataset['picking']).toBe('false');
+    expect(panel().querySelector('.is-selected')?.textContent).toContain('Lưu bộ lọc');
+    click('Chọn trên trang');
+    const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    esc();
+    fixture.detectChanges();
+    expect(inspector.open()).toBeTrue();
+    expect(panel().dataset['picking']).toBe('false');
+    esc();
+    fixture.detectChanges();
+    expect(panel()).toBeNull();
+    expect(document.documentElement.style.cursor).not.toBe('crosshair');
+  }));
+
+  it('AI-12 captures included groups and unique labels, persists requirement, and restores the bundle', () => {
+    open();
+    click('Xuất nhóm orders');
+    const first = inspector.captureStep('Khách hàng');
+    const next = inspector.captureStep('Khách hàng');
+    expect(first.elements.some(e => e.autoid === 'table-search')).toBeFalse();
+    expect(next.label).toBe('Khách hàng (2)');
+    fixture.detectChanges();
+    click('Xuất cho AI');
+    const requirement = panel().querySelector('textarea') as HTMLTextAreaElement;
+    requirement.value = 'AC1';
+    requirement.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(panel().querySelector('pre')?.textContent).toContain('AC1');
+    fixture.destroy();
+    mount();
+    expect(inspector.steps().map(step => step.label)).toEqual(['Khách hàng', 'Khách hàng (2)']);
+    open();
+    click('Xuất cho AI');
+    expect(panel().querySelector('textarea')?.value).toBe('AC1');
+    click('Bỏ bước 1');
+    expect(inspector.steps().length).toBe(1);
+    inspector.clearSteps();
+    expect(inspector.steps()).toEqual([]);
+  });
+
+  it('AI-12, AI-14 and AI-16 auto-capture an empty bundle and copy or download the selected format', async () => {
+    const service = TestBed.inject(SdAutoidExportService);
+    const copy = spyOn(service, 'copyToClipboard').and.resolveTo();
+    const download = spyOn(service, 'download');
+    open();
+    click('Xuất cho AI');
+    expect(panel().dataset['view']).toBe('export');
+    expect(panel().dataset['stepCount']).toBe('1');
+    expect(panel().querySelector('pre')?.textContent).toContain('# Ngữ cảnh màn hình');
+    await inspector.copyBundle('json');
+    expect(JSON.parse(copy.calls.mostRecent().args[0]).version).toBe(2);
+    inspector.exportBundle('csv');
+    expect(download).toHaveBeenCalledOnceWith(
+      jasmine.stringMatching(/^step,region/u),
+      jasmine.stringMatching(/\.csv$/u),
+      'text/csv;charset=utf-8'
+    );
+  });
+
+  it('ignores an unreadable persisted bundle', () => {
+    fixture.destroy();
+    sessionStorage.setItem(STORAGE_KEY, 'not-json');
+    mount();
+    expect(inspector.steps()).toEqual([]);
   });
 });

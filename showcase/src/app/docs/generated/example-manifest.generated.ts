@@ -2,6 +2,7 @@
 // This small manifest is safe to import eagerly; source text stays in the lazy source module.
 
 export type ShowcaseExampleSourceKey =
+  | "components/ai-chat"
   | "components/anchor/example-anchor-mac-dinh"
   | "components/anchor/example-giu-muc-dang-xem-tren-url"
   | "components/anchor/example-mau-va-cat-ngan-chu"
@@ -539,6 +540,13 @@ export interface ShowcaseExampleManifestEntry {
 }
 
 export const SHOWCASE_EXAMPLE_MANIFEST = [
+  {
+    sourceKey: "components/ai-chat",
+    pageKey: "components/ai-chat",
+    sectionId: null,
+    title: "ai-chat",
+    description: "Existing ai-chat showcase.",
+  },
   {
     sourceKey: "components/anchor/example-anchor-mac-dinh",
     pageKey: "components/anchor",

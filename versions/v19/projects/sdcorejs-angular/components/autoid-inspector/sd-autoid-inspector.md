@@ -1,352 +1,70 @@
-# `<sd-autoid-inspector>`
+# SdAutoidInspector
 
-**Type**: Component (DevTool / QA helper)
-**Selector**: `sd-autoid-inspector`
-**Import path**: `@sdcorejs/angular/components/autoid-inspector` (or barrel: `@sdcorejs/angular/components`)
-**Class**: `SdAutoidInspector`
-**Standalone**: yes
-**Change detection**: `OnPush`
+`@sdcorejs/angular/components/autoid-inspector`
 
-## One-line purpose
+Inspector cho dev và QC kiểm tra `data-autoid`, lấy ngữ cảnh theo từng màn hình và xuất gói nhiều bước cho công cụ sinh test case. Bảng điều khiển neo phải, cho phép thao tác với app trong lúc mở. Clipboard, tải file và lưu gói đều xử lý cục bộ trong trình duyệt.
 
-Floating dev/QA inspector — quét toàn bộ `[data-autoid]` trên page, audit element thiếu/trùng autoid, export danh sách ra CSV / JSON / Markdown POM skeleton.
-
-## When to use
-
-- Bật ở môi trường **dev / staging** để đội QC + Automation tra cứu autoid của UI.
-- Audit nhanh khi review PR / refactor form để chắc chắn mọi `sd-input`, `sd-select`, `sd-button` v.v. đã đặt `data-autoid` đúng convention.
-- Sinh POM skeleton (`.md`) làm prompt context cho AI generate Playwright / Cypress test.
-- Highlight DOM ngay tại trang để dev mapping autoid ↔ vị trí element trực quan.
-
-## When NOT to use
-
-- Production build cho user cuối — luôn opt-out qua `[enabled]="!environment.production"`.
-- Audit autoid theo lô / CI — dùng script riêng, không cần component.
-- Không phải để show user data hay điều hướng — đây là devtool nội bộ.
-
-## Inputs
-
-| Name      | Type                                          | Default     | Notes                                                                                                                                                                             |
-| --------- | --------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | `boolean`                                     | `true`      | `transform: booleanAttribute` — bare attribute = true. Khi `false` FAB không render, mọi public method `openPanel()` no-op.                                                       |
-| `config`  | `SdAutoidInspectorConfiguration \| undefined` | `undefined` | Tuỳ biến scope scan qua `root` và `extraRequireSelectors`. Mặc định scan `document.body` và tập selector Core UI nội bộ. |
-
-### `SdAutoidInspectorConfiguration`
-
-| Field                   | Type          | Notes                                                                                                                           |
-| ----------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `root`                  | `HTMLElement` | Root scan, mặc định `document.body`. Pass element cụ thể khi muốn audit 1 region.                                               |
-| `extraRequireSelectors` | `string[]`    | Selector phụ ngoài tập mặc định (vd component custom team không thuộc sd-\*).                                                   |
-
-### Selector mặc định coi là "phải có data-autoid"
-
-AutoId Inspector dùng tập selector nội bộ sau để audit element thiếu `data-autoid`:
-
-```
-sd-input, sd-input-number, sd-textarea, sd-select, sd-autocomplete,
-sd-checkbox, sd-radio, sd-switch, sd-date, sd-datetime, sd-date-range,
-sd-chip, sd-chip-calendar, sd-button
-```
-
-## Outputs
-
-Không có `@Output()` event. Consumer có thể dùng `ViewChild(SdAutoidInspector)` để gọi các method public như `openPanel()`, `refresh()` hoặc `exportJson()`. Các model dữ liệu scan/audit là chi tiết nội bộ và không được export qua public entrypoint.
-
-## Public API
-
-| Method                  | Trả về          | Notes                                                                                           |
-| ----------------------- | --------------- | ----------------------------------------------------------------------------------------------- |
-| `openPanel()`           | `void`          | Mở panel + `refresh()`. No-op nếu `enabled=false`.                                              |
-| `closePanel()`          | `void`          | Đóng panel. **KHÔNG** clear DOM highlight — dùng `toggleHighlight()` để clear.                  |
-| `togglePanel()`         | `void`          | Toggle open / close.                                                                            |
-| `refresh()`             | `void`          | Scan lại DOM + re-audit + apply highlight (nếu `highlightOn=true`).                             |
-| `toggleHighlight()`     | `void`          | Bật / tắt outline xanh-đỏ trên DOM (signal `highlightOn`).                                      |
-| `setSegment(seg)`       | `void`          | `seg ∈ 'audit' \| 'elements' \| 'export'`.                                                      |
-| `copyJson()`            | `Promise<void>` | Copy JSON `{ meta, elements }` (meta kèm `url` / `queryParams` / route `params`) vào clipboard. |
-| `copyXpath(autoid)`     | `Promise<void>` | Copy `//*[@data-autoid="<autoid>"]`.                                                            |
-| `exportCsv()`           | `void`          | Tải `.csv` (cột: STT, name, autoid, tag, value, xpath).                                         |
-| `exportJson()`          | `void`          | Tải `.json` dạng `{ meta, elements }`.                                                          |
-| `exportMdPom()`         | `void`          | Tải `.pom.md` — TypeScript POM skeleton, AI copy thành Playwright/Cypress test.                 |
-| `exportMdTable()`       | `void`          | Tải `.reference.md` — bảng group theo tag sd-\*.                                                |
-
-## Internal services
-
-| Service                    | Purpose                                                                                                                                                                                                                                                                                                    |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SdAutoidScannerService`   | `scan(root, requireSelectors?)` → `AutoidElement[]`. Truyền `requireSelectors` (vd các sd-\* form/button) → thêm phần tử **fallback** cho node khớp selector mà thiếu `data-autoid` (`autoid: ''`, xpath theo vị trí thẻ, `missingAutoid: true` + `warning`). `groupByAutoid(els)` map autoid → element[]. |
-| `SdAutoidAuditService`     | `audit(elements, { root, requireSelectors })` → `AutoidAuditResult` (duplicates + missing).                                                                                                                                                                                                                |
-| `SdAutoidHighlightService` | `apply(root)` outline xanh / đỏ; `applyMissing(nodes)` dashed cam; `clear(root)` restore inline style gốc.                                                                                                                                                                                                 |
-| `SdAutoidExportService`    | `toJson(elements, meta?)` (có `meta` → bọc `{ meta, elements }`), `parseQueryParams(search)`, `toCsv / toMarkdownPom / toMarkdownTable` + `download(content, filename, mime)` + `downloadBlob(blob, filename)` + `copyToClipboard(text)`.                                                                  |
-
-Các service này phục vụ implementation nội bộ của component và không được re-export từ `@sdcorejs/angular/components/autoid-inspector`.
-
-## Quy ước đặt `data-autoid`
-
-| Component    | Format                      | Ví dụ                     |
-| ------------ | --------------------------- | ------------------------- |
-| Input        | `forms-input-<name>`        | `forms-input-email`       |
-| Number       | `forms-number-<name>`       | `forms-number-age`        |
-| Textarea     | `forms-textarea-<name>`     | `forms-textarea-desc`     |
-| Date         | `forms-date-<name>`         | `forms-date-start`        |
-| DateTime     | `forms-datetime-<name>`     | `forms-datetime-created`  |
-| Date Range   | `forms-date-range-<name>`   | `forms-date-range-period` |
-| Autocomplete | `forms-autocomplete-<name>` | `forms-autocomplete-user` |
-| Select       | `forms-select-<name>`       | `forms-select-country`    |
-| Checkbox     | `forms-checkbox-<name>`     | `forms-checkbox-agree`    |
-| Radio        | `forms-radio-<name>`        | `forms-radio-gender`      |
-| Switch       | `forms-switch-<name>`       | `forms-switch-status`     |
-| Chip         | `forms-chip-<name>`         | `forms-chip-tags`         |
-| Button       | `button-<name>`             | `button-submit`           |
-
-**Quan trọng**: autoid bắt buộc duy nhất trên mỗi page.
-
-## UI structure
-
-- **FAB** (icon `tag`, primary color) — góc dưới-phải, position `fixed`, z-index 100000. Hover scale + shadow tăng.
-- **Panel** floating phải-dưới `min(860px, 100vw - 40px)`, max-height `100vh - 110px`, border-radius 12, shadow lớn, có backdrop blur(2px). Esc / click backdrop / nút × đóng.
-- **3 tab segment**:
-  - **Audit** — toolbar pill toggle "Highlight DOM" (visibility ON/OFF), 3 stat card (Tổng / Trùng / Thiếu) với màu semantic (info / error / warning / success), bảng duplicate + missing.
-  - **Elements** — filter input + **"Top-level elements"** section (elements không nằm trong `sd-table`), sau đó một section riêng cho mỗi `<sd-table>` (`Inside <code>components-table-...</code>`). Bảng có 6 cột: `STT | Name | Autoid (kèm copy xpath inline) | Tag (chip info) | State (chip per data-* key) | Text (ưu tiên data-value, fallback input.value/textContent, ellipsis + tooltip full)`. Sticky header với box-shadow inset.
-  - **Export** — các nút local: `Copy JSON / JSON / CSV / MD POM / MD Table`.
-- **Toast** copy thành công (success color).
-
-## Highlight behavior
-
-- **Default** `highlightOn = signal(true)` — mở panel lần đầu → apply outline ngay.
-- **`closePanel()` KHÔNG clear highlight** — đóng panel vẫn thấy outline để inspect DOM bị panel che.
-- **`toggleHighlight()`** trong tab Audit là cách duy nhất để clear / re-apply.
-- **`ngOnDestroy`** clear toàn bộ marker để không leak.
-- Outline:
-  - Xanh `--sd-success` cho autoid unique.
-  - Đỏ `--sd-error` cho autoid duplicate.
-  - Dashed cam `--sd-warning` cho element missing autoid (sd-\* yêu cầu).
-- Service backup `outline` + `backgroundColor` inline trước khi apply → restore chính xác khi clear.
-
-## Examples
-
-### 1. Bật ở môi trường dev (Angular module bootstrap)
+## Cài vào ứng dụng
 
 ```ts
-// app.module.ts
-import { SdAutoidInspector } from '@sdcorejs/angular/components/autoid-inspector';
-import { environment } from '../environments/environment';
-
-@NgModule({
-  imports: [..., SdAutoidInspector],
-})
-export class AppModule {
-  isDev = !environment.production;
-}
-```
-
-```html
-<!-- app.component.html -->
-<router-outlet></router-outlet>
-<sd-autoid-inspector [enabled]="isDev"></sd-autoid-inspector>
-```
-
-### 2. Standalone bootstrap (Angular 19)
-
-```ts
+import { Component, isDevMode } from '@angular/core';
 import { SdAutoidInspector } from '@sdcorejs/angular/components/autoid-inspector';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, SdAutoidInspector],
-  template: `
-    <router-outlet />
-    <sd-autoid-inspector [enabled]="!environment.production" />
-  `,
+  imports: [SdAutoidInspector],
+  template: `<sd-autoid-inspector [enabled]="showInspector" />`,
 })
-export class AppComponent {}
-```
-
-### 3. Audit 1 region cụ thể + thêm selector custom
-
-```html
-<sd-autoid-inspector
-  [enabled]="true"
-  [config]="{ root: detailPanel.nativeElement, extraRequireSelectors: ['custom-input', 'app-rich-editor'] }">
-</sd-autoid-inspector>
-```
-
-## Migration cho tích hợp sinh test
-
-Tab **Export** cung cấp dữ liệu cục bộ. Sau khi quét lại trang nếu DOM đã đổi, dùng **Copy JSON**, tải **JSON**, hoặc gọi `copyJson()` / `exportJson()` để lấy `{ meta, elements }`. App hoặc công cụ riêng có thể nhận dữ liệu này và tự sinh Playwright hoặc Robot Framework test. Nhập ngữ cảnh QC trong công cụ đó.
-
-- Bỏ `host` khỏi `[config]` và giá trị của `SD_AUTOID_INSPECTOR_CONFIGURATION`. Có thể bỏ provider nếu nó chỉ chứa `host`. Giữ provider hoặc `[config]` nếu đang dùng `root` hoặc `extraRequireSelectors`.
-- `SdAutoidInspectorConfiguration.host` và các thành viên cũ vẫn có trong kiểu public trong giai đoạn chuyển tiếp. Inspector bỏ qua `host`, `e2eGeneratorHost()` trả `undefined`, và `exportE2eTest(target, context?)` resolve `false`.
-- Bỏ các lệnh gọi `openRobotExportContext`, `closeRobotExportContext`, `updateRobotExportContext` và `confirmRobotExport`. Chúng không còn tác động. Bỏ binding đến `e2eExporting`, `e2eExportOk`, `e2eExportError`, `robotContextOpen`, `robotExportContext` và `hasRobotExportContext`. Inspector không còn cập nhật các signal này.
-- `AutoidE2eTarget` và `AutoidRobotExportContext` chỉ còn phục vụ chữ ký chuyển tiếp. Khai báo kiểu đích và ngữ cảnh trong công cụ sinh test nếu công cụ cần chúng.
-
-## Export formats
-
-### JSON (`copyJson` / `exportJson`)
-
-JSON export bọc trong envelope `{ meta, elements }` — `meta` mang thông tin trang/route để consumer (AI / e2e) biết URL cần điều hướng:
-
-```jsonc
-{
-  "meta": {
-    "pageUrl": "/customers/create",
-    "pageTitle": "Customer Create",
-    "timestamp": "2026-06-01T10:00:00.000Z",
-    "url": "https://app.example.com/customers/create?tab=info",
-    "pathname": "/customers/create",
-    "search": "?tab=info",
-    "queryParams": { "tab": "info" },
-    "params": { "id": "123" }, // chỉ có khi app dùng Angular Router; bỏ qua nếu không
-  },
-  "elements": [
-    /* scanned elements */
-  ],
+export class App {
+  readonly showInspector = isDevMode();
 }
 ```
 
-> **Breaking (v0.0.1):** JSON export đổi từ mảng `[...]` → `{ meta, elements }`. Tool đọc thẳng mảng phải chuyển sang đọc `.elements`. CSV / MD-POM / MD-Table **không** đổi. `SdAutoidExportService.toJson(elements)` gọi KHÔNG kèm `meta` vẫn trả mảng thuần (back-compat).
+- `[enabled]` mặc định `true`. `false` ẩn Inspector và gỡ highlight. Thuộc tính hỗ trợ dạng boolean attribute.
+- `[config]` nhận `SdAutoidInspectorConfiguration`. Dùng `SD_AUTOID_INSPECTOR_CONFIGURATION` để đặt mặc định cho ứng dụng. Giá trị tại component có ưu tiên, riêng `extraRequireSelectors` được hợp nhất.
 
-### CSV
+| Trường config | Mặc định | Công dụng |
+| --- | --- | --- |
+| `root?: HTMLElement` | `document.body` | Vùng quét khi ứng dụng không có pane tab đang mở. |
+| `extraRequireSelectors?: string[]` | `[]` | Selector ứng dụng muốn audit thiếu AutoID ngoài tập Core UI mặc định. |
+| `includeOverlays?: boolean` | `true` | Thêm pane CDK đang mở vào phạm vi quét, từ mới nhất đến cũ nhất. |
+| `includeShell?: boolean` | `false` | Khi vùng trang hẹp hơn `body`, thêm khung app ngoài vùng trang và outlet. |
 
-```
-STT,name,autoid,tag,table-scope,disabled,loading,empty,invalid,opened,count,data-value,value,xpath
-1,"Email","forms-input-email","sd-input","","false","","true","","","","","","//*[@data-autoid=\"forms-input-email\"]"
-```
+## Phạm vi và thao tác
 
-### Markdown POM skeleton
+Khi dùng `sd-tab-router-outlet`, Inspector quét pane đang mở. Các pane giữ sống ở tab khác được loại khỏi danh sách, duplicate audit và highlight. Overlay đang mở có nhóm riêng ở đầu. Thành phần nằm trong `sd-table` có nhóm bảng ngay sau nhóm chứa bảng. Inspector tự loại các control của mình khỏi phạm vi.
 
-```ts
-// Page: /customers/create
-// Generated: 2026-05-25T10:00:00.000Z
-export class CustomerCreatePage {
-  /** sd-input Email — */
-  readonly formsInputEmail = '//*[@data-autoid="forms-input-email"]';
-  /** sd-button Submit — */
-  readonly buttonSubmit = '//*[@data-autoid="button-submit"]';
-}
-```
+- **Quét lại** khi dữ liệu trên trang vừa thay đổi. Đổi tab hoặc mở, đóng overlay sẽ cập nhật tự động sau 150 ms khi panel hoặc highlight đang hoạt động.
+- **Highlight** dùng viền xanh cho AutoID duy nhất, đỏ khi trùng, vàng đứt khi thiếu. Hover hoặc focus hàng làm nổi phần tử tương ứng. Đóng panel giữ highlight để có thể quay lại app và xem locator.
+- **Xem** trên dải cảnh báo lọc các hàng thiếu hoặc trùng. Ô tìm lọc theo tên, AutoID hoặc loại phần tử. Phần tử ẩn vẫn có trong phạm vi và được đánh dấu `ẩn`.
+- **Chọn trên trang** định vị phần tử dưới con trỏ. Click để mở nhóm, chọn hàng và cuộn danh sách. Click này chỉ chọn locator. `Escape` thoát chế độ chọn trước, rồi đóng panel ở lần bấm tiếp theo.
 
-### Markdown Reference table (group theo tableScope rồi tag)
+## Gói nhiều bước
 
-```markdown
-## Top-level
+Bỏ chọn **Xuất** ở các nhóm không cần lấy. **Thêm bước** quét lại màn hình và chụp những nhóm đang bật. Đổi tab hoặc mở hộp thoại để chụp bước kế tiếp. Tên bước mặc định lấy từ tab và tên overlay trên cùng. Nếu gói đang trống, **Xuất cho AI** chụp màn hiện tại trước khi mở bản xem trước.
 
-### sd-input
+Gói giữ bước và nội dung **Yêu cầu, tiêu chí chấp nhận** trong `sessionStorage` tới khi đóng tab trình duyệt. Có thể bỏ từng bước ở màn xuất.
 
-| name  | autoid              | xpath                                   | state                      | duplicate |
-| ----- | ------------------- | --------------------------------------- | -------------------------- | --------- |
-| Email | `forms-input-email` | `//*[@data-autoid="forms-input-email"]` | disabled=false; empty=true |           |
+| Định dạng | Nội dung |
+| --- | --- |
+| **Markdown cho AI** | Trang, URL, route params, bảng theo nhóm, trạng thái và cảnh báo AutoID ở từng bước. |
+| **JSON** | Dạng `{ version: 2, meta, steps }`. Mỗi bước có `regions[].elements`, gồm locator, giá trị, thuộc tính DOM và trạng thái hiển thị. |
+| **CSV** | Các cột `step,region,stt,name,tag,autoid,xpath,required,maxlength,pattern,state,value,visible`. |
 
-### sd-button
+## Public API
 
-| name   | autoid          | xpath                               | state | duplicate |
-| ------ | --------------- | ----------------------------------- | ----- | --------- |
-| Submit | `button-submit` | `//*[@data-autoid="button-submit"]` |       | ⚠️        |
+Component dùng signal inputs và không có output. Các phương thức có thể gọi qua `ViewChild(SdAutoidInspector)`.
 
-## Inside table `components-table-employees`
+| Phương thức | Hành vi |
+| --- | --- |
+| `openPanel()`, `closePanel()`, `togglePanel()` | Điều khiển panel. |
+| `refresh()`, `toggleHighlight()` | Cập nhật phạm vi quét hoặc bật/tắt highlight. |
+| `copyXpath(autoid)` | Sao chép XPath theo `data-autoid`. |
+| `captureStep(label?)`, `removeStep(id)`, `clearSteps()` | Quản lý gói theo phiên. |
+| `copyBundle(format)`, `exportBundle(format)` | Xử lý nội dung theo `format: 'md' \| 'json' \| 'csv'`. |
+| `startPick()`, `stopPick()` | Bật hoặc tắt chọn phần tử trên trang khi panel mở. |
 
-### sd-input
+## Thuộc tính DOM cho automation
 
-| name   | autoid               | xpath                                    | state         | duplicate |
-| ------ | -------------------- | ---------------------------------------- | ------------- | --------- |
-| Search | `table-input-search` | `//*[@data-autoid="table-input-search"]` | invalid=false |           |
-```
-
-## Anti-patterns
-
-- Do NOT enable the inspector for production users. Gate it with `[enabled]="!environment.production"` or an equivalent runtime flag.
-- Do NOT use the floating panel as a product feature or user-facing help UI. It is a dev/QA tool.
-- Do NOT treat exported POM / Markdown as final tests without review; it is a selector skeleton for automation authors or AI.
-- Do NOT pass a backend `host` unless the current environment is allowed to generate E2E ZIPs.
-- Do NOT use this component for CI-wide autoid audits. Use a headless script for batch checks and keep the component for interactive inspection.
-
-## Styling
-
-- Dùng **CSS custom properties** từ `@sdcorejs/angular` theme (`--sd-primary`, `--sd-primary-light/dark`, `--sd-info`, `--sd-success`, `--sd-warning`, `--sd-error` + neutral tokens như `--sd-surface-muted`, `--sd-text`, `--sd-border`).
-- Override màu sắc bằng cách override CSS variable ở `:root` hoặc theme parent — không cần đụng SCSS.
-- Fallback hex chỉ áp dụng khi consumer chưa import `sd-core.scss`.
-
-## Keyboard shortcuts
-
-| Key   | Hành động               |
-| ----- | ----------------------- |
-| `Esc` | Đóng panel khi đang mở. |
-
-## State display (Elements tab)
-
-Mỗi row trong tab Elements có cột **State** hiển thị các `data-*` runtime mà component nguồn render (xem [`docs/E2E-ATTRIBUTES.md`](../../docs/E2E-ATTRIBUTES.md)). Chip chỉ render khi attribute thực sự tồn tại trên DOM:
-
-- `disabled=true|false` (đỏ khi `true`)
-- `loading=true|false` (cam khi `true`)
-- `empty=true|false` (xanh info khi `true`)
-- `invalid=true|false` (đỏ khi `true`)
-- `opened=true|false` (xanh info khi `true`)
-- `count=<N>` (xanh info)
-- `type=success|info|warning|error`, `title=...`, `message=...` — notify/toast (đọc từ `data-type` / `data-title` / `data-message`; xem `<sd-notify>`).
-- Cột **Text** ưu tiên hiển thị `data-value` đã serialize; fallback về `input.value` / `textContent` (field `text` trong model).
-
-Element nằm trong `<sd-table>` được tách thành section riêng `Inside <code>components-table-...</code>` để dễ tra cứu trong bảng có vài chục autoid lồng nhau.
-
-## E2E test attributes
-
-Cùng convention với các component khác trong `@sdcorejs/angular` (xem [`projects/sdcorejs-angular/docs/E2E-ATTRIBUTES.md`](../../docs/E2E-ATTRIBUTES.md)). Inspector hiển thị runtime state của các component KHÁC trên trang — xem mục **State display** ở trên. Vì đây là devtool, các attribute trên chính inspector tập trung vào **trạng thái runtime của inspector** thay vì `value/empty/invalid`.
-
-### FAB button — `data-autoid="sd-autoid-inspector-fab"`
-
-| Attribute     | Value                              | Source        |
-| ------------- | ---------------------------------- | ------------- |
-| `data-autoid` | `sd-autoid-inspector-fab` (static) | constant      |
-| `data-opened` | `"true"` / `"false"`               | `open` signal |
-
-> `dismissed`/`enabled=false` không có attr riêng — toàn bộ FAB wrapper ẩn (`@if (enabled() && !dismissed())`), nên QA nhận diện bằng việc element **vắng mặt** trong DOM.
-
-### Panel section — `data-autoid="sd-autoid-inspector-panel"`
-
-Element được render chỉ khi panel đang mở (`@if (enabled() && open())`).
-
-| Attribute              | Value                                 | Source                         |
-| ---------------------- | ------------------------------------- | ------------------------------ |
-| `data-autoid`          | `sd-autoid-inspector-panel` (static)  | constant                       |
-| `data-segment`         | `"audit"` / `"elements"` / `"export"` | `segment` signal               |
-| `data-highlight-on`    | `"true"` / `"false"`                  | `highlightOn` signal           |
-| `data-element-count`   | numeric string                        | `elements().length`            |
-| `data-missing-count`   | numeric string                        | `audit()?.missingCount ?? 0`   |
-| `data-duplicate-count` | numeric string                        | `audit()?.duplicateCount ?? 0` |
-
-### Selector examples (Playwright)
-
-```ts
-// Mở inspector và đợi panel xuất hiện
-await page.locator('[data-autoid="sd-autoid-inspector-fab"]').click();
-const panel = page.locator('[data-autoid="sd-autoid-inspector-panel"]');
-await expect(panel).toBeVisible();
-
-// Assert audit pass — 0 missing + 0 duplicate
-await expect(panel).toHaveAttribute('data-missing-count', '0');
-await expect(panel).toHaveAttribute('data-duplicate-count', '0');
-
-// Switch tab via UI rồi kiểm tra
-await panel.locator('button:has-text("Elements")').click();
-await expect(panel).toHaveAttribute('data-segment', 'elements');
-```
-
-## Edge cases & guarantees
-
-- Scan dùng `document.querySelectorAll('[data-autoid]')` — đọc-only, không mutate DOM (trừ highlight có backup/restore).
-- `name` resolve theo thứ tự: `label[for=id]` → `aria-label` → `placeholder` → `title` → `''`.
-- `tag` lấy parent gần nhất có prefix `sd-*` (vd `sd-input` cho `<input>` con); fallback `tagName.toLowerCase()`.
-- `text` lấy `input.value` hoặc `textContent` cắt ở 80 ký tự.
-- `missing` chỉ flag khi cả element CHÍNH và mọi descendant đều thiếu `data-autoid` — tránh false-positive với `sd-button` render `<button data-autoid>` bên trong.
-- **Fallback thiếu autoid**: `scan(root, requireSelectors)` thêm phần tử cho node khớp `requireSelectors` (sd-input/sd-button/…) thiếu autoid → `autoid: ''`, `xpath = (//<tag>)[n]` (n theo thứ tự thẻ trong document), `missingAutoid: true`, `warning` nhắc dev bổ sung autoid. Đảm bảo JSON export vẫn dùng được dù dev quên khai báo; vẫn đọc `state` + `tableScope` như element thường. POM đặt tên prop fallback theo `tag + stt` khi autoid rỗng.
-- Highlight service idempotent — gọi `apply()` lần 2 vẫn restore đúng style gốc khi `clear()`.
-- `CSS.escape` được dùng cho id có ký tự đặc biệt khi resolve label.
-
-## Tests
-
-- `autoid-scanner.service.spec.ts` — 22 case (resolveName / tag / value, duplicate, CSS.escape, groupByAutoid, readState, tableScope, validation meta, + 6 new: data-type/title/message read + undefined, fallback emit/skip/no-requireSelectors, fallback state+tableScope).
-- `autoid-audit.service.spec.ts` — 7 case (duplicate, missing, descendant guard, custom requireSelectors, selector path, outerHtml preview).
-- `autoid-highlight.service.spec.ts` — 6 case (apply unique / duplicate / missing, idempotent, clear restore, skip element đã marker).
-- `autoid-export.service.spec.ts` — 14 case (JSON / CSV escape, POM skeleton, Reference table sort + duplicate flag, MD escape, clipboard fallback, toCsv state+tableScope, POM state summary, MDtable groupByScope, + 3 new: toJson `{meta,elements}` wrap, parseQueryParams, POM missing-autoid prop fallback).
-- `autoid-inspector.component.spec.ts` — 26 case (FAB visibility, togglePanel + fallback count, audit duplicate / missing, highlight ON/OFF, Esc, filter, copyJson `{meta,elements}`, ngOnDestroy cleanup, E2E data-\* attributes, topLevelElements, tableGroups, state chip rendering, E2E test generation via `host`).
-
-Tổng: 76 case xanh.
+- `[data-autoid="sd-autoid-inspector-fab"]` có `data-opened` và được ẩn khi panel mở.
+- `[data-autoid="sd-autoid-inspector-panel"]` có `data-view="list|export"`, `data-highlight-on`, `data-picking`, `data-element-count`, `data-missing-count`, `data-duplicate-count`, `data-step-count`.
+- Kiểm tra `visible` trong JSON v2 trước khi lập test cho phần tử ẩn.

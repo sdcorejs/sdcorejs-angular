@@ -1,16 +1,221 @@
 import { Injectable } from '@angular/core';
-import { AutoidElement, AutoidElementState } from '../models/autoid-element.model';
-import { AutoidExportMeta } from '../models/autoid-export-format.model';
+import type { AutoidElement, AutoidRegion } from '../models/autoid-element.model';
+import type { AutoidBundle, AutoidExportFormat, AutoidStep } from '../models/autoid-export-format.model';
+
+const dateFormat = new Intl.DateTimeFormat('vi-VN', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+export const AUTOID_EXPORT_FORMATS = {
+  md: { label: 'Markdown', extension: 'md', mime: 'text/markdown;charset=utf-8' },
+  json: { label: 'JSON', extension: 'json', mime: 'application/json' },
+  csv: { label: 'CSV', extension: 'csv', mime: 'text/csv;charset=utf-8' },
+} as const;
+
+export function autoidValue(element: AutoidElement): string {
+  return element.state.dataValue ?? element.text;
+}
+
+export function autoidConstraints(element: AutoidElement): string[] {
+  const { required, maxlength, minlength, pattern } = element.state;
+  return [
+    required === 'true' ? 'bắt buộc' : '',
+    maxlength ? `tối đa ${maxlength}` : '',
+    minlength ? `tối thiểu ${minlength}` : '',
+    pattern ? `mẫu ${pattern}` : '',
+  ].filter(Boolean);
+}
+
+export function autoidStates(element: AutoidElement, duplicateCount?: number): string[] {
+  const { invalid, errorMessage, disabled, loading, opened, count } = element.state;
+  return [
+    element.duplicate ? (duplicateCount ? `trùng ×${duplicateCount}` : 'trùng') : '',
+    element.missingAutoid ? 'thiếu autoid' : '',
+    invalid === 'true' ? (errorMessage ? `invalid: ${errorMessage}` : 'invalid') : '',
+    disabled === 'true' ? 'disabled' : '',
+    loading === 'true' ? 'loading' : '',
+    opened === 'true' ? 'opened' : '',
+    element.visible ? '' : 'ẩn',
+    count === undefined ? '' : `${count} dòng`,
+  ].filter(Boolean);
+}
 
 @Injectable({ providedIn: 'root' })
 export class SdAutoidExportService {
-  /**
-   * Có `meta` → bọc `{ meta, elements }` (kèm url/queryParams) để consumer biết trang/route.
-   * Không `meta` → giữ mảng thuần (back-compat cho caller cũ chỉ cần elements).
-   */
-  toJson(elements: AutoidElement[], meta?: AutoidExportMeta): string {
-    if (meta) return JSON.stringify({ meta, elements }, null, 2);
-    return JSON.stringify(elements, null, 2);
+  serialize(bundle: AutoidBundle, format: AutoidExportFormat): string {
+    switch (format) {
+      case 'md':
+        return this.toAiMarkdown(bundle);
+      case 'json':
+        return this.toJson(bundle);
+      case 'csv':
+        return this.toCsv(bundle);
+    }
+  }
+
+  toAiMarkdown(bundle: AutoidBundle): string {
+    const total = bundle.steps.reduce((count, step) => count + step.elements.length, 0);
+    const time = Object.fromEntries(dateFormat.formatToParts(new Date(bundle.generatedAt)).map(part => [part.type, part.value]));
+    const timestamp = `${time['day']}/${time['month']}/${time['year']} ${time['hour']}:${time['minute']}`;
+    const lines = [
+      '# Ngữ cảnh màn hình để sinh test case',
+      '',
+      `- Ứng dụng: ${bundle.origin}`,
+      `- Xuất lúc: ${timestamp}`,
+      `- Số bước: ${bundle.steps.length} · ${total} phần tử`,
+      '- Locator: `//*[@data-autoid="<autoid>"]`. Phần tử thiếu autoid ghi xpath theo vị trí.',
+    ];
+    if (bundle.requirement?.trim()) lines.push('', '## Yêu cầu', '', bundle.requirement.trim());
+    const warnings: string[] = [];
+    for (const [index, step] of bundle.steps.entries()) {
+      const number = index + 1;
+      const counts = this.duplicateCounts(step);
+      lines.push(
+        '',
+        `## Bước ${number} · ${step.label}`,
+        '',
+        `- Tab: ${step.tabName ?? step.meta.pageTitle}`,
+        `- URL: \`${step.meta.pageUrl}\``
+      );
+      if (step.meta.params && Object.keys(step.meta.params).length) {
+        lines.push(`- Route params: ${new URLSearchParams(step.meta.params)}`);
+      }
+      for (const region of step.regions) {
+        const elements = this.inRegion(step, region);
+        if (!elements.length) continue;
+        const heading = this.regionHeading(region);
+        lines.push(
+          '',
+          `### ${heading}`,
+          '',
+          '| # | Tên | Loại | autoid | Ràng buộc | Trạng thái | Giá trị |',
+          '| --- | --- | --- | --- | --- | --- | --- |'
+        );
+        for (const element of elements) {
+          const locator = element.missingAutoid ? `THIẾU · \`${element.xpath}\`` : `\`${element.autoid}\``;
+          const values = [
+            element.stt,
+            element.name,
+            element.tag,
+            locator,
+            autoidConstraints(element).join(' · '),
+            autoidStates(element, counts.get(element.autoid)).join('; '),
+            autoidValue(element),
+          ];
+          lines.push(`| ${values.map(value => this.mdCell(String(value))).join(' | ')} |`);
+          if (element.missingAutoid)
+            warnings.push(
+              `- Bước ${number} · ${heading}: ${element.tag} "${this.mdCell(element.name)}" thiếu autoid, đang dùng \`${element.xpath}\``
+            );
+        }
+      }
+      for (const [autoid, count] of counts) {
+        if (count > 1) warnings.push(`- Bước ${number}: \`${autoid}\` xuất hiện ${count} lần`);
+      }
+    }
+    if (warnings.length) lines.push('', '## Cảnh báo autoid', ...warnings);
+    return lines.join('\n');
+  }
+
+  toJson(bundle: AutoidBundle): string {
+    const { steps, generatedAt, origin } = bundle;
+    const requirement = bundle.requirement?.trim() || undefined;
+    return JSON.stringify(
+      {
+        version: 2,
+        meta: { origin, generatedAt, requirement },
+        steps: steps.map((step, index) => ({
+          index: index + 1,
+          label: step.label,
+          tab: step.tabName ?? step.meta.pageTitle,
+          url: step.meta.pageUrl,
+          params: step.meta.params,
+          meta: step.meta,
+          regions: step.regions.map(region => ({
+            kind: region.kind,
+            title: region.title,
+            scope: region.scope,
+            elements: this.inRegion(step, region).map(element => {
+              const state = Object.fromEntries(Object.entries(element.state).filter(([, value]) => value !== undefined));
+              const { name, tag, autoid, xpath, visible } = element;
+              const { required, maxlength, minlength, pattern } = element.state;
+              return {
+                name,
+                tag,
+                autoid,
+                xpath,
+                missingAutoid: element.missingAutoid || undefined,
+                duplicate: element.duplicate || undefined,
+                required,
+                maxlength,
+                minlength,
+                pattern,
+                state: Object.keys(state).length ? state : undefined,
+                value: autoidValue(element) || undefined,
+                visible,
+              };
+            }),
+          })),
+        })),
+      },
+      null,
+      2
+    );
+  }
+
+  toCsv(bundle: AutoidBundle): string {
+    const lines = ['step,region,stt,name,tag,autoid,xpath,required,maxlength,pattern,state,value,visible'];
+    for (const [index, step] of bundle.steps.entries()) {
+      const counts = this.duplicateCounts(step);
+      for (const region of step.regions) {
+        for (const element of this.inRegion(step, region)) {
+          const { required, maxlength, pattern } = element.state;
+          const values = [
+            index + 1,
+            this.regionHeading(region),
+            element.stt,
+            element.name,
+            element.tag,
+            element.autoid,
+            element.xpath,
+            required ?? '',
+            maxlength ?? '',
+            pattern ?? '',
+            autoidStates(element, counts.get(element.autoid)).join('; '),
+            autoidValue(element),
+            element.visible,
+          ];
+          lines.push(values.map(value => (typeof value === 'string' ? `"${value.replaceAll('"', '""')}"` : String(value))).join(','));
+        }
+      }
+    }
+    return `${lines.join('\n')}\n`;
+  }
+
+  private duplicateCounts(step: AutoidStep): Map<string, number> {
+    const counts = new Map<string, number>();
+    for (const { autoid } of step.elements) {
+      if (autoid) counts.set(autoid, (counts.get(autoid) ?? 0) + 1);
+    }
+    return counts;
+  }
+
+  private inRegion(step: AutoidStep, region: AutoidRegion): AutoidElement[] {
+    return step.elements.filter(element => element.region === region.id);
+  }
+
+  private regionHeading(region: AutoidRegion): string {
+    if (region.kind === 'overlay') return `Hộp thoại · ${region.title}`;
+    if (region.kind === 'table') return `Bảng \`${region.scope}\``;
+    return region.title;
+  }
+
+  private mdCell(value: string): string {
+    return value.replaceAll('|', '\\|').replace(/\r?\n/gu, ' ') || '—';
   }
 
   /** Parse a `location.search` string into a flat key/value map (last value wins). */
@@ -20,119 +225,6 @@ export class SdAutoidExportService {
       out[k] = v;
     });
     return out;
-  }
-
-  toCsv(elements: AutoidElement[]): string {
-    const header = 'STT,name,autoid,tag,table-scope,disabled,loading,empty,invalid,opened,count,data-value,text,xpath';
-    const rows = elements.map(el =>
-      [
-        el.stt,
-        this.q(el.name),
-        this.q(el.autoid),
-        this.q(el.tag),
-        this.q(el.tableScope ?? ''),
-        this.q(el.state.disabled ?? ''),
-        this.q(el.state.loading ?? ''),
-        this.q(el.state.empty ?? ''),
-        this.q(el.state.invalid ?? ''),
-        this.q(el.state.opened ?? ''),
-        this.q(el.state.count ?? ''),
-        this.q(el.state.dataValue ?? ''),
-        this.q(el.text),
-        this.q(el.xpath),
-      ].join(',')
-    );
-    return [header, ...rows].join('\n') + '\n';
-  }
-
-  /** POM TypeScript skeleton — copy ngay vào file Playwright/Cypress. */
-  toMarkdownPom(elements: AutoidElement[], meta: AutoidExportMeta): string {
-    const className = this.toPascal(meta.pageTitle || 'AutoGenerated') + 'Page';
-    const lines: string[] = [];
-    lines.push(`# ${className}`);
-    lines.push('');
-    lines.push(`- Page: \`${meta.pageUrl}\``);
-    lines.push(`- Generated: \`${meta.timestamp}\``);
-    lines.push('');
-    lines.push('```ts');
-    lines.push(`export class ${className} {`);
-    for (const el of elements) {
-      // autoid rỗng (phần tử fallback thiếu autoid) → đặt tên prop theo tag + stt.
-      const propName = el.autoid ? this.toCamel(el.autoid) : this.toCamel(`${el.tag}-${el.stt}`);
-      const nameHint = el.name ? ` ${el.name} —` : '';
-      const stateSummary = this.buildStateSummary(el.state);
-      const stateStr = stateSummary ? ` — ${stateSummary}` : '';
-      lines.push(`  /** ${el.tag}${nameHint}${stateStr} */`);
-      lines.push(`  readonly ${propName} = '${el.xpath}';`);
-    }
-    lines.push('}');
-    lines.push('```');
-    lines.push('');
-    return lines.join('\n');
-  }
-
-  /** Markdown reference table, group FIRST by tableScope (top-level first, then per table), then by tag. */
-  toMarkdownTable(elements: AutoidElement[], meta: AutoidExportMeta): string {
-    const lines: string[] = [];
-    lines.push('# AutoId Reference');
-    lines.push('');
-    lines.push(`- Page: \`${meta.pageUrl}\``);
-    lines.push(`- Generated: \`${meta.timestamp}\``);
-    lines.push('');
-
-    // Partition into top-level and per-table buckets.
-    const topLevel = elements.filter(el => !el.tableScope);
-    // Collect unique table scopes in insertion order (preserves DOM order).
-    const tableScopes: string[] = [];
-    for (const el of elements) {
-      if (el.tableScope && !tableScopes.includes(el.tableScope)) {
-        tableScopes.push(el.tableScope);
-      }
-    }
-    tableScopes.sort();
-
-    const renderTagGroup = (items: AutoidElement[]) => {
-      const groups = new Map<string, AutoidElement[]>();
-      for (const el of items) {
-        const key = el.tag || '(no-tag)';
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key)!.push(el);
-      }
-      const sortedTags = [...groups.keys()].sort();
-      for (const tag of sortedTags) {
-        lines.push(`### ${tag}`);
-        lines.push('');
-        lines.push('| name | autoid | xpath | state | duplicate |');
-        lines.push('|------|--------|-------|-------|-----------|');
-        for (const el of groups.get(tag)!) {
-          const stateSummary = this.buildStateSummary(el.state);
-          lines.push(
-            `| ${this.mdCell(el.name)} | \`${el.autoid}\` | \`${el.xpath}\` | ${this.mdCell(stateSummary)} | ${el.duplicate ? '⚠️' : ''} |`
-          );
-        }
-        lines.push('');
-      }
-    };
-
-    // Top-level section.
-    lines.push('## Top-level');
-    lines.push('');
-    if (topLevel.length > 0) {
-      renderTagGroup(topLevel);
-    } else {
-      lines.push('_(no top-level elements)_');
-      lines.push('');
-    }
-
-    // Per-table sections.
-    for (const scope of tableScopes) {
-      lines.push(`## Inside table \`${scope}\``);
-      lines.push('');
-      const scopeItems = elements.filter(el => el.tableScope === scope);
-      renderTagGroup(scopeItems);
-    }
-
-    return lines.join('\n');
   }
 
   download(content: string, filename: string, mime: string): void {
@@ -165,40 +257,5 @@ export class SdAutoidExportService {
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
-  }
-
-  /** Build a compact state summary string from defined state keys, e.g. "disabled=false; empty=true". */
-  private buildStateSummary(state: AutoidElementState): string {
-    const parts: string[] = [];
-    if (state.disabled !== undefined) parts.push(`disabled=${state.disabled}`);
-    if (state.loading !== undefined) parts.push(`loading=${state.loading}`);
-    if (state.empty !== undefined) parts.push(`empty=${state.empty}`);
-    if (state.invalid !== undefined) parts.push(`invalid=${state.invalid}`);
-    if (state.opened !== undefined) parts.push(`opened=${state.opened}`);
-    if (state.count !== undefined) parts.push(`count=${state.count}`);
-    if (state.dataValue !== undefined) parts.push(`data-value=${state.dataValue}`);
-    return parts.join('; ');
-  }
-
-  private q(v: string | number): string {
-    const s = String(v ?? '').replace(/"/g, '""');
-    return `"${s}"`;
-  }
-
-  private mdCell(s: string): string {
-    return (s || '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
-  }
-
-  private toCamel(autoid: string): string {
-    const parts = autoid.split(/[-_]/).filter(Boolean);
-    return parts.map((p, i) => (i === 0 ? p : p[0].toUpperCase() + p.slice(1))).join('');
-  }
-
-  private toPascal(title: string): string {
-    return title
-      .split(/[^a-zA-Z0-9]+/)
-      .filter(Boolean)
-      .map(p => p[0].toUpperCase() + p.slice(1))
-      .join('');
   }
 }
