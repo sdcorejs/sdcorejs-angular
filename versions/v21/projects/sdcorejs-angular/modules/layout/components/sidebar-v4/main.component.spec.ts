@@ -334,6 +334,106 @@ describe('SdSidebarV4', () => {
     });
   });
 
+  describe('group defaultCollapsed', () => {
+    const collapsedMenus = (badge = 3): SdLayoutMenu[] => [
+      { ...overview, badge: { value: badge, tone: 'warning' } },
+      sales,
+      { ...settings, defaultCollapsed: true, children: [...(settings.children ?? [])] },
+      { ...help, defaultCollapsed: true, children: [...(help.children ?? [])] },
+    ];
+    const expanded = (key: string): string | null | undefined => group(key)?.getAttribute('aria-expanded');
+
+    /** Navigates the real router; `render` is false before `create`, when there is no fixture of this test yet. */
+    async function navigateTo(url: string, render = true): Promise<void> {
+      const router = TestBed.inject(Router);
+      router.resetConfig([{ path: '**', children: [] }]);
+      await router.navigateByUrl(url);
+      if (render) fixture.detectChanges();
+    }
+
+    it('starts a flagged group closed until the user opens it', () => {
+      create({}, collapsedMenus());
+
+      expect(expanded('id:settings')).toBe('false');
+      expect(expanded('id:help')).toBe('false');
+      expect(row('id:members')).toBeNull();
+      expect(row('id:docs')).toBeNull();
+
+      group('id:settings')?.click();
+      fixture.detectChanges();
+      expect(expanded('id:settings')).toBe('true');
+      expect(row('id:members')).not.toBeNull();
+    });
+
+    it('opens a flagged group that holds the active route, on start and on navigation', async () => {
+      await navigateTo('/settings/stock', false);
+      create({}, collapsedMenus());
+
+      expect(expanded('id:settings')).toBe('true');
+      expect(row('id:stock')?.getAttribute('aria-current')).toBe('page');
+      expect(group('id:settings')?.querySelector('[data-v4-active-dot]')).toBeNull();
+      expect(expanded('id:help')).toBe('false');
+
+      await navigateTo('/help/docs');
+      expect(expanded('id:help')).toBe('true');
+      expect(row('id:docs')?.getAttribute('aria-current')).toBe('page');
+      expect(expanded('id:settings')).toBe('true');
+    });
+
+    it('keeps what the user opened and closed when menus becomes a new array', async () => {
+      await navigateTo('/settings/stock', false);
+      create({}, collapsedMenus());
+      group('id:settings')?.click();
+      group('id:help')?.click();
+      fixture.detectChanges();
+      expect(expanded('id:settings')).toBe('false');
+      expect(group('id:settings')?.querySelector('[data-v4-active-dot]')).not.toBeNull();
+      expect(expanded('id:help')).toBe('true');
+
+      // why: consumer dựng lại cả mảng (badge đổi) — object mới, cùng id.
+      fixture.componentRef.setInput('menus', collapsedMenus(4));
+      fixture.detectChanges();
+
+      expect(text(row('id:overview'))).toContain('4');
+      expect(expanded('id:settings')).toBe('false');
+      expect(expanded('id:help')).toBe('true');
+
+      await navigateTo('/settings/members');
+      expect(expanded('id:settings')).toBe('true');
+      expect(expanded('id:help')).toBe('true');
+    });
+
+    it('leaves groups without the flag open, and keeps them as the user left them across new menus', () => {
+      create();
+
+      expect(expanded('id:settings')).toBe('true');
+      expect(expanded('id:help')).toBe('true');
+      expect(row('id:docs')).not.toBeNull();
+
+      group('id:help')?.click();
+      fixture.detectChanges();
+      fixture.componentRef.setInput(
+        'menus',
+        menus.map(menu => ({ ...menu }))
+      );
+      fixture.detectChanges();
+
+      expect(expanded('id:help')).toBe('false');
+      expect(expanded('id:settings')).toBe('true');
+    });
+
+    it("opens a flagged group from the collapsed rail with collapsedGroup 'expand'", () => {
+      create({ defaultCollapsed: true, collapsedGroup: 'expand' }, collapsedMenus());
+
+      q('[data-v4-rail-item="id:settings"]')?.click();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.isCollapsed()).toBeFalse();
+      expect(expanded('id:settings')).toBe('true');
+      expect(expanded('id:help')).toBe('false');
+    });
+  });
+
   describe('collapse state (AC-003)', () => {
     it('stores the collapsed state in the version 3 entry and restores it on re-creation (D-004)', () => {
       create();

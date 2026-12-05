@@ -25,10 +25,10 @@ import {
   normalizeSidebarConfiguration,
 } from '../../configurations';
 import { SdLayoutMenu, SdLayoutNavigationStateService, getMenuStableKey, groupMenusBySection } from '../../services';
-import { containsMenuPath, resolveActiveMenuPath } from '../../utils';
 import { SdLayoutContextSwitcher } from '../shared/context-switcher/context-switcher.component';
 import { SdLayoutUserMenuComponent } from '../shared/user-menu/user-menu.component';
 import { SdSidebarV4MenuTree, buildSidebarV4SearchResults } from './menu-tree/sidebar-v4-menu-tree.component';
+import { SdSidebarV4GroupState } from './sidebar-v4-group-state';
 
 /** `SidebarConfigurationV4` as `normalizeSidebarConfiguration` returns it: every V4 default is filled (INV-012). */
 type SdSidebarV4ResolvedConfiguration = SidebarConfigurationV4 &
@@ -83,7 +83,9 @@ export class SdSidebarV4 {
   /** `sidebar()` with the V4 defaults filled by `normalizeSidebarConfiguration`, the only place they are resolved (INV-012). */
   protected readonly configuration = computed(() => normalizeSidebarConfiguration(this.sidebar()) as SdSidebarV4ResolvedConfiguration);
   isCollapsed = signal(false);
-  protected readonly collapsedGroupKeys = signal<string[]>([]);
+  readonly #groupState = new SdSidebarV4GroupState();
+  /** Stable keys of the closed groups; see `SdSidebarV4GroupState` for `defaultCollapsed` and the auto-open rules. */
+  protected readonly collapsedGroupKeys = this.#groupState.collapsedKeys;
   searchText = signal('');
   activePath = signal(this.#router.url.split(/[?#]/, 1)[0] ?? '');
   /** Search results in the order the tree renders its options (accent-insensitive, without `comingSoon` items). */
@@ -125,20 +127,9 @@ export class SdSidebarV4 {
     });
     effect(() => {
       const menus = this.menus();
-      const activeMenuPath = resolveActiveMenuPath(menus, this.activePath());
-      if (!activeMenuPath) return;
-      const activeGroupKeys = new Set<string>();
-      const visit = (items: SdLayoutMenu[], ancestors: string[]): void => {
-        for (const menu of items) {
-          if (!('children' in menu) || !containsMenuPath(menu, activeMenuPath)) continue;
-          const key = getMenuStableKey(menu, ancestors);
-          activeGroupKeys.add(key);
-          visit(menu.children ?? [], [...ancestors, menu.title ?? key]);
-        }
-      };
-      visit(menus, []);
-      // why: Chỉ mở nhánh khi route/menu đổi; người dùng vẫn được đóng nhánh đang active.
-      untracked(() => this.collapsedGroupKeys.update(keys => keys.filter(key => !activeGroupKeys.has(key))));
+      const activePath = this.activePath();
+      // why: Chỉ mở nhánh khi route đổi; người dùng vẫn được đóng nhánh đang active.
+      untracked(() => this.#groupState.sync(menus, activePath));
     });
   }
 
@@ -165,9 +156,8 @@ export class SdSidebarV4 {
       this.navigateMenu(menu);
       return;
     }
-    const key = getMenuStableKey(menu);
     this.#setCollapsed(false);
-    this.collapsedGroupKeys.update(keys => keys.filter(current => current !== key));
+    this.#groupState.open([getMenuStableKey(menu)]);
   }
 
   navigateMenu(menu: SdLayoutMenu): void {

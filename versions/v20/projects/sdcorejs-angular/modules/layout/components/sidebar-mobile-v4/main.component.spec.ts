@@ -775,6 +775,37 @@ describe('SdSidebarMobileV4', () => {
     });
   });
 
+  describe('group defaultCollapsed', () => {
+    const collapsedSettings = (): SdLayoutMenu[] => [overview, sales, approvals, runs, { ...settings, defaultCollapsed: true }];
+    const expanded = (): string | null | undefined => q('[data-v4m-tree] [data-menu-group="id:settings"]')?.getAttribute('aria-expanded');
+
+    it('starts the group closed in the drawer and opens it for the active route', () => {
+      create({}, collapsedSettings());
+      activate(menuTrigger());
+      expect(expanded()).toBe('false');
+      expect(q('[data-v4m-tree] [data-menu-key="id:members"]')).toBeNull();
+
+      fixture.componentInstance.activePath.set('/settings/members');
+      fixture.detectChanges();
+      expect(expanded()).toBe('true');
+
+      // why: mảng menus mới (vd badge đổi) không mở lại nhóm người dùng vừa đóng.
+      (q('[data-v4m-tree] [data-menu-group="id:settings"]') as HTMLButtonElement).click();
+      fixture.componentRef.setInput('menus', collapsedSettings());
+      fixture.detectChanges();
+      expect(expanded()).toBe('false');
+    });
+
+    it('opens the flagged group when its bottom-bar destination opens the drawer', () => {
+      create({ mobile: { bottomBar: ['settings', 'overview'] } }, collapsedSettings());
+
+      activate(destination('id:settings') as HTMLButtonElement);
+
+      expect(drawer()).not.toBeNull();
+      expect(expanded()).toBe('true');
+    });
+  });
+
   describe('context switcher (AC-018, R-008, D-027)', () => {
     const switcher = () => fixture.debugElement.query(By.directive(SdLayoutContextSwitcher));
     const overlayRoot = (): HTMLElement => TestBed.inject(OverlayContainer).getContainerElement();

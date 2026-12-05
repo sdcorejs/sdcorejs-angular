@@ -34,6 +34,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+#### Layout
+
+- Sidebar V4: set `defaultCollapsed: true` on a menu with `children` (`SdLayoutChildrenMenu`) to start that group closed in the desktop tree and the mobile drawer. A group that holds the current route still opens. Without the flag, groups start open as before.
+
+### Fixed
+
+#### Layout
+
+- Sidebar V4: a new `menus` array on the same route, such as one rebuilt for a badge count, no longer reopens a group the user closed. Open and closed groups are tracked by `id`, else by title path.
+
 ## [3.11] - 2026-12-03
 
 Packages `19.3.11` · `20.3.11` · `21.3.11` · `22.3.11`, validated against `*.3.10`.

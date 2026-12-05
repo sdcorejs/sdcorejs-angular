@@ -263,6 +263,7 @@ Desktop (`sd-sidebar-v4`):
 - The pill search (`Ctrl+K`, `⌘K` on Apple platforms) lists matching leaves flat, accent-insensitive, with the matched text highlighted and each result's parent path, plus a result count or a "no match" message. `comingSoon` items and everything under a `comingSoon` group are left out.
 - Pinned and Recent come first (Recent follows the V3 `recent` option), then the menu, grouped under `section` headings. There is no "All menus" heading.
 - Icons appear on top-level rows only. Children are text with a branch rail, and the active child has a marker; a closed group that contains the current route shows a dot. Each row carries at most one trailing element (see [Menu model](#menu-model)).
+- Groups start open; `defaultCollapsed: true` on a group starts it closed (see [Groups that start closed](#groups-that-start-closed-defaultcollapsed-v4)).
 - The collapsed rail shows top-level items with separators between sections, native `title` tooltips, and only warning/error badges and live status dots.
 - The collapsed preference is stored in the same version 3 entry as V3, so an app that moves from V3 to V4 keeps each user's choice; `defaultCollapsed` applies when nothing is stored. Routing, external links, pinning and Recent behave as in V3.
 
@@ -343,6 +344,28 @@ Helpers exported next to `searchMenuLeaves` (which is unchanged):
 - `searchAvailableMenuLeaves(menus, query)` — the V4 search: accent-insensitive like `searchMenuLeaves`, without `comingSoon` leaves and without anything under a `comingSoon` group.
 - `groupMenusBySection(menus)` — `SdLayoutMenuSectionGroup[]` (`{ section: string | null; menus }`) in order of first appearance; `section: null` holds unsectioned menus.
 - `resolveMenuTrailing(menu)` — the one trailing element as `SdLayoutMenuTrailing`: `{ kind: 'soon' }`, `{ kind: 'count', value }`, `{ kind: 'badge', value, tone }`, `{ kind: 'status', label, tone, live }`, or `null`.
+
+### Groups that start closed: `defaultCollapsed` (V4)
+
+V4 groups start open. Set `defaultCollapsed: true` on a menu with `children` to start it closed, so a long menu shows only its group rows until the user opens one:
+
+```ts
+const menus: SdLayoutMenu[] = [
+  { id: 'overview', title: 'Overview', path: '/overview', icon: 'space_dashboard', permission: true },
+  {
+    id: 'requests',
+    title: 'Requests',
+    icon: 'inbox',
+    defaultCollapsed: true,
+    children: [{ id: 'request-list', title: 'All requests', path: '/requests', permission: true }],
+  },
+];
+```
+
+- A group that holds the current route opens on start and on every navigation into it, like any other group. When the user closes it, its row shows the active dot.
+- The flag is read the first time the group appears. The user's choice stays when `menus` becomes a new array, for example when badge counts or permissions are rebuilt from signals. Groups are matched by `id`, else by their title path, never by object identity, so give flagged groups a stable `id`; a group whose title changes is treated as a new group.
+- Without the flag, every group opens and closes as before. On the same route, a new `menus` array no longer reopens a group the user closed. Only a route change, or a group that newly holds the route, opens it.
+- The state applies to the desktop tree and the mobile drawer, is kept while the sidebar is mounted and is not stored in local storage. Nested groups, the rail flyout (which always shows every level) and search are unaffected. V1–V3 ignore the field.
 
 ### Active menu resolution prefers the most exact path
 

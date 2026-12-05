@@ -59,4 +59,10 @@ export interface SdLayoutChildrenMenu {
   status?: SdLayoutMenuStatus;
   /** Sidebar V4 shows the item as aria-disabled, never navigates and leaves it and its children out of search. */
   comingSoon?: boolean;
+  /**
+   * Sidebar V4 (desktop and mobile) shows the group closed until the user opens it; a route inside the group still opens it.
+   * Read the first time the group appears, matched by `id` (else its title path), so a rebuilt `menus` array keeps the
+   * user's choice. V1–V3 ignore it. @default false
+   */
+  defaultCollapsed?: boolean;
 }

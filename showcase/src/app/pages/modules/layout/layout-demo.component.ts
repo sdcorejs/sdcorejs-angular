@@ -668,7 +668,7 @@ export class LayoutVersionPreviewComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LayoutDemoComponent {
-  // `section`, `badge`, `status` and `comingSoon` are rendered by V4 only; V1–V3 ignore them.
+  // `section`, `badge`, `status`, `comingSoon` and `defaultCollapsed` are rendered by V4 only; V1–V3 ignore them.
   readonly menus: SdLayoutMenu[] = [
     {
       id: 'workspace',
@@ -726,6 +726,8 @@ export class LayoutDemoComponent {
       title: 'Settings',
       icon: 'settings',
       section: 'Administration',
+      // Starts closed in V4; opens when the route is inside it.
+      defaultCollapsed: true,
       children: [
         { id: 'profile', title: 'Profile', path: '/layout-demo/profile', icon: 'person', permission: true },
         {
@@ -743,6 +745,7 @@ export class LayoutDemoComponent {
       id: 'support',
       title: 'Support',
       icon: 'help',
+      defaultCollapsed: true,
       children: [{ id: 'help-center', title: 'Help center', path: '/layout-demo/help', icon: 'help_outline', permission: true }],
     },
   ];
