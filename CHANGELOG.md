@@ -43,17 +43,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - The block scrolls on its own past 40% of the menu area. Search, the active route and `defaultCollapsed` behave as in the main menu, and Tab reaches the block after the main menu.
   - The navigation landmark (`nav[data-v4-nav]`, `nav[data-v4m-nav]`) now wraps a scrolling `.sd-sidebar-v4__list` / `.sd-sidebar-mobile-v4__list` and the optional bottom block. Styles that target the list class keep applying to the scrolling area.
 
+#### Theme
+
+- Sidebar V4 colour tokens `--sd-sidebar-v4-active-hover-bg` (the hovered active item: 3% text over `--sd-sidebar-v4-active-bg`) and `--sd-sidebar-v4-focus-ring-color` (every focus ring in the V4 drawer, `var(--sd-focus-ring-color)` by default). `graphite` sets the focus ring to `var(--sd-border-strong)`.
+
 ### Fixed
 
 #### Layout
 
 - Sidebar V4: a new `menus` array on the same route, such as one rebuilt for a badge count, no longer reopens a group the user closed. Open and closed groups are tracked by `id`, else by title path.
-- Sidebar V4: hover, active and focus states are consistent across the drawer, using the theme's existing tokens.
+- Sidebar V4: hover, active and focus states are consistent across the drawer, built from the theme palette.
+  - The active item has a 3px primary bar that reaches 3:1 on the drawer (WCAG 1.4.11): left of a top-level row, a rail item or a flyout row, as the marker a child already had on its branch rail. Before, a top-level active item in `graphite` differed from the drawer only by a 1.08:1 white background and its font weight.
+  - Hovering the active item tints it (`--sd-sidebar-v4-active-hover-bg`). Before, it did not change.
+  - Rows draw the keyboard focus ring as an inset outline, so an active row keeps its own ring under it. Every focus ring in the drawer, the shared Context Switcher and account menu included, uses `--sd-sidebar-v4-focus-ring-color`; in `graphite` that is `border-strong` (4:1) instead of a near-black ring.
+  - Child labels use the secondary text colour and take the text colour on hover, so the hierarchy no longer rests on indentation alone. Active children keep the active colour.
   - A group that holds the current route, open or closed, now has a medium-weight label and a text-coloured icon. Before, only a closed group showed it, as a dot.
   - The collapsed rail names its items and the search button in a tooltip that also appears on keyboard focus, instead of a native `title`.
   - The account footer uses the menu hover background, which was close to invisible on the V4 background, and the inset focus ring of the menu rows.
   - The header Context Switcher trigger leaves room between its focus ring and the text.
-  - A search that holds text drops to a 1px outline once focus leaves it, and its selected result to a 1px border, so two focus rings no longer stay on screen.
+  - A search that holds text drops to a 1px outline in the focus colour once focus leaves it, and its selected result to a 1px border, so two focus rings no longer stay on screen.
 
 ## [3.11] - 2026-12-03
 

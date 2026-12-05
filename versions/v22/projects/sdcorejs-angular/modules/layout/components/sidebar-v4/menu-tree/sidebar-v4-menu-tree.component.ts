@@ -60,7 +60,7 @@ interface SdSidebarV4TreeNode {
   isExpanded: boolean;
   isActive: boolean;
   /** Group that contains the active route, open or closed. */
-  holdsActive: boolean;
+  containsActive: boolean;
   /** Closed group that contains the active route. */
   showActiveDot: boolean;
   /** `comingSoon`: aria-disabled, never navigates, a group never expands. */
@@ -428,7 +428,7 @@ export class SdSidebarV4MenuTree {
       const disabled = menu.comingSoon === true;
       const title = menu.title ?? menu.tooltipTitle ?? '';
       const isExpanded = isGroup && !disabled && !context.collapsedKeys?.has(key);
-      const holdsActive = isGroup && !!context.activeMenuPath && containsMenuPath(menu, context.activeMenuPath);
+      const containsActive = isGroup && !!context.activeMenuPath && containsMenuPath(menu, context.activeMenuPath);
       const pinnable = context.showPin && !isGroup && !disabled && !!path;
       const isPinned = context.pinnedKeys.has(key);
       nodes.push({
@@ -439,8 +439,8 @@ export class SdSidebarV4MenuTree {
         isGroup,
         isExpanded,
         isActive: !isGroup && !!path && path === context.activeMenuPath,
-        holdsActive,
-        showActiveDot: holdsActive && !isExpanded,
+        containsActive,
+        showActiveDot: containsActive && !isExpanded,
         disabled,
         trailing: resolveMenuTrailing(menu),
         paddingLeft: depth ? 32 + (depth - 1) * 16 : 0,

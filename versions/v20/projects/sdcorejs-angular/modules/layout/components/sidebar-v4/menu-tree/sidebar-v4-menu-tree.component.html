@@ -214,7 +214,7 @@
               data-v4-row="group"
               class="sd-sidebar-v4-menu-tree__row sd-sidebar-v4-menu-tree__row--group"
               [class.sd-sidebar-v4-menu-tree__row--child]="node.depth > 0"
-              [class.sd-sidebar-v4-menu-tree__row--holds-active]="node.holdsActive"
+              [class.sd-sidebar-v4-menu-tree__row--contains-active]="node.containsActive"
               [class.sd-sidebar-v4-menu-tree__row--disabled]="node.disabled"
               [attr.data-menu-group]="node.key"
               [attr.aria-expanded]="node.disabled ? null : node.isExpanded"

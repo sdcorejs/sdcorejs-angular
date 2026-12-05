@@ -89,6 +89,15 @@ const settings: SdLayoutChildrenMenu = {
 const help: SdLayoutRootMenu = { id: 'help', title: 'Trợ giúp', path: '/help', icon: 'help', permission: true };
 const menus: SdLayoutMenu[] = [overview, stories, runs, approvals, incidents, integrations, settings, help];
 
+// Graphite-like drawer: white active chip with a 1px ring, border-strong focus ring (the preset's component overrides).
+const STATE_TOKENS: Record<string, string> = {
+  '--sd-text': 'rgb(22, 24, 29)',
+  '--sd-sidebar-v4-active-bg': 'rgb(255, 255, 255)',
+  '--sd-sidebar-v4-active-shadow': '0 0 0 1px rgb(218, 221, 227)',
+  '--sd-sidebar-v4-active-hover-bg': 'rgb(248, 248, 249)',
+  '--sd-sidebar-v4-focus-ring-color': 'rgb(115, 121, 133)',
+};
+
 const TOKENS: Record<string, string> = {
   '--sd-primary': 'rgb(0, 92, 187)',
   '--sd-primary-light': 'rgb(219, 232, 245)',
@@ -122,6 +131,37 @@ function simulateCoarsePointer(element: HTMLElement): void {
   }
 }
 
+/**
+ * Applies, as inline styles and in source order, the declarations of the rules whose selector contains `scope`, ends in
+ * `state` (`:hover`, `:focus-visible`) and otherwise matches `element` — a stand-in for a pointer or keyboard state Karma
+ * cannot put an element in. Call it once per state to stack them (hover, then focus).
+ */
+function simulateState(element: HTMLElement, state: string, scope: string): void {
+  const visit = (rules: CSSRuleList): void => {
+    for (const rule of Array.from(rules)) {
+      if (rule instanceof CSSMediaRule) {
+        if (!rule.conditionText.includes('pointer: coarse')) visit(rule.cssRules);
+        continue;
+      }
+      if (!(rule instanceof CSSStyleRule)) continue;
+      const matches = rule.selectorText
+        .split(',')
+        .map(part => part.trim())
+        .some(part => part.includes(scope) && part.endsWith(state) && element.matches(part.slice(0, -state.length)));
+      if (matches) element.style.cssText += `;${rule.style.cssText}`;
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) {
+    let rules: CSSRuleList;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      continue;
+    }
+    visit(rules);
+  }
+}
+
 describe('SdSidebarV4MenuTree', () => {
   let fixture: ComponentFixture<SdSidebarV4MenuTree>;
   let host: HTMLElement;
@@ -134,7 +174,9 @@ describe('SdSidebarV4MenuTree', () => {
 
   afterEach(() => {
     TestBed.inject(I18nService).setLanguage('vi', { reload: false });
-    for (const name of [...Object.keys(TOKENS), '--sd-sidebar-v4-attention']) document.documentElement.style.removeProperty(name);
+    for (const name of [...Object.keys(TOKENS), ...Object.keys(STATE_TOKENS), '--sd-sidebar-v4-attention']) {
+      document.documentElement.style.removeProperty(name);
+    }
   });
 
   function create(inputs: Record<string, unknown> = {}): void {
@@ -247,7 +289,7 @@ describe('SdSidebarV4MenuTree', () => {
       applyTokens();
       create({ activePath: '/settings/advanced/runners' });
       const holding = (): string[] =>
-        qa('.sd-sidebar-v4-menu-tree__row--holds-active').map(row => row.getAttribute('data-menu-group') ?? '');
+        qa('.sd-sidebar-v4-menu-tree__row--contains-active').map(row => row.getAttribute('data-menu-group') ?? '');
       const settingsRow = q('[data-menu-group="id:settings"]') as HTMLElement;
       const plainRow = q('[data-menu-group="id:integrations"]') as HTMLElement;
       const iconColor = (row: HTMLElement): string => getComputedStyle(row.querySelector('[data-menu-icon]') as HTMLElement).color;
@@ -450,6 +492,103 @@ describe('SdSidebarV4MenuTree', () => {
       expect(getComputedStyle(q('[data-menu-key="id:overview"]') as HTMLElement).height).toBe('44px');
       expect(getComputedStyle(q('[data-menu-key="id:members"]') as HTMLElement).height).toBe('44px');
       expect(q('[data-menu-group="id:settings"]')).not.toBeNull();
+    });
+  });
+
+  describe('interaction states', () => {
+    const before = (element: Element): CSSStyleDeclaration => getComputedStyle(element, '::before');
+
+    it('draws a 3px primary bar left of every active item without a branch rail: root rows, rail items and flyout rows', () => {
+      applyTokens(STATE_TOKENS);
+      create({ activePath: '/overview' });
+      const bar = before(q('[data-menu-key="id:overview"]') as HTMLElement);
+      expect([bar.width, bar.left, bar.top, bar.bottom]).toEqual(['3px', '-8px', '7px', '7px']);
+      expect(bar.backgroundColor).toBe(TOKENS['--sd-primary']);
+      expect(before(q('[data-menu-key="id:stories"]') as HTMLElement).content).toBe('none');
+
+      // A child already has the marker on its branch rail: no second bar on the row.
+      fixture.componentRef.setInput('activePath', '/settings/members');
+      fixture.detectChanges();
+      expect(before(q('[data-menu-key="id:members"]') as HTMLElement).content).toBe('none');
+      expect(getComputedStyle(q('[data-v4-item="id:members"] [data-v4-marker]') as HTMLElement).backgroundColor).toBe(
+        TOKENS['--sd-primary']
+      );
+
+      fixture.componentRef.setInput('mode', 'collapsed');
+      fixture.componentRef.setInput('activePath', '/overview');
+      fixture.detectChanges();
+      const railBar = before(q('[data-v4-rail-item="id:overview"]') as HTMLElement);
+      expect([railBar.width, railBar.left, railBar.backgroundColor]).toEqual(['3px', '-8px', TOKENS['--sd-primary']]);
+
+      fixture.componentRef.setInput('activePath', '/settings/members');
+      fixture.detectChanges();
+      q<HTMLButtonElement>('[data-v4-rail-item="id:settings"]')?.click();
+      fixture.detectChanges();
+      // The flyout has an 8px padding: the bar moves 3px in so it does not touch the panel border.
+      const flyoutBar = before(overlayRoot().querySelector('[data-v4-flyout-item="id:members"]') as HTMLElement);
+      expect([flyoutBar.width, flyoutBar.left, flyoutBar.backgroundColor]).toEqual(['3px', '-5px', TOKENS['--sd-primary']]);
+    });
+
+    it('answers hover on the active item and keeps its chip ring under the keyboard focus outline', () => {
+      applyTokens(STATE_TOKENS);
+      create({ activePath: '/overview' });
+      const active = q('[data-menu-key="id:overview"]') as HTMLElement;
+      // why: transition nền/màu 120ms làm giá trị đọc ngay sau khi đổi vẫn là giá trị cũ — tắt để phép so có nghĩa.
+      const reset = (): void => active.setAttribute('style', 'transition: none');
+      reset();
+
+      expect(getComputedStyle(active).backgroundColor).toBe('rgb(255, 255, 255)');
+      expect(getComputedStyle(active).boxShadow).toBe('rgb(218, 221, 227) 0px 0px 0px 1px');
+
+      simulateState(active, ':hover', 'sd-sidebar-v4-menu-tree__row');
+      expect(getComputedStyle(active).backgroundColor).toBe('rgb(248, 248, 249)');
+      expect(getComputedStyle(active).boxShadow).toBe('rgb(218, 221, 227) 0px 0px 0px 1px');
+
+      reset();
+      simulateState(active, ':focus-visible', 'sd-sidebar-v4-menu-tree__row');
+      const focused = getComputedStyle(active);
+      expect([focused.outlineStyle, focused.outlineWidth, focused.outlineOffset, focused.outlineColor]).toEqual([
+        'solid',
+        '2px',
+        '-2px',
+        'rgb(115, 121, 133)',
+      ]);
+      expect(focused.boxShadow).toBe('rgb(218, 221, 227) 0px 0px 0px 1px');
+
+      // Hover on top of focus changes the background only: the outline stays.
+      simulateState(active, ':hover', 'sd-sidebar-v4-menu-tree__row');
+      expect(getComputedStyle(active).outlineColor).toBe('rgb(115, 121, 133)');
+      expect(getComputedStyle(active).backgroundColor).toBe('rgb(248, 248, 249)');
+
+      fixture.componentRef.setInput('mode', 'collapsed');
+      fixture.detectChanges();
+      const rail = q('[data-v4-rail-item="id:overview"]') as HTMLElement;
+      rail.style.transition = 'none';
+      simulateState(rail, ':hover', 'sd-sidebar-v4-menu-tree__rail-item');
+      simulateState(rail, ':focus-visible', 'sd-sidebar-v4-menu-tree__rail-item');
+      expect([getComputedStyle(rail).backgroundColor, getComputedStyle(rail).outlineColor]).toEqual([
+        'rgb(248, 248, 249)',
+        'rgb(115, 121, 133)',
+      ]);
+      expect(getComputedStyle(rail).boxShadow).toBe('rgb(218, 221, 227) 0px 0px 0px 1px');
+    });
+
+    it('mutes child labels and brings them back to the text colour on hover, when active or holding the route', () => {
+      applyTokens(STATE_TOKENS);
+      create({ activePath: '/settings/advanced/runners' });
+      const color = (selector: string): string => getComputedStyle(q(selector) as HTMLElement).color;
+
+      expect(color('[data-menu-key="id:members"]')).toBe(TOKENS['--sd-text-secondary']);
+      expect(color('[data-menu-key="id:overview"]')).toBe(STATE_TOKENS['--sd-text']);
+      expect(color('[data-menu-group="id:advanced"]')).toBe(STATE_TOKENS['--sd-text']);
+      expect(color('[data-menu-key="id:runners"]')).toBe(TOKENS['--sd-primary']);
+
+      const child = q('[data-menu-key="id:members"]') as HTMLElement;
+      child.style.transition = 'none';
+      simulateState(child, ':hover', 'sd-sidebar-v4-menu-tree__row');
+      expect(getComputedStyle(child).color).toBe(STATE_TOKENS['--sd-text']);
+      // Disabled children keep the disabled ink.
+      expect(color('[data-menu-key="id:atlassian"]')).toBe(TOKENS['--sd-disabled-text']);
     });
   });
 

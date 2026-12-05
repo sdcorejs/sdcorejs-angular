@@ -947,6 +947,33 @@ describe('SdSidebarV4', () => {
       const titleLeft = (q('[data-v4-title]') as HTMLElement).getBoundingClientRect().left;
       expect(trigger.getBoundingClientRect().left + 8).toBeCloseTo(titleLeft, 0);
     });
+
+    it('takes every focus ring in the drawer, shared parts included, from --sd-sidebar-v4-focus-ring-color', () => {
+      // why: graphite dịu vòng focus về border-strong qua token này; context switcher và menu tài khoản dùng chung cũng theo.
+      document.documentElement.style.setProperty('--sd-sidebar-v4-focus-ring-color', 'rgb(115, 121, 133)');
+      try {
+        create({ context: { items: contexts } });
+        const input = searchInput() as HTMLInputElement;
+        const field = q('[data-v4-search-field]') as HTMLElement;
+
+        input.focus();
+        expect(getComputedStyle(field).boxShadow).toBe('rgb(115, 121, 133) 0px 0px 0px 2px inset');
+        type('bao cao');
+        input.blur();
+        fixture.detectChanges();
+        expect(getComputedStyle(field).boxShadow).toBe('rgb(115, 121, 133) 0px 0px 0px 1px inset');
+
+        const switcher = q('[data-context-trigger]') as HTMLElement;
+        simulateState(switcher, ':focus-visible', 'sd-layout-context-switcher__trigger');
+        expect(getComputedStyle(switcher).boxShadow).toBe('rgb(115, 121, 133) 0px 0px 0px 2px inset');
+
+        const account = q('[data-user-trigger]') as HTMLElement;
+        simulateState(account, ':focus-visible', 'sd-sidebar-v4__footer');
+        expect(getComputedStyle(account).boxShadow).toBe('rgb(115, 121, 133) 0px 0px 0px 2px inset');
+      } finally {
+        document.documentElement.style.removeProperty('--sd-sidebar-v4-focus-ring-color');
+      }
+    });
   });
 
   describe('collapsed rail (AC-005)', () => {

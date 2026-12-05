@@ -77,6 +77,8 @@ $presets: (
       ai-chat-border: #e4e6eb,
       sidebar-v4-active-bg: var(--sd-surface),
       sidebar-v4-active-shadow: (0 0 0 1px var(--sd-border), 0 1px 2px rgba(20, 22, 28, 0.06)),
+      // A 2px near-black ring is harsh on the soft drawer; border-strong is 4:1 on the drawer and 4.4:1 on white.
+      sidebar-v4-focus-ring-color: var(--sd-border-strong),
     ),
   ),
 );

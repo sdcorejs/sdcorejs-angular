@@ -136,12 +136,14 @@ only:
 `$presets` belongs to the library, so `components` is not an app-level option and `$theme` does not accept
 it. An app that needs a different component colour overrides that custom property in its own stylesheet.
 
-`graphite` uses the map to turn the active Sidebar V4 item into a raised surface:
+`graphite` uses the map to turn the active Sidebar V4 item into a raised surface, and to soften the drawer's focus
+ring: a 2px near-black ring is harsh on the light drawer, while `border-strong` still reaches 4:1 on it.
 
 ```scss
 components: (
   sidebar-v4-active-bg: var(--sd-surface),
   sidebar-v4-active-shadow: (0 0 0 1px var(--sd-border), 0 1px 2px rgba(20, 22, 28, 0.06)),
+  sidebar-v4-focus-ring-color: var(--sd-border-strong),
 ),
 ```
 
@@ -189,6 +191,8 @@ colour.
 | `--sd-sidebar-v4-active-bg` | `var(--sd-primary-light)`; `graphite`: `var(--sd-surface)` |
 | `--sd-sidebar-v4-active-shadow` | `none`; `graphite`: the ring and shadow above |
 | `--sd-sidebar-v4-active-ink` | `var(--sd-primary)`; `copper`: `var(--sd-primary-dark)` |
+| `--sd-sidebar-v4-active-hover-bg` | `color-mix(in srgb, var(--sd-text) 3%, var(--sd-sidebar-v4-active-bg))` |
+| `--sd-sidebar-v4-focus-ring-color` | `var(--sd-focus-ring-color)`; `graphite`: `var(--sd-border-strong)` |
 | `--sd-sidebar-v4-avatar-bg` | `color-mix(in srgb, var(--sd-primary) 14%, var(--sd-surface))` |
 | `--sd-sidebar-v4-avatar-ink` | `var(--sd-primary)`; `copper`, `teal`: `var(--sd-primary-dark)` |
 | `--sd-sidebar-v4-attention` | `var(--sd-warning)` |

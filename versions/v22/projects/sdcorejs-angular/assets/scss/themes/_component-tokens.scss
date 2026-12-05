@@ -257,6 +257,10 @@ $component-tokens: (
   'sidebar-v4-active-bg': (var(--sd-primary-light), var(--sd-primary-light)),
   'sidebar-v4-active-shadow': (none, none),
   'sidebar-v4-active-ink': (var(--sd-primary), var(--sd-primary)),
+  // Hover on the active item: a 3% text layer over its own background, so the chip still reads as active.
+  'sidebar-v4-active-hover-bg': (color-mix(in srgb, var(--sd-text) 3%, var(--sd-sidebar-v4-active-bg)), color-mix(in srgb, var(--sd-text) 3%, var(--sd-sidebar-v4-active-bg))),
+  // Keyboard focus ring of the drawer (rows, rail, search, buttons). A preset whose primary is near-black softens it.
+  'sidebar-v4-focus-ring-color': (var(--sd-focus-ring-color), var(--sd-focus-ring-color)),
   'sidebar-v4-avatar-bg': (color-mix(in srgb, var(--sd-primary) 14%, var(--sd-surface)), color-mix(in srgb, var(--sd-primary) 14%, var(--sd-surface))),
   'sidebar-v4-avatar-ink': (var(--sd-primary), var(--sd-primary)),
   'sidebar-v4-attention': (var(--sd-warning), var(--sd-warning)),

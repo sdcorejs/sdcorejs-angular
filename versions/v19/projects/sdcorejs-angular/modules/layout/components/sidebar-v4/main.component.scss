@@ -14,7 +14,11 @@
   --sidebar-line: var(--sd-sidebar-v4-line, color-mix(in srgb, var(--sd-border) 45%, var(--sd-surface)));
   --sidebar-hover-bg: var(--sd-sidebar-v4-hover-bg, color-mix(in srgb, var(--sd-text) 6%, transparent));
   --sidebar-muted-ink: var(--sd-text-secondary);
-  --sidebar-focus-ring: inset 0 0 0 2px var(--sd-focus-ring-color, var(--sd-primary));
+  // Mọi vòng focus trong drawer, cả của component dùng chung (context switcher, menu tài khoản), lấy màu focus của V4: token
+  // --sd-sidebar-v4-focus-ring-color (mặc định là màu focus của theme; graphite dịu về border-strong).
+  --sd-focus-ring-color: var(--sd-sidebar-v4-focus-ring-color, var(--sd-primary));
+  --sidebar-focus-color: var(--sd-focus-ring-color);
+  --sidebar-focus-ring: inset 0 0 0 2px var(--sidebar-focus-color);
   display: block;
   min-height: 100vh;
 }
@@ -205,9 +209,9 @@
   }
 }
 
-// Có chữ mà không còn focus: viền 1px primary báo đang lọc. Vòng 2px chỉ khi đang focus (`:focus-within` thắng ở trên).
+// Có chữ mà không còn focus: viền 1px màu focus báo đang lọc. Vòng 2px chỉ khi đang focus (`:focus-within` thắng ở trên).
 .sd-sidebar-v4__search-field--filled {
-  box-shadow: inset 0 0 0 1px var(--sd-primary);
+  box-shadow: inset 0 0 0 1px var(--sidebar-focus-color);
 }
 
 // Kết quả đang chọn chỉ mang vòng 2px khi ô search còn focus; rời ô thì hạ về viền 1px để màn hình không còn hai vòng focus.

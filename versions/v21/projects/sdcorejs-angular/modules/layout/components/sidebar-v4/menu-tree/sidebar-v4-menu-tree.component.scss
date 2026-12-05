@@ -5,6 +5,9 @@
   --tree-active-bg: var(--sd-sidebar-v4-active-bg, var(--sd-primary-light));
   --tree-active-ink: var(--sd-sidebar-v4-active-ink, var(--sd-primary));
   --tree-active-shadow: var(--sd-sidebar-v4-active-shadow, none);
+  --tree-active-hover-bg: var(--sd-sidebar-v4-active-hover-bg, color-mix(in srgb, var(--sd-text) 3%, var(--tree-active-bg)));
+  // Vạch 3px báo mục active (WCAG 1.4.11): primary đạt 3:1 trên nền drawer và trên flyout trắng ở mọi preset.
+  --tree-marker: var(--sd-primary);
   --tree-bg: var(--sd-sidebar-v4-bg, color-mix(in srgb, var(--sd-text) 4%, var(--sd-surface)));
   --tree-line: var(--sd-sidebar-v4-line, color-mix(in srgb, var(--sd-border) 45%, var(--sd-surface)));
   // Mock: branch rail đậm hơn separator một bậc (#DADCE2 so với #E4E5EA).
@@ -13,7 +16,8 @@
   --tree-live: var(--sd-sidebar-v4-live, var(--sd-success));
   --tree-muted-ink: var(--sd-text-secondary);
   --tree-disabled-ink: var(--sd-disabled-text, color-mix(in srgb, var(--sd-text) 60%, transparent));
-  --tree-focus-ring: inset 0 0 0 2px var(--sd-focus-ring-color, var(--sd-primary));
+  --tree-focus-color: var(--sd-sidebar-v4-focus-ring-color, var(--sd-focus-ring-color, var(--sd-primary)));
+  --tree-focus-ring: inset 0 0 0 2px var(--tree-focus-color);
   --tree-radius: var(--sd-sidebar-v4-item-radius, var(--sd-radius-999, 999px));
   --tree-row-height: var(--sd-sidebar-v4-item-height, 36px);
   --tree-child-height: var(--sd-sidebar-v4-child-height, 32px);
@@ -131,9 +135,17 @@
   padding: 0 var(--sd-space-8, 8px) 0 var(--sd-space-12, 12px);
 }
 
+// Mục con lùi một bậc màu (text-secondary) để phân cấp không chỉ dựa vào thụt lề; hover và nhóm con chứa route trở về màu
+// chữ chính. Đứng trước rule active / disabled: hai rule đó cùng specificity nên thắng theo thứ tự.
 .sd-sidebar-v4-menu-tree__row--child {
   gap: var(--sd-space-8, 8px);
   min-height: var(--tree-child-height, 32px);
+  color: var(--tree-muted-ink);
+
+  &:hover,
+  &.sd-sidebar-v4-menu-tree__row--contains-active {
+    color: var(--sd-text);
+  }
 }
 
 .sd-sidebar-v4-menu-tree__row--active,
@@ -142,6 +154,35 @@
   box-shadow: var(--tree-active-shadow);
   color: var(--tree-active-ink);
   font-weight: var(--sd-font-weight-medium, 500);
+}
+
+// Hover trên mục active vẫn có phản hồi: nền active-hover-bg (lớp chữ 3% trên nền active); viền chip và vạch giữ nguyên.
+.sd-sidebar-v4-menu-tree__row--active:hover {
+  background: var(--tree-active-hover-bg);
+}
+
+// Chỉ báo active không dựa vào chip (chip trắng trên nền drawer graphite chỉ 1.08:1): vạch 3px ở khe 12px bên trái, ngoài
+// chip — cùng ngôn ngữ với marker trên branch rail của mục con (span `data-v4-marker` trong template).
+.sd-sidebar-v4-menu-tree__row--active:not(.sd-sidebar-v4-menu-tree__row--child),
+.sd-sidebar-v4-menu-tree__rail-item--active {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    left: -8px;
+    width: 3px;
+    border-radius: var(--sd-radius-2, 2px);
+    background: var(--tree-marker);
+    pointer-events: none;
+  }
+}
+
+// Flyout chỉ có 8px padding: vạch lùi vào 3px để không chạm viền panel.
+.sd-sidebar-v4-menu-tree__row--flyout.sd-sidebar-v4-menu-tree__row--active::before {
+  left: -5px;
 }
 
 .sd-sidebar-v4-menu-tree__row--disabled,
@@ -153,7 +194,7 @@
 
 // Nhóm chứa route đang mở (mở hay đóng): chữ đậm một bậc, icon lên màu chữ chính — đọc được đường về trang hiện tại ngay
 // trên dòng nhóm. Không tô nền nên không thành dòng active thứ hai; hover, focus và chấm của nhóm đóng giữ nguyên.
-.sd-sidebar-v4-menu-tree__row--holds-active {
+.sd-sidebar-v4-menu-tree__row--contains-active {
   font-weight: var(--sd-font-weight-medium, 500);
 
   .sd-sidebar-v4-menu-tree__icon {
@@ -161,9 +202,11 @@
   }
 }
 
+// Vòng focus bàn phím là outline lùi vào 2px, không phải box-shadow: mục active giữ viền chip khi có focus, và hover (chỉ
+// đổi nền) không tranh specificity với focus. Màu là token focus-ring-color của V4 (graphite: border-strong, 4:1).
 .sd-sidebar-v4-menu-tree__row:focus-visible {
-  outline: none;
-  box-shadow: var(--tree-focus-ring);
+  outline: 2px solid var(--tree-focus-color);
+  outline-offset: -2px;
 }
 
 .sd-sidebar-v4-menu-tree__label {
@@ -241,7 +284,7 @@
   bottom: 7px;
   width: 3px;
   border-radius: var(--sd-radius-2, 2px);
-  background: var(--sd-primary);
+  background: var(--tree-marker);
   pointer-events: none;
 }
 
@@ -364,8 +407,8 @@
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--tree-focus-ring);
+    outline: 2px solid var(--tree-focus-color);
+    outline-offset: -2px;
   }
 }
 
@@ -517,6 +560,11 @@
   color: var(--tree-active-ink);
 }
 
+// Như dòng menu: hover trên mục active của rail đổi sang active-hover-bg (đứng sau rule trên để thắng theo thứ tự).
+.sd-sidebar-v4-menu-tree__rail-item--active:hover {
+  background: var(--tree-active-hover-bg);
+}
+
 .sd-sidebar-v4-menu-tree__rail-item--disabled,
 .sd-sidebar-v4-menu-tree__rail-item--disabled:hover {
   background: transparent;
@@ -525,8 +573,8 @@
 }
 
 .sd-sidebar-v4-menu-tree__rail-item:focus-visible {
-  outline: none;
-  box-shadow: var(--tree-focus-ring);
+  outline: 2px solid var(--tree-focus-color);
+  outline-offset: -2px;
 }
 
 .sd-sidebar-v4-menu-tree__rail-separator {

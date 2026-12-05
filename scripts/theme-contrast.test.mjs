@@ -43,6 +43,18 @@ const PAIRS = [
   // whose primary is too light for its own tint darkens the ink through its `components` map.
   ['sidebar-v4-active-ink', 'sidebar-v4-active-bg', 4.5],
   ['sidebar-v4-avatar-ink', 'sidebar-v4-avatar-bg', 4.5],
+  // Sidebar V4 states (WCAG 1.4.11): the 3px active marker is primary, on the drawer and on the white flyout; the
+  // hovered active item keeps its label contrast; child labels are text-secondary; the keyboard focus ring reaches 3:1
+  // on every background it can sit on (drawer, hovered row, active item at rest and hovered, flyout and search field).
+  ['primary', 'sidebar-v4-bg', 3],
+  ['primary', 'surface', 3],
+  ['sidebar-v4-active-ink', 'sidebar-v4-active-hover-bg', 4.5],
+  ['text-secondary', 'sidebar-v4-bg', 4.5],
+  ['sidebar-v4-focus-ring-color', 'sidebar-v4-bg', 3],
+  ['sidebar-v4-focus-ring-color', 'sidebar-v4-hover-bg', 3],
+  ['sidebar-v4-focus-ring-color', 'sidebar-v4-active-bg', 3],
+  ['sidebar-v4-focus-ring-color', 'sidebar-v4-active-hover-bg', 3],
+  ['sidebar-v4-focus-ring-color', 'surface', 3],
   // sd-table: header text on the header band and body text on a selected or activated row, all derived
   // from the palette and --sd-table-bg.
   ['table-header-text', 'table-header-bg', 4.5],
