@@ -39,12 +39,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Layout
 
 - Sidebar V4: set `defaultCollapsed: true` on a menu with `children` (`SdLayoutChildrenMenu`) to start that group closed in the desktop tree and the mobile drawer. A group that holds the current route still opens. Without the flag, groups start open as before.
+- Sidebar V4: set `placement: 'bottom'` (`SdLayoutMenuPlacement`) on a top-level menu to pin it in a block above the account footer, outside the scrolling menu. This works in the desktop drawer, the collapsed rail and the mobile drawer.
+  - The block scrolls on its own past 40% of the menu area. Search, the active route and `defaultCollapsed` behave as in the main menu, and Tab reaches the block after the main menu.
+  - The navigation landmark (`nav[data-v4-nav]`, `nav[data-v4m-nav]`) now wraps a scrolling `.sd-sidebar-v4__list` / `.sd-sidebar-mobile-v4__list` and the optional bottom block. Styles that target the list class keep applying to the scrolling area.
 
 ### Fixed
 
 #### Layout
 
 - Sidebar V4: a new `menus` array on the same route, such as one rebuilt for a badge count, no longer reopens a group the user closed. Open and closed groups are tracked by `id`, else by title path.
+- Sidebar V4: hover, active and focus states are consistent across the drawer, using the theme's existing tokens.
+  - A group that holds the current route, open or closed, now has a medium-weight label and a text-coloured icon. Before, only a closed group showed it, as a dot.
+  - The collapsed rail names its items and the search button in a tooltip that also appears on keyboard focus, instead of a native `title`.
+  - The account footer uses the menu hover background, which was close to invisible on the V4 background, and the inset focus ring of the menu rows.
+  - The header Context Switcher trigger leaves room between its focus ring and the text.
+  - A search that holds text drops to a 1px outline once focus leaves it, and its selected result to a 1px border, so two focus rings no longer stay on screen.
 
 ## [3.11] - 2026-12-03
 

@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatTooltip } from '@angular/material/tooltip';
 import { NavigationEnd, Router } from '@angular/router';
 import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
@@ -29,6 +30,7 @@ import { SdLayoutContextSwitcher } from '../shared/context-switcher/context-swit
 import { SdLayoutUserMenuComponent } from '../shared/user-menu/user-menu.component';
 import { SdSidebarV4MenuTree, buildSidebarV4SearchResults } from './menu-tree/sidebar-v4-menu-tree.component';
 import { SdSidebarV4GroupState } from './sidebar-v4-group-state';
+import { splitSidebarV4Menus } from './sidebar-v4-menu-blocks';
 
 /** `SidebarConfigurationV4` as `normalizeSidebarConfiguration` returns it: every V4 default is filled (INV-012). */
 type SdSidebarV4ResolvedConfiguration = SidebarConfigurationV4 &
@@ -38,7 +40,8 @@ type SdSidebarV4ResolvedConfiguration = SidebarConfigurationV4 &
 
 /**
  * Sidebar V4 desktop shell: a 280px drawer (72px rail when collapsed) with the brand header and Context Switcher,
- * a pill search (`Ctrl+K` / `⌘K`), Pinned and Recent shortcuts, the V4 menu tree and the account footer.
+ * a pill search (`Ctrl+K` / `⌘K`), Pinned and Recent shortcuts, the V4 menu tree, the block of `placement: 'bottom'` menus
+ * and the account footer.
  * Routed content is projected into `<main>`.
  *
  * Routing, recent/pinned handling and the collapse preference behave like `sd-sidebar-v3`; the collapsed state is
@@ -49,7 +52,7 @@ type SdSidebarV4ResolvedConfiguration = SidebarConfigurationV4 &
 @Component({
   selector: 'sd-sidebar-v4',
   standalone: true,
-  imports: [SdIcon, SdLayoutContextSwitcher, SdLayoutUserMenuComponent, SdSidebarV4MenuTree, SdTranslatePipe],
+  imports: [MatTooltip, SdIcon, SdLayoutContextSwitcher, SdLayoutUserMenuComponent, SdSidebarV4MenuTree, SdTranslatePipe],
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -103,8 +106,10 @@ export class SdSidebarV4 {
   protected readonly hasQuery = computed(() => !!this.searchText().trim());
   protected readonly title = computed(() => this.configuration().defaultTitle || 'Back Office');
   protected readonly logoInitial = computed(() => Array.from(this.title().trim())[0]?.toLocaleUpperCase() ?? '');
+  /** Top-level menus split by `placement`: the scrolling menu and the block pinned above the footer. */
+  protected readonly menuBlocks = computed(() => splitSidebarV4Menus(this.menus()));
   /** The hierarchy starts with items that have no section heading. */
-  protected readonly leadsWithUnsectioned = computed(() => groupMenusBySection(this.menus())[0]?.section === null);
+  protected readonly leadsWithUnsectioned = computed(() => groupMenusBySection(this.menuBlocks().main)[0]?.section === null);
   protected readonly shortcutHint = this.#applePlatform ? '⌘K' : 'Ctrl K';
   protected readonly shortcutKeys = this.#applePlatform ? 'Meta+K' : 'Control+K';
   /** The header Context Switcher popover is open; the whole header then takes the hover background (README CS1). */

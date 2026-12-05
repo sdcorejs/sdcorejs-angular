@@ -38,6 +38,7 @@ import { SdLayoutContextSwitcher } from '../shared/context-switcher/context-swit
 import { SdLayoutUserMenuComponent } from '../shared/user-menu/user-menu.component';
 import { SdSidebarV4MenuTree, buildSidebarV4SearchResults } from '../sidebar-v4/menu-tree/sidebar-v4-menu-tree.component';
 import { SdSidebarV4GroupState } from '../sidebar-v4/sidebar-v4-group-state';
+import { splitSidebarV4Menus } from '../sidebar-v4/sidebar-v4-menu-blocks';
 
 /** `SidebarConfigurationV4` as `normalizeSidebarConfiguration` returns it: every V4 default is filled (INV-012). */
 type SdSidebarMobileV4ResolvedConfiguration = SidebarConfigurationV4 &
@@ -142,8 +143,10 @@ export class SdSidebarMobileV4 {
   protected readonly hasQuery = computed(() => !!this.searchText().trim());
   protected readonly title = computed(() => this.configuration().defaultTitle || 'Back Office');
   protected readonly logoInitial = computed(() => Array.from(this.title().trim())[0]?.toLocaleUpperCase() ?? '');
+  /** Top-level menus split by `placement`: the scrolling menu and the block pinned above the footer. */
+  protected readonly menuBlocks = computed(() => splitSidebarV4Menus(this.menus()));
   /** The hierarchy starts with items that have no section heading. */
-  protected readonly leadsWithUnsectioned = computed(() => groupMenusBySection(this.menus())[0]?.section === null);
+  protected readonly leadsWithUnsectioned = computed(() => groupMenusBySection(this.menuBlocks().main)[0]?.section === null);
   protected readonly displayName = computed(() => {
     const user = this.userInfo();
     return user.fullName || user.username || user.email || '';

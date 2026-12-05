@@ -262,9 +262,11 @@ Desktop (`sd-sidebar-v4`):
 - The header holds the logo (or the initial of `defaultTitle`), the title, the Context Switcher when `context` is set, and the collapse button.
 - The pill search (`Ctrl+K`, `⌘K` on Apple platforms) lists matching leaves flat, accent-insensitive, with the matched text highlighted and each result's parent path, plus a result count or a "no match" message. `comingSoon` items and everything under a `comingSoon` group are left out.
 - Pinned and Recent come first (Recent follows the V3 `recent` option), then the menu, grouped under `section` headings. There is no "All menus" heading.
-- Icons appear on top-level rows only. Children are text with a branch rail, and the active child has a marker; a closed group that contains the current route shows a dot. Each row carries at most one trailing element (see [Menu model](#menu-model)).
+- Icons appear on top-level rows only. Children are text with a branch rail, and the active child has a marker. A group that contains the current route has a medium-weight label and a text-coloured icon, open or closed; when closed it also shows a dot. Each row carries at most one trailing element (see [Menu model](#menu-model)).
 - Groups start open; `defaultCollapsed: true` on a group starts it closed (see [Groups that start closed](#groups-that-start-closed-defaultcollapsed-v4)).
-- The collapsed rail shows top-level items with separators between sections, native `title` tooltips, and only warning/error badges and live status dots.
+- Top-level menus with `placement: 'bottom'` sit in a block above the account footer, outside the scrolling menu (see [Menus pinned to the bottom](#menus-pinned-to-the-bottom-placement-bottom-v4)).
+- The collapsed rail shows top-level items with separators between sections, and only warning/error badges and live status dots. Each item, and the rail search button, names itself in a tooltip to the right that appears on hover and on keyboard focus; a group's tooltip is off while its flyout is open.
+- Menu rows, the account footer and the search share one set of states: the theme's hover background, an inset 2px focus ring that shows for keyboard focus only, and the raised active row. A search that holds text keeps a 1px outline once focus leaves it, and its selected result drops from the 2px ring to a 1px border.
 - The collapsed preference is stored in the same version 3 entry as V3, so an app that moves from V3 to V4 keeps each user's choice; `defaultCollapsed` applies when nothing is stored. Routing, external links, pinning and Recent behave as in V3.
 
 Mobile (`sd-sidebar-mobile-v4`):
@@ -366,6 +368,30 @@ const menus: SdLayoutMenu[] = [
 - The flag is read the first time the group appears. The user's choice stays when `menus` becomes a new array, for example when badge counts or permissions are rebuilt from signals. Groups are matched by `id`, else by their title path, never by object identity, so give flagged groups a stable `id`; a group whose title changes is treated as a new group.
 - Without the flag, every group opens and closes as before. On the same route, a new `menus` array no longer reopens a group the user closed. Only a route change, or a group that newly holds the route, opens it.
 - The state applies to the desktop tree and the mobile drawer, is kept while the sidebar is mounted and is not stored in local storage. Nested groups, the rail flyout (which always shows every level) and search are unaffected. V1–V3 ignore the field.
+
+### Menus pinned to the bottom: `placement: 'bottom'` (V4)
+
+Set `placement: 'bottom'` on a top-level menu, either a group or a leaf, to take it out of the scrolling menu and pin it above the account footer. Use it for menus people open rarely, such as project settings:
+
+```ts
+const menus: SdLayoutMenu[] = [
+  { id: 'overview', title: 'Overview', path: '/overview', icon: 'space_dashboard', permission: true },
+  {
+    id: 'project-settings',
+    title: 'Project settings',
+    icon: 'settings',
+    placement: 'bottom',
+    defaultCollapsed: true,
+    children: [{ id: 'members', title: 'Members', path: '/settings/members', permission: true }],
+  },
+];
+```
+
+- Bottom menus keep their order and sit in their own block, separated by a line, inside the same navigation landmark. Tab moves through the main menu, then the bottom block, then the account footer.
+- The block grows with its content up to 40% of the menu area, then scrolls on its own. The menu above shrinks instead of being covered.
+- Groups, `defaultCollapsed`, the active route (with its dot and marker), pinning, badges and the collapsed rail (with its flyout) work as in the main menu. `section` still adds a heading inside the block.
+- The search lists bottom items with the other results. The block is hidden while results show.
+- Applies to the desktop drawer, the rail and the mobile drawer. Nested menus and V1–V3 ignore it.
 
 ### Active menu resolution prefers the most exact path
 

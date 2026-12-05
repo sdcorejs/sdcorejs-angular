@@ -14,6 +14,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { MatTooltip } from '@angular/material/tooltip';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import {
@@ -58,6 +59,8 @@ interface SdSidebarV4TreeNode {
   isGroup: boolean;
   isExpanded: boolean;
   isActive: boolean;
+  /** Group that contains the active route, open or closed. */
+  holdsActive: boolean;
   /** Closed group that contains the active route. */
   showActiveDot: boolean;
   /** `comingSoon`: aria-disabled, never navigates, a group never expands. */
@@ -171,11 +174,13 @@ let nextTreeId = 0;
  * the result count (or the no-match message) while the `results` presentation has a query — keep the same tree instance
  * mounted while switching presentations so the change is announced.
  * The collapsed rail shows (and announces) only warning/error badges and live status dots; neutral counts stay off the rail.
+ * Rail items name themselves in a `matTooltip` to the right, shown on hover and on keyboard focus (a native `title` shows
+ * neither on focus nor in time); a group's tooltip is off while its flyout is open.
  */
 @Component({
   selector: 'sd-sidebar-v4-menu-tree',
   standalone: true,
-  imports: [CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, NgTemplateOutlet, SdIcon, SdTranslatePipe],
+  imports: [CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, MatTooltip, NgTemplateOutlet, SdIcon, SdTranslatePipe],
   templateUrl: './sidebar-v4-menu-tree.component.html',
   styleUrl: './sidebar-v4-menu-tree.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -434,6 +439,7 @@ export class SdSidebarV4MenuTree {
         isGroup,
         isExpanded,
         isActive: !isGroup && !!path && path === context.activeMenuPath,
+        holdsActive,
         showActiveDot: holdsActive && !isExpanded,
         disabled,
         trailing: resolveMenuTrailing(menu),

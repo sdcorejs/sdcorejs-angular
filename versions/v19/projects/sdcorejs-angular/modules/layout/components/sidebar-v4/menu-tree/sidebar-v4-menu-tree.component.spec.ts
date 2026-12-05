@@ -1,5 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdLayoutChildrenMenu, SdLayoutMenu, SdLayoutRootMenu } from '../../../services';
 import { SdSidebarV4MenuTree, buildSidebarV4SearchResults } from './sidebar-v4-menu-tree.component';
@@ -239,6 +241,34 @@ describe('SdSidebarV4MenuTree', () => {
       fixture.detectChanges();
       expect(fixture.componentInstance.collapsedGroupKeys()).toEqual(['id:integrations']);
       expect(q('[data-menu-key="id:members"]')).not.toBeNull();
+    });
+
+    it('marks every group that holds the active route, open or closed, with a medium label and a text-coloured icon', () => {
+      applyTokens();
+      create({ activePath: '/settings/advanced/runners' });
+      const holding = (): string[] =>
+        qa('.sd-sidebar-v4-menu-tree__row--holds-active').map(row => row.getAttribute('data-menu-group') ?? '');
+      const settingsRow = q('[data-menu-group="id:settings"]') as HTMLElement;
+      const plainRow = q('[data-menu-group="id:integrations"]') as HTMLElement;
+      const iconColor = (row: HTMLElement): string => getComputedStyle(row.querySelector('[data-menu-icon]') as HTMLElement).color;
+
+      expect(holding()).toEqual(['id:settings', 'id:advanced']);
+      expect(getComputedStyle(settingsRow).fontWeight).toBe('500');
+      expect(getComputedStyle(plainRow).fontWeight).not.toBe('500');
+      // why: icon nhóm thường dùng màu chữ phụ; nhóm giữ route active lên màu chữ chính của dòng — không tô nền, không màu mới.
+      expect(iconColor(plainRow)).toBe(TOKENS['--sd-text-secondary']);
+      expect(iconColor(settingsRow)).toBe(getComputedStyle(settingsRow).color);
+      expect(iconColor(settingsRow)).not.toBe(TOKENS['--sd-text-secondary']);
+      expect(getComputedStyle(settingsRow).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+
+      fixture.componentRef.setInput('collapsedGroupKeys', ['id:settings']);
+      fixture.detectChanges();
+      expect(holding()).toEqual(['id:settings']);
+      expect(settingsRow.querySelector('[data-v4-active-dot]')).not.toBeNull();
+
+      fixture.componentRef.setInput('activePath', '/overview');
+      fixture.detectChanges();
+      expect(holding()).toEqual([]);
     });
 
     it('emits navigate for root and child rows but not for groups', () => {
@@ -583,7 +613,7 @@ describe('SdSidebarV4MenuTree', () => {
 
       const item = q('[data-v4-rail-item="id:approvals"]') as HTMLButtonElement;
       expect(item.tagName).toBe('BUTTON');
-      expect(item.getAttribute('title')).toBe('Approvals');
+      expect(item.hasAttribute('title')).toBeFalse();
       expect(item.getAttribute('aria-label')).toBe('Approvals');
       expect([getComputedStyle(item).width, getComputedStyle(item).height]).toEqual(['48px', '36px']);
       expect(item.querySelector('[data-menu-icon]')).not.toBeNull();
@@ -602,6 +632,28 @@ describe('SdSidebarV4MenuTree', () => {
       const activeGroup = q('[data-v4-rail-item="id:settings"]') as HTMLElement;
       expect(activeGroup.classList).toContain('sd-sidebar-v4-menu-tree__rail-item--active');
       expect(activeGroup.querySelector('[data-menu-icon] mat-icon')?.classList).not.toContain('material-icons-outlined');
+    });
+
+    it('names rail items in a right-hand tooltip instead of a native title, off for a group while its flyout is open', () => {
+      create({ mode: 'collapsed' });
+      const tooltip = (key: string): MatTooltip =>
+        fixture.debugElement.query(By.css(`[data-v4-rail-item="${key}"]`)).injector.get(MatTooltip);
+
+      expect([tooltip('id:overview').message, tooltip('id:overview').position]).toEqual(['Overview', 'right']);
+      expect(tooltip('id:settings').message).toBe('Project Settings');
+      expect(tooltip('id:settings').disabled).toBeFalse();
+      expect(qa('[data-v4-rail-item]').every(item => !item.hasAttribute('title'))).toBeTrue();
+
+      const settingsItem = q('[data-v4-rail-item="id:settings"]') as HTMLButtonElement;
+      settingsItem.click();
+      fixture.detectChanges();
+      expect(overlayRoot().querySelector('[data-v4-flyout]')).not.toBeNull();
+      expect(tooltip('id:settings').disabled).toBeTrue();
+      expect(tooltip('id:overview').disabled).toBeFalse();
+
+      fixture.componentInstance.closeFlyout(false);
+      fixture.detectChanges();
+      expect(tooltip('id:settings').disabled).toBeFalse();
     });
 
     it('navigates from a leaf rail item', () => {

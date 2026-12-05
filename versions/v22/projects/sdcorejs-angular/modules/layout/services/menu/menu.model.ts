@@ -4,6 +4,13 @@ export type SdLayoutMenu = SdLayoutRootMenu | SdLayoutChildrenMenu;
 export type Menus = SdLayoutMenu[];
 
 /**
+ * Where Sidebar V4 (desktop and mobile) renders a top-level menu. `bottom` moves it out of the scrolling menu into a block
+ * pinned above the account footer, in menu order; the block scrolls on its own past 40% of the menu area. Search, the
+ * collapsed rail, `defaultCollapsed` and the active route work as in the main menu. Ignored on nested menus and by V1–V3.
+ */
+export type SdLayoutMenuPlacement = 'bottom';
+
+/**
  * Amount of work the user must handle from this menu, such as 3 pending approvals.
  * `neutral` (default) renders a plain count; `warning` and `error` render an attention pill.
  */
@@ -41,6 +48,8 @@ export interface SdLayoutRootMenu {
   status?: SdLayoutMenuStatus;
   /** Sidebar V4 shows the item as aria-disabled, never navigates and leaves it out of search. */
   comingSoon?: boolean;
+  /** See `SdLayoutMenuPlacement`. Top-level menus only. */
+  placement?: SdLayoutMenuPlacement;
 }
 
 export interface SdLayoutChildrenMenu {
@@ -65,4 +74,6 @@ export interface SdLayoutChildrenMenu {
    * user's choice. V1–V3 ignore it. @default false
    */
   defaultCollapsed?: boolean;
+  /** See `SdLayoutMenuPlacement`. Top-level menus only. */
+  placement?: SdLayoutMenuPlacement;
 }

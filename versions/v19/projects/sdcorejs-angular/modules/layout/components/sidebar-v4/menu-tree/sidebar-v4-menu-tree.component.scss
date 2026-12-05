@@ -151,6 +151,16 @@
   cursor: not-allowed;
 }
 
+// Nhóm chứa route đang mở (mở hay đóng): chữ đậm một bậc, icon lên màu chữ chính — đọc được đường về trang hiện tại ngay
+// trên dòng nhóm. Không tô nền nên không thành dòng active thứ hai; hover, focus và chấm của nhóm đóng giữ nguyên.
+.sd-sidebar-v4-menu-tree__row--holds-active {
+  font-weight: var(--sd-font-weight-medium, 500);
+
+  .sd-sidebar-v4-menu-tree__icon {
+    color: var(--sd-text);
+  }
+}
+
 .sd-sidebar-v4-menu-tree__row:focus-visible {
   outline: none;
   box-shadow: var(--tree-focus-ring);
@@ -418,10 +428,11 @@
   }
 }
 
+// Vòng 2px khi ô search còn focus; parent hạ về viền 1px khi focus rời ô (xem `__search:not(:focus-within)` của V4).
 .sd-sidebar-v4-menu-tree__result--focused,
 .sd-sidebar-v4-menu-tree__result--focused:hover {
   background: var(--sd-surface);
-  box-shadow: inset 0 0 0 2px var(--sd-primary);
+  box-shadow: var(--tree-focus-ring);
 }
 
 .sd-sidebar-v4-menu-tree__result-title {
