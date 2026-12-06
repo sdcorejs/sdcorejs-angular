@@ -14,7 +14,11 @@
   --sidebar-line: var(--sd-sidebar-v4-line, color-mix(in srgb, var(--sd-border) 45%, var(--sd-surface)));
   --sidebar-hover-bg: var(--sd-sidebar-v4-hover-bg, color-mix(in srgb, var(--sd-text) 6%, transparent));
   --sidebar-muted-ink: var(--sd-text-secondary);
-  --sidebar-focus-ring: inset 0 0 0 2px var(--sd-focus-ring-color, var(--sd-primary));
+  // Mọi vòng focus trong drawer, cả của component dùng chung (context switcher, menu tài khoản), lấy màu focus của V4: token
+  // --sd-sidebar-v4-focus-ring-color (mặc định là màu focus của theme; graphite dịu về border-strong).
+  --sd-focus-ring-color: var(--sd-sidebar-v4-focus-ring-color, var(--sd-primary));
+  --sidebar-focus-color: var(--sd-focus-ring-color);
+  --sidebar-focus-ring: inset 0 0 0 2px var(--sidebar-focus-color);
   display: block;
   min-height: 100vh;
 }
@@ -69,6 +73,14 @@
   box-sizing: border-box;
   height: 64px;
   padding: 0 12px 0 16px;
+}
+
+// why: trigger context dùng chung chỉ có padding dọc 2px nên vòng focus inset dính sát chữ. Ở V4 nới thêm 2px mỗi phía, bù
+// bằng margin âm để chữ vẫn thẳng hàng với tên app và chiều cao header không đổi.
+.sd-sidebar-v4__brand ::ng-deep .sd-layout-context-switcher__trigger--header {
+  margin-block: -2px;
+  margin-inline-start: -8px;
+  padding: 4px 6px 4px 8px;
 }
 
 // CS1: popover context đang mở thì cả vùng header nhận nền hover, radius 12. Trigger không tô thêm lớp nền thứ hai
@@ -197,9 +209,14 @@
   }
 }
 
-.sd-sidebar-v4__search-field--filled,
-.sd-sidebar-v4__search-field--filled:focus-within {
-  box-shadow: inset 0 0 0 2px var(--sd-primary);
+// Có chữ mà không còn focus: viền 1px màu focus báo đang lọc. Vòng 2px chỉ khi đang focus (`:focus-within` thắng ở trên).
+.sd-sidebar-v4__search-field--filled {
+  box-shadow: inset 0 0 0 1px var(--sidebar-focus-color);
+}
+
+// Kết quả đang chọn chỉ mang vòng 2px khi ô search còn focus; rời ô thì hạ về viền 1px để màn hình không còn hai vòng focus.
+.sd-sidebar-v4__search:not(:focus-within) ~ .sd-sidebar-v4__nav ::ng-deep .sd-sidebar-v4-menu-tree__result--focused {
+  box-shadow: inset 0 0 0 1px var(--sd-border);
 }
 
 .sd-sidebar-v4__search-icon {
@@ -245,6 +262,14 @@
 
 // List -------------------------------------------------------------------------------------------------------
 
+// why: nav là landmark bao cả list cuộn lẫn khối `placement: 'bottom'`; nó chiếm phần còn lại giữa header và footer.
+.sd-sidebar-v4__nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .sd-sidebar-v4__list {
   flex: 1 1 auto;
   min-height: 0;
@@ -277,13 +302,53 @@
   margin-top: var(--sd-space-16, 16px);
 }
 
+// Khối `placement: 'bottom'`: nằm ngoài list cuộn, ngay trên footer. Nhiều mục thì tự cuộn trong tối đa 40% vùng menu để
+// list phía trên co lại chứ không bị che.
+.sd-sidebar-v4__bottom {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 40%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-top: 1px solid var(--sidebar-line);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-line) transparent;
+}
+
+:host(.sd-sidebar-v4--collapsed) .sd-sidebar-v4__bottom {
+  padding: 8px 0;
+}
+
 // Footer -----------------------------------------------------------------------------------------------------
 
 .sd-sidebar-v4__footer {
   flex: none;
   box-sizing: border-box;
-  padding: 12px 8px 12px 16px;
+  padding: 9px 8px 9px 16px;
   border-top: 1px solid var(--sidebar-line);
+}
+
+// why: trigger tài khoản dùng chung tô hover bằng --sd-black100, trùng nền sidebar V4 nên hover gần như vô hình, và focus
+// bằng outline chữ nhật lệch 2px. Trong V4 dùng hover/focus của dòng menu; padding dọc +3px (footer bớt 3px, chiều cao giữ
+// nguyên) để vòng inset không cắt avatar.
+.sd-sidebar-v4__footer ::ng-deep .sd-layout-user-menu__trigger {
+  border-radius: var(--sd-radius-12, 12px);
+
+  &:not(.sd-layout-user-menu__trigger--compact) {
+    padding: 4px 6px;
+  }
+
+  &:hover {
+    background: var(--sidebar-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--sidebar-focus-ring);
+  }
 }
 
 // why: popup tài khoản dùng chung rộng 272px, mở từ padding trái 16px của footer — tràn qua mép drawer 280px. Khi drawer

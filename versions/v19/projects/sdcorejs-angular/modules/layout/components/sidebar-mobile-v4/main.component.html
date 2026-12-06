@@ -110,6 +110,7 @@
   @let _recent = recentMenus();
   @let _showPinned = !_hasQuery && _pinned.length > 0;
   @let _showRecent = !_hasQuery && recentConfiguration().enabled && _recent.length > 0;
+  @let _blocks = menuBlocks();
   <button
     type="button"
     data-v4m-backdrop
@@ -184,50 +185,68 @@
       </div>
     </div>
 
-    <nav #list data-v4m-nav class="sd-sidebar-mobile-v4__list" [attr.aria-label]="'core.module.layout.sidebar.all-menu' | sdTranslate">
-      @if (_showPinned) {
-        <section data-v4m-pinned class="sd-sidebar-mobile-v4__shortcuts">
-          <h2 class="sd-sidebar-mobile-v4__section-label">{{ 'core.module.layout.sidebar.pinned' | sdTranslate }}</h2>
+    <!-- One landmark: the scrolling list, then the bottom block, so Tab and the reading order follow the visual order. -->
+    <nav data-v4m-nav class="sd-sidebar-mobile-v4__nav" [attr.aria-label]="'core.module.layout.sidebar.all-menu' | sdTranslate">
+      <div #list data-v4m-list class="sd-sidebar-mobile-v4__list">
+        @if (_showPinned) {
+          <section data-v4m-pinned class="sd-sidebar-mobile-v4__shortcuts">
+            <h2 class="sd-sidebar-mobile-v4__section-label">{{ 'core.module.layout.sidebar.pinned' | sdTranslate }}</h2>
+            <sd-sidebar-v4-menu-tree
+              presentation="shortcuts"
+              mode="mobile"
+              [menus]="_pinned"
+              [pathSource]="menus()"
+              [activePath]="activePath()"
+              [pinnedKeys]="pinnedKeys()"
+              (navigate)="navigateMenu($event)"
+              (togglePinned)="onTogglePinned($event)" />
+          </section>
+        }
+        @if (_showRecent) {
+          <section data-v4m-recent class="sd-sidebar-mobile-v4__shortcuts">
+            <h2 class="sd-sidebar-mobile-v4__section-label">{{ 'core.module.layout.sidebar.recent' | sdTranslate }}</h2>
+            <sd-sidebar-v4-menu-tree
+              presentation="shortcuts"
+              mode="mobile"
+              [menus]="_recent"
+              [pathSource]="menus()"
+              [activePath]="activePath()"
+              [showPin]="false"
+              (navigate)="navigateMenu($event)" />
+          </section>
+        }
+        <!-- One tree instance for hierarchy and results: its live region must stay mounted to announce result counts. -->
+        <sd-sidebar-v4-menu-tree
+          #mainTree
+          data-v4m-tree
+          mode="mobile"
+          [class.sd-sidebar-mobile-v4__tree--separated]="(_showPinned || _showRecent) && leadsWithUnsectioned()"
+          [menus]="_hasQuery ? menus() : _blocks.main"
+          [pathSource]="menus()"
+          [activePath]="activePath()"
+          [presentation]="_hasQuery ? 'results' : 'hierarchy'"
+          [(collapsedGroupKeys)]="collapsedGroupKeys"
+          [pinnedKeys]="pinnedKeys()"
+          [query]="_query"
+          [focusedIndex]="_focused"
+          (navigate)="navigateMenu($event)"
+          (togglePinned)="onTogglePinned($event)" />
+      </div>
+      <!-- placement: 'bottom' — outside the scrolling list; search results already list its leaves. -->
+      @if (_blocks.bottom.length && !_hasQuery) {
+        <div data-v4m-bottom class="sd-sidebar-mobile-v4__bottom">
           <sd-sidebar-v4-menu-tree
-            presentation="shortcuts"
+            data-v4m-bottom-tree
             mode="mobile"
-            [menus]="_pinned"
+            [menus]="_blocks.bottom"
             [pathSource]="menus()"
             [activePath]="activePath()"
+            [(collapsedGroupKeys)]="collapsedGroupKeys"
             [pinnedKeys]="pinnedKeys()"
             (navigate)="navigateMenu($event)"
             (togglePinned)="onTogglePinned($event)" />
-        </section>
+        </div>
       }
-      @if (_showRecent) {
-        <section data-v4m-recent class="sd-sidebar-mobile-v4__shortcuts">
-          <h2 class="sd-sidebar-mobile-v4__section-label">{{ 'core.module.layout.sidebar.recent' | sdTranslate }}</h2>
-          <sd-sidebar-v4-menu-tree
-            presentation="shortcuts"
-            mode="mobile"
-            [menus]="_recent"
-            [pathSource]="menus()"
-            [activePath]="activePath()"
-            [showPin]="false"
-            (navigate)="navigateMenu($event)" />
-        </section>
-      }
-      <!-- One tree instance for hierarchy and results: its live region must stay mounted to announce result counts. -->
-      <sd-sidebar-v4-menu-tree
-        #mainTree
-        data-v4m-tree
-        mode="mobile"
-        [class.sd-sidebar-mobile-v4__tree--separated]="(_showPinned || _showRecent) && leadsWithUnsectioned()"
-        [menus]="menus()"
-        [pathSource]="menus()"
-        [activePath]="activePath()"
-        [presentation]="_hasQuery ? 'results' : 'hierarchy'"
-        [(collapsedGroupKeys)]="collapsedGroupKeys"
-        [pinnedKeys]="pinnedKeys()"
-        [query]="_query"
-        [focusedIndex]="_focused"
-        (navigate)="navigateMenu($event)"
-        (togglePinned)="onTogglePinned($event)" />
     </nav>
 
     <div data-v4m-footer class="sd-sidebar-mobile-v4__footer">

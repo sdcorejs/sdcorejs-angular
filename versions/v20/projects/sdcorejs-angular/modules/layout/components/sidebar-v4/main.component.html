@@ -9,6 +9,8 @@
 @let _showShortcuts = !_collapsed && !_hasQuery;
 @let _showPinned = _showShortcuts && _pinned.length > 0;
 @let _showRecent = _showShortcuts && recentConfiguration().enabled && _recent.length > 0;
+@let _blocks = menuBlocks();
+@let _showResults = _hasQuery && !_collapsed;
 @let _toggleLabel = (_collapsed ? 'core.module.layout.sidebar.expand' : 'core.module.layout.sidebar.collapse') | sdTranslate;
 @let _searchLabel = 'core.module.layout.sidebar.v4-search-placeholder' | sdTranslate;
 <aside #asideElement data-v4-sidebar class="sd-sidebar-v4__drawer" [attr.data-collapsed]="_collapsed">
@@ -59,7 +61,8 @@
         data-v4-rail-search
         class="sd-sidebar-v4__icon-button"
         [attr.aria-label]="_searchLabel"
-        [attr.title]="_searchLabel"
+        [matTooltip]="_searchLabel"
+        matTooltipPosition="right"
         (click)="focusSearch()">
         <sd-icon name="search" size="20px"></sd-icon>
       </button>
@@ -104,50 +107,70 @@
     </div>
   }
 
-  <nav #list data-v4-nav class="sd-sidebar-v4__list" [attr.aria-label]="'core.module.layout.sidebar.primary-nav' | sdTranslate">
-    @if (_showPinned) {
-      <section data-v4-pinned class="sd-sidebar-v4__shortcuts">
-        <h2 class="sd-sidebar-v4__section-label">{{ 'core.module.layout.sidebar.pinned' | sdTranslate }}</h2>
+  <!-- One landmark: the scrolling list, then the bottom block, so Tab and the reading order follow the visual order. -->
+  <nav data-v4-nav class="sd-sidebar-v4__nav" [attr.aria-label]="'core.module.layout.sidebar.primary-nav' | sdTranslate">
+    <div #list data-v4-list class="sd-sidebar-v4__list">
+      @if (_showPinned) {
+        <section data-v4-pinned class="sd-sidebar-v4__shortcuts">
+          <h2 class="sd-sidebar-v4__section-label">{{ 'core.module.layout.sidebar.pinned' | sdTranslate }}</h2>
+          <sd-sidebar-v4-menu-tree
+            presentation="shortcuts"
+            [menus]="_pinned"
+            [pathSource]="menus()"
+            [activePath]="activePath()"
+            [pinnedKeys]="pinnedKeys()"
+            (navigate)="navigateMenu($event)"
+            (togglePinned)="onTogglePinned($event)" />
+        </section>
+      }
+      @if (_showRecent) {
+        <section data-v4-recent class="sd-sidebar-v4__shortcuts">
+          <h2 class="sd-sidebar-v4__section-label">{{ 'core.module.layout.sidebar.recent' | sdTranslate }}</h2>
+          <sd-sidebar-v4-menu-tree
+            presentation="shortcuts"
+            [menus]="_recent"
+            [pathSource]="menus()"
+            [activePath]="activePath()"
+            [showPin]="false"
+            (navigate)="navigateMenu($event)" />
+        </section>
+      }
+      <!-- One tree instance for hierarchy, results and rail: its live region must stay mounted to announce result counts. -->
+      <sd-sidebar-v4-menu-tree
+        #mainTree
+        data-v4-tree
+        [class.sd-sidebar-v4__tree--separated]="(_showPinned || _showRecent) && leadsWithUnsectioned()"
+        [menus]="_showResults ? menus() : _blocks.main"
+        [pathSource]="menus()"
+        [activePath]="activePath()"
+        [presentation]="_showResults ? 'results' : 'hierarchy'"
+        [mode]="_collapsed ? 'collapsed' : 'expanded'"
+        [(collapsedGroupKeys)]="collapsedGroupKeys"
+        [pinnedKeys]="pinnedKeys()"
+        [collapsedGroup]="_configuration.collapsedGroup"
+        [query]="_query"
+        [focusedIndex]="_focused"
+        (navigate)="navigateMenu($event)"
+        (togglePinned)="onTogglePinned($event)"
+        (expandGroup)="activateCollapsedMenu($event)" />
+    </div>
+    <!-- placement: 'bottom' — outside the scrolling list; search results already list its leaves. -->
+    @if (_blocks.bottom.length && !_showResults) {
+      <div data-v4-bottom class="sd-sidebar-v4__bottom">
         <sd-sidebar-v4-menu-tree
-          presentation="shortcuts"
-          [menus]="_pinned"
+          data-v4-bottom-tree
+          [menus]="_blocks.bottom"
           [pathSource]="menus()"
           [activePath]="activePath()"
+          [mode]="_collapsed ? 'collapsed' : 'expanded'"
+          [(collapsedGroupKeys)]="collapsedGroupKeys"
           [pinnedKeys]="pinnedKeys()"
+          [collapsedGroup]="_configuration.collapsedGroup"
           (navigate)="navigateMenu($event)"
-          (togglePinned)="onTogglePinned($event)" />
-      </section>
+          (togglePinned)="onTogglePinned($event)"
+          (expandGroup)="activateCollapsedMenu($event)" />
+      </div>
     }
-    @if (_showRecent) {
-      <section data-v4-recent class="sd-sidebar-v4__shortcuts">
-        <h2 class="sd-sidebar-v4__section-label">{{ 'core.module.layout.sidebar.recent' | sdTranslate }}</h2>
-        <sd-sidebar-v4-menu-tree
-          presentation="shortcuts"
-          [menus]="_recent"
-          [pathSource]="menus()"
-          [activePath]="activePath()"
-          [showPin]="false"
-          (navigate)="navigateMenu($event)" />
-      </section>
-    }
-    <!-- One tree instance for hierarchy, results and rail: its live region must stay mounted to announce result counts. -->
-    <sd-sidebar-v4-menu-tree
-      #mainTree
-      data-v4-tree
-      [class.sd-sidebar-v4__tree--separated]="(_showPinned || _showRecent) && leadsWithUnsectioned()"
-      [menus]="menus()"
-      [pathSource]="menus()"
-      [activePath]="activePath()"
-      [presentation]="_hasQuery && !_collapsed ? 'results' : 'hierarchy'"
-      [mode]="_collapsed ? 'collapsed' : 'expanded'"
-      [(collapsedGroupKeys)]="collapsedGroupKeys"
-      [pinnedKeys]="pinnedKeys()"
-      [collapsedGroup]="_configuration.collapsedGroup"
-      [query]="_query"
-      [focusedIndex]="_focused"
-      (navigate)="navigateMenu($event)"
-      (togglePinned)="onTogglePinned($event)"
-      (expandGroup)="activateCollapsedMenu($event)" />
   </nav>
 
   <div data-v4-footer class="sd-sidebar-v4__footer">

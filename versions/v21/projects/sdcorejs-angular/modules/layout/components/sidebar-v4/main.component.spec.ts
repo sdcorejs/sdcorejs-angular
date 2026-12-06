@@ -1,6 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { WritableSignal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { I18nService } from '@sdcorejs/angular/i18n';
@@ -121,6 +122,50 @@ function simulateCoarsePointer(element: HTMLElement): void {
       }
     }
   }
+}
+
+/**
+ * Applies, as inline styles, the declarations of the stylesheet rules whose selector contains `scope`, ends in `state`
+ * (`:hover`, `:focus-visible`) and otherwise matches `element` — a stand-in for a pointer or keyboard state Karma cannot put
+ * an element in. `scope` keeps a shared component's own state rule from winning by source order instead of specificity.
+ */
+function simulateState(element: HTMLElement, state: string, scope: string): void {
+  const visit = (rules: CSSRuleList): void => {
+    for (const rule of Array.from(rules)) {
+      if (rule instanceof CSSMediaRule) {
+        if (!rule.conditionText.includes('pointer: coarse')) visit(rule.cssRules);
+        continue;
+      }
+      if (!(rule instanceof CSSStyleRule)) continue;
+      const matches = rule.selectorText
+        .split(',')
+        .map(part => part.trim())
+        .some(part => part.includes(scope) && part.endsWith(state) && element.matches(part.slice(0, -state.length)));
+      if (!matches) continue;
+      // why: chép cssText chứ không chép từng longhand — shorthand chứa var() (vd `background: var(--x)`) để longhand rỗng.
+      element.style.cssText += `;${rule.style.cssText}`;
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) {
+    let rules: CSSRuleList;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      continue;
+    }
+    visit(rules);
+  }
+}
+
+/** Computed values of `declarations` (usually `var()` of the sidebar's own variables) resolved inside `parent`. */
+function resolveIn(parent: HTMLElement, declarations: Record<string, string>): Record<string, string> {
+  const probe = document.createElement('div');
+  for (const [property, value] of Object.entries(declarations)) probe.style.setProperty(property, value);
+  parent.appendChild(probe);
+  const style = getComputedStyle(probe);
+  const resolved = Object.fromEntries(Object.keys(declarations).map(property => [property, style.getPropertyValue(property)]));
+  probe.remove();
+  return resolved;
 }
 
 describe('SdSidebarV4', () => {
@@ -331,6 +376,204 @@ describe('SdSidebarV4', () => {
       fixture.detectChanges();
       expect(row('id:stock')).toBeNull();
       expect(group('id:settings')?.getAttribute('aria-expanded')).toBe('false');
+    });
+  });
+
+  describe('group defaultCollapsed', () => {
+    const collapsedMenus = (badge = 3): SdLayoutMenu[] => [
+      { ...overview, badge: { value: badge, tone: 'warning' } },
+      sales,
+      { ...settings, defaultCollapsed: true, children: [...(settings.children ?? [])] },
+      { ...help, defaultCollapsed: true, children: [...(help.children ?? [])] },
+    ];
+    const expanded = (key: string): string | null | undefined => group(key)?.getAttribute('aria-expanded');
+
+    /** Navigates the real router; `render` is false before `create`, when there is no fixture of this test yet. */
+    async function navigateTo(url: string, render = true): Promise<void> {
+      const router = TestBed.inject(Router);
+      router.resetConfig([{ path: '**', children: [] }]);
+      await router.navigateByUrl(url);
+      if (render) fixture.detectChanges();
+    }
+
+    it('starts a flagged group closed until the user opens it', () => {
+      create({}, collapsedMenus());
+
+      expect(expanded('id:settings')).toBe('false');
+      expect(expanded('id:help')).toBe('false');
+      expect(row('id:members')).toBeNull();
+      expect(row('id:docs')).toBeNull();
+
+      group('id:settings')?.click();
+      fixture.detectChanges();
+      expect(expanded('id:settings')).toBe('true');
+      expect(row('id:members')).not.toBeNull();
+    });
+
+    it('opens a flagged group that holds the active route, on start and on navigation', async () => {
+      await navigateTo('/settings/stock', false);
+      create({}, collapsedMenus());
+
+      expect(expanded('id:settings')).toBe('true');
+      expect(row('id:stock')?.getAttribute('aria-current')).toBe('page');
+      expect(group('id:settings')?.querySelector('[data-v4-active-dot]')).toBeNull();
+      expect(expanded('id:help')).toBe('false');
+
+      await navigateTo('/help/docs');
+      expect(expanded('id:help')).toBe('true');
+      expect(row('id:docs')?.getAttribute('aria-current')).toBe('page');
+      expect(expanded('id:settings')).toBe('true');
+    });
+
+    it('keeps what the user opened and closed when menus becomes a new array', async () => {
+      await navigateTo('/settings/stock', false);
+      create({}, collapsedMenus());
+      group('id:settings')?.click();
+      group('id:help')?.click();
+      fixture.detectChanges();
+      expect(expanded('id:settings')).toBe('false');
+      expect(group('id:settings')?.querySelector('[data-v4-active-dot]')).not.toBeNull();
+      expect(expanded('id:help')).toBe('true');
+
+      // why: consumer dựng lại cả mảng (badge đổi) — object mới, cùng id.
+      fixture.componentRef.setInput('menus', collapsedMenus(4));
+      fixture.detectChanges();
+
+      expect(text(row('id:overview'))).toContain('4');
+      expect(expanded('id:settings')).toBe('false');
+      expect(expanded('id:help')).toBe('true');
+
+      await navigateTo('/settings/members');
+      expect(expanded('id:settings')).toBe('true');
+      expect(expanded('id:help')).toBe('true');
+    });
+
+    it('leaves groups without the flag open, and keeps them as the user left them across new menus', () => {
+      create();
+
+      expect(expanded('id:settings')).toBe('true');
+      expect(expanded('id:help')).toBe('true');
+      expect(row('id:docs')).not.toBeNull();
+
+      group('id:help')?.click();
+      fixture.detectChanges();
+      fixture.componentRef.setInput(
+        'menus',
+        menus.map(menu => ({ ...menu }))
+      );
+      fixture.detectChanges();
+
+      expect(expanded('id:help')).toBe('false');
+      expect(expanded('id:settings')).toBe('true');
+    });
+
+    it("opens a flagged group from the collapsed rail with collapsedGroup 'expand'", () => {
+      create({ defaultCollapsed: true, collapsedGroup: 'expand' }, collapsedMenus());
+
+      q('[data-v4-rail-item="id:settings"]')?.click();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.isCollapsed()).toBeFalse();
+      expect(expanded('id:settings')).toBe('true');
+      expect(expanded('id:help')).toBe('false');
+    });
+  });
+
+  describe("placement: 'bottom'", () => {
+    const bottomMenus = (extra: SdLayoutMenu[] = []): SdLayoutMenu[] => [
+      overview,
+      sales,
+      { ...settings, placement: 'bottom', defaultCollapsed: true },
+      help,
+      ...extra,
+    ];
+    const bottom = (): HTMLElement | null => q('[data-v4-bottom]');
+    const bottomGroup = (key: string): HTMLButtonElement | null => q<HTMLButtonElement>(`[data-v4-bottom] [data-menu-group="${key}"]`);
+
+    it('renders bottom menus after the scrolling list and before the footer, inside the navigation landmark', () => {
+      create({}, bottomMenus());
+
+      const nav = q('nav[data-v4-nav]') as HTMLElement;
+      const list = q('[data-v4-list]') as HTMLElement;
+      expect(bottom()?.parentElement).toBe(nav);
+      expect(list.parentElement).toBe(nav);
+      expect(group('id:settings')).toBeNull();
+      expect(group('id:help')).not.toBeNull();
+      expect(bottomGroup('id:settings')?.getAttribute('aria-expanded')).toBe('false');
+      // why: thứ tự DOM = thứ tự Tab: menu chính → khối dưới → footer tài khoản.
+      expect(list.compareDocumentPosition(bottom() as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        (bottom() as HTMLElement).compareDocumentPosition(q('[data-v4-footer]') as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+      const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>('button')).map(
+        button => button.getAttribute('data-menu-group') ?? button.getAttribute('data-menu-key')
+      );
+      expect(buttons.indexOf('id:settings')).toBeGreaterThan(buttons.indexOf('id:docs'));
+    });
+
+    it('renders no bottom block when no menu asks for it', () => {
+      create();
+
+      expect(bottom()).toBeNull();
+      expect(group('id:settings')).not.toBeNull();
+    });
+
+    it('opens the bottom group for the active route and marks the active child', async () => {
+      const router = TestBed.inject(Router);
+      router.resetConfig([{ path: '**', children: [] }]);
+      await router.navigateByUrl('/settings/members');
+      create({}, bottomMenus());
+
+      expect(bottomGroup('id:settings')?.getAttribute('aria-expanded')).toBe('true');
+      expect(q('[data-v4-bottom] [data-menu-key="id:members"]')?.getAttribute('aria-current')).toBe('page');
+      expect(q('[data-v4-tree] [aria-current="page"]')).toBeNull();
+
+      bottomGroup('id:settings')?.click();
+      fixture.detectChanges();
+      expect(bottomGroup('id:settings')?.querySelector('[data-v4-active-dot]')).not.toBeNull();
+    });
+
+    it('finds bottom items with the search and hides the block while the results show', () => {
+      create({}, bottomMenus());
+
+      type('thanh vien');
+
+      expect(resultKeys()).toEqual(['id:members']);
+      expect(bottom()).toBeNull();
+      press('Escape');
+      expect(bottom()).not.toBeNull();
+    });
+
+    it('shows the bottom menus on the collapsed rail, below the main items', () => {
+      create({ defaultCollapsed: true }, bottomMenus());
+
+      expect(q('[data-v4-tree] [data-v4-rail-item="id:settings"]')).toBeNull();
+      const item = q('[data-v4-bottom] [data-v4-rail-item="id:settings"]') as HTMLButtonElement;
+      expect(item).not.toBeNull();
+      item.click();
+      fixture.detectChanges();
+
+      expect(overlayRoot().querySelector('[data-v4-flyout-item="id:members"]')).not.toBeNull();
+    });
+
+    it('caps the block at 40% of the menu area and scrolls it, so the list above stays visible', () => {
+      const many: SdLayoutRootMenu[] = Array.from({ length: 12 }, (_, index) => ({
+        id: `tool-${index}`,
+        title: `Tool ${index}`,
+        path: `/tools/${index}`,
+        permission: true,
+        placement: 'bottom',
+      }));
+      create({}, bottomMenus(many));
+      // why: transform giữ drawer `position: fixed` trong host cao 600px.
+      host().style.cssText = 'display:block; position:relative; width:1024px; height:600px; min-height:0; transform:translateZ(0)';
+      fixture.detectChanges();
+
+      const nav = (q('nav[data-v4-nav]') as HTMLElement).getBoundingClientRect();
+      const block = bottom() as HTMLElement;
+      expect(block.getBoundingClientRect().height).toBeLessThanOrEqual(nav.height * 0.4 + 1);
+      expect(block.scrollHeight).toBeGreaterThan(block.clientHeight);
+      expect((q('[data-v4-list]') as HTMLElement).getBoundingClientRect().height).toBeGreaterThan(nav.height * 0.5);
     });
   });
 
@@ -568,7 +811,7 @@ describe('SdSidebarV4', () => {
       // why: transform giữ drawer `position: fixed` trong host cao 420px để list chắc chắn phải cuộn.
       host().style.cssText = 'display:block; position:relative; width:1024px; height:420px; min-height:0; transform:translateZ(0)';
       type('item');
-      const list = q('[data-v4-nav]') as HTMLElement;
+      const list = q('[data-v4-list]') as HTMLElement;
       const input = searchInput() as HTMLInputElement;
       const options = (): HTMLElement[] => qa('[data-v4-result]');
       const selected = (): HTMLElement => document.getElementById(input.getAttribute('aria-activedescendant') ?? '') as HTMLElement;
@@ -634,6 +877,105 @@ describe('SdSidebarV4', () => {
     });
   });
 
+  describe('interaction states', () => {
+    // why: Karma không nạp theme — khai token màu để vòng focus và nền hover có giá trị thật mà so.
+    const tokens: Record<string, string> = {
+      '--sd-text': 'rgb(26, 27, 31)',
+      '--sd-primary': 'rgb(22, 24, 29)',
+      '--sd-border': 'rgb(218, 221, 227)',
+    };
+    beforeEach(() => {
+      for (const [name, value] of Object.entries(tokens)) document.documentElement.style.setProperty(name, value);
+    });
+    afterEach(() => {
+      for (const name of Object.keys(tokens)) document.documentElement.style.removeProperty(name);
+    });
+
+    it('keeps the 2px ring for the focused search only; out of focus a filled search and its selected result show 1px', () => {
+      create();
+      const input = searchInput() as HTMLInputElement;
+      const field = q('[data-v4-search-field]') as HTMLElement;
+      const selected = (): HTMLElement => q('.sd-sidebar-v4-menu-tree__result--focused') as HTMLElement;
+
+      input.focus();
+      type('bao cao');
+      expect(selected()).not.toBeNull();
+      expect(getComputedStyle(field).boxShadow).toBe('rgb(22, 24, 29) 0px 0px 0px 2px inset');
+      expect(getComputedStyle(selected()).boxShadow).toBe('rgb(22, 24, 29) 0px 0px 0px 2px inset');
+
+      input.blur();
+      fixture.detectChanges();
+      expect(field.classList).toContain('sd-sidebar-v4__search-field--filled');
+      expect(getComputedStyle(field).boxShadow).toBe('rgb(22, 24, 29) 0px 0px 0px 1px inset');
+      expect(getComputedStyle(selected()).boxShadow).toBe('rgb(218, 221, 227) 0px 0px 0px 1px inset');
+
+      // The clear button sits inside the field: focus there still counts as being in the search.
+      (q('[data-v4-search-clear]') as HTMLButtonElement).focus();
+      expect(getComputedStyle(field).boxShadow).toBe('rgb(22, 24, 29) 0px 0px 0px 2px inset');
+    });
+
+    it('gives the account trigger the hover and focus ring of a menu row, with room around the avatar', () => {
+      create();
+      const footer = q('[data-v4-footer]') as HTMLElement;
+      const trigger = q('[data-user-trigger]') as HTMLElement;
+      const expected = resolveIn(footer, { 'background-color': 'var(--sidebar-hover-bg)', 'box-shadow': 'var(--sidebar-focus-ring)' });
+      const resting = getComputedStyle(trigger);
+
+      expect([resting.paddingTop, resting.paddingBottom, resting.borderTopLeftRadius]).toEqual(['4px', '4px', '12px']);
+      expect([getComputedStyle(footer).paddingTop, getComputedStyle(footer).paddingBottom]).toEqual(['9px', '9px']);
+
+      // why: transition nền 120ms làm màu đọc ngay sau khi đổi vẫn là màu cũ — tắt để phép so có nghĩa.
+      trigger.style.transition = 'none';
+      simulateState(trigger, ':hover', 'sd-sidebar-v4__footer');
+      expect(getComputedStyle(trigger).backgroundColor).toBe(expected['background-color']);
+      expect(expected['background-color']).not.toBe('rgba(0, 0, 0, 0)');
+
+      trigger.removeAttribute('style');
+      simulateState(trigger, ':focus-visible', 'sd-sidebar-v4__footer');
+      expect(getComputedStyle(trigger).outlineStyle).toBe('none');
+      expect(getComputedStyle(trigger).boxShadow).toBe(expected['box-shadow']);
+      expect(expected['box-shadow']).toBe('rgb(22, 24, 29) 0px 0px 0px 2px inset');
+    });
+
+    it('pads the header switcher trigger so its focus ring clears the text, keeping the text under the title', () => {
+      create({ context: { items: contexts } });
+      const trigger = q('[data-context-trigger]') as HTMLElement;
+      const style = getComputedStyle(trigger);
+
+      expect([style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft]).toEqual(['4px', '6px', '4px', '8px']);
+      expect([style.marginTop, style.marginBottom, style.marginLeft]).toEqual(['-2px', '-2px', '-8px']);
+      const titleLeft = (q('[data-v4-title]') as HTMLElement).getBoundingClientRect().left;
+      expect(trigger.getBoundingClientRect().left + 8).toBeCloseTo(titleLeft, 0);
+    });
+
+    it('takes every focus ring in the drawer, shared parts included, from --sd-sidebar-v4-focus-ring-color', () => {
+      // why: graphite dịu vòng focus về border-strong qua token này; context switcher và menu tài khoản dùng chung cũng theo.
+      document.documentElement.style.setProperty('--sd-sidebar-v4-focus-ring-color', 'rgb(115, 121, 133)');
+      try {
+        create({ context: { items: contexts } });
+        const input = searchInput() as HTMLInputElement;
+        const field = q('[data-v4-search-field]') as HTMLElement;
+
+        input.focus();
+        expect(getComputedStyle(field).boxShadow).toBe('rgb(115, 121, 133) 0px 0px 0px 2px inset');
+        type('bao cao');
+        input.blur();
+        fixture.detectChanges();
+        expect(getComputedStyle(field).boxShadow).toBe('rgb(115, 121, 133) 0px 0px 0px 1px inset');
+
+        const switcher = q('[data-context-trigger]') as HTMLElement;
+        simulateState(switcher, ':focus-visible', 'sd-layout-context-switcher__trigger');
+        expect(getComputedStyle(switcher).boxShadow).toBe('rgb(115, 121, 133) 0px 0px 0px 2px inset');
+
+        const account = q('[data-user-trigger]') as HTMLElement;
+        simulateState(account, ':focus-visible', 'sd-sidebar-v4__footer');
+        expect(getComputedStyle(account).boxShadow).toBe('rgb(115, 121, 133) 0px 0px 0px 2px inset');
+      } finally {
+        document.documentElement.style.removeProperty('--sd-sidebar-v4-focus-ring-color');
+      }
+    });
+  });
+
   describe('collapsed rail (AC-005)', () => {
     it('renders a 72px rail with the logo, the expand and search buttons and the compact account', () => {
       create({ defaultCollapsed: true });
@@ -648,6 +990,10 @@ describe('SdSidebarV4', () => {
       expect(toggle.getAttribute('aria-label')).toBe('Expand sidebar');
       expect(toggle.getAttribute('aria-expanded')).toBe('false');
       expect(q('[data-v4-rail-search]')?.getAttribute('aria-label')).toBe('Search menu');
+      // A real tooltip (hover and keyboard focus) instead of a native title, like the rail menu items.
+      expect(q('[data-v4-rail-search]')?.hasAttribute('title')).toBeFalse();
+      const searchTooltip = fixture.debugElement.query(By.css('[data-v4-rail-search]')).injector.get(MatTooltip);
+      expect([searchTooltip.message, searchTooltip.position]).toEqual(['Search menu', 'right']);
       expect(q('nav[data-v4-nav] [data-v4-rail]')).not.toBeNull();
       expect(q('[data-v4-rail-item="id:settings"]')).not.toBeNull();
       expect(q('[data-user-trigger]')?.classList).toContain('sd-layout-user-menu__trigger--compact');

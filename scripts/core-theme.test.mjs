@@ -417,6 +417,8 @@ const SIDEBAR_V4_COLOUR_TOKENS = {
   '--sd-sidebar-v4-active-bg': 'var(--sd-primary-light)',
   '--sd-sidebar-v4-active-shadow': 'none',
   '--sd-sidebar-v4-active-ink': 'var(--sd-primary)',
+  '--sd-sidebar-v4-active-hover-bg': 'color-mix(in srgb, var(--sd-text) 3%, var(--sd-sidebar-v4-active-bg))',
+  '--sd-sidebar-v4-focus-ring-color': 'var(--sd-focus-ring-color)',
   '--sd-sidebar-v4-avatar-bg': 'color-mix(in srgb, var(--sd-primary) 14%, var(--sd-surface))',
   '--sd-sidebar-v4-avatar-ink': 'var(--sd-primary)',
   '--sd-sidebar-v4-attention': 'var(--sd-warning)',
@@ -443,17 +445,19 @@ test('INV-007, AC-021: every named preset emits the same --sd-* key set, Sidebar
   }
 });
 
-test('AC-021: graphite raises the active V4 item through its components map, other presets keep the defaults', () => {
+test('AC-021: graphite raises the active V4 item and softens its focus ring through its components map, other presets keep the defaults', () => {
   const graphite = declarations(compile(".x { @include sd.theme($preset: 'graphite'); }"));
   assert.equal(graphite['--sd-sidebar-v4-active-bg'], 'var(--sd-surface)');
   assert.equal(graphite['--sd-sidebar-v4-active-shadow'], GRAPHITE_ACTIVE_SHADOW, 'the whole box-shadow list');
-  for (const [name, value] of Object.entries(SIDEBAR_V4_COLOUR_TOKENS).filter(([n]) => !/-active-(bg|shadow)$/.test(n))) {
+  assert.equal(graphite['--sd-sidebar-v4-focus-ring-color'], 'var(--sd-border-strong)');
+  for (const [name, value] of Object.entries(SIDEBAR_V4_COLOUR_TOKENS).filter(([n]) => !/-(active-bg|active-shadow|focus-ring-color)$/.test(n))) {
     assert.equal(graphite[name], value, `graphite ${name}`);
   }
   for (const args of ['', "$preset: 'default'", "$preset: 'ocean'"]) {
     const theme = declarations(compile(`.x { @include sd.theme(${args}); }`));
     assert.equal(theme['--sd-sidebar-v4-active-bg'], 'var(--sd-primary-light)', args || 'no arguments');
     assert.equal(theme['--sd-sidebar-v4-active-shadow'], 'none', args || 'no arguments');
+    assert.equal(theme['--sd-sidebar-v4-focus-ring-color'], 'var(--sd-focus-ring-color)', args || 'no arguments');
   }
 });
 

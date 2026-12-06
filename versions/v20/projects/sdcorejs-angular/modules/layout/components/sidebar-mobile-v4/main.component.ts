@@ -37,6 +37,8 @@ import { containsMenuPath, resolveActiveMenuPath } from '../../utils';
 import { SdLayoutContextSwitcher } from '../shared/context-switcher/context-switcher.component';
 import { SdLayoutUserMenuComponent } from '../shared/user-menu/user-menu.component';
 import { SdSidebarV4MenuTree, buildSidebarV4SearchResults } from '../sidebar-v4/menu-tree/sidebar-v4-menu-tree.component';
+import { SdSidebarV4GroupState } from '../sidebar-v4/sidebar-v4-group-state';
+import { splitSidebarV4Menus } from '../sidebar-v4/sidebar-v4-menu-blocks';
 
 /** `SidebarConfigurationV4` as `normalizeSidebarConfiguration` returns it: every V4 default is filled (INV-012). */
 type SdSidebarMobileV4ResolvedConfiguration = SidebarConfigurationV4 &
@@ -120,7 +122,9 @@ export class SdSidebarMobileV4 {
   isDrawerOpen = signal(false);
   searchText = signal('');
   activePath = signal(this.#router.url.split(/[?#]/, 1)[0] ?? '');
-  protected readonly collapsedGroupKeys = signal<string[]>([]);
+  readonly #groupState = new SdSidebarV4GroupState();
+  /** Stable keys of the closed groups; see `SdSidebarV4GroupState` for `defaultCollapsed` and the auto-open rules. */
+  protected readonly collapsedGroupKeys = this.#groupState.collapsedKeys;
   /** The drawer was opened from the app-bar search button: its search input takes the initial focus. */
   protected readonly focusSearchOnOpen = signal(false);
   /** Search results in the order the tree renders its options (accent-insensitive, without `comingSoon` items). */
@@ -139,8 +143,10 @@ export class SdSidebarMobileV4 {
   protected readonly hasQuery = computed(() => !!this.searchText().trim());
   protected readonly title = computed(() => this.configuration().defaultTitle || 'Back Office');
   protected readonly logoInitial = computed(() => Array.from(this.title().trim())[0]?.toLocaleUpperCase() ?? '');
+  /** Top-level menus split by `placement`: the scrolling menu and the block pinned above the footer. */
+  protected readonly menuBlocks = computed(() => splitSidebarV4Menus(this.menus()));
   /** The hierarchy starts with items that have no section heading. */
-  protected readonly leadsWithUnsectioned = computed(() => groupMenusBySection(this.menus())[0]?.section === null);
+  protected readonly leadsWithUnsectioned = computed(() => groupMenusBySection(this.menuBlocks().main)[0]?.section === null);
   protected readonly displayName = computed(() => {
     const user = this.userInfo();
     return user.fullName || user.username || user.email || '';
@@ -212,20 +218,9 @@ export class SdSidebarMobileV4 {
     });
     effect(() => {
       const menus = this.menus();
-      const activeMenuPath = resolveActiveMenuPath(menus, this.activePath());
-      if (!activeMenuPath) return;
-      const activeGroupKeys = new Set<string>();
-      const visit = (items: SdLayoutMenu[], ancestors: string[]): void => {
-        for (const menu of items) {
-          if (!('children' in menu) || !containsMenuPath(menu, activeMenuPath)) continue;
-          const key = getMenuStableKey(menu, ancestors);
-          activeGroupKeys.add(key);
-          visit(menu.children ?? [], [...ancestors, menu.title ?? key]);
-        }
-      };
-      visit(menus, []);
-      // why: Chỉ mở nhánh khi route/menu đổi; người dùng vẫn được đóng nhánh đang active.
-      untracked(() => this.collapsedGroupKeys.update(keys => keys.filter(key => !activeGroupKeys.has(key))));
+      const activePath = this.activePath();
+      // why: Chỉ mở nhánh khi route đổi; người dùng vẫn được đóng nhánh đang active.
+      untracked(() => this.#groupState.sync(menus, activePath));
     });
     // why: chỉ trả lại overflow của body khi chính drawer đang khoá cuộn — không ghi đè giá trị phần khác đặt sau đó.
     this.#destroyRef.onDestroy(() => {
@@ -308,8 +303,7 @@ export class SdSidebarMobileV4 {
       return;
     }
     // why: group không có route — mở drawer tại đúng group đó (và các group cha) như rail V4 với collapsedGroup 'expand'.
-    const keys = new Set(destination.expandKeys);
-    this.collapsedGroupKeys.update(current => current.filter(key => !keys.has(key)));
+    this.#groupState.open(destination.expandKeys);
     this.openDrawer(trigger);
   }
 

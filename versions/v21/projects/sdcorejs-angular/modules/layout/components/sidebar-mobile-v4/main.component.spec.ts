@@ -775,6 +775,93 @@ describe('SdSidebarMobileV4', () => {
     });
   });
 
+  describe('group defaultCollapsed', () => {
+    const collapsedSettings = (): SdLayoutMenu[] => [overview, sales, approvals, runs, { ...settings, defaultCollapsed: true }];
+    const expanded = (): string | null | undefined => q('[data-v4m-tree] [data-menu-group="id:settings"]')?.getAttribute('aria-expanded');
+
+    it('starts the group closed in the drawer and opens it for the active route', () => {
+      create({}, collapsedSettings());
+      activate(menuTrigger());
+      expect(expanded()).toBe('false');
+      expect(q('[data-v4m-tree] [data-menu-key="id:members"]')).toBeNull();
+
+      fixture.componentInstance.activePath.set('/settings/members');
+      fixture.detectChanges();
+      expect(expanded()).toBe('true');
+
+      // why: mảng menus mới (vd badge đổi) không mở lại nhóm người dùng vừa đóng.
+      (q('[data-v4m-tree] [data-menu-group="id:settings"]') as HTMLButtonElement).click();
+      fixture.componentRef.setInput('menus', collapsedSettings());
+      fixture.detectChanges();
+      expect(expanded()).toBe('false');
+    });
+
+    it('opens the flagged group when its bottom-bar destination opens the drawer', () => {
+      create({ mobile: { bottomBar: ['settings', 'overview'] } }, collapsedSettings());
+
+      activate(destination('id:settings') as HTMLButtonElement);
+
+      expect(drawer()).not.toBeNull();
+      expect(expanded()).toBe('true');
+    });
+  });
+
+  describe("placement: 'bottom'", () => {
+    it('renders bottom menus between the scrolling list and the footer, and hides them while searching', () => {
+      create({}, [overview, sales, approvals, runs, { ...settings, placement: 'bottom', defaultCollapsed: true }]);
+      activate(menuTrigger());
+
+      const nav = q('nav[data-v4m-nav]') as HTMLElement;
+      const block = q('[data-v4m-bottom]') as HTMLElement;
+      expect(block.parentElement).toBe(nav);
+      expect(q('[data-v4m-list]')?.parentElement).toBe(nav);
+      expect(q('[data-v4m-tree] [data-menu-group="id:settings"]')).toBeNull();
+      expect(block.querySelector('[data-menu-group="id:settings"]')?.getAttribute('aria-expanded')).toBe('false');
+      expect(block.compareDocumentPosition(q('[data-v4m-footer]') as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+      fixture.componentInstance.activePath.set('/settings/members');
+      fixture.detectChanges();
+      expect(block.querySelector('[data-menu-group="id:settings"]')?.getAttribute('aria-expanded')).toBe('true');
+      expect(block.querySelector('[data-menu-key="id:members"]')?.getAttribute('aria-current')).toBe('page');
+
+      type('thanh vien');
+      expect(q('[data-v4m-bottom]')).toBeNull();
+      expect(qa('[data-v4-result]').map(option => option.getAttribute('data-menu-key'))).toEqual(['id:members']);
+    });
+  });
+
+  describe('interaction states', () => {
+    it('keeps the 2px ring for the focused search only; out of focus a filled search and its selected result show 1px', () => {
+      create();
+      activate(menuTrigger());
+      const input = searchInput() as HTMLInputElement;
+      const field = q('[data-v4m-search-field]') as HTMLElement;
+      const selected = (): HTMLElement => q('.sd-sidebar-v4-menu-tree__result--focused') as HTMLElement;
+
+      input.focus();
+      type('bao cao');
+      expect(selected()).not.toBeNull();
+      expect(getComputedStyle(field).boxShadow).toBe('rgb(0, 92, 187) 0px 0px 0px 2px inset');
+      expect(getComputedStyle(selected()).boxShadow).toBe('rgb(0, 92, 187) 0px 0px 0px 2px inset');
+
+      input.blur();
+      fixture.detectChanges();
+      expect(getComputedStyle(field).boxShadow).toBe('rgb(0, 92, 187) 0px 0px 0px 1px inset');
+      expect(getComputedStyle(field).paddingRight).toBe('0px');
+      expect(getComputedStyle(selected()).boxShadow).toBe('rgb(196, 198, 208) 0px 0px 0px 1px inset');
+    });
+
+    it('gives the account trigger the 12px radius of the drawer rows and room for its inset focus ring', () => {
+      create();
+      activate(menuTrigger());
+      const footer = q('[data-v4m-footer]') as HTMLElement;
+      const resting = getComputedStyle(footer.querySelector('[data-user-trigger]') as HTMLElement);
+
+      expect([resting.paddingTop, resting.paddingBottom, resting.borderTopLeftRadius]).toEqual(['4px', '4px', '12px']);
+      expect([getComputedStyle(footer).paddingTop, getComputedStyle(footer).paddingBottom]).toEqual(['9px', '9px']);
+    });
+  });
+
   describe('context switcher (AC-018, R-008, D-027)', () => {
     const switcher = () => fixture.debugElement.query(By.directive(SdLayoutContextSwitcher));
     const overlayRoot = (): HTMLElement => TestBed.inject(OverlayContainer).getContainerElement();
