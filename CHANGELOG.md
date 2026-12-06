@@ -34,6 +34,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.12] - 2026-12-06
+
+Packages `19.3.12` · `20.3.12` · `21.3.12` · `22.3.12`, validated against `*.3.11`.
+
+**Highlights**
+
+- Sidebar V4 groups can start closed with `defaultCollapsed`, and top-level menus can be pinned above the account footer with `placement: 'bottom'`.
+- Sidebar V4 active, hover and focus states are easier to read: the active item has a 3px primary bar, and `graphite` uses a softer focus ring.
+
 ### Added
 
 #### Layout
@@ -3660,7 +3669,8 @@ Packages `19.0.0` · `20.0.0` · `21.0.0`.
 
 ---
 
-[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.11...HEAD
+[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.12...HEAD
+[3.12]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.11...v3.12
 [3.11]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.10...v3.11
 [3.10]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.9...v3.10
 [3.9]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.8...v3.9
