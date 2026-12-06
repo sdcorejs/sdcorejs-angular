@@ -6172,7 +6172,7 @@ type DemoControl = 'table' | 'select' | 'autocomplete';
     <demo-page
       #demoPage
       title="Data State"
-      description="SdDataState – presentation nhất quán cho loading, empty, error, forbidden và success mà không trộn với utilities/data-state.">
+      description="SdDataState – presentation nhất quán cho loading, empty, error, forbidden, offline, not-found và success mà không trộn với utilities/data-state.">
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-loading') {
         <demo-section heading="Loading" [props]="[{ name: 'compact', value: 'true' }]">
           <sd-data-state state="loading" compact></sd-data-state>
@@ -6207,6 +6207,42 @@ type DemoControl = 'table' | 'select' | 'autocomplete';
           <div class="full-page-preview">
             <sd-data-state state="forbidden" fullPage></sd-data-state>
           </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-offline') {
+        <demo-section
+          heading="Offline"
+          [props]="[
+            { name: 'state', value: 'offline' },
+            { name: 'retryable', value: 'true' },
+          ]"
+          note="Ứng dụng tự đặt state offline; component không tự phát hiện mất mạng. Có retryable thì sự kiện online của trình duyệt phát sdRetry đúng một lần. Dòng đếm cộng mọi sdRetry, kể cả khi bấm Thử lại. Bản compact trong khung danh sách không bật retryable nên không tự thử lại.">
+          <div class="state-pair">
+            <div class="state-pair__item">
+              <sd-data-state state="offline" retryable (sdRetry)="onOfflineRetry()"></sd-data-state>
+              <div data-offline-retries>Tự thử lại: {{ offlineRetryCount() }}</div>
+            </div>
+            <div class="list-frame">
+              <div class="list-frame__header">Chuyến hàng hôm nay</div>
+              <sd-data-state state="offline" compact></sd-data-state>
+            </div>
+          </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-not-found') {
+        <demo-section
+          heading="Not found"
+          [props]="[
+            { name: 'fullPage', value: 'true' },
+            { name: 'actionLabel', value: 'Về danh sách' },
+          ]"
+          note="Màn chi tiết mở bản ghi đã bị xoá hoặc URL sai: dùng not-found thay cho empty/error với chữ tự viết.">
+          <div class="full-page-preview full-page-preview--wide">
+            <sd-data-state state="not-found" fullPage actionLabel="Về danh sách" (sdAction)="onNotFoundAction()"></sd-data-state>
+          </div>
+          <div data-not-found-actions>Về danh sách: {{ notFoundActionCount() }}</div>
         </demo-section>
       }
 
@@ -6361,6 +6397,33 @@ type DemoControl = 'table' | 'select' | 'autocomplete';
       border: 1px solid #e4e7ec;
       border-radius: 8px;
     }
+    .full-page-preview--wide {
+      width: 100%;
+    }
+
+    .state-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      align-items: start;
+      gap: 16px;
+      width: 100%;
+    }
+    .state-pair__item {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+    .list-frame {
+      min-width: 0;
+      border: 1px solid var(--sd-border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .list-frame__header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--sd-border);
+      font-weight: 600;
+    }
   \`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -6383,6 +6446,17 @@ export class DataStateDemoComponent {
 
   onAction(): void {
     this.actionCount.update(value => value + 1);
+  }
+
+  readonly offlineRetryCount = signal(0);
+  readonly notFoundActionCount = signal(0);
+
+  onOfflineRetry(): void {
+    this.offlineRetryCount.update(value => value + 1);
+  }
+
+  onNotFoundAction(): void {
+    this.notFoundActionCount.update(value => value + 1);
   }
   readonly mode = signal<'error' | 'ready' | 'empty'>('error');
   readonly hideReadError = signal(false);
@@ -6453,6 +6527,33 @@ export class DataStateDemoComponent {
   overflow: auto;
   border: 1px solid #e4e7ec;
   border-radius: 8px;
+}
+.full-page-preview--wide {
+  width: 100%;
+}
+
+.state-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+}
+.state-pair__item {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.list-frame {
+  min-width: 0;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.list-frame__header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--sd-border);
+  font-weight: 600;
 }`,
   },
   "components/editor": {
@@ -31782,6 +31883,42 @@ Bởi Nguyễn Văn A"></sd-badge>
       <p>
         Mở panel lỗi và nhấn Tab để tới retry; Enter/Space để thử lại, Escape để đóng panel. Giá trị đã chọn không bị xóa khi đọc lỗi.
       </p>
+    </demo-section>`,
+  },
+  "components/data-state/example-not-found": {
+    ...SHOWCASE_PAGE_SOURCES["components/data-state"],
+    html: `<demo-section
+      heading="Not found"
+      [props]="[
+        { name: 'fullPage', value: 'true' },
+        { name: 'actionLabel', value: 'Về danh sách' },
+      ]"
+      note="Màn chi tiết mở bản ghi đã bị xoá hoặc URL sai: dùng not-found thay cho empty/error với chữ tự viết.">
+      <div class="full-page-preview full-page-preview--wide">
+        <sd-data-state state="not-found" fullPage actionLabel="Về danh sách" (sdAction)="onNotFoundAction()"></sd-data-state>
+      </div>
+      <div data-not-found-actions>Về danh sách: {{ notFoundActionCount() }}</div>
+    </demo-section>`,
+  },
+  "components/data-state/example-offline": {
+    ...SHOWCASE_PAGE_SOURCES["components/data-state"],
+    html: `<demo-section
+      heading="Offline"
+      [props]="[
+        { name: 'state', value: 'offline' },
+        { name: 'retryable', value: 'true' },
+      ]"
+      note="Ứng dụng tự đặt state offline; component không tự phát hiện mất mạng. Có retryable thì sự kiện online của trình duyệt phát sdRetry đúng một lần. Dòng đếm cộng mọi sdRetry, kể cả khi bấm Thử lại. Bản compact trong khung danh sách không bật retryable nên không tự thử lại.">
+      <div class="state-pair">
+        <div class="state-pair__item">
+          <sd-data-state state="offline" retryable (sdRetry)="onOfflineRetry()"></sd-data-state>
+          <div data-offline-retries>Tự thử lại: {{ offlineRetryCount() }}</div>
+        </div>
+        <div class="list-frame">
+          <div class="list-frame__header">Chuyến hàng hôm nay</div>
+          <sd-data-state state="offline" compact></sd-data-state>
+        </div>
+      </div>
     </demo-section>`,
   },
   "components/data-state/example-panel-hep-va-lua-chon-dang-giu": {

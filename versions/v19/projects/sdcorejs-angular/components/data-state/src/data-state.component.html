@@ -1,6 +1,7 @@
 @let _compact = compact();
 @let currentState = state();
 @let template = customTemplate();
+@let context = templateContext();
 @let _role = role();
 @let _retryable = retryable();
 @let _actionLabel = actionLabel();
@@ -8,12 +9,12 @@
 
 @if (currentState === 'success') {
   @if (template) {
-    <ng-container [ngTemplateOutlet]="template.template" [ngTemplateOutletContext]="templateContext()"></ng-container>
+    <ng-container [ngTemplateOutlet]="template.template" [ngTemplateOutletContext]="context"></ng-container>
   } @else {
     <ng-content></ng-content>
   }
-} @else if (template) {
-  <ng-container [ngTemplateOutlet]="template.template" [ngTemplateOutletContext]="templateContext()"></ng-container>
+} @else if (template && context) {
+  <ng-container [ngTemplateOutlet]="template.template" [ngTemplateOutletContext]="context"></ng-container>
 } @else {
   <section
     class="sd-data-state"
