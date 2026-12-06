@@ -1832,6 +1832,8 @@ export const JA_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.barcode.error.ean': '「{value}」から EAN-13 コードを作成できません（12～13 桁の数字が必要）',
   'core.component.barcode.error.charset': '「{value}」に {format} で使えない文字があります',
   'core.component.barcode.error.no-qr-encoder': 'QR エンコーダーが設定されていません',
+  'core.component.barcode.error.checksum': '「{value}」のチェックディジットが正しくありません。正しい値は {expected} です',
+  'core.component.barcode.error.encoder': 'このデータから {format} コードを作成できません',
   'core.component.map-panel.no-position': '位置情報なし',
   'core.component.map-panel.no-position-count': '位置情報なし {count} 件',
   'core.component.map-panel.stale': '古い位置 · {ago}に更新',

@@ -1828,6 +1828,8 @@ export const EN_MESSAGES = {
   'core.component.barcode.error.ean': 'Cannot build an EAN-13 code from "{value}" (needs 12–13 digits)',
   'core.component.barcode.error.charset': '"{value}" has characters outside {format}',
   'core.component.barcode.error.no-qr-encoder': 'No QR encoder is configured',
+  'core.component.barcode.error.checksum': 'The check digit of "{value}" is wrong; the correct one is {expected}',
+  'core.component.barcode.error.encoder': 'Cannot build a {format} code from this data',
   'core.component.map-panel.no-position': 'No position',
   'core.component.map-panel.no-position-count': '{count} without a position',
   'core.component.map-panel.stale': 'Old position · updated {ago}',

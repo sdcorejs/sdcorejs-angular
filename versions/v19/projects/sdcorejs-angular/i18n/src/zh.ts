@@ -1810,6 +1810,8 @@ export const ZH_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.barcode.error.ean': '无法从“{value}”生成 EAN-13 码（需要 12–13 位数字）',
   'core.component.barcode.error.charset': '“{value}”含有 {format} 不支持的字符',
   'core.component.barcode.error.no-qr-encoder': '未配置 QR 编码器',
+  'core.component.barcode.error.checksum': '“{value}”的校验位不正确，正确的是 {expected}',
+  'core.component.barcode.error.encoder': '无法从此数据生成 {format} 码',
   'core.component.map-panel.no-position': '无位置',
   'core.component.map-panel.no-position-count': '{count} 项无位置',
   'core.component.map-panel.stale': '位置已过时 · {ago}更新',
