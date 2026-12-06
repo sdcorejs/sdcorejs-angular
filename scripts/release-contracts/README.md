@@ -1,5 +1,20 @@
 # Reviewed release snapshots
 
+## Release 3.12
+
+The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/47631775012) came from `7991c187ee6e0cb8690bc2f959b8d34f4c38f4b4` using Node `24.22.1` and npm `11.5.1`. The first tag run stopped at the package comparison before publication. SHA-256, SHA-1, npm integrity and packed file inventories match the retained metadata. The same-major `*.3.11` baselines were packed from the npm registry. The builder that produced this snapshot reproduced all 32 fingerprints of `3.11.json` from the retained 3.11 artifacts.
+
+| Version | SHA-256 of first Linux tarball | Files added / removed | Declarations added / removed / changed | Authored sources added / changed |
+| --- | --- | --- | --- | --- |
+| 19.3.12 | `0b0f197482a0bcd2e8954c64afb14d77889f01e617fe5f676d355bab2f78db20` | 2 / 0 | 2 / 0 / 4 | 2 / 6 |
+| 20.3.12 | `b9e98142735cc2a1199b9217c9450a27e244c888c5000586bc4222452bba5a0e` | 0 / 0 | 0 / 0 / 1 | 2 / 6 |
+| 21.3.12 | `daa459b47e67cfa8fe7824d177c9f7265efd8ed25debbfbbb064a35270ab4906` | 0 / 0 | 0 / 0 / 1 | 2 / 6 |
+| 22.3.12 | `550c481f2766de18b50d678db75fbebe9821c81332fc9fb7cbc9edd79f341fde` | 0 / 0 | 0 / 0 / 1 | 2 / 6 |
+
+Every change sits in Sidebar V4 under `./modules/layout`. The menu model gains `defaultCollapsed` and `placement` (`SdLayoutMenuPlacement`), and two internal files hold the group state and the menu blocks. The two files added to 19.3.12 are their declarations, which v19 emits per file. Dependencies, peer ranges, engines, export maps and the ExcelJS alias `npm:exceljs-lts@4.5.6` match each published baseline. The [3.12 changelog](../../CHANGELOG.md#312---2026-12-06) lists no breaking change.
+
+The strict consumer compile passed for all four tarballs on Linux at the reviewed source SHA with Node `24.22.1` and npm `11.5.1`.
+
 ## Release 3.11
 
 The four preflight packages were built from `3ca5b727ff6fa1634459bdb9d93a48004e301f10` on Linux with Node `24.22.1`, npm `11.5.1` and clean dependency installs. Their SHA-256, SHA-1, npm integrity and packed file inventories were verified. All 16 fingerprints for the published same-major `*.3.10` baselines match the reviewed `3.10.json` snapshot.
