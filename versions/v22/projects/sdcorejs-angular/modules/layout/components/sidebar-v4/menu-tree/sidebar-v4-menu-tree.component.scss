@@ -16,6 +16,7 @@
   --tree-live: var(--sd-sidebar-v4-live, var(--sd-success));
   --tree-muted-ink: var(--sd-text-secondary);
   --tree-disabled-ink: var(--sd-disabled-text, color-mix(in srgb, var(--sd-text) 60%, transparent));
+  // Box-shadow rings read this alias; `outline` in a focus rule names the token itself (check:scss-hex, R-013).
   --tree-focus-color: var(--sd-sidebar-v4-focus-ring-color, var(--sd-focus-ring-color, var(--sd-primary)));
   --tree-focus-ring: inset 0 0 0 2px var(--tree-focus-color);
   --tree-radius: var(--sd-sidebar-v4-item-radius, var(--sd-radius-999, 999px));
@@ -205,7 +206,7 @@
 // Vòng focus bàn phím là outline lùi vào 2px, không phải box-shadow: mục active giữ viền chip khi có focus, và hover (chỉ
 // đổi nền) không tranh specificity với focus. Màu là token focus-ring-color của V4 (graphite: border-strong, 4:1).
 .sd-sidebar-v4-menu-tree__row:focus-visible {
-  outline: 2px solid var(--tree-focus-color);
+  outline: 2px solid var(--sd-sidebar-v4-focus-ring-color, var(--sd-focus-ring-color, var(--sd-primary)));
   outline-offset: -2px;
 }
 
@@ -407,7 +408,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--tree-focus-color);
+    outline: 2px solid var(--sd-sidebar-v4-focus-ring-color, var(--sd-focus-ring-color, var(--sd-primary)));
     outline-offset: -2px;
   }
 }
@@ -573,7 +574,7 @@
 }
 
 .sd-sidebar-v4-menu-tree__rail-item:focus-visible {
-  outline: 2px solid var(--tree-focus-color);
+  outline: 2px solid var(--sd-sidebar-v4-focus-ring-color, var(--sd-focus-ring-color, var(--sd-primary)));
   outline-offset: -2px;
 }
 
