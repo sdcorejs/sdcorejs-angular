@@ -46,6 +46,10 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
   'components-view-tabs': {
     description: 'Saved views above a list: each tab is a filter with a count; save, rename and delete your own views, with undo.',
   },
+  'components-dispatch-board': {
+    description:
+      'A queue of unassigned jobs beside the resource scheduler: pick a job, then place it on a free slot; each row shows its load.',
+  },
   'modules-integrations-generic': { description: 'Dynamic form builder and renderer with drag/drop, conditions and runtime preview.' },
   'components-image-editor': {
     description:
@@ -762,6 +766,16 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/scheduler/example-xe-giao-hang': {
     title: 'Delivery vehicles',
     description: 'A trip within one day is a timed block, a trip over several days an all-day bar; drag to change the vehicle or the day.',
+  },
+  'components/dispatch-board/example-dieu-phoi-xe-giao-hang': {
+    title: 'Dispatching delivery vehicles',
+    description:
+      'Click an order name to pick it, then click or sweep a free slot of a vehicle; a vehicle that cannot carry the order blocks its row and shows why. The ⋯ button (or Shift+F10) opens Assign to… with the vehicles that have the most room. The simulated server always turns Xe B-09 down: the error band has Retry. Delete on a trip returns the order to the queue. The 150 vehicles × 200 jobs button builds heavy data to measure performance. The docs column is narrower than 900px, so the board is in its narrow layout; expand the example to see the queue beside the scheduler.',
+  },
+  'components/dispatch-board/example-hang-cho-nap-theo-trang': {
+    title: 'Queue loaded by page',
+    description:
+      'The queue loads 5 orders at a time and Show more loads the next page. The Search jobs box loads again from the start after 300ms. Two buttons build the error state (with Retry) and the empty state.',
   },
   'components/section/example-icon-shape': {
     description:

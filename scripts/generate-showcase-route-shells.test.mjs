@@ -189,6 +189,7 @@ test('matches the canonical v19 runtime registry and expected deployment route c
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'window'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'modal-resizable'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'kanban'));
+  assert.ok(pages.some(page => page.category === 'components' && page.slug === 'dispatch-board'));
   assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'segmented'));
   assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'scan-input'));
   assert.ok(!pages.some(page => page.category === 'components' && page.slug === 'chart'));

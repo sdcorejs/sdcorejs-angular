@@ -118,6 +118,8 @@ export type ShowcaseExampleSourceKey =
   | "components/data-state/example-offline"
   | "components/data-state/example-panel-hep-va-lua-chon-dang-giu"
   | "components/data-state/example-success"
+  | "components/dispatch-board/example-dieu-phoi-xe-giao-hang"
+  | "components/dispatch-board/example-hang-cho-nap-theo-trang"
   | "components/editor/example-bieu-mau"
   | "components/editor/example-chi-doc"
   | "components/editor/example-soan-noi-dung"
@@ -1379,6 +1381,20 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-icon-shape",
     title: "Icon shape",
     description: "Mặc định square bo 8px (token --sd-icon-shape-radius). circle giữ kiểu tròn cũ; none bỏ nền, giữ kích thước ô.",
+  },
+  {
+    sourceKey: "components/dispatch-board/example-dieu-phoi-xe-giao-hang",
+    pageKey: "components/dispatch-board",
+    sectionId: "example-dieu-phoi-xe-giao-hang",
+    title: "Điều phối xe giao hàng",
+    description: "Bấm tên đơn để chọn, rồi bấm hoặc quét một ô trống của xe; xe chở không nổi đơn thì hàng đó bị chặn và ghi lý do. Nút ⋯ (hoặc Shift+F10) mở Gán cho… với các xe còn nhiều chỗ. Xe B-09 luôn bị máy chủ giả lập từ chối: dải lỗi có Thử lại. Delete trên một chuyến trả đơn về hàng chờ. Nút 150 xe × 200 việc dựng dữ liệu nặng để đo hiệu năng. Cột tài liệu hẹp hơn 900px nên bảng ở dạng thu gọn; mở rộng ví dụ để thấy hàng chờ cạnh lịch.",
+  },
+  {
+    sourceKey: "components/dispatch-board/example-hang-cho-nap-theo-trang",
+    pageKey: "components/dispatch-board",
+    sectionId: "example-hang-cho-nap-theo-trang",
+    title: "Hàng chờ nạp theo trang",
+    description: "Hàng chờ nạp 5 đơn mỗi lần, Xem thêm nạp trang sau. Ô Tìm việc nạp lại từ đầu sau 300ms. Hai nút dựng trạng thái lỗi (có Thử lại) và rỗng.",
   },
   {
     sourceKey: "components/editor/example-soan-noi-dung",
