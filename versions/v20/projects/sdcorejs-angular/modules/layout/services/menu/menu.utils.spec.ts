@@ -1,4 +1,5 @@
-import { SdLayoutChildrenMenu, SdLayoutMenu, SdLayoutMenuStatus, SdLayoutRootMenu } from './menu.model';
+import type { Color } from '@sdcorejs/utils/models';
+import { SdLayoutChildrenMenu, SdLayoutMenu, SdLayoutMenuBadge, SdLayoutMenuStatus, SdLayoutRootMenu } from './menu.model';
 import {
   getMenuStableKey,
   groupMenusBySection,
@@ -122,13 +123,14 @@ describe('layout menu utilities for sidebar V4', () => {
     const running: SdLayoutMenuStatus = { label: '1 running', tone: 'success', live: true };
 
     it('renders only one trailing element in the order comingSoon, badge, status', () => {
-      expect(resolveMenuTrailing({ ...leaf, comingSoon: true, badge: { value: 3, tone: 'warning' }, status: running })).toEqual({
+      expect(resolveMenuTrailing({ ...leaf, comingSoon: true, badge: { value: 3, color: 'warning' }, status: running })).toEqual({
         kind: 'soon',
       });
-      expect(resolveMenuTrailing({ ...leaf, badge: { value: 3, tone: 'error' }, status: running })).toEqual({
+      expect(resolveMenuTrailing({ ...leaf, badge: { value: 3, color: 'primary', type: 'round' }, status: running })).toEqual({
         kind: 'badge',
         value: 3,
-        tone: 'error',
+        color: 'primary',
+        type: 'round',
       });
       expect(resolveMenuTrailing({ ...leaf, status: running })).toEqual({
         kind: 'status',
@@ -148,12 +150,72 @@ describe('layout menu utilities for sidebar V4', () => {
       expect(resolveMenuTrailing(null)).toBeNull();
     });
 
-    it('maps neutral badges to count text and warning or error badges to pills', () => {
+    it('maps a badge without color or type to count text', () => {
       expect(resolveMenuTrailing({ ...leaf, badge: { value: 19 } })).toEqual({ kind: 'count', value: 19 });
-      expect(resolveMenuTrailing({ ...leaf, badge: { value: '99+', tone: 'neutral' } })).toEqual({ kind: 'count', value: '99+' });
+      expect(resolveMenuTrailing({ ...leaf, badge: { value: '99+' } })).toEqual({ kind: 'count', value: '99+' });
       expect(resolveMenuTrailing({ ...leaf, badge: { value: 0 } })).toEqual({ kind: 'count', value: 0 });
-      expect(resolveMenuTrailing({ ...leaf, badge: { value: 3, tone: 'warning' } })).toEqual({ kind: 'badge', value: 3, tone: 'warning' });
-      expect(resolveMenuTrailing({ ...leaf, badge: { value: '7', tone: 'error' } })).toEqual({ kind: 'badge', value: '7', tone: 'error' });
+    });
+
+    it('takes color and type with the values of sd-badge, solid by default', () => {
+      const colors: Color[] = ['primary', 'secondary', 'info', 'success', 'warning', 'error'];
+      for (const color of colors) {
+        expect(resolveMenuTrailing({ ...leaf, badge: { value: 4, color } }))
+          .withContext(color)
+          .toEqual({ kind: 'badge', value: 4, color, type: 'solid' });
+        expect(resolveMenuTrailing({ ...leaf, badge: { value: 4, color, type: 'solid' } }))
+          .withContext(`${color} solid`)
+          .toEqual({ kind: 'badge', value: 4, color, type: 'solid' });
+        expect(resolveMenuTrailing({ ...leaf, badge: { value: 4, color, type: 'round' } }))
+          .withContext(`${color} round`)
+          .toEqual({ kind: 'badge', value: 4, color, type: 'round' });
+      }
+    });
+
+    it('defaults color to secondary like sd-badge when only type is set', () => {
+      expect(resolveMenuTrailing({ ...leaf, badge: { value: 4, type: 'round' } })).toEqual({
+        kind: 'badge',
+        value: 4,
+        color: 'secondary',
+        type: 'round',
+      });
+      expect(resolveMenuTrailing({ ...leaf, badge: { value: 4, type: 'solid' } })).toEqual({
+        kind: 'badge',
+        value: 4,
+        color: 'secondary',
+        type: 'solid',
+      });
+    });
+
+    // why: `tone` đã bỏ hẳn ở 3.13; menu nạp từ JSON còn sót `tone` chỉ ra số thường, không đoán màu từ nó.
+    it('ignores a tone left in menu data from releases before 3.13', () => {
+      const loose = (badge: Record<string, unknown>): SdLayoutMenuBadge => badge as unknown as SdLayoutMenuBadge;
+      expect(resolveMenuTrailing({ ...leaf, badge: loose({ value: 3, tone: 'warning' }) })).toEqual({ kind: 'count', value: 3 });
+      expect(resolveMenuTrailing({ ...leaf, badge: loose({ value: 3, tone: 'error' }) })).toEqual({ kind: 'count', value: 3 });
+      expect(resolveMenuTrailing({ ...leaf, badge: loose({ value: 3, color: 'primary', tone: 'error' }) })).toEqual({
+        kind: 'badge',
+        value: 3,
+        color: 'primary',
+        type: 'solid',
+      });
+    });
+
+    // why: dữ liệu menu thường đến từ JSON/API — giá trị ngoài từ vựng của sd-badge bị bỏ qua chứ không vẽ ra class lạ.
+    it('ignores color and type values outside the sd-badge vocabulary', () => {
+      const loose = (badge: Record<string, unknown>): SdLayoutMenuBadge => badge as unknown as SdLayoutMenuBadge;
+      expect(resolveMenuTrailing({ ...leaf, badge: loose({ value: 4, color: 'purple' }) })).toEqual({ kind: 'count', value: 4 });
+      expect(resolveMenuTrailing({ ...leaf, badge: loose({ value: 4, type: 'dot' }) })).toEqual({ kind: 'count', value: 4 });
+      expect(resolveMenuTrailing({ ...leaf, badge: loose({ value: 4, color: 'purple', type: 'round' }) })).toEqual({
+        kind: 'badge',
+        value: 4,
+        color: 'secondary',
+        type: 'round',
+      });
+      expect(resolveMenuTrailing({ ...leaf, badge: loose({ value: 4, color: 'primary', type: 'pair' }) })).toEqual({
+        kind: 'badge',
+        value: 4,
+        color: 'primary',
+        type: 'solid',
+      });
     });
 
     it('ignores empty badge values and empty status labels', () => {
@@ -163,8 +225,8 @@ describe('layout menu utilities for sidebar V4', () => {
         tone: 'success',
         live: true,
       });
-      expect(resolveMenuTrailing({ ...leaf, badge: { value: '   ', tone: 'error' } })).toBeNull();
-      expect(resolveMenuTrailing({ ...leaf, badge: { value: null as unknown as number, tone: 'warning' } })).toBeNull();
+      expect(resolveMenuTrailing({ ...leaf, badge: { value: '   ', color: 'error' } })).toBeNull();
+      expect(resolveMenuTrailing({ ...leaf, badge: { value: null as unknown as number, color: 'warning' } })).toBeNull();
       expect(resolveMenuTrailing({ ...leaf, status: { label: '', tone: 'error' } })).toBeNull();
       expect(resolveMenuTrailing({ ...leaf, status: { label: '  ', tone: 'warning', live: true } })).toBeNull();
     });

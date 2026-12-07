@@ -68,7 +68,7 @@
             <span
               data-v4m-badge
               class="sd-sidebar-mobile-v4__badge"
-              [class.sd-sidebar-mobile-v4__badge--error]="item.badge.tone === 'error'"
+              [class]="'sd-sidebar-mobile-v4__badge--' + item.badge.color + ' sd-sidebar-mobile-v4__badge--' + item.badge.type"
               aria-hidden="true">
               {{ item.badge.value }}
             </span>

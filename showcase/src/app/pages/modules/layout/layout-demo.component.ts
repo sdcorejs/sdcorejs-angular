@@ -630,7 +630,7 @@ export class LayoutVersionPreviewComponent {
         <demo-section
           data-layout-showcase="4"
           heading="Sidebar V4 - Navigation"
-          note="Token-driven V4: section headings, attention badge, count, live status and a coming-soon item; menu search with keyboard result navigation; flyout groups on the collapsed rail; mobile app bar with an opt-in bottom bar. Switching the Project shows a demo notice and restarts the preview instead of reloading the page. On this docs page Ctrl/⌘+K opens the docs search, which handles the shortcut first."
+          note="Token-driven V4: section headings, attention badges with the color and type of sd-badge (a primary round pill and a solid warning pill), count, live status and a coming-soon item; menu search with keyboard result navigation; flyout groups on the collapsed rail; mobile app bar with an opt-in bottom bar. Switching the Project shows a demo notice and restarts the preview instead of reloading the page. On this docs page Ctrl/⌘+K opens the docs search, which handles the shortcut first."
           [props]="[
             { name: 'version', value: '4' },
             { name: 'mobile.bottomBar', value: 'overview, approvals, inbox, activity' },
@@ -684,13 +684,21 @@ export class LayoutDemoComponent {
           path: '/layout-demo/approvals',
           icon: 'done_all',
           permission: true,
-          badge: { value: 3, tone: 'warning' },
+          // `color` and `type` take the values of sd-badge: a light primary pill, shown in the bottom bar and announced.
+          badge: { value: 3, color: 'primary', type: 'round' },
         },
         { id: 'calendar', title: 'Calendar', path: '/layout-demo/calendar', icon: 'event', permission: true },
         { id: 'teams', title: 'Teams', path: '/layout-demo/teams', icon: 'people', permission: true },
         { id: 'documents', title: 'Documents', path: '/layout-demo/documents', icon: 'description', permission: true },
         { id: 'inbox', title: 'Inbox', path: '/layout-demo/inbox', icon: 'inbox', permission: true, badge: { value: 9 } },
-        { id: 'alerts', title: 'Notifications', path: '/layout-demo/alerts', icon: 'notifications', permission: true },
+        {
+          id: 'alerts',
+          title: 'Notifications',
+          path: '/layout-demo/alerts',
+          icon: 'notifications',
+          permission: true,
+          badge: { value: 2, color: 'warning' },
+        },
         { id: 'projects', title: 'Projects', path: '/layout-demo/projects', icon: 'folder', permission: true },
         { id: 'archive', title: 'Archive', path: '/layout-demo/archive', icon: 'archive', permission: true },
         { id: 'history', title: 'History', path: '/layout-demo/history', icon: 'history', permission: true },

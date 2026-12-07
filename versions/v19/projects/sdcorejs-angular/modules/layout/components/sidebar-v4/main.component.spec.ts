@@ -381,7 +381,7 @@ describe('SdSidebarV4', () => {
 
   describe('group defaultCollapsed', () => {
     const collapsedMenus = (badge = 3): SdLayoutMenu[] => [
-      { ...overview, badge: { value: badge, tone: 'warning' } },
+      { ...overview, badge: { value: badge, color: 'warning' } },
       sales,
       { ...settings, defaultCollapsed: true, children: [...(settings.children ?? [])] },
       { ...help, defaultCollapsed: true, children: [...(help.children ?? [])] },

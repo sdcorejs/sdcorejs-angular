@@ -17,8 +17,10 @@ import {
 import { MatTooltip } from '@angular/material/tooltip';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
+import type { Color } from '@sdcorejs/utils/models';
 import {
   SdLayoutMenu,
+  SdLayoutMenuBadgeType,
   SdLayoutMenuTrailing,
   SdLayoutRootMenu,
   getMenuStableKey,
@@ -113,12 +115,12 @@ interface SdSidebarV4RailItem {
   isGroup: boolean;
   isActive: boolean;
   disabled: boolean;
-  badge: { value: number | string; tone: 'warning' | 'error' } | null;
+  badge: { value: number | string; color: Color; type: SdLayoutMenuBadgeType } | null;
   liveTone: 'success' | 'warning' | 'error' | null;
   descriptionId: string;
   /**
-   * Warning/error badge ("3 pending") or live status label, read out after the title; the visual mark is aria-hidden.
-   * Like the README D4 mock, a neutral count is neither shown nor announced on the rail.
+   * Pill badge ("3 pending") or live status label, read out after the title; the visual mark is aria-hidden.
+   * Like the README D4 mock, a plain count is neither shown nor announced on the rail.
    */
   description: string;
 }
@@ -173,7 +175,7 @@ let nextTreeId = 0;
  * The host is not a landmark; the parent wraps the tree in its `<nav>`. It always holds a polite live region that announces
  * the result count (or the no-match message) while the `results` presentation has a query — keep the same tree instance
  * mounted while switching presentations so the change is announced.
- * The collapsed rail shows (and announces) only warning/error badges and live status dots; neutral counts stay off the rail.
+ * The collapsed rail shows (and announces) only pill badges (`color`/`type`) and live status dots; plain counts stay off the rail.
  * Rail items name themselves in a `matTooltip` to the right, shown on hover and on keyboard focus (a native `title` shows
  * neither on focus nor in time); a group's tooltip is off while its flyout is open.
  */
@@ -461,7 +463,7 @@ export class SdSidebarV4MenuTree {
     if (!key) return null;
     const isGroup = 'children' in menu && Array.isArray(menu.children) && menu.children.length > 0;
     const trailing = resolveMenuTrailing(menu);
-    const badge = trailing?.kind === 'badge' ? { value: trailing.value, tone: trailing.tone } : null;
+    const badge = trailing?.kind === 'badge' ? { value: trailing.value, color: trailing.color, type: trailing.type } : null;
     const liveTone = trailing?.kind === 'status' && trailing.live ? trailing.tone : null;
     const description = badge
       ? this.#i18n.t(BADGE_PENDING_KEY, { count: badge.value })

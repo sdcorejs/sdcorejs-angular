@@ -1,5 +1,13 @@
-import { SdLayoutChildrenMenu, SdLayoutMenu, SdLayoutMenuStatus, SdLayoutRootMenu } from './menu.model';
+import {
+  SdLayoutChildrenMenu,
+  SdLayoutMenu,
+  SdLayoutMenuBadge,
+  SdLayoutMenuBadgeType,
+  SdLayoutMenuStatus,
+  SdLayoutRootMenu,
+} from './menu.model';
 import { StringUtilities } from '@sdcorejs/utils/fns';
+import type { Color } from '@sdcorejs/utils/models';
 
 /** Top-level menus sharing one `section`; `section: null` holds unsectioned menus rendered without a heading. */
 export interface SdLayoutMenuSectionGroup {
@@ -11,7 +19,7 @@ export interface SdLayoutMenuSectionGroup {
 export type SdLayoutMenuTrailing =
   | { kind: 'soon' }
   | { kind: 'count'; value: number | string }
-  | { kind: 'badge'; value: number | string; tone: 'warning' | 'error' }
+  | { kind: 'badge'; value: number | string; color: Color; type: SdLayoutMenuBadgeType }
   | { kind: 'status'; label: string; tone: SdLayoutMenuStatus['tone']; live: boolean };
 
 export function getMenuStableKey(menu: SdLayoutMenu | null | undefined, ancestors: string[] = []): string {
@@ -119,23 +127,32 @@ export function groupMenusBySection(menus: SdLayoutMenu[]): SdLayoutMenuSectionG
   return groups;
 }
 
-/** The one trailing element sidebar V4 renders, in the order `comingSoon`, `badge`, `status`; empty values are skipped. */
+/**
+ * The one trailing element sidebar V4 renders, in the order `comingSoon`, `badge`, `status`; empty values are skipped.
+ * A badge with `color` or `type` is a pill (`kind: 'badge'`); otherwise a plain count (`kind: 'count'`).
+ */
 export function resolveMenuTrailing(menu: SdLayoutMenu | null | undefined): SdLayoutMenuTrailing | null {
   if (!menu || typeof menu !== 'object') return null;
   if (menu.comingSoon === true) return { kind: 'soon' };
 
   const badge = menu.badge;
-  if (badge && hasBadgeValue(badge.value)) {
-    return badge.tone === 'warning' || badge.tone === 'error'
-      ? { kind: 'badge', value: badge.value, tone: badge.tone }
-      : { kind: 'count', value: badge.value };
-  }
+  if (badge && hasBadgeValue(badge.value)) return resolveBadgeTrailing(badge, badge.value);
 
   const status = menu.status;
   if (status && typeof status.label === 'string' && status.label.trim()) {
     return { kind: 'status', label: status.label, tone: status.tone, live: status.live === true };
   }
   return null;
+}
+
+const BADGE_COLORS: readonly Color[] = ['primary', 'secondary', 'info', 'success', 'warning', 'error'];
+
+// why: `color` và `type` theo đúng từ vựng sd-badge, mặc định như sd-badge; giá trị lạ (vd menu nạp từ JSON) bị bỏ qua.
+function resolveBadgeTrailing(badge: SdLayoutMenuBadge, value: number | string): SdLayoutMenuTrailing {
+  const color = BADGE_COLORS.includes(badge.color as Color) ? (badge.color as Color) : null;
+  const type = badge.type === 'solid' || badge.type === 'round' ? badge.type : null;
+  if (!color && !type) return { kind: 'count', value };
+  return { kind: 'badge', value, color: color ?? 'secondary', type: type ?? 'solid' };
 }
 
 function hasBadgeValue(value: unknown): value is number | string {

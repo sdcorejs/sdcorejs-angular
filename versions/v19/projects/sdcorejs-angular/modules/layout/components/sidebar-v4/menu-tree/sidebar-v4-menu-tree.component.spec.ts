@@ -3,7 +3,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { I18nService } from '@sdcorejs/angular/i18n';
-import { SdLayoutChildrenMenu, SdLayoutMenu, SdLayoutRootMenu } from '../../../services';
+import { SdLayoutChildrenMenu, SdLayoutMenu, SdLayoutMenuBadge, SdLayoutRootMenu } from '../../../services';
+import {
+  BADGE_COLORS,
+  BADGE_DIGIT_VALUES,
+  BADGE_TYPES,
+  applyBadgePalette,
+  badgeInkGaps,
+  badgePaletteColors,
+  loadSkewedBadgeFont,
+} from '../sidebar-v4-badge.testing';
 import { SdSidebarV4MenuTree, buildSidebarV4SearchResults } from './sidebar-v4-menu-tree.component';
 
 const overview: SdLayoutRootMenu = {
@@ -40,7 +49,7 @@ const approvals: SdLayoutRootMenu = {
   icon: 'approval',
   permission: true,
   section: 'Execution',
-  badge: { value: 3, tone: 'warning' },
+  badge: { value: 3, color: 'warning' },
   status: { label: 'Busy', tone: 'warning' },
 };
 const incidents: SdLayoutRootMenu = {
@@ -50,7 +59,7 @@ const incidents: SdLayoutRootMenu = {
   icon: 'report',
   permission: true,
   section: 'Execution',
-  badge: { value: 2, tone: 'error' },
+  badge: { value: 2, color: 'error' },
 };
 const github: SdLayoutRootMenu = {
   id: 'github',
@@ -66,7 +75,7 @@ const atlassian: SdLayoutRootMenu = {
   path: '/integrations/atlassian',
   permission: true,
   comingSoon: true,
-  badge: { value: 5, tone: 'warning' },
+  badge: { value: 5, color: 'warning' },
 };
 const integrations: SdLayoutChildrenMenu = {
   id: 'integrations',
@@ -1030,6 +1039,134 @@ describe('SdSidebarV4MenuTree', () => {
 
       expect(expanded).toEqual([settings]);
       expect(overlayRoot().querySelector('[data-v4-flyout]')).toBeNull();
+    });
+  });
+
+  describe('badge color and type', () => {
+    let removePalette: () => void = () => undefined;
+    const approvalsBadge = (badge: SdLayoutMenuBadge): SdLayoutMenu[] =>
+      menus.map(menu => (menu === approvals ? { ...approvals, badge } : menu));
+    const trailingBadge = (): HTMLElement => q('[data-v4-item="id:approvals"] [data-v4-trailing="badge"]') as HTMLElement;
+    const railBadge = (): HTMLElement => q('[data-v4-rail-cell="id:approvals"] [data-v4-rail-badge]') as HTMLElement;
+    const paint = (element: HTMLElement): { background: string; ink: string } => ({
+      background: getComputedStyle(element).backgroundColor,
+      ink: getComputedStyle(element).color,
+    });
+
+    beforeEach(() => {
+      removePalette = applyBadgePalette();
+    });
+
+    afterEach(() => removePalette());
+
+    it('paints the trailing badge and the rail badge with the color and type of sd-badge', () => {
+      for (const mode of ['expanded', 'collapsed'] as const) {
+        for (const color of BADGE_COLORS) {
+          for (const type of BADGE_TYPES) {
+            create({ mode, menus: approvalsBadge({ value: 4, color, type }) });
+            const badge = mode === 'expanded' ? trailingBadge() : railBadge();
+            const context = `${mode} ${color} ${type}`;
+            expect(text(badge)).withContext(context).toBe('4');
+            expect(badge.classList).withContext(context).toContain(`sd-sidebar-v4-menu-tree__badge--${color}`);
+            expect(badge.classList).withContext(context).toContain(`sd-sidebar-v4-menu-tree__badge--${type}`);
+            expect(paint(badge)).withContext(context).toEqual(badgePaletteColors(color, type));
+            fixture.destroy();
+          }
+        }
+      }
+    });
+
+    // why: `tone` đã bỏ ở 3.13; menu nạp từ JSON còn sót `tone` ra số thường, không lên rail và không đọc "pending".
+    it('renders a tone left in menu data from releases before 3.13 as a plain count', () => {
+      const leftover = { value: 3, tone: 'warning' } as unknown as SdLayoutMenuBadge;
+      create({ menus: approvalsBadge(leftover) });
+      expect(q('[data-v4-item="id:approvals"] [data-v4-trailing="badge"]')).toBeNull();
+      expect(text(q('[data-v4-item="id:approvals"] [data-v4-trailing="count"]'))).toBe('3');
+      fixture.destroy();
+
+      create({ mode: 'collapsed', menus: approvalsBadge(leftover) });
+      expect(q('[data-v4-rail-cell="id:approvals"] [data-v4-rail-badge]')).toBeNull();
+    });
+
+    it('lets --sd-sidebar-v4-attention paint the solid warning pill only', () => {
+      document.documentElement.style.setProperty('--sd-sidebar-v4-attention', 'rgb(1, 2, 3)');
+      create({ menus: approvalsBadge({ value: 3, color: 'warning' }) });
+      expect(getComputedStyle(trailingBadge()).backgroundColor).toBe('rgb(1, 2, 3)');
+      fixture.destroy();
+
+      create({ menus: approvalsBadge({ value: 3, color: 'warning', type: 'round' }) });
+      expect(paint(trailingBadge())).toEqual(badgePaletteColors('warning', 'round'));
+      fixture.destroy();
+
+      create({ menus: approvalsBadge({ value: 3, color: 'primary' }) });
+      expect(paint(trailingBadge())).toEqual(badgePaletteColors('primary', 'solid'));
+    });
+
+    // why: số việc cần xử lý (như "Cần duyệt" dùng primary round) phải còn thấy và còn được đọc khi rail thu gọn.
+    it('shows and announces every pill on the collapsed rail, but not a plain count', () => {
+      create({ mode: 'collapsed', menus: approvalsBadge({ value: 4, color: 'primary', type: 'round' }) });
+      const item = q('[data-v4-rail-item="id:approvals"]') as HTMLElement;
+      expect(text(railBadge())).toBe('4');
+      expect(railBadge().getAttribute('aria-hidden')).toBe('true');
+      expect(text(document.getElementById(item.getAttribute('aria-describedby') ?? 'missing'))).toBe('4 pending');
+
+      const plain = q('[data-v4-rail-item="id:stories"]') as HTMLElement;
+      expect(plain.querySelector('[data-v4-rail-badge]')).toBeNull();
+      expect(plain.hasAttribute('aria-describedby')).toBeFalse();
+      fixture.destroy();
+
+      create({ menus: approvalsBadge({ value: 4, color: 'primary', type: 'round' }) });
+      expect(trailingBadge().getAttribute('role')).toBe('img');
+      expect(trailingBadge().getAttribute('aria-label')).toBe('4 pending');
+    });
+
+    it('outlines a round badge on the active row, whose background can be the same light tint', () => {
+      create({ activePath: '/approvals', menus: approvalsBadge({ value: 4, color: 'primary', type: 'round' }) });
+      expect(getComputedStyle(trailingBadge()).boxShadow).toContain('inset');
+      fixture.destroy();
+
+      create({ activePath: '/overview', menus: approvalsBadge({ value: 4, color: 'primary', type: 'round' }) });
+      expect(getComputedStyle(trailingBadge()).boxShadow).toBe('none');
+      fixture.destroy();
+
+      create({ activePath: '/approvals', menus: approvalsBadge({ value: 4, color: 'primary' }) });
+      expect(getComputedStyle(trailingBadge()).boxShadow).toBe('none');
+    });
+  });
+
+  describe('badge digits', () => {
+    let skewed: FontFace | null = null;
+
+    beforeEach(async () => {
+      skewed = await loadSkewedBadgeFont();
+    });
+
+    afterEach(() => {
+      if (skewed) document.fonts.delete(skewed);
+    });
+
+    // why: chữ số chỉ cao từ baseline tới cap height, nên badge phải căn khối đó chứ không căn line box của font.
+    it('centres the digits vertically in the trailing badge and the rail badge', () => {
+      const withBadge = (value: string): SdLayoutMenu[] =>
+        menus.map(menu => (menu === approvals ? { ...approvals, badge: { value, color: 'warning' as const } } : menu));
+      const selector = {
+        expanded: '[data-v4-item="id:approvals"] [data-v4-trailing="badge"]',
+        collapsed: '[data-v4-rail-cell="id:approvals"] [data-v4-rail-badge]',
+      };
+      for (const mode of ['expanded', 'collapsed'] as const) {
+        for (const value of BADGE_DIGIT_VALUES) {
+          create({ mode, menus: withBadge(value) });
+          const badge = q(selector[mode]) as HTMLElement;
+          // why: đặt thẳng trên badge — badge rail nằm trong <button>, mà button không thừa hưởng font khi thiếu CSS global.
+          if (skewed) badge.style.fontFamily = skewed.family;
+          expect(text(badge)).toBe(value);
+          const { top, bottom } = badgeInkGaps(badge);
+          expect(Math.abs(top - bottom))
+            .withContext(`${mode} badge "${value}": ${top.toFixed(2)}px above, ${bottom.toFixed(2)}px below`)
+            .toBeLessThanOrEqual(0.5);
+          fixture.destroy();
+        }
+      }
     });
   });
 });
