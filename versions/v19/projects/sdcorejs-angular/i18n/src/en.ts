@@ -1771,6 +1771,12 @@ export const EN_MESSAGES = {
   'core.component.scan-input.camera.manual': 'Type manually',
   'core.component.scan-input.camera.unavailable':
     'Camera access is not granted or this browser cannot scan. Use a scanner or type the code in the field.',
+  'core.component.scan-input.history.time': 'Time',
+  'core.component.scan-input.history.code': 'Code',
+  'core.component.scan-input.history.result': 'Result',
+  'core.component.scan-input.validate-failed': 'Could not check {code}. Scan it again.',
+  'core.component.scan-input.queue-full': 'Processing {count} codes. Wait a moment, then scan again.',
+  'core.component.scan-input.announce': '{code}: {result}. {message}',
   'core.component.dispatch-board.queue.title': 'Unassigned',
   'core.component.dispatch-board.queue.search': 'Search jobs',
   'core.component.dispatch-board.queue.more': 'Show {count} more',

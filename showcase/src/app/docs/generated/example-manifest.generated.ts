@@ -428,6 +428,11 @@ export type ShowcaseExampleSourceKey =
   | "forms/radio/example-hien-thi"
   | "forms/radio/example-trang-thai"
   | "forms/radio/example-validator"
+  | "forms/scan-input/example-camera"
+  | "forms/scan-input/example-duplicates"
+  | "forms/scan-input/example-form-integration"
+  | "forms/scan-input/example-inline-in-a-toolbar"
+  | "forms/scan-input/example-receiving-station"
   | "forms/segmented/example-form-and-states"
   | "forms/segmented/example-multiple-and-templates"
   | "forms/segmented/example-single-choice"
@@ -3529,6 +3534,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-chinh-sua-noi-tuyen",
     title: "Chỉnh sửa nội tuyến",
     description: "Radio vẫn chọn được; khi disabled thì hiện text tĩnh (viewed=true).",
+  },
+  {
+    sourceKey: "forms/scan-input/example-inline-in-a-toolbar",
+    pageKey: "forms/scan-input",
+    sectionId: "example-inline-in-a-toolbar",
+    title: "Inline in a toolbar",
+    description: "The small size fits a toolbar: no mode chip and no history, the feedback line stays. Scan, or type a code and press Enter.",
+  },
+  {
+    sourceKey: "forms/scan-input/example-receiving-station",
+    pageKey: "forms/scan-input",
+    sectionId: "example-receiving-station",
+    title: "Receiving station",
+    description: "Codes on the delivery note: PKG-24001 to PKG-24006. Any other code is rejected. Scans made while a code is checked wait in order. Turn on Scanner mode to keep the focus in the field.",
+  },
+  {
+    sourceKey: "forms/scan-input/example-duplicates",
+    pageKey: "forms/scan-input",
+    sectionId: "example-duplicates",
+    title: "Duplicates",
+    description: "Scan the same code twice within 10 seconds. Warn checks it again and marks it as a duplicate; block answers at once without checking.",
+  },
+  {
+    sourceKey: "forms/scan-input/example-camera",
+    pageKey: "forms/scan-input",
+    sectionId: "example-camera",
+    title: "Camera",
+    description: "This example provides a demo decoder that reads the fictional code 2000000000015 one second after the camera starts. The browser asks for the camera; nothing is sent anywhere. Without a decoder the camera button does not show.",
+  },
+  {
+    sourceKey: "forms/scan-input/example-form-integration",
+    pageKey: "forms/scan-input",
+    sectionId: "example-form-integration",
+    title: "Form integration",
+    description: "The control holds the last accepted code. A required field shows its error once it was touched.",
   },
   {
     sourceKey: "forms/segmented/example-single-choice",

@@ -1775,6 +1775,12 @@ export const JA_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.scan-input.camera.manual': '手入力',
   'core.component.scan-input.camera.unavailable':
     'カメラへのアクセスが許可されていないか、このブラウザはスキャンに対応していません。スキャナーを使うか、欄にコードを入力してください。',
+  'core.component.scan-input.history.time': '時刻',
+  'core.component.scan-input.history.code': 'コード',
+  'core.component.scan-input.history.result': '結果',
+  'core.component.scan-input.validate-failed': '{code} を確認できませんでした。もう一度スキャンしてください。',
+  'core.component.scan-input.queue-full': '{count} 件のコードを処理中です。少し待ってからスキャンしてください。',
+  'core.component.scan-input.announce': '{code}: {result}。{message}',
   'core.component.dispatch-board.queue.title': '未割り当て',
   'core.component.dispatch-board.queue.search': 'ジョブを検索',
   'core.component.dispatch-board.queue.more': 'さらに {count} 件表示',

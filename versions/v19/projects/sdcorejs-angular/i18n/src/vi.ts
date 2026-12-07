@@ -1775,6 +1775,12 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.scan-input.camera.manual': 'Nhập tay',
   'core.component.scan-input.camera.unavailable':
     'Chưa có quyền camera hoặc trình duyệt không hỗ trợ quét. Dùng máy quét hoặc gõ mã vào ô.',
+  'core.component.scan-input.history.time': 'Giờ',
+  'core.component.scan-input.history.code': 'Mã',
+  'core.component.scan-input.history.result': 'Kết quả',
+  'core.component.scan-input.validate-failed': 'Không kiểm tra được {code}. Thử quét lại.',
+  'core.component.scan-input.queue-full': 'Đang xử lý {count} mã. Chờ một chút rồi quét tiếp.',
+  'core.component.scan-input.announce': '{code}: {result}. {message}',
   'core.component.dispatch-board.queue.title': 'Chưa phân công',
   'core.component.dispatch-board.queue.search': 'Tìm việc',
   'core.component.dispatch-board.queue.more': 'Xem thêm {count}',
