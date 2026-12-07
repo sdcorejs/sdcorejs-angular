@@ -184,12 +184,13 @@ test('matches the canonical v19 runtime registry and expected deployment route c
       .map(category => [category, pages.filter(page => page.category === category).length])
   );
 
-  assert.equal(pages.length, 116);
+  assert.equal(pages.length, 117);
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'ai-chat'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'window'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'modal-resizable'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'kanban'));
   assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'segmented'));
+  assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'scan-input'));
   assert.ok(!pages.some(page => page.category === 'components' && page.slug === 'chart'));
   assert.ok(pages.some(page => page.category === 'pipes-utilities' && page.slug === 'read-state'));
   // 3.0 pages: sd-highlight, the Theme & tokens guide and the utilities/theme reference.
@@ -224,7 +225,7 @@ test('matches the canonical v19 runtime registry and expected deployment route c
   assert.deepEqual(categoryCounts, {
     components: 49,
     directives: 6,
-    forms: 23,
+    forms: 24,
     guides: 4,
     'modules-integrations': 11,
     'pipes-utilities': 11,

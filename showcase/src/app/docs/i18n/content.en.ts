@@ -106,6 +106,9 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
   'forms-input-color': { description: 'HEX code input with a swatch and a color palette.' },
   'forms-input-number': { description: 'Number input with thousands formatting, min/max, prefix and suffix.' },
   'forms-radio': { description: 'Pick one value from a group in a horizontal or vertical layout.' },
+  'forms-scan-input': {
+    description: 'Barcode and QR field for a scanner or the camera: tells a scan from typing, checks each code and gives clear feedback.',
+  },
   'forms-select': { description: 'Single-value dropdown with templates and footer actions.' },
   'forms-switch': { description: 'Boolean switch with three sizes, theme colors and disabled/viewed states.' },
   'forms-textarea': { description: 'Multi-line input with helper text, length validation and locked states.' },

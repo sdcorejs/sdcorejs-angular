@@ -1771,6 +1771,12 @@ export const KO_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.scan-input.camera.manual': '직접 입력',
   'core.component.scan-input.camera.unavailable':
     '카메라 권한이 없거나 이 브라우저는 스캔을 지원하지 않습니다. 스캐너를 사용하거나 입력란에 코드를 입력하세요.',
+  'core.component.scan-input.history.time': '시간',
+  'core.component.scan-input.history.code': '코드',
+  'core.component.scan-input.history.result': '결과',
+  'core.component.scan-input.validate-failed': '{code}을(를) 확인할 수 없습니다. 다시 스캔하세요.',
+  'core.component.scan-input.queue-full': '코드 {count}개를 처리 중입니다. 잠시 후 다시 스캔하세요.',
+  'core.component.scan-input.announce': '{code}: {result}. {message}',
   'core.component.dispatch-board.queue.title': '미배정',
   'core.component.dispatch-board.queue.search': '작업 검색',
   'core.component.dispatch-board.queue.more': '{count}개 더 보기',
