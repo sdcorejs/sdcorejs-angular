@@ -158,6 +158,11 @@ export type ShowcaseExampleSourceKey =
   | "components/kanban/example-cms-mapping"
   | "components/kanban/example-orders"
   | "components/kanban/example-tasks"
+  | "components/map-panel/example-500-muc"
+  | "components/map-panel/example-bo-cuc-hep"
+  | "components/map-panel/example-danh-sach-rong"
+  | "components/map-panel/example-trang-thai-ban-do"
+  | "components/map-panel/example-van-tai"
   | "components/mini-editor/example-bieu-mau"
   | "components/mini-editor/example-dinh-dang-dau-ra-html"
   | "components/mini-editor/example-dinh-dang-dau-ra-markdown"
@@ -1632,6 +1637,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-async-confirmation",
     title: "Async confirmation",
     description: "Start a move, then confirm, reject, fail or cancel it. The card stays in its column until the answer. Refreshing the data aborts the pending move.",
+  },
+  {
+    sourceKey: "components/map-panel/example-van-tai",
+    pageKey: "components/map-panel",
+    sectionId: "example-van-tai",
+    title: "Vận tải",
+    description: "Chọn ở danh sách (chuột, Enter, Space) thì bản đồ pan tới marker; bấm marker thì danh sách chọn theo, focus không đổi. Esc lần 1 đóng thẻ, lần 2 bỏ chọn. Xe 04 chưa có vị trí; Xe 03, Xe 07 có vị trí cũ.",
+  },
+  {
+    sourceKey: "components/map-panel/example-trang-thai-ban-do",
+    pageKey: "components/map-panel",
+    sectionId: "example-trang-thai-ban-do",
+    title: "Trạng thái bản đồ",
+    description: "Đang tải: mount chưa xong, danh sách vẫn dùng được. Lỗi: mount bị từ chối, bấm Thử lại thì mount lại (adapter giả thành công ở lần 2). Tắt: mapState=disabled, danh sách chiếm toàn bộ.",
+  },
+  {
+    sourceKey: "components/map-panel/example-danh-sach-rong",
+    pageKey: "components/map-panel",
+    sectionId: "example-danh-sach-rong",
+    title: "Danh sách rỗng",
+    description: "Không có mục: cột danh sách hiện trạng thái rỗng, bản đồ nhận setItems([]).",
+  },
+  {
+    sourceKey: "components/map-panel/example-bo-cuc-hep",
+    pageKey: "components/map-panel",
+    sectionId: "example-bo-cuc-hep",
+    title: "Bố cục hẹp",
+    description: "Khung rộng 420px: mỗi lúc một vùng. Bản đồ chỉ mount khi chuyển sang Bản đồ lần đầu; chọn marker mở thẻ chi tiết dạng bottom sheet trong khung.",
+  },
+  {
+    sourceKey: "components/map-panel/example-500-muc",
+    pageKey: "components/map-panel",
+    sectionId: "example-500-muc",
+    title: "500 mục",
+    description: "Danh sách không ảo hoá: đo thời gian từ lúc đặt items tới khi render xong. Dữ liệu lớn hơn nên lọc phía server.",
   },
   {
     sourceKey: "components/mini-editor/example-dinh-dang-dau-ra-html",

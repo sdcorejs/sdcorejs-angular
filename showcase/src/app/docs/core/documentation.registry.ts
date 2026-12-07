@@ -477,6 +477,20 @@ const COMPONENT_PAGES = [
   }),
   defineDocPage({
     category: 'components',
+    slug: 'map-panel',
+    title: 'Map Panel',
+    description:
+      'Danh sách đồng bộ với khe bản đồ qua adapter của ứng dụng: chú giải lớp, dấu vị trí cũ, thẻ chi tiết; Core không gắn nhà cung cấp bản đồ.',
+    selector: 'sd-map-panel',
+    importPath: '@sdcorejs/angular/components/map-panel',
+    publishedDocId: 'components/map-panel/sd-map-panel',
+    keywords: ['map', 'bản đồ', 'marker', 'fleet', 'adapter', 'listbox', 'layers'],
+    status: 'stable',
+    demoSectionCount: 5,
+    loadComponent: () => import('../../pages/components/map-panel/map-panel-demo.component').then(m => m.MapPanelDemoComponent),
+  }),
+  defineDocPage({
+    category: 'components',
     slug: 'mini-editor',
     title: 'Mini Editor',
     description: 'Editor gọn cho comment và ghi chú ngắn, hỗ trợ HTML hoặc Markdown.',
