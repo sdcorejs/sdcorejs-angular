@@ -21544,6 +21544,452 @@ export class ViewDemoComponent {
   width: 100%;
 }`,
   },
+  "components/view-tabs/example-50-che-do-xem": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { SdViewTabs, type SdViewTab } from '@sdcorejs/angular/components/view-tabs';
+
+interface Trip {
+  route: string;
+}
+
+const ROUTES: readonly SdViewTab<Trip>[] = Array.from({ length: 50 }, (_, index) => {
+  const id = \`route-\${String(index + 1).padStart(2, '0')}\`;
+  return {
+    id,
+    label: \`Tuyến \${String(index + 1).padStart(2, '0')}\`,
+    query: { filters: [{ field: 'route', operator: 'EQUAL', data: id }] },
+    scope: 'system',
+  };
+});
+
+@Component({
+  selector: 'app-view-tabs-many-example',
+  standalone: true,
+  imports: [SdViewTabs],
+  templateUrl: './view-tabs-many.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsManyExampleComponent {
+  readonly views = ROUTES;
+  /** Counts the application already has: no count() call. */
+  readonly counts = Object.fromEntries(ROUTES.map((route, index) => [route.id, (index * 37) % 140]));
+  readonly selectedId = signal<string | null>('route-01');
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
+  "components/view-tabs/example-dang-pill-trong-khung-hep": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { SdViewTabs, type SdViewTab, type SdViewTabStore } from '@sdcorejs/angular/components/view-tabs';
+import type { DemoOrder } from './view-tabs-demo.data';
+
+const view = (
+  id: string,
+  label: string,
+  scope: SdViewTab<DemoOrder>['scope'],
+  extra: Partial<SdViewTab<DemoOrder>> = {}
+): SdViewTab<DemoOrder> => ({
+  id,
+  label,
+  query: { filters: [{ field: 'status', operator: 'EQUAL', data: id }] },
+  scope,
+  ...extra,
+});
+
+/** A custom store kept in memory: the contract an application implements against its own backend. */
+function memoryStore(initial: readonly SdViewTab<DemoOrder>[]): SdViewTabStore<DemoOrder> {
+  let views = [...initial];
+  return {
+    list: async () => views,
+    save: async (_key, saved) => {
+      views = views.some(item => item.id === saved.id) ? views.map(item => (item.id === saved.id ? saved : item)) : [...views, saved];
+      return saved;
+    },
+    remove: async (_key, id) => {
+      views = views.filter(item => item.id !== id);
+    },
+  };
+}
+
+@Component({
+  selector: 'app-view-tabs-pill-example',
+  standalone: true,
+  imports: [SdViewTabs],
+  templateUrl: './view-tabs-pill.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsPillExampleComponent {
+  readonly views: readonly SdViewTab<DemoOrder>[] = [
+    view('inbound', 'Nhập kho', 'system', { default: true }),
+    view('outbound', 'Xuất kho', 'system'),
+    view('audit', 'Kiểm kê', 'system', { disabled: true, disabledReason: 'Chỉ trưởng ca được mở kiểm kê' }),
+    view('transfer', 'Chuyển kho', 'system'),
+  ];
+  readonly store = memoryStore([view('night', 'Ca đêm', 'personal'), view('dock', 'Cửa nhận hàng 3', 'shared', { shareScopeId: 'team' })]);
+  readonly counts = { inbound: 12, outbound: 7, audit: 0, transfer: 3, night: 4, dock: 9 };
+  readonly selectedId = signal<string | null>('night');
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
+  "components/view-tabs/example-hang-doi-don-hang": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { SdTable, type SdTableOption } from '@sdcorejs/angular/components/table';
+import { SdViewTabs, type SdViewTab, type SdViewTabCountFn, type SdViewTabShareScope } from '@sdcorejs/angular/components/view-tabs';
+import {
+  CARRIER_ITEMS,
+  DEMO_ORDERS,
+  ORDER_VIEWS,
+  STATUS_ITEMS,
+  fromColumnFilter,
+  matches,
+  toColumnFilter,
+  wait,
+  type DemoOrder,
+  type DemoQuery,
+} from './view-tabs-demo.data';
+
+@Component({
+  selector: 'app-view-tabs-orders-example',
+  standalone: true,
+  imports: [SdTable, SdViewTabs],
+  templateUrl: './view-tabs-orders.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsOrdersExampleComponent {
+  readonly views = ORDER_VIEWS;
+  readonly selectedId = signal<string | null>('pending');
+  /** The filter the table applies now; differs from the open view → "Filters changed". */
+  readonly current = signal<DemoQuery>({ filters: [] });
+  readonly shareScopes: readonly SdViewTabShareScope[] = [
+    { id: 'team', label: 'Nhóm điều phối' },
+    { id: 'all', label: 'Mọi người trong kho' },
+  ];
+  readonly table = viewChild.required<SdTable<DemoOrder>>('table');
+
+  /** Demo backend: counts each view after a short delay; the signal aborts a count no longer wanted. */
+  readonly count: SdViewTabCountFn<DemoOrder> = async (view, signal) => {
+    await wait(300 + (view.id.length % 4) * 150, signal);
+    return DEMO_ORDERS.filter(order => matches(order, view.query)).length;
+  };
+
+  readonly option: SdTableOption<DemoOrder> = {
+    type: 'server',
+    rowKey: 'id',
+    items: async ({ rawColumnFilter, pageNumber, pageSize }) => {
+      // The filter the table really applies, the user's edits included.
+      const query = fromColumnFilter(rawColumnFilter);
+      this.current.set(query);
+      await wait(250);
+      const rows = DEMO_ORDERS.filter(order => matches(order, query));
+      return { items: rows.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize), total: rows.length };
+    },
+    paginate: { pageSize: 6, pages: [6, 12, 24] },
+    filter: { cacheable: false },
+    columns: [
+      { field: 'code', title: 'Mã đơn', type: 'string', width: '120px', filter: { disabled: true } },
+      { field: 'customer', title: 'Khách hàng', type: 'string', width: '200px', filter: { disabled: true } },
+      {
+        field: 'carrier',
+        title: 'Đơn vị giao',
+        type: 'values',
+        width: '200px',
+        option: { items: [...CARRIER_ITEMS], valueField: 'value', displayField: 'label' },
+      },
+      {
+        field: 'status',
+        title: 'Trạng thái',
+        type: 'values',
+        width: '200px',
+        option: { items: [...STATUS_ITEMS], valueField: 'value', displayField: 'label' },
+        // Matches the view open at first ("Chờ xử lý").
+        filter: { default: 'pending' },
+      },
+    ],
+  };
+
+  /** Opening a view: write its filter into the table, then read the first page again. */
+  open(view: SdViewTab<DemoOrder>): void {
+    this.current.set(view.query);
+    const table = this.table();
+    table.setFilter({ columnFilter: toColumnFilter(view.query) });
+    void table.reloadFirstPage();
+  }
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
+  "components/view-tabs/example-so-dem-tai-va-loi": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdViewTabs, type SdViewTab, type SdViewTabCountFn } from '@sdcorejs/angular/components/view-tabs';
+import { wait } from './view-tabs-demo.data';
+
+interface Shipment {
+  stage: string;
+}
+
+const stage = (id: string, label: string): SdViewTab<Shipment> => ({
+  id,
+  label,
+  query: { filters: [{ field: 'stage', operator: 'EQUAL', data: id }] },
+  scope: 'system',
+});
+
+/** Fictional totals of the demo backend; "late" always fails to count. */
+const TOTALS: Readonly<Record<string, number>> = { waiting: 18, stored: 1240, outbound: 125000 };
+
+@Component({
+  selector: 'app-view-tabs-counts-example',
+  standalone: true,
+  imports: [SdButton, SdViewTabs],
+  templateUrl: './view-tabs-counts.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsCountsExampleComponent {
+  readonly views: readonly SdViewTab<Shipment>[] = [
+    { ...stage('waiting', 'Chờ lấy hàng'), default: true },
+    stage('stored', 'Trong kho'),
+    stage('outbound', 'Đã xuất kho'),
+    stage('late', 'Giao trễ'),
+  ];
+  readonly selectedId = signal<string | null>('waiting');
+  /** While true the demo backend never answers: every count stays "···". */
+  readonly hold = signal(false);
+  readonly viewTabs = viewChild.required<SdViewTabs<Shipment>>('viewTabs');
+
+  readonly count: SdViewTabCountFn<Shipment> = async (view, signal) => {
+    if (this.hold()) {
+      await new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+    }
+    await wait(500 + Object.keys(TOTALS).indexOf(view.id) * 300, signal);
+    if (!(view.id in TOTALS)) throw new Error('count failed');
+    return TOTALS[view.id];
+  };
+
+  toggleHold(): void {
+    this.hold.update(value => !value);
+    this.viewTabs().refreshCounts();
+  }
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
+  "components/view-tabs/example-store-loi": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdViewTabs, type SdViewTabStore, type SdViewTabStoreErrorEvent } from '@sdcorejs/angular/components/view-tabs';
+import { ORDER_VIEWS, wait, type DemoOrder, type DemoQuery } from './view-tabs-demo.data';
+
+/** A backend that is down: every call fails after a short delay. */
+const offline: SdViewTabStore<DemoOrder> = {
+  list: async (_key, signal) => {
+    await wait(400, signal);
+    throw new Error('503 Service Unavailable');
+  },
+  save: async () => {
+    await wait(400);
+    throw new Error('503 Service Unavailable');
+  },
+  remove: async () => {
+    await wait(400);
+    throw new Error('503 Service Unavailable');
+  },
+};
+
+@Component({
+  selector: 'app-view-tabs-store-error-example',
+  standalone: true,
+  imports: [SdButton, SdViewTabs],
+  templateUrl: './view-tabs-store-error.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsStoreErrorExampleComponent {
+  readonly views = ORDER_VIEWS.slice(0, 3);
+  readonly store = offline;
+  readonly selectedId = signal<string | null>('pending');
+  /** The filters on screen differ from the open view, so "Save as new…" shows. */
+  readonly current = signal<DemoQuery>({
+    filters: [
+      { field: 'status', operator: 'EQUAL', data: 'pending' },
+      { field: 'carrier', operator: 'EQUAL', data: 'post' },
+    ],
+  });
+  readonly log = signal<string[]>([]);
+
+  onError(event: SdViewTabStoreErrorEvent): void {
+    const message = event.error instanceof Error ? event.error.message : String(event.error);
+    this.log.update(lines => [\`sdStoreError · \${event.action} · \${message}\`, ...lines].slice(0, 3));
+  }
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
   "components/window": {
     typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { SdButton } from '@sdcorejs/angular/components/button';
@@ -36017,6 +36463,85 @@ Bởi Nguyễn Văn A"></sd-badge>
         <sd-upload-file label="Đã đính kèm" type="file" [disabled]="true" [details]="details" [model]="readonlyFiles"> </sd-upload-file>
       </div>
     </demo-section>`,
+  },
+  "components/view-tabs/example-50-che-do-xem": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-50-che-do-xem"],
+    html: `<sd-view-tabs autoId="many" ariaLabel="Tuyến giao hàng" [views]="views" [counts]="counts" [(selectedId)]="selectedId" />`,
+  },
+  "components/view-tabs/example-dang-pill-trong-khung-hep": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-dang-pill-trong-khung-hep"],
+    html: `<div class="view-tabs-narrow">
+  <sd-view-tabs
+    autoId="pill"
+    ariaLabel="Chế độ xem kho"
+    appearance="pill"
+    storeKey="showcase-pill"
+    [views]="views"
+    [store]="store"
+    [counts]="counts"
+    [(selectedId)]="selectedId" />
+</div>`,
+  },
+  "components/view-tabs/example-hang-doi-don-hang": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-hang-doi-don-hang"],
+    html: `<div class="view-tabs-card">
+  <sd-view-tabs
+    #viewTabs
+    autoId="orders"
+    ariaLabel="Chế độ xem đơn hàng"
+    storeKey="showcase-orders"
+    controls="view-tabs-orders-panel"
+    [views]="views"
+    [(selectedId)]="selectedId"
+    [current]="current()"
+    [count]="count"
+    [shareScopes]="shareScopes"
+    [maxVisible]="5"
+    (sdChange)="open($event)" />
+  <div id="view-tabs-orders-panel" role="tabpanel" [attr.aria-labelledby]="viewTabs.selectedTabElementId()">
+    <sd-table #table autoId="view-tabs-orders" [option]="option" />
+  </div>
+</div>`,
+  },
+  "components/view-tabs/example-so-dem-tai-va-loi": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-so-dem-tai-va-loi"],
+    html: `<div class="view-tabs-controls">
+  <sd-button type="outline" title="Đếm lại" autoId="view-tabs-counts-refresh" (click)="viewTabs.refreshCounts()" />
+  <sd-button
+    type="outline"
+    autoId="view-tabs-counts-hold"
+    [title]="hold() ? 'Máy chủ: trả lời lại' : 'Máy chủ: không trả lời'"
+    (click)="toggleHold()" />
+</div>
+<sd-view-tabs
+  #viewTabs
+  autoId="counts"
+  ariaLabel="Chế độ xem vận chuyển"
+  density="compact"
+  [views]="views"
+  [(selectedId)]="selectedId"
+  [count]="count" />`,
+  },
+  "components/view-tabs/example-store-loi": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-store-loi"],
+    html: `<div class="view-tabs-controls">
+  <sd-button type="outline" title="Tải lại chế độ xem" autoId="view-tabs-store-reload" (click)="viewTabs.reloadViews()" />
+</div>
+<div class="view-tabs-card">
+  <sd-view-tabs
+    #viewTabs
+    autoId="offline"
+    ariaLabel="Chế độ xem khi máy chủ lỗi"
+    storeKey="showcase-offline"
+    [views]="views"
+    [store]="store"
+    [(selectedId)]="selectedId"
+    [current]="current()"
+    (sdStoreError)="onError($event)" />
+  @for (line of log(); track $index) {
+    <p class="view-tabs-log">{{ line }}</p>
+  }
+</div>`,
   },
   "components/view/example-gia-tri-co-sieu-lien-ket": {
     ...SHOWCASE_PAGE_SOURCES["components/view"],

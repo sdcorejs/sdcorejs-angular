@@ -1,0 +1,199 @@
+@let _autoId = rootAutoId();
+@let _narrow = narrow();
+@let _modified = modified();
+@let _canSave = canSave();
+@let _editable = selectedEditable();
+@let _tabStop = tabStopId();
+@let _controls = controls();
+@let _hidden = hiddenItems();
+@let _renaming = renaming();
+<div
+  class="sd-view-tabs"
+  [class.sd-view-tabs--pill]="appearance() === 'pill'"
+  [class.sd-view-tabs--compact]="density() === 'compact'"
+  [class.sd-view-tabs--narrow]="_narrow"
+  [attr.data-autoid]="_autoId"
+  [attr.data-appearance]="appearance()"
+  [attr.data-density]="density()">
+  <div class="sd-view-tabs__tabs" #tabsArea>
+    <div class="sd-view-tabs__scroller" #scroller>
+      <div
+        class="sd-view-tabs__list"
+        role="tablist"
+        aria-orientation="horizontal"
+        [attr.aria-label]="ariaLabel()"
+        (focusout)="onListFocusOut($event)">
+        @for (item of visibleItems(); track item.view.id) {
+          <button
+            type="button"
+            role="tab"
+            class="sd-view-tabs__tab"
+            [id]="item.domId"
+            [class.sd-view-tabs__tab--selected]="item.selected"
+            [class.sd-view-tabs__tab--disabled]="item.disabled"
+            [class.sd-view-tabs__tab--renaming]="_renaming?.id === item.view.id"
+            [attr.aria-selected]="item.selected ? 'true' : 'false'"
+            [attr.aria-controls]="item.selected && _controls ? _controls : null"
+            [attr.aria-disabled]="item.disabled ? 'true' : null"
+            [attr.aria-label]="item.ariaLabel"
+            [attr.tabindex]="item.view.id === _tabStop ? 0 : -1"
+            [attr.data-autoid]="_autoId ? _autoId + '-tab-' + item.token : null"
+            [attr.data-view-id]="item.view.id"
+            [attr.data-scope]="item.view.scope"
+            [matTooltip]="item.disabled ? (item.view.disabledReason ?? '') : ''"
+            matTooltipPosition="above"
+            (click)="open(item.view)"
+            (focus)="onTabFocus(item.view.id)"
+            (keydown)="onTabKeydown($event, item)">
+            @if (item.icon) {
+              <sd-icon class="sd-view-tabs__icon" [name]="item.icon" size="16px" aria-hidden="true"></sd-icon>
+            }
+            <span class="sd-view-tabs__label">{{ item.view.label }}</span>
+            @if (item.countState) {
+              <span class="sd-view-tabs__count" [attr.data-state]="item.countState" aria-hidden="true">{{ item.countText }}</span>
+            }
+          </button>
+        }
+      </div>
+      @if (_renaming) {
+        <input
+          type="text"
+          class="sd-view-tabs__rename"
+          maxlength="120"
+          [style.left.px]="_renaming.left"
+          [style.top.px]="_renaming.top"
+          [style.width.px]="_renaming.width"
+          [style.height.px]="_renaming.height"
+          [value]="renameValue()"
+          [attr.aria-label]="'core.component.view-tabs.rename' | sdTranslate"
+          [attr.aria-invalid]="renameInvalid() ? 'true' : null"
+          [attr.data-autoid]="_autoId ? _autoId + '-rename' : null"
+          (input)="onRenameInput($event)"
+          (keydown)="onRenameKeydown($event)"
+          (blur)="commitRename()" />
+      }
+    </div>
+    @if (_hidden.length) {
+      <sd-button class="sd-view-tabs__more" type="text" color="secondary" [title]="moreLabel()" [attr.data-autoid]="_autoId ? _autoId + '-more' : null">
+        @for (group of hiddenGroups(); track group.scope) {
+          @if (hiddenGroups().length > 1) {
+            <sd-button-item-divider [title]="group.title"></sd-button-item-divider>
+          }
+          @for (item of group.items; track item.view.id) {
+            <sd-button-item
+              [prefixIcon]="item.icon"
+              [disabled]="item.disabled"
+              [tooltip]="item.disabled ? item.view.disabledReason : null"
+              [autoId]="_autoId ? _autoId + '-more-' + item.token : null"
+              (click)="openFromMenu(item.view)">
+              {{ item.countLabel }}
+            </sd-button-item>
+          }
+        }
+      </sd-button>
+    }
+    @if (_narrow && (_editable || (_modified && _canSave))) {
+      <sd-button
+        class="sd-view-tabs__actions"
+        type="text"
+        color="secondary"
+        prefixIcon="more_vert"
+        [tooltip]="'core.component.view-tabs.actions' | sdTranslate"
+        [attr.data-autoid]="_autoId ? _autoId + '-actions' : null">
+        @if (_modified && _editable) {
+          <sd-button-item prefixIcon="save" [autoId]="_autoId ? _autoId + '-save' : null" (click)="saveCurrent()">
+            {{ 'core.component.view-tabs.save' | sdTranslate }}
+          </sd-button-item>
+        }
+        @if (_modified && _canSave) {
+          <sd-button-item prefixIcon="bookmark_add" [autoId]="_autoId ? _autoId + '-save-as' : null" (click)="openSaveDialog()">
+            {{ 'core.component.view-tabs.save-as' | sdTranslate }}
+          </sd-button-item>
+        }
+        @if (_editable) {
+          @if (_modified && _canSave) {
+            <sd-button-item-divider></sd-button-item-divider>
+          }
+          <sd-button-item prefixIcon="edit" [autoId]="_autoId ? _autoId + '-rename-action' : null" (click)="startRename(selectedView()!)">
+            {{ 'core.component.view-tabs.rename' | sdTranslate }}
+          </sd-button-item>
+          <sd-button-item prefixIcon="delete" color="error" [autoId]="_autoId ? _autoId + '-delete-action' : null" (click)="remove(selectedView()!)">
+            {{ 'core.component.view-tabs.delete' | sdTranslate }}
+          </sd-button-item>
+        }
+      </sd-button>
+    }
+  </div>
+  <div class="sd-view-tabs__tools">
+    @if (listFailed()) {
+      <span class="sd-view-tabs__note sd-view-tabs__note--error" [attr.data-autoid]="_autoId ? _autoId + '-load-error' : null">
+        <sd-icon name="error" size="16px" aria-hidden="true"></sd-icon>
+        {{ 'core.component.view-tabs.load-error' | sdTranslate }}
+      </span>
+    } @else if (showEmpty()) {
+      <span class="sd-view-tabs__note" [attr.data-autoid]="_autoId ? _autoId + '-empty' : null">{{ 'core.component.view-tabs.empty' | sdTranslate }}</span>
+    }
+    <span class="sd-view-tabs__status" role="status">
+      @if (_modified) {
+        <span class="sd-view-tabs__modified" [attr.data-autoid]="_autoId ? _autoId + '-modified' : null">
+          <span class="sd-view-tabs__dot" aria-hidden="true"></span>
+          {{ 'core.component.view-tabs.modified' | sdTranslate }}
+        </span>
+      }
+    </span>
+    @if (!_narrow) {
+      @if (_modified && _editable) {
+        <sd-button
+          type="text"
+          color="primary"
+          [title]="'core.component.view-tabs.save' | sdTranslate"
+          [attr.data-autoid]="_autoId ? _autoId + '-save' : null"
+          (click)="saveCurrent()"></sd-button>
+      }
+      @if (_modified && _canSave) {
+        <sd-button
+          type="outline"
+          color="secondary"
+          [title]="'core.component.view-tabs.save-as' | sdTranslate"
+          [attr.data-autoid]="_autoId ? _autoId + '-save-as' : null"
+          (click)="openSaveDialog()"></sd-button>
+      }
+      @if (_editable) {
+        <sd-button
+          type="text"
+          color="secondary"
+          prefixIcon="more_horiz"
+          [tooltip]="'core.component.view-tabs.actions' | sdTranslate"
+          [attr.data-autoid]="_autoId ? _autoId + '-actions' : null">
+          <sd-button-item prefixIcon="edit" [autoId]="_autoId ? _autoId + '-rename-action' : null" (click)="startRename(selectedView()!)">
+            {{ 'core.component.view-tabs.rename' | sdTranslate }}
+          </sd-button-item>
+          <sd-button-item prefixIcon="delete" color="error" [autoId]="_autoId ? _autoId + '-delete-action' : null" (click)="remove(selectedView()!)">
+            {{ 'core.component.view-tabs.delete' | sdTranslate }}
+          </sd-button-item>
+        </sd-button>
+      }
+    }
+  </div>
+  <div class="sd-visually-hidden" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
+  <!-- Hidden copy of every tab: one read pass gives the widths that decide what goes to "More (n)". -->
+  <div class="sd-view-tabs__measure" aria-hidden="true" #measure>
+    @for (item of items(); track item.view.id) {
+      <span class="sd-view-tabs__tab" [attr.data-measure-id]="item.view.id">
+        @if (item.icon) {
+          <sd-icon class="sd-view-tabs__icon" [name]="item.icon" size="16px"></sd-icon>
+        }
+        <span class="sd-view-tabs__label">{{ item.view.label }}</span>
+        @if (item.countState) {
+          <span class="sd-view-tabs__count">{{ item.countText }}</span>
+        }
+      </span>
+    }
+    <span class="sd-view-tabs__more-measure" data-measure-more>{{ moreMeasureLabel() }}</span>
+  </div>
+  <sd-view-tabs-save-dialog
+    [autoId]="_autoId ? _autoId + '-dialog' : null"
+    [shareScopes]="shareScopes()"
+    [takenNames]="takenNames()"
+    [save]="saveDraft"></sd-view-tabs-save-dialog>
+</div>

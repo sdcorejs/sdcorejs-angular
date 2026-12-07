@@ -37,6 +37,9 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
     description:
       'Resource scheduler: rooms, vehicles and people as rows; the day by hour, the week and month by day; collapsible groups and moves on two axes.',
   },
+  'components-view-tabs': {
+    description: 'Saved views above a list: each tab is a filter with a count; save, rename and delete your own views, with undo.',
+  },
   'modules-integrations-generic': { description: 'Dynamic form builder and renderer with drag/drop, conditions and runtime preview.' },
   'components-image-editor': {
     description:
@@ -972,6 +975,30 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
       "Click Validate (simulates submit → markAllAsTouched) with no file attached: the red error message 'Please upload a file' appears right below the upload area. Attach a file and validate again → the error disappears.",
   },
   'components/upload-file/example-vo-hieu-hoa-chi-doc': { title: 'Disabled (read-only)' },
+  'components/view-tabs/example-50-che-do-xem': {
+    title: '50 views',
+    description: 'Tabs that do not fit the width go to the More (n) menu; the open tab always stays on the strip.',
+  },
+  'components/view-tabs/example-dang-pill-trong-khung-hep': {
+    title: 'Pill in a narrow frame',
+    description:
+      'Below 600px the strip scrolls sideways and the actions move into the ⋮ button. The stock check view is locked; hover or focus it to read why.',
+  },
+  'components/view-tabs/example-hang-doi-don-hang': {
+    title: 'Order queue',
+    description:
+      'Opening a tab changes the rows of the table. Editing the Status or Carrier column filter shows Filters changed; Save as new… adds a view of your own to the browser localStorage. On your own tab: F2 renames, Delete removes, then Undo.',
+  },
+  'components/view-tabs/example-so-dem-tai-va-loi': {
+    title: 'Counts loading and failing',
+    description:
+      'Counts load at most three views at a time, show ··· while loading and ! on error; large numbers are shortened for the locale. Late deliveries always fail to count but still open.',
+  },
+  'components/view-tabs/example-store-loi': {
+    title: 'Failing store',
+    description:
+      'When your own views cannot load, the system tabs still work. Save as new… reports the error inside the dialog and keeps it open.',
+  },
   'components/view/example-gia-tri-co-sieu-lien-ket': { title: 'Value with hyperlink' },
   'components/view/example-nhan-va-gia-tri-co-ban': { title: 'Basic label and value' },
   'components/view/example-template-tuy-chinh-gia-tri': { title: 'Custom value template' },
