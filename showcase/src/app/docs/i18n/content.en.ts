@@ -66,6 +66,10 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
   'modules-integrations-icon': { description: 'Shared icon facade for Material filled, Material outlined and Lucide SVG.' },
   'components-import-excel': { description: 'Excel import flow covering template, upload, validation, preview and valid data.' },
   'components-inform': { description: 'Page-anchored notification banner for errors, warnings and information.' },
+  'components-map-panel': {
+    description:
+      'A list in sync with a map slot drawn by an application adapter: layer legend, stale positions, detail card. Core UI bundles no map provider and takes no API key.',
+  },
   'components-mini-editor': { description: 'Compact editor for comments and short notes, supporting HTML or Markdown.' },
   'components-modal': { description: 'Dialog and bottom sheet with shared header/footer slots.' },
   'components-modal-resizable': { description: 'Compatibility alias of Window; use SdWindow and sd-window for new code.' },
@@ -591,6 +595,29 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/kanban/example-orders': {
     description:
       'Pattern P1. Drag an order out of the first column: the done column fades at once. Moving an order to the cancelled column asks for a reason; closing the dialog cancels the move. The toast undoes the move. Click an order to open its details.',
+  },
+  'components/map-panel/example-500-muc': {
+    title: '500 items',
+    description: 'The list is not virtualized: the time from setting the items to the end of their render is measured here. Filter larger sets on the server.',
+  },
+  'components/map-panel/example-bo-cuc-hep': {
+    title: 'Narrow layout',
+    description:
+      'A 420px frame shows one area at a time. The map mounts on the first switch to Map; a marker opens the detail card as a bottom sheet inside the frame.',
+  },
+  'components/map-panel/example-danh-sach-rong': {
+    title: 'Empty list',
+    description: 'No item: the list column shows the empty state and the map gets setItems([]).',
+  },
+  'components/map-panel/example-trang-thai-ban-do': {
+    title: 'Map states',
+    description:
+      'Loading: mount has not finished, the list still works. Error: mount rejects; Try again mounts again (the fake adapter succeeds the second time). Off: mapState="disabled", the list takes the whole panel.',
+  },
+  'components/map-panel/example-van-tai': {
+    title: 'Transport',
+    description:
+      'A list selection (mouse, Enter, Space) pans the map to the marker; a marker click selects in the list without moving the focus. Esc closes the card, then clears the selection. Xe 04 has no position; Xe 03 and Xe 07 have an old position.',
   },
   'components/mini-editor/example-bieu-mau': { title: 'Form' },
   'components/mini-editor/example-dinh-dang-dau-ra-html': { title: 'HTML output format' },

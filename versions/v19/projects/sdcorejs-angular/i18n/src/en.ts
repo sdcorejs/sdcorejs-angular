@@ -1860,4 +1860,5 @@ export const EN_MESSAGES = {
   'core.component.map-panel.disabled': 'The map is not enabled for this environment. The list still works fully.',
   'core.component.map-panel.error': 'Could not load the map. The list is still available.',
   'core.component.map-panel.retry': 'Try again',
+  'core.component.map-panel.selected': 'Selected {title}',
 } as const;

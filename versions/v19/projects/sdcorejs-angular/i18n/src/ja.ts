@@ -1864,4 +1864,5 @@ export const JA_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.map-panel.disabled': 'この環境では地図が有効になっていません。リストはすべて利用できます。',
   'core.component.map-panel.error': '地図を読み込めませんでした。リストは引き続き利用できます。',
   'core.component.map-panel.retry': '再試行',
+  'core.component.map-panel.selected': '{title} を選択しました',
 };

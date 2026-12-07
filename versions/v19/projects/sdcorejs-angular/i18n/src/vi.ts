@@ -1863,4 +1863,5 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.map-panel.disabled': 'Bản đồ chưa bật cho môi trường này. Danh sách vẫn dùng đầy đủ.',
   'core.component.map-panel.error': 'Không tải được bản đồ. Danh sách vẫn dùng được.',
   'core.component.map-panel.retry': 'Thử lại',
+  'core.component.map-panel.selected': 'Đã chọn {title}',
 };
