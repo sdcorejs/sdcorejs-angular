@@ -689,7 +689,6 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
     description: 'Native player: with controls, no autoplay, and only metadata is loaded when opened.',
   },
   'components/print-sheet/example-dark-mode': {
-    title: 'Dark mode',
     description: 'The toolbar and the preview ground follow the dark theme; the paper stays white and always prints black on white.',
   },
   'components/print-sheet/example-nhan-kien-100-150-mm': {
