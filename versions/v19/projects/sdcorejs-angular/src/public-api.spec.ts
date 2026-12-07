@@ -534,10 +534,7 @@ describe('sd-angular public API', () => {
     const leaf = await import('../components/barcode');
     const components = await import('../components');
 
-    expect(Object.keys(leaf).sort()).toEqual([
-      'SD_BARCODE_ENCODER',
-      'SdBarcode',
-    ]);
+    expect(Object.keys(leaf).sort()).toEqual(['SD_BARCODE_ENCODER', 'SdBarcode']);
     expect(components.SD_BARCODE_ENCODER).toBe(leaf.SD_BARCODE_ENCODER);
     expect(components.SdBarcode).toBe(leaf.SdBarcode);
   });
@@ -580,12 +577,7 @@ describe('sd-angular public API', () => {
     const leaf = await import('../components/print-sheet');
     const components = await import('../components');
 
-    expect(Object.keys(leaf).sort()).toEqual([
-      'SD_PAPERS',
-      'SD_PRINT_SHEET_ADAPTER',
-      'SdPrintLabelDirective',
-      'SdPrintSheet',
-    ]);
+    expect(Object.keys(leaf).sort()).toEqual(['SD_PAPERS', 'SD_PRINT_SHEET_ADAPTER', 'SdPrintLabelDirective', 'SdPrintSheet']);
     expect(components.SD_PAPERS).toBe(leaf.SD_PAPERS);
     expect(components.SD_PRINT_SHEET_ADAPTER).toBe(leaf.SD_PRINT_SHEET_ADAPTER);
     expect(components.SdPrintLabelDirective).toBe(leaf.SdPrintLabelDirective);
@@ -614,12 +606,7 @@ describe('sd-angular public API', () => {
     const leaf = await import('../forms/scan-input');
     const forms = await import('../forms');
 
-    expect(Object.keys(leaf).sort()).toEqual([
-      'SD_SCAN_DECODER',
-      'SD_SCAN_FORMATS',
-      'SdScanInput',
-      'sdBarcodeDetectorScanDecoder',
-    ]);
+    expect(Object.keys(leaf).sort()).toEqual(['SD_SCAN_DECODER', 'SD_SCAN_FORMATS', 'SdScanInput', 'sdBarcodeDetectorScanDecoder']);
     expect(forms.SD_SCAN_DECODER).toBe(leaf.SD_SCAN_DECODER);
     expect(forms.SD_SCAN_FORMATS).toBe(leaf.SD_SCAN_FORMATS);
     expect(forms.SdScanInput).toBe(leaf.SdScanInput);
