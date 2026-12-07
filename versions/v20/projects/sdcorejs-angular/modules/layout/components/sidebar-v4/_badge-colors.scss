@@ -1,0 +1,19 @@
+// Màu badge Sidebar V4 theo `color` + `type` của sd-badge, dùng chung cho cây menu, rail thu gọn và bottom bar mobile.
+// solid: --sd-<color> với chữ --sd-<color>-contrast; round: --sd-<color>-light với chữ --sd-<color>-dark — cùng cặp màu
+// sd-badge dùng, theme-contrast kiểm 4.5:1 ở mọi preset và dark mode.
+// `$block`: class gốc của badge (template gắn `<block>--<color>` và `<block>--<type>`); `$var`: tiền tố biến nền/chữ.
+$colors: primary, secondary, info, success, warning, error;
+
+@mixin colors($block, $var) {
+  @each $color in $colors {
+    .#{$block}--#{$color} {
+      #{$var}-bg: var(--sd-#{$color});
+      #{$var}-ink: var(--sd-#{$color}-contrast);
+    }
+
+    .#{$block}--#{$color}.#{$block}--round {
+      #{$var}-bg: var(--sd-#{$color}-light);
+      #{$var}-ink: var(--sd-#{$color}-dark);
+    }
+  }
+}

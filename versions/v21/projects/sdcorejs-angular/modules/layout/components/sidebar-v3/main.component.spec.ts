@@ -606,7 +606,7 @@ describe('SdSidebarV3', () => {
     it('renders as before without context and ignores the V4-only menu fields, expanded or collapsed (R-003, AC-011, INV-001)', () => {
       const v4Fields = {
         section: 'Workspace',
-        badge: { value: 'NEW-7', tone: 'warning' as const },
+        badge: { value: 'NEW-7', color: 'warning' as const },
         status: { label: 'Connected', tone: 'success' as const, live: true },
       };
       const soon: SdLayoutMenu = { id: 'soon', title: 'Sắp ra mắt', path: '/soon', permission: true, comingSoon: true, ...v4Fields };

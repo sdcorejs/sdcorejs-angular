@@ -1,8 +1,14 @@
 {
   "package": "@sdcorejs/angular",
-  "latest": "22.3.12",
+  "latest": "22.3.13",
   "baseUrl": "https://sdcorejs.github.io/sdcorejs-angular/docs",
   "versions": [
+    {
+      "version": "22.3.13",
+      "index": "https://sdcorejs.github.io/sdcorejs-angular/docs/22.3.13/index.json",
+      "released": "2026-12-07",
+      "count": 116
+    },
     {
       "version": "22.3.12",
       "index": "https://sdcorejs.github.io/sdcorejs-angular/docs/22.3.12/index.json",
@@ -146,6 +152,12 @@
       "index": "https://sdcorejs.github.io/sdcorejs-angular/docs/22.2.5/index.json",
       "released": "2026-09-07",
       "count": 98
+    },
+    {
+      "version": "21.3.13",
+      "index": "https://sdcorejs.github.io/sdcorejs-angular/docs/21.3.13/index.json",
+      "released": "2026-12-07",
+      "count": 116
     },
     {
       "version": "21.3.12",
@@ -358,6 +370,12 @@
       "count": 84
     },
     {
+      "version": "20.3.13",
+      "index": "https://sdcorejs.github.io/sdcorejs-angular/docs/20.3.13/index.json",
+      "released": "2026-12-07",
+      "count": 116
+    },
+    {
       "version": "20.3.12",
       "index": "https://sdcorejs.github.io/sdcorejs-angular/docs/20.3.12/index.json",
       "released": "2026-12-06",
@@ -566,6 +584,12 @@
       "index": "https://sdcorejs.github.io/sdcorejs-angular/docs/20.1.1/index.json",
       "released": "2026-07-10",
       "count": 84
+    },
+    {
+      "version": "19.3.13",
+      "index": "https://sdcorejs.github.io/sdcorejs-angular/docs/19.3.13/index.json",
+      "released": "2026-12-07",
+      "count": 116
     },
     {
       "version": "19.3.12",

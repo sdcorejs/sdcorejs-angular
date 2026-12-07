@@ -291,8 +291,7 @@
     <span
       data-v4-rail-badge
       class="sd-sidebar-v4-menu-tree__rail-badge"
-      [class.sd-sidebar-v4-menu-tree__badge--warning]="item.badge.tone === 'warning'"
-      [class.sd-sidebar-v4-menu-tree__badge--error]="item.badge.tone === 'error'"
+      [class]="'sd-sidebar-v4-menu-tree__badge--' + item.badge.color + ' sd-sidebar-v4-menu-tree__badge--' + item.badge.type"
       aria-hidden="true">
       {{ item.badge.value }}
     </span>
@@ -315,8 +314,7 @@
       <span
         data-v4-trailing="badge"
         class="sd-sidebar-v4-menu-tree__trailing sd-sidebar-v4-menu-tree__badge"
-        [class.sd-sidebar-v4-menu-tree__badge--warning]="trailing.tone === 'warning'"
-        [class.sd-sidebar-v4-menu-tree__badge--error]="trailing.tone === 'error'"
+        [class]="'sd-sidebar-v4-menu-tree__badge--' + trailing.color + ' sd-sidebar-v4-menu-tree__badge--' + trailing.type"
         role="img"
         [attr.aria-label]="'core.module.layout.sidebar.badge-pending' | sdTranslate: { count: trailing.value }">
         {{ trailing.value }}

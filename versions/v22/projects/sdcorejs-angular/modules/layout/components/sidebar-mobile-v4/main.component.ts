@@ -19,6 +19,7 @@ import { NavigationEnd, NavigationSkipped, Router } from '@angular/router';
 import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { sdIsExternalHttpUrl, sdOpenExternal } from '@sdcorejs/angular/utilities';
+import type { Color } from '@sdcorejs/utils/models';
 import {
   ResolvedSidebarRecentConfiguration,
   SdLayoutUserInfo,
@@ -28,6 +29,7 @@ import {
 import {
   SdLayoutContextService,
   SdLayoutMenu,
+  SdLayoutMenuBadgeType,
   SdLayoutNavigationStateService,
   getMenuStableKey,
   groupMenusBySection,
@@ -56,7 +58,8 @@ interface SdSidebarMobileV4Destination {
   disabled: boolean;
   /** Keys of the group and its ancestor groups, opened when a group destination opens the drawer. */
   expandKeys: string[];
-  badge: { value: number | string; tone: 'warning' | 'error' } | null;
+  /** Pill badge (`color`/`type`); a plain count stays in the drawer. */
+  badge: { value: number | string; color: Color; type: SdLayoutMenuBadgeType } | null;
   liveTone: 'success' | 'warning' | 'error' | null;
   /** Live status label read out after the title; a badge is described through i18n in the template. */
   liveLabel: string;
@@ -183,7 +186,7 @@ export class SdSidebarMobileV4 {
           isActive: !!activeMenuPath && (isGroup ? containsMenuPath(menu, activeMenuPath) : path === activeMenuPath),
           disabled: menu.comingSoon === true,
           expandKeys: [...entry.ancestorKeys, key],
-          badge: trailing?.kind === 'badge' ? { value: trailing.value, tone: trailing.tone } : null,
+          badge: trailing?.kind === 'badge' ? { value: trailing.value, color: trailing.color, type: trailing.type } : null,
           liveTone: live?.tone ?? null,
           liveLabel: live?.label ?? '',
           descriptionId: `${this.#id}-destination-${index}`,

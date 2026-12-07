@@ -1,4 +1,6 @@
 import { Params } from '@angular/router';
+import type { SdBadgeType } from '@sdcorejs/angular/components/badge';
+import type { Color } from '@sdcorejs/utils/models';
 
 export type SdLayoutMenu = SdLayoutRootMenu | SdLayoutChildrenMenu;
 export type Menus = SdLayoutMenu[];
@@ -10,13 +12,23 @@ export type Menus = SdLayoutMenu[];
  */
 export type SdLayoutMenuPlacement = 'bottom';
 
+/** The `sd-badge` types a sidebar V4 badge can take: `solid` fills `--sd-<color>`, `round` is a `--sd-<color>-light` pill. */
+export type SdLayoutMenuBadgeType = Extract<SdBadgeType, 'solid' | 'round'>;
+
 /**
  * Amount of work the user must handle from this menu, such as 3 pending approvals.
- * `neutral` (default) renders a plain count; `warning` and `error` render an attention pill.
+ * With `color` or `type` it is a pill that also shows on the collapsed rail and the mobile bottom bar and is read out as
+ * "{count} pending"; with neither it is a plain count in the expanded tree only.
  */
 export interface SdLayoutMenuBadge {
   value: number | string;
-  tone?: 'neutral' | 'warning' | 'error';
+  /** Pill colour, as `sd-badge` `color`. @default 'secondary' when only `type` is set */
+  color?: Color;
+  /**
+   * Pill look, as `sd-badge` `type`: `solid` is `--sd-<color>` with `--sd-<color>-contrast` text (`warning` uses
+   * `--sd-sidebar-v4-attention`); `round` is `--sd-<color>-light` with `--sd-<color>-dark` text. @default 'solid'
+   */
+  type?: SdLayoutMenuBadgeType;
 }
 
 /**
