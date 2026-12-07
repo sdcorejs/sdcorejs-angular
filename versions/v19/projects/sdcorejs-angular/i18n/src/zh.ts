@@ -1822,4 +1822,5 @@ export const ZH_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.map-panel.disabled': '此环境未启用地图。列表仍可完整使用。',
   'core.component.map-panel.error': '无法加载地图。列表仍可使用。',
   'core.component.map-panel.retry': '重试',
+  'core.component.map-panel.selected': '已选择 {title}',
 };

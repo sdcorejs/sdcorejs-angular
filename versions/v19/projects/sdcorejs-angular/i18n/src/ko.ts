@@ -1840,4 +1840,5 @@ export const KO_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.map-panel.disabled': '이 환경에서는 지도가 활성화되지 않았습니다. 목록은 모두 사용할 수 있습니다.',
   'core.component.map-panel.error': '지도를 불러오지 못했습니다. 목록은 계속 사용할 수 있습니다.',
   'core.component.map-panel.retry': '다시 시도',
+  'core.component.map-panel.selected': '{title} 선택됨',
 };
