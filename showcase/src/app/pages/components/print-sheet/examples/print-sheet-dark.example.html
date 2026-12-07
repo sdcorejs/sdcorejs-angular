@@ -1,0 +1,22 @@
+<!-- The application is dark: the toolbar and the ground follow it, the paper stays white and prints black on white. -->
+<div class="print-demo__dark" data-sd-theme="dark">
+  @if (stage.open() === 'dark') {
+    <sd-print-sheet class="print-demo__sheet" autoId="dark" paper="A5" orientation="landscape">
+      <article class="handover">
+        <h4 class="receipt__title">Biên bản giao nhận</h4>
+        <p>Số BB-2026-0877 · Xe số 3 · Tuyến T-07</p>
+        <ul>
+          @for (check of checks; track check) {
+            <li>{{ check }}</li>
+          }
+        </ul>
+        <div class="receipt__signatures">
+          <span>Bên giao</span>
+          <span>Bên nhận</span>
+        </div>
+      </article>
+    </sd-print-sheet>
+  } @else {
+    <app-print-sheet-demo-closed autoId="dark-open" (opened)="stage.show('dark')" />
+  }
+</div>

@@ -12231,6 +12231,1316 @@ export class PreviewDemoComponent {
   min-height: 240px;
 }`,
   },
+  "components/print-sheet/example-dark-mode": {
+    typescript: `import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { SdPrintSheet } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+@Component({
+  selector: 'app-print-sheet-dark-example',
+  standalone: true,
+  imports: [SdPrintSheet, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-dark.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetDarkExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly checks = ['Niêm phong còn nguyên', 'Đủ 24 kiện theo phiếu xuất', 'Không có kiện móp, ướt'];
+
+  constructor() {
+    this.stage.join('dark');
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}`,
+  },
+  "components/print-sheet/example-nhan-kien-100-150-mm": {
+    typescript: `import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdPrintLabelDirective, SdPrintSheet } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+interface Parcel {
+  readonly code: string;
+  readonly stop: string;
+  readonly route: string;
+  readonly weight: string;
+  readonly position: string;
+}
+
+const STOPS = ['Điểm giao 14 · Cửa hàng số 3', 'Điểm giao 21 · Kho lẻ phía bắc', 'Điểm giao 08 · Siêu thị mẫu'];
+
+/** Sample parcels of one shipment. */
+function parcels(count: number): Parcel[] {
+  return Array.from({ length: count }, (_, index) => ({
+    code: \`VD-2026-\${String(index + 1).padStart(6, '0')}\`,
+    stop: STOPS[index % STOPS.length],
+    route: \`T-\${String((index % 9) + 1).padStart(2, '0')}\`,
+    weight: \`\${(8 + ((index * 7) % 23) / 2).toLocaleString('vi-VN')} kg\`,
+    position: \`\${index + 1}/\${count}\`,
+  }));
+}
+
+@Component({
+  selector: 'app-print-sheet-parcel-example',
+  standalone: true,
+  imports: [SdPrintSheet, SdPrintLabelDirective, SdButton, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-parcel.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetParcelExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly count = signal(3);
+  protected readonly items = computed(() => parcels(this.count()));
+
+  constructor() {
+    this.stage.join('parcel');
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}`,
+  },
+  "components/print-sheet/example-phieu-thu-kho-a5": {
+    typescript: `import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { SD_PAPERS, SdPrintSheet } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+interface ReceiptLine {
+  readonly name: string;
+  readonly quantity: string;
+  readonly amount: number;
+}
+
+@Component({
+  selector: 'app-print-sheet-receipt-example',
+  standalone: true,
+  imports: [SdPrintSheet, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-receipt.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetReceiptExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly papers = [SD_PAPERS.A5, SD_PAPERS.A4];
+  protected readonly lines: readonly ReceiptLine[] = [
+    { name: 'Phí lưu kho pallet tháng 11', quantity: '120 pallet', amount: 18_000_000 },
+    { name: 'Phí bốc xếp hàng nhập', quantity: '46 tấn', amount: 4_140_000 },
+    { name: 'Phí dán nhãn và đóng gói lại', quantity: '1.250 kiện', amount: 2_500_000 },
+  ];
+  protected readonly total = this.lines.reduce((sum, line) => sum + line.amount, 0);
+
+  constructor() {
+    this.stage.join('receipt');
+  }
+
+  protected money(value: number): string {
+    return \`\${value.toLocaleString('vi-VN')} đ\`;
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}`,
+  },
+  "components/print-sheet/example-to-nhan-a4-3-8-dung-do": {
+    typescript: `import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdPrintLabelDirective, SdPrintSheet } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+interface Sku {
+  readonly code: string;
+  readonly name: string;
+  readonly bin: string;
+}
+
+const NAMES = [
+  'Thùng carton 40×30',
+  'Băng keo trong 5 cm',
+  'Màng PE quấn pallet',
+  'Túi khí chèn hàng',
+  'Dây đai nhựa',
+  'Nhãn cảnh báo dễ vỡ',
+];
+
+/** Sample stock items of one shelf. */
+function skus(count: number): Sku[] {
+  return Array.from({ length: count }, (_, index) => ({
+    code: \`SKU-\${String(1001 + index)}\`,
+    name: NAMES[index % NAMES.length],
+    bin: \`Kệ \${String.fromCharCode(65 + (index % 6))}-\${String(Math.floor(index / 6) + 1).padStart(2, '0')}\`,
+  }));
+}
+
+@Component({
+  selector: 'app-print-sheet-sheet-of-labels-example',
+  standalone: true,
+  imports: [SdPrintSheet, SdPrintLabelDirective, SdButton, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-sheet-of-labels.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetSheetOfLabelsExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly count = signal(30);
+  protected readonly items = computed(() => skus(this.count()));
+  /** The first 5 cells of the sheet were used before. */
+  protected readonly startAt = signal(5);
+  protected readonly copies = signal(1);
+
+  constructor() {
+    this.stage.join('sheet');
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}`,
+  },
+  "components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi": {
+    typescript: `import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdPrintLabelDirective, SdPrintSheet, type SdPrintSheetError } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+interface Shelf {
+  readonly code: string;
+  readonly name: string;
+}
+
+const SHELVES: readonly Shelf[] = Array.from({ length: 12 }, (_, index) => ({
+  // Items 4 and 9 carry a code with a letter: their labels fail.
+  code: index === 3 || index === 8 ? \`8930\${index}X12\` : \`8930\${String(1000 + index * 37).padStart(4, '0')}\`,
+  name: \`Ô kệ A-\${String(index + 1).padStart(2, '0')}\`,
+}));
+
+/** Stands in for a barcode renderer: an 8-digit code, or \`invalid\` once. */
+@Component({
+  selector: 'app-print-sheet-code',
+  standalone: true,
+  template: \`<div class="code">{{ code() }}</div>\`,
+  styles: \`
+    :host {
+      display: flex;
+      flex: 1;
+    }
+    .code {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0.4mm dashed currentColor;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 7pt;
+    }
+  \`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetCodeComponent {
+  readonly code = input.required<string>();
+  readonly invalid = output<string>();
+
+  constructor() {
+    effect(() => {
+      if (!/^\\d{8}$/.test(this.code())) this.invalid.emit('mã không đủ 8 chữ số');
+    });
+  }
+}
+
+@Component({
+  selector: 'app-print-sheet-states-example',
+  standalone: true,
+  imports: [SdPrintSheet, SdPrintLabelDirective, SdButton, PrintSheetCodeComponent, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-states.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetStatesExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly preparing = signal(false);
+  protected readonly emptied = signal(false);
+  protected readonly items = computed(() => (this.emptied() ? [] : SHELVES));
+  protected readonly errors = signal<readonly SdPrintSheetError[]>([]);
+
+  constructor() {
+    this.stage.join('states');
+  }
+
+  protected onError(error: SdPrintSheetError): void {
+    this.errors.update(list => [...list, error]);
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}`,
+  },
   "components/query-bar": {
     typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-page.component';
@@ -33397,6 +34707,192 @@ Bởi Nguyễn Văn A"></sd-badge>
         <sd-preview-video [source]="videoSource" fileName="flower.mp4" autoId="demo"></sd-preview-video>
       </div>
     </demo-section>`,
+  },
+  "components/print-sheet/example-dark-mode": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-dark-mode"],
+    html: `<!-- The application is dark: the toolbar and the ground follow it, the paper stays white and prints black on white. -->
+<div class="print-demo__dark" data-sd-theme="dark">
+  @if (stage.open() === 'dark') {
+    <sd-print-sheet class="print-demo__sheet" autoId="dark" paper="A5" orientation="landscape">
+      <article class="handover">
+        <h4 class="receipt__title">Biên bản giao nhận</h4>
+        <p>Số BB-2026-0877 · Xe số 3 · Tuyến T-07</p>
+        <ul>
+          @for (check of checks; track check) {
+            <li>{{ check }}</li>
+          }
+        </ul>
+        <div class="receipt__signatures">
+          <span>Bên giao</span>
+          <span>Bên nhận</span>
+        </div>
+      </article>
+    </sd-print-sheet>
+  } @else {
+    <app-print-sheet-demo-closed autoId="dark-open" (opened)="stage.show('dark')" />
+  }
+</div>`,
+  },
+  "components/print-sheet/example-nhan-kien-100-150-mm": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-nhan-kien-100-150-mm"],
+    html: `@if (stage.open() === 'parcel') {
+  <!-- One label per page on a 100×150 mm roll. The dashed block stands in for a barcode. -->
+  <sd-print-sheet class="print-demo__sheet" autoId="parcel" paper="label-100x150" [items]="items()">
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="parcel-sample"
+      [title]="count() === 3 ? 'Dùng 200 kiện mẫu' : 'Dùng 3 kiện mẫu'"
+      (click)="count.set(count() === 3 ? 200 : 3)" />
+    <ng-template [sdPrintLabel]="items()" let-parcel>
+      <div class="parcel">
+        <div class="parcel__route">
+          <span>Tuyến</span>
+          <strong>{{ parcel.route }}</strong>
+        </div>
+        <dl class="parcel__fields">
+          <dt>Từ</dt>
+          <dd>Kho trung chuyển số 2</dd>
+          <dt>Đến</dt>
+          <dd>{{ parcel.stop }}</dd>
+        </dl>
+        <div class="print-demo__code parcel__code">Mã vạch</div>
+        <span class="parcel__number">{{ parcel.code }}</span>
+        <div class="parcel__foot">
+          <span>Kiện {{ parcel.position }}</span>
+          <span>{{ parcel.weight }}</span>
+        </div>
+      </div>
+    </ng-template>
+  </sd-print-sheet>
+} @else {
+  <app-print-sheet-demo-closed autoId="parcel-open" (opened)="stage.show('parcel')" />
+}`,
+  },
+  "components/print-sheet/example-phieu-thu-kho-a5": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-phieu-thu-kho-a5"],
+    html: `@if (stage.open() === 'receipt') {
+  <!-- Document mode: the projected content is the page. Change the paper in the toolbar. -->
+  <sd-print-sheet class="print-demo__sheet" autoId="receipt" paper="A5" [papers]="papers">
+    <article class="receipt">
+      <header class="receipt__head">
+        <div>
+          <strong>Kho trung chuyển số 2</strong>
+          <span>Lô B2, đường số 5, khu công nghiệp A</span>
+        </div>
+        <div class="receipt__number">
+          <span>Số PT-2026-0412</span>
+          <span>Ngày 07/12/2026</span>
+        </div>
+      </header>
+      <h4 class="receipt__title">Phiếu thu</h4>
+      <dl class="receipt__fields">
+        <dt>Người nộp</dt>
+        <dd>Công ty Vận tải Minh An</dd>
+        <dt>Lý do</dt>
+        <dd>Thanh toán dịch vụ kho tháng 11/2026</dd>
+      </dl>
+      <table class="receipt__lines">
+        <thead>
+          <tr>
+            <th scope="col">Nội dung</th>
+            <th scope="col">Số lượng</th>
+            <th scope="col">Thành tiền</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of lines; track line.name) {
+            <tr>
+              <td>{{ line.name }}</td>
+              <td>{{ line.quantity }}</td>
+              <td>{{ money(line.amount) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="2">Tổng cộng</th>
+            <td>{{ money(total) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="receipt__signatures">
+        <span>Người nộp tiền</span>
+        <span>Thủ quỹ</span>
+      </div>
+    </article>
+  </sd-print-sheet>
+} @else {
+  <app-print-sheet-demo-closed autoId="receipt-open" (opened)="stage.show('receipt')" />
+}`,
+  },
+  "components/print-sheet/example-to-nhan-a4-3-8-dung-do": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-to-nhan-a4-3-8-dung-do"],
+    html: `@if (stage.open() === 'sheet') {
+  <!-- A4 sheet of 3×8 labels, started from cell 6. The toolbar changes copies and the first cell. -->
+  <sd-print-sheet class="print-demo__sheet" autoId="sheet" paper="a4-3x8" [items]="items()" [(startAt)]="startAt" [(copies)]="copies">
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="sheet-sample"
+      [title]="count() === 30 ? 'Dùng 240 mã mẫu' : 'Dùng 30 mã mẫu'"
+      (click)="count.set(count() === 30 ? 240 : 30)" />
+    <ng-template [sdPrintLabel]="items()" let-sku>
+      <div class="sku">
+        <strong class="sku__name">{{ sku.name }}</strong>
+        <div class="print-demo__code sku__code">Mã vạch</div>
+        <div class="sku__foot">
+          <span>{{ sku.code }}</span>
+          <span>{{ sku.bin }}</span>
+        </div>
+      </div>
+    </ng-template>
+  </sd-print-sheet>
+  <p class="print-demo__readout" data-autoid="sheet-readout">startAt = {{ startAt() }} · copies = {{ copies() }}</p>
+} @else {
+  <app-print-sheet-demo-closed autoId="sheet-open" (opened)="stage.show('sheet')" />
+}`,
+  },
+  "components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi"],
+    html: `@if (stage.open() === 'states') {
+  <!-- ready=false holds print() and shows the progress; no items shows the empty state; fail() leaves a label out. -->
+  <sd-print-sheet
+    class="print-demo__sheet"
+    autoId="states"
+    paper="label-50x30"
+    [items]="items()"
+    [ready]="!preparing()"
+    [progress]="preparing() ? { done: 4, total: 12 } : null"
+    (sdError)="onError($event)">
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="states-preparing"
+      [title]="preparing() ? 'Chuẩn bị xong' : 'Đang chuẩn bị'"
+      (click)="preparing.set(!preparing())" />
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="states-empty"
+      [title]="emptied() ? 'Nạp lại 12 ô kệ' : 'Bỏ hết ô kệ'"
+      (click)="emptied.set(!emptied()); errors.set([])" />
+    <ng-template [sdPrintLabel]="items()" let-shelf let-fail="fail">
+      <div class="shelf">
+        <strong>{{ shelf.name }}</strong>
+        <app-print-sheet-code [code]="shelf.code" (invalid)="fail($event)" />
+      </div>
+    </ng-template>
+  </sd-print-sheet>
+  <p class="print-demo__readout" data-autoid="states-readout">
+    sdError: {{ errors().length ? '' : '—' }}
+    @for (error of errors(); track $index) {
+      <span>#{{ error.index + 1 }} {{ error.message }}</span>
+    }
+  </p>
+} @else {
+  <app-print-sheet-demo-closed autoId="states-open" (opened)="stage.show('states')" />
+}`,
   },
   "components/query-bar/example-che-do-inline": {
     ...SHOWCASE_PAGE_SOURCES["components/query-bar"],

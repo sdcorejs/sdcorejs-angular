@@ -71,6 +71,9 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
       'List screen with sd-table: body fits the screen, the paginator is always visible and detail is a child route (page or drawer).',
   },
   'components-preview': { description: 'Image and PDF viewer with zoom, rotate, fullscreen and download.' },
+  'components-print-sheet': {
+    description: 'Paper-sized print frame: page preview, printing a document or repeated labels on label rolls and label sheets.',
+  },
   'components-query-bar': { description: 'Filter chip bar supporting AND/OR, saved filters, popover and inline mode.' },
   'components-api-contract-builder': { description: 'JSON API contract editor: input schema, request, response and output mapping.' },
   'components-query-builder': { description: 'Tree-style condition builder with nested AND/OR groups and many field types.' },
@@ -615,6 +618,30 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/preview/example-thu-vien-anh': { title: 'Image gallery' },
   'components/preview/example-xem-video': {
     description: 'Native player: with controls, no autoplay, and only metadata is loaded when opened.',
+  },
+  'components/print-sheet/example-dark-mode': {
+    title: 'Dark mode',
+    description: 'The toolbar and the preview ground follow the dark theme; the paper stays white and always prints black on white.',
+  },
+  'components/print-sheet/example-nhan-kien-100-150-mm': {
+    title: '100×150 mm parcel labels',
+    description:
+      'One label per page; the dashed block stands in for a barcode. The toolbar button switches between 3 and 200 sample parcels.',
+  },
+  'components/print-sheet/example-phieu-thu-kho-a5': {
+    title: 'A5 receipt',
+    description:
+      'The projected content is the printed page; change the paper in the toolbar. A page has one active print sheet: when another example holds it, press Open the print sheet here.',
+  },
+  'components/print-sheet/example-to-nhan-a4-3-8-dung-do': {
+    title: 'Used A4 3×8 label sheet',
+    description:
+      '24 cells per page; the first 5 cells are used, so printing starts at cell 6 and copies of a code sit side by side. The toolbar button switches between 30 and 240 sample codes.',
+  },
+  'components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi': {
+    title: 'States: preparing, empty, failed labels',
+    description:
+      'Labels 4 and 9 have a wrong code and call fail(): they are left out of the print and counted in the warning. Two toolbar buttons turn on the preparing state and the empty list.',
   },
   'components/query-bar/example-che-do-inline': {
     title: 'Inline mode',
