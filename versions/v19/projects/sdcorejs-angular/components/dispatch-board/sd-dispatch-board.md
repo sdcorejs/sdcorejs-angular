@@ -166,7 +166,7 @@ Only one assignment or return waits at a time. A new `option` or new `resources`
 | `↑` `↓` `Home` `End` | card | Previous, next, first, last card. |
 | `Enter` / `Space` | card | Pick the job; on the picked job, cancel. |
 | `Shift+F10` / Menu key | card | "Assign to…" (when `suggest` is set). |
-| `Esc` | board, or nothing focused | Cancel placing; the focus goes back to the card (to the queue toggle in the narrow layout). |
+| `Esc` | board, or nothing focused | Cancel placing; the focus goes back to the card (to the queue toggle in the narrow layout). The key is marked as used (`preventDefault`), so a dialog around the board stays open. |
 | `Enter` / `Space` | scheduler grid | Place the job at the cursor (the scheduler's create). |
 | `Alt` + arrows | assigned block | Move it (`option.move`, kept as the scheduler does). |
 | `Delete` | assigned block | Return to queue, after confirmation. |
@@ -178,7 +178,7 @@ Only one assignment or return waits at a time. A new `option` or new `resources`
 | Default, hover, focus | Card on the surface; hover darkens the border; focus draws the focus ring around the card. |
 | Placing | Primary border, `aria-pressed="true"`, the placing band (`sd-inform` info, `role="status"`). |
 | Locked (`job.locked`) | Dashed card with "Locked"; the name button is `aria-disabled` and cannot be picked; no menu. |
-| Loading | Queue: `sd-data-state` loading. Scheduler: its own progress. The two load independently. |
+| Loading | Queue: `sd-data-state` loading until the first page arrives. When the first page loads again (`reload()`, a new `keyword`), the jobs on screen stay with `aria-busy="true"` until the result arrives, as `sd-kanban`. Scheduler: its own progress. The two load independently. |
 | Waiting for `onAssign` | Dashed block on the target row (grid placement), a sync icon in the resource cell, the band "Assigning {job} to {resource}…". |
 | Empty | `sd-data-state` empty "Everything is assigned"; with a keyword, "No matching jobs". |
 | Assignment failed | `sd-inform` error "Could not assign {job}. The job went back to the queue." with "Try again" (same job, same slot). |

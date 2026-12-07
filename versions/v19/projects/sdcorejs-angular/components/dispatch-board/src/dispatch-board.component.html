@@ -18,6 +18,7 @@
   class="sd-dispatch-board"
   role="region"
   [class.sd-dispatch-board--compact]="_compact"
+  [class.sd-dispatch-board--queue-open]="_compact && _queueOpen"
   [attr.aria-label]="regionLabel()"
   [attr.data-autoid]="rootAutoId()"
   [attr.data-placing]="_placing ? token(_placing.id) : null"
@@ -79,6 +80,7 @@
         size="sm"
         hideInlineError
         clearable
+        autocomplete="off"
         [label]="'core.component.dispatch-board.queue.search' | sdTranslate"
         [model]="keyword()"
         [disabled]="_disabled"
@@ -115,10 +117,7 @@
             </p>
           }
           @default {
-            <ul
-              class="sd-dispatch-board__jobs"
-              [attr.aria-labelledby]="headingId"
-              [attr.aria-busy]="_more.status === 'loading-more' || null">
+            <ul class="sd-dispatch-board__jobs" [attr.aria-labelledby]="headingId" [attr.aria-busy]="queueBusy() || null">
               @for (job of _jobs; track job.id) {
                 @let _token = token(job.id);
                 @let _isPlacing = _placing?.id === job.id;

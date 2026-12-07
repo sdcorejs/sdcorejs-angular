@@ -282,6 +282,12 @@ export class SdDispatchBoard<J = unknown, E = unknown, R = unknown> {
     if (jobs.length) return 'ready';
     return this.#clientJobs().length ? 'no-results' : 'empty';
   });
+  /** A page is loading while jobs are on screen: a later page, or the first page again (as `sd-kanban`). */
+  protected readonly queueBusy = computed(() => {
+    if (!this.dataMode()) return false;
+    const status = this.#loader.state().status;
+    return status === 'loading' || status === 'loading-more';
+  });
   /** Status of a later page: loading, failed (inline Retry) or more to load. */
   protected readonly moreState = computed<{ readonly status: 'loading-more' | 'error' | 'more' | null; readonly count: number }>(() => {
     if (!this.dataMode()) return { status: null, count: 0 };
@@ -661,6 +667,13 @@ export class SdDispatchBoard<J = unknown, E = unknown, R = unknown> {
 
   protected onKeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented) return;
+    // why: handled on the board, before the document, so a dialog or page that closes on Esc does not take it.
+    if (event.key === 'Escape') {
+      if (!this.#placing() || this.busy()) return;
+      event.preventDefault();
+      this.#cancelPlacing(true);
+      return;
+    }
     if (event.key === 'Delete') {
       const block = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-event-id]');
       const id = block?.getAttribute('data-event-id');
@@ -672,12 +685,11 @@ export class SdDispatchBoard<J = unknown, E = unknown, R = unknown> {
     }
   }
 
-  /** `Esc` stops placing, inside the board or with the focus on the page body. */
+  /** `Esc` with the focus on the page body also stops placing (inside the board, `onKeydown` takes it first). */
   protected onDocumentKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Escape' || event.defaultPrevented || !this.#placing() || this.busy()) return;
     const host = this.#host.nativeElement;
-    const target = event.target as Node | null;
-    if (target !== host.ownerDocument.body && !(target && host.contains(target))) return;
+    if (event.target !== host.ownerDocument.body) return;
     event.preventDefault();
     this.#cancelPlacing(true);
   }

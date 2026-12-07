@@ -91,6 +91,12 @@ describe('sd-dispatch-board · component', () => {
   it(
     '[DSP-U-07] Esc cancels placing, gives the focus back to the card and emits sdPlacementChange(null)',
     run(() => {
+      // A document listener of the page added before the board (a dialog that closes on Esc) must see the key used.
+      let seenByPage: boolean | null = null;
+      const pageListener = (event: KeyboardEvent): void => {
+        seenByPage = event.defaultPrevented;
+      };
+      document.addEventListener('keydown', pageListener);
       const rendered = renderBoard();
       const button = main(rendered.host, 'job-2')!;
       button.click();
@@ -99,7 +105,9 @@ describe('sd-dispatch-board · component', () => {
       q<HTMLElement>(rendered.host, '[role="grid"]')!.focus();
       const event = press(q(rendered.host, '[role="grid"]')!, 'Escape');
       rendered.settle();
+      document.removeEventListener('keydown', pageListener);
       expect(event.defaultPrevented).toBeTrue();
+      expect(seenByPage).withContext('the board handles Esc before the document').toBeTrue();
       expect(button.getAttribute('aria-pressed')).toBe('false');
       expect(banner(rendered.host)).toBeNull();
       expect(document.activeElement).toBe(button);

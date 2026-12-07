@@ -57,6 +57,7 @@ describe('sd-dispatch-board · queue', () => {
     run(() => {
       const rendered = renderBoard();
       const input = q<HTMLInputElement>(rendered.host, '.sd-dispatch-board__search input')!;
+      expect(input.getAttribute('autocomplete')).withContext('a valid token (axe autocomplete-valid)').toBe('off');
       input.value = '102';
       input.dispatchEvent(new Event('input'));
       rendered.settle();
@@ -101,9 +102,11 @@ describe('sd-dispatch-board · queue', () => {
       rendered.settle();
       expect(calls.length).toBe(3);
       expect([calls[2].cursor, calls[2].keyword]).toEqual([null, 'Kho Bắc']);
+      expect(q(rendered.host, '.sd-dispatch-board__jobs')!.getAttribute('aria-busy')).withContext('the jobs stay, busy').toBe('true');
       pending[2].resolve({ items: [orders(1)[0]], nextCursor: null, total: 1 });
       rendered.settle();
       expect(jobIds(rendered.host)).toEqual(['job-1']);
+      expect(q(rendered.host, '.sd-dispatch-board__jobs')!.hasAttribute('aria-busy')).toBeFalse();
       expect(rendered.loadErrors).toEqual([]);
     })
   );
