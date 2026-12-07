@@ -21,6 +21,10 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
     description:
       'Dropdown that picks the type, color and icon of sd-badge together, commits the value when the panel closes and registers with forms.',
   },
+  'components-barcode': {
+    description:
+      'Code 128, EAN-13 and QR codes as black-on-white SVG at their true print size, for parcel, shelf location and waybill labels.',
+  },
   'components-button': { description: 'Action button with variants, sizes, icons and a loading state.' },
   'components-breadcrumb': { description: 'Static or router-generated breadcrumb with async labels, overflow and semantic navigation.' },
   'components-calendar': {
@@ -295,6 +299,25 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   },
   'components/breadcrumb/example-router-generated': {
     description: 'No items passed: the component reads the primary route chain of this documentation page and updates after NavigationEnd.',
+  },
+  'components/barcode/example-code-128': {
+    description: 'Set B for letters and set C for digit pairs, chosen for the shortest code. 10-module quiet zone on each side.',
+  },
+  'components/barcode/example-ean-13': {
+    description: '12 digits get the check digit appended; 13 digits have it verified. Guard bars are longer than the data bars.',
+  },
+  'components/barcode/example-kich-thuoc-in': {
+    title: 'Print size',
+    description:
+      'On screen the code shrinks with a narrow frame; in print it keeps its exact mm size. ABC-123 at 0.25 mm is 33 mm wide, EAN-13 at 0.33 mm is 37.29 mm.',
+  },
+  'components/barcode/example-loi-du-lieu': {
+    title: 'Data errors',
+    description: 'Invalid data shows an error block instead of the code and emits sdError once per (value, format) pair.',
+  },
+  'components/barcode/example-qr': {
+    description:
+      'Core UI does not bundle a QR algorithm. This page uses a fake encoder that returns a precomputed matrix for one fixed value; a real application provides SD_BARCODE_ENCODER around a QR library of its choice.',
   },
   'components/button/example-bang-mau': { title: 'Color palette' },
   'components/button/example-bien-the': { title: 'Variants' },

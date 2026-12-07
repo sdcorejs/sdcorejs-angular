@@ -1831,6 +1831,8 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.barcode.error.ean': 'Không tạo được mã EAN-13 từ "{value}" (cần 12–13 chữ số)',
   'core.component.barcode.error.charset': '"{value}" có ký tự ngoài {format}',
   'core.component.barcode.error.no-qr-encoder': 'Chưa cấu hình bộ mã QR',
+  'core.component.barcode.error.checksum': 'Số kiểm của "{value}" không đúng, số đúng là {expected}',
+  'core.component.barcode.error.encoder': 'Không tạo được mã {format} từ dữ liệu này',
   'core.component.map-panel.no-position': 'Chưa có vị trí',
   'core.component.map-panel.no-position-count': '{count} chưa có vị trí',
   'core.component.map-panel.stale': 'Vị trí cũ · cập nhật {ago}',

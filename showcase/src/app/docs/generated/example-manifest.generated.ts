@@ -55,6 +55,11 @@ export type ShowcaseExampleSourceKey =
   | "components/badge/example-so-dem"
   | "components/badge/example-solid"
   | "components/badge/example-ten-dai-trong-o-hep"
+  | "components/barcode/example-code-128"
+  | "components/barcode/example-ean-13"
+  | "components/barcode/example-kich-thuoc-in"
+  | "components/barcode/example-loi-du-lieu"
+  | "components/barcode/example-qr"
   | "components/breadcrumb/example-danh-sach-tinh"
   | "components/breadcrumb/example-nhan-async"
   | "components/breadcrumb/example-router-generated"
@@ -913,6 +918,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-chi-xem-va-vo-hieu",
     title: "Chỉ xem và vô hiệu",
     description: "Existing “Chỉ xem và vô hiệu” scenario preserved from the showcase.",
+  },
+  {
+    sourceKey: "components/barcode/example-code-128",
+    pageKey: "components/barcode",
+    sectionId: "example-code-128",
+    title: "Code 128",
+    description: "Set B cho chữ, set C cho cặp chữ số, tự chọn để mã ngắn nhất. Vùng trống 10 module mỗi bên.",
+  },
+  {
+    sourceKey: "components/barcode/example-ean-13",
+    pageKey: "components/barcode",
+    sectionId: "example-ean-13",
+    title: "EAN-13",
+    description: "12 chữ số thì tự thêm số kiểm; 13 chữ số thì kiểm số kiểm. Guard bar dài hơn vạch dữ liệu.",
+  },
+  {
+    sourceKey: "components/barcode/example-qr",
+    pageKey: "components/barcode",
+    sectionId: "example-qr",
+    title: "QR",
+    description: "Core UI không bundle thuật toán QR. Trang này dùng encoder giả trả ma trận tính sẵn cho một giá trị cố định; ứng dụng thật cung cấp SD_BARCODE_ENCODER bọc thư viện QR tự chọn.",
+  },
+  {
+    sourceKey: "components/barcode/example-loi-du-lieu",
+    pageKey: "components/barcode",
+    sectionId: "example-loi-du-lieu",
+    title: "Lỗi dữ liệu",
+    description: "Dữ liệu sai hiện khối lỗi thay cho mã và phát sdError một lần cho mỗi cặp (value, format).",
+  },
+  {
+    sourceKey: "components/barcode/example-kich-thuoc-in",
+    pageKey: "components/barcode",
+    sectionId: "example-kich-thuoc-in",
+    title: "Kích thước in",
+    description: "Trên màn hình mã co theo khung hẹp; khi in giữ đúng kích thước mm. ABC-123 ở 0,25 mm rộng 33 mm, EAN-13 ở 0,33 mm rộng 37,29 mm.",
   },
   {
     sourceKey: "components/breadcrumb/example-danh-sach-tinh",

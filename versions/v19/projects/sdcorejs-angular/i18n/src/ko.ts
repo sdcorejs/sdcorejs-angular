@@ -1828,6 +1828,8 @@ export const KO_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.barcode.error.ean': '"{value}"(으)로 EAN-13 코드를 만들 수 없습니다(숫자 12–13자리 필요)',
   'core.component.barcode.error.charset': '"{value}"에 {format}에서 쓸 수 없는 문자가 있습니다',
   'core.component.barcode.error.no-qr-encoder': 'QR 인코더가 구성되지 않았습니다',
+  'core.component.barcode.error.checksum': '"{value}"의 검사 숫자가 올바르지 않습니다. 올바른 값은 {expected}입니다',
+  'core.component.barcode.error.encoder': '이 데이터로 {format} 코드를 만들 수 없습니다',
   'core.component.map-panel.no-position': '위치 없음',
   'core.component.map-panel.no-position-count': '위치 없음 {count}개',
   'core.component.map-panel.stale': '오래된 위치 · {ago} 업데이트',
