@@ -369,7 +369,7 @@ const COMPONENT_PAGES = [
   defineDocPage({
     category: 'components',
     slug: 'dispatch-board',
-    title: 'Dispatch board',
+    title: 'Dispatch Board',
     description: 'Hàng chờ việc chưa giao cạnh lịch nguồn lực: chọn việc rồi đặt vào ô trống; mỗi dòng có thanh tải.',
     selector: 'sd-dispatch-board',
     importPath: '@sdcorejs/angular/components/dispatch-board',
@@ -860,7 +860,7 @@ const FORM_PAGES = [
   defineDocPage({
     category: 'forms',
     slug: 'scan-input',
-    title: 'Scan input',
+    title: 'Scan Input',
     description: 'Ô quét mã vạch và QR từ máy quét hoặc camera: phân biệt quét với gõ tay, kiểm tra từng mã và phản hồi rõ ràng.',
     selector: 'sd-scan-input',
     importPath: '@sdcorejs/angular/forms/scan-input',

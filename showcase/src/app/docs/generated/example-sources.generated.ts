@@ -27284,7 +27284,7 @@ export class ScanInputCameraExampleComponent {
   template: \`
     <demo-page
       #demoPage
-      title="Scan input"
+      title="Scan Input"
       description="A field for barcode and QR scanners: it tells a scan from typing, checks each code and answers with text, an icon and a flash.">
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-inline-in-a-toolbar') {
         <demo-section

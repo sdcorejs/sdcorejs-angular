@@ -9,7 +9,7 @@ import { DispatchBoardVehiclesExampleComponent } from './examples/dispatch-board
   imports: [DemoPageComponent, DemoSectionComponent, DispatchBoardVehiclesExampleComponent, DispatchBoardPagedExampleComponent],
   template: `<demo-page
     #demoPage
-    title="Dispatch board"
+    title="Dispatch Board"
     description="Hàng chờ việc chưa giao cạnh lịch nguồn lực: chọn việc rồi đặt vào ô trống; mỗi dòng có thanh tải.">
     @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-dieu-phoi-xe-giao-hang') {
       <demo-section
