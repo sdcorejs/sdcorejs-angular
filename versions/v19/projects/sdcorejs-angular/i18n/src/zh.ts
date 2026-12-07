@@ -425,7 +425,7 @@ export const ZH_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.data-state.forbidden.title': '访问被拒绝',
   'core.component.data-state.forbidden.message': '您没有权限查看此内容。',
   'core.component.data-state.offline.title': '网络连接已断开',
-  'core.component.data-state.offline.message': '请检查网络连接。恢复联网后页面会自动重试。',
+  'core.component.data-state.offline.message': '请检查网络连接后重试。',
   'core.component.data-state.not-found.title': '未找到',
   'core.component.data-state.not-found.message': '内容不存在或已被删除。',
   'core.component.data-state.retry': '重试',

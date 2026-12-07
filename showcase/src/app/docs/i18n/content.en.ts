@@ -28,7 +28,9 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
       'Month, week, day and agenda calendar: loads by range, creates by click or sweep, moves by drag, edge drag or Alt + arrow keys.',
   },
   'components-code-editor': { description: 'Source code editor with Prism highlighting and copy support.' },
-  'components-data-state': { description: 'Accessible loading, empty, error, forbidden and transparent success presentation.' },
+  'components-data-state': {
+    description: 'Accessible loading, empty, error, forbidden, offline, not-found and transparent success presentation.',
+  },
   'components-editor': { description: 'Rich text editor with a CoreUI toolbar, validation and FormGroup binding.' },
   'components-file-explorer': {
     description: 'Google Drive-style file browser: folder tree, list/grid, search, preview, upload/download and a transfer queue.',
@@ -448,6 +450,13 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
       'Default is a square with 8px radius (token --sd-icon-shape-radius). circle keeps the old round style; none removes the background and keeps the box size.',
   },
   'components/data-state/example-loi-va-retry-tren-ba-control': { title: 'Error and retry on three controls' },
+  'components/data-state/example-not-found': {
+    description: 'A detail screen opened a deleted record or a wrong URL: use not-found instead of empty/error with hand-written text.',
+  },
+  'components/data-state/example-offline': {
+    description:
+      'The application sets the offline state; the component does not detect a lost connection. With retryable, the browser online event emits sdRetry exactly once. The counter adds every sdRetry, including Retry clicks. The compact copy in the list frame has no retryable, so it does not retry by itself.',
+  },
   'components/data-state/example-panel-hep-va-lua-chon-dang-giu': {
     title: 'Narrow panel and held selections',
     description:

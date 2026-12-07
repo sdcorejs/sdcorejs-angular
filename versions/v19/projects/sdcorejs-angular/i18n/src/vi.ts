@@ -425,7 +425,7 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.data-state.forbidden.title': 'Không có quyền truy cập',
   'core.component.data-state.forbidden.message': 'Bạn không có quyền xem nội dung này.',
   'core.component.data-state.offline.title': 'Mất kết nối mạng',
-  'core.component.data-state.offline.message': 'Kiểm tra kết nối. Trang sẽ tự thử lại khi có mạng.',
+  'core.component.data-state.offline.message': 'Kiểm tra kết nối mạng rồi thử lại.',
   'core.component.data-state.not-found.title': 'Không tìm thấy',
   'core.component.data-state.not-found.message': 'Nội dung không tồn tại hoặc đã bị xoá.',
   'core.component.data-state.retry': 'Thử lại',

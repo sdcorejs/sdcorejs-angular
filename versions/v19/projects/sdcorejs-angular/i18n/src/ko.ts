@@ -425,7 +425,7 @@ export const KO_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.data-state.forbidden.title': '접근 거부됨',
   'core.component.data-state.forbidden.message': '이 콘텐츠를 볼 권한이 없습니다.',
   'core.component.data-state.offline.title': '네트워크 연결 끊김',
-  'core.component.data-state.offline.message': '연결을 확인하세요. 다시 연결되면 페이지가 자동으로 재시도합니다.',
+  'core.component.data-state.offline.message': '네트워크 연결을 확인한 후 다시 시도해 주세요.',
   'core.component.data-state.not-found.title': '찾을 수 없음',
   'core.component.data-state.not-found.message': '콘텐츠가 없거나 삭제되었습니다.',
   'core.component.data-state.retry': '다시 시도',

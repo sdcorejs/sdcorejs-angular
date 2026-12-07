@@ -426,7 +426,7 @@ export const JA_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.data-state.forbidden.title': 'アクセスが拒否されました',
   'core.component.data-state.forbidden.message': 'このコンテンツを表示する権限がありません。',
   'core.component.data-state.offline.title': 'ネットワークに接続されていません',
-  'core.component.data-state.offline.message': '接続を確認してください。オンラインに戻るとページが自動で再試行します。',
+  'core.component.data-state.offline.message': 'ネットワーク接続を確認して、もう一度お試しください。',
   'core.component.data-state.not-found.title': '見つかりません',
   'core.component.data-state.not-found.message': 'コンテンツが存在しないか、削除されています。',
   'core.component.data-state.retry': '再試行',

@@ -1,0 +1,34 @@
+[
+  {
+    "section": "offline",
+    "viewport": 390,
+    "theme": "light",
+    "icon": "#8b5300",
+    "tile": "#faf6f1",
+    "ratio": 5.85
+  },
+  {
+    "section": "offline",
+    "viewport": 390,
+    "theme": "dark",
+    "icon": "#ffcd8a",
+    "tile": "#1d1b19",
+    "ratio": 11.73
+  },
+  {
+    "section": "not-found",
+    "viewport": 390,
+    "theme": "light",
+    "icon": "#44474f",
+    "tile": "#e7e8ed",
+    "ratio": 7.59
+  },
+  {
+    "section": "not-found",
+    "viewport": 390,
+    "theme": "dark",
+    "icon": "#c4c6d0",
+    "tile": "#2e3035",
+    "ratio": 7.76
+  }
+]

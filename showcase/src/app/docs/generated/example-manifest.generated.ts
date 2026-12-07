@@ -109,6 +109,8 @@ export type ShowcaseExampleSourceKey =
   | "components/data-state/example-icon-shape"
   | "components/data-state/example-loading"
   | "components/data-state/example-loi-va-retry-tren-ba-control"
+  | "components/data-state/example-not-found"
+  | "components/data-state/example-offline"
   | "components/data-state/example-panel-hep-va-lua-chon-dang-giu"
   | "components/data-state/example-success"
   | "components/editor/example-bieu-mau"
@@ -1275,6 +1277,20 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-forbidden",
     title: "Forbidden",
     description: "Existing “Forbidden” scenario preserved from the showcase.",
+  },
+  {
+    sourceKey: "components/data-state/example-offline",
+    pageKey: "components/data-state",
+    sectionId: "example-offline",
+    title: "Offline",
+    description: "Ứng dụng tự đặt state offline; component không tự phát hiện mất mạng. Có retryable thì sự kiện online của trình duyệt phát sdRetry đúng một lần. Dòng đếm cộng mọi sdRetry, kể cả khi bấm Thử lại. Bản compact trong khung danh sách không bật retryable nên không tự thử lại.",
+  },
+  {
+    sourceKey: "components/data-state/example-not-found",
+    pageKey: "components/data-state",
+    sectionId: "example-not-found",
+    title: "Not found",
+    description: "Màn chi tiết mở bản ghi đã bị xoá hoặc URL sai: dùng not-found thay cho empty/error với chữ tự viết.",
   },
   {
     sourceKey: "components/data-state/example-success",

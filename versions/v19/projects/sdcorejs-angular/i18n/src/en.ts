@@ -424,7 +424,7 @@ export const EN_MESSAGES = {
   'core.component.data-state.forbidden.title': 'Access denied',
   'core.component.data-state.forbidden.message': 'You do not have permission to view this content.',
   'core.component.data-state.offline.title': 'No network connection',
-  'core.component.data-state.offline.message': "Check your connection. The page will try again when you're back online.",
+  'core.component.data-state.offline.message': 'Check your network connection and try again.',
   'core.component.data-state.not-found.title': 'Not found',
   'core.component.data-state.not-found.message': 'The content does not exist or has been deleted.',
   'core.component.data-state.retry': 'Try again',
