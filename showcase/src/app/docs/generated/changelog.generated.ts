@@ -58,8 +58,328 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
     "unreleased": true,
     "packageVersions": [],
     "summaryMarkdown": "",
-    "markdown": "",
-    "sections": []
+    "markdown": "### Added\n\n#### Barcode\n\n- `<sd-barcode>` (`SdBarcode`) in the new entry point `@sdcorejs/angular/components/barcode`: Code 128, EAN-13 and QR drawn as a black-on-white SVG at their true print size, for parcel, shelf and waybill labels.\n  - Details: `format` (`SdBarcodeFormat`: `'code_128'`, `'ean_13'`, `'qr_code'`), `value`, module width and height in mm, optional human-readable text. Code 128 (sets B and C) and EAN-13 (check digit added or verified) are encoded by the library; QR needs an encoder provided through `SD_BARCODE_ENCODER`, and shows `core.component.barcode.error.no-qr-encoder` without one. Invalid values show an inline error and emit `sdError`. New i18n keys `core.component.barcode.*`. No new dependency.\n\n#### Data State\n\n- `<sd-data-state>` has two more states, `offline` and `not-found`, through the new type `SdDataStatePresentationKind` (`SdDataStateKind | 'offline' | 'not-found'`) accepted by `state`. `SdDataStateKind`, the template context and `sdDataStateTemplate` are unchanged.\n  - Details: `offline` uses the `wifi_off` icon on a warning tile, `not-found` the `search_off` icon on the neutral tile; both are announced with `role=\"alert\"`. With `offline` and `retryable`, the component emits `sdRetry` once when the browser goes back online. A custom `sdDataStateTemplate` does not apply to these two states. New i18n keys `core.component.data-state.{offline,not-found}.{title,message}`; icon alias `wifi_off` ↔ Lucide `wifi-off`.\n\n#### Dispatch Board\n\n- `<sd-dispatch-board>` (`SdDispatchBoard`) in the new entry point `@sdcorejs/angular/components/dispatch-board`: a queue of unassigned jobs beside `sd-scheduler`. Pick a job, then place it on a free slot of a resource row (mouse, touch or `Enter`), or choose a resource in \"Assign to…\". Each resource row shows its load as text and a bar.\n  - Details: client `queue` or paged `option.queue.onLoad` with \"Show {count} more\" and keyword search; asynchronous `onAssign` with pending, accepted and rejected states (a rejected job goes back to the queue with Retry); locked jobs; capacity near / over / idle marks. The queue is one Tab stop (`↑` `↓` `Home` `End`), `Esc` cancels placing, and every step is announced. Tokens `--sd-dispatch-queue-bg`, `--sd-dispatch-capacity-track`, `--sd-dispatch-capacity-fill`; i18n keys `core.component.dispatch-board.*`. Dragging a job from the queue onto the scheduler is not supported yet.\n\n#### Map Panel\n\n- `<sd-map-panel>` (`SdMapPanel`) in the new entry point `@sdcorejs/angular/components/map-panel`: a list kept in sync with a map slot. Core UI draws the list, the layer legend, stale and no-position marks, the detail card and the states; the map is drawn by an adapter the application provides (`SD_MAP_PANEL_ADAPTER` or the `adapter` input). Core UI ships no map engine, makes no network request and has no API key setting.\n  - Details: `[(selectedId)]`, `sdSelect` (`{ item, source }`), `sdMapError`, `staleAfter`, layers, `ng-template[sdMapPanelItemTemplate]`; list and map views on small screens; `role=\"listbox\"` with `↑` `↓` `Home` `End`, `Enter` / `Space` and two-step `Esc`. If the map is disabled or fails, the list keeps working. Tokens `--sd-map-panel-overlay-bg`, `--sd-map-panel-marker-stale` (a plain colour that adapters can read with `getComputedStyle`); i18n keys `core.component.map-panel.*`.\n\n#### Print Sheet\n\n- `<sd-print-sheet>` (`SdPrintSheet`) in the new entry point `@sdcorejs/angular/components/print-sheet`: a print frame with a paper size that previews its pages at their real proportions and prints only its own pages, without application `@media print` rules. The print is always black on white, also in dark mode.\n  - Details: document mode (projected content) and label mode (`ng-template[sdPrintLabel]` repeated for `items × copies`); papers `SD_PAPERS` (`A4`, `A5`, `label-100x150`, `label-50x30`, `a4-3x8`), `[(paper)]`, `[(copies)]`, `[(startAt)]`, `orientation`, `margin`, `ready` / `progress`, `preview: 'fit' | 'actual' | false`; `print()` with `sdBeforePrint` / `sdAfterPrint`; print hook `SD_PRINT_SHEET_ADAPTER`. Tokens `--sd-print-sheet-ground`, `--sd-print-sheet-safe-area`; i18n keys `core.component.print-sheet.*`.\n\n#### Scan Input\n\n- `<sd-scan-input>` (`SdScanInput`) in the new entry point `@sdcorejs/angular/forms/scan-input`: a form field for keyboard-wedge barcode and QR scanners, typing and, optionally, the camera. It tells a scan from typing, checks each code with an async `validate` callback, queues scans that arrive meanwhile, counts duplicates in a time window and answers with text, icon and a flash.\n  - Details: form contract as `sd-input` (`[form]` + `name`, `required`, `disabled`, `viewed`, `[(model)]`, `sdChange`); scan history with undo; optional focus keeping for scan stations; formats `SdScanFormat` (same names as `SdBarcodeFormat`). Camera decoding goes through `SD_SCAN_DECODER` (default: the browser `BarcodeDetector` when available; otherwise the camera button is hidden). Tokens `--sd-scan-input-flash-success`, `--sd-scan-input-flash-error`; i18n keys `core.component.scan-input.*`. No new dependency.\n\n#### View Tabs\n\n- `<sd-view-tabs>` (`SdViewTabs`) in the new entry point `@sdcorejs/angular/components/view-tabs`: saved views with record counts above a list. Each tab is a named `SdQuery`; system views come from code, personal and shared views from a store (`SdViewTabStore`, `localStorage` by default).\n  - Details: `[(selectedId)]`, `sdChange`, `sdSaved`, `sdRemoved`, `sdStoreError`; counts from a `counts` map or a `count(view, signal)` callback, with loading and error states; \"Filters changed\" with Save / Save as new…; save dialog with a unique name, optional sharing scope and default view; rename (`F2`) and delete with undo; overflow menu \"More ({count})\"; `appearance` and `density`. Named `SdViewTab*` to stay apart from `SdView`. Tokens `--sd-view-tabs-indicator`, `--sd-view-tabs-count-bg`, `--sd-view-tabs-count-active-bg`; i18n keys `core.component.view-tabs.*`.",
+    "sections": [
+      {
+        "key": "added",
+        "title": "Added",
+        "level": 3,
+        "anchor": "unreleased-added",
+        "markdown": "#### Barcode\n\n- `<sd-barcode>` (`SdBarcode`) in the new entry point `@sdcorejs/angular/components/barcode`: Code 128, EAN-13 and QR drawn as a black-on-white SVG at their true print size, for parcel, shelf and waybill labels.\n  - Details: `format` (`SdBarcodeFormat`: `'code_128'`, `'ean_13'`, `'qr_code'`), `value`, module width and height in mm, optional human-readable text. Code 128 (sets B and C) and EAN-13 (check digit added or verified) are encoded by the library; QR needs an encoder provided through `SD_BARCODE_ENCODER`, and shows `core.component.barcode.error.no-qr-encoder` without one. Invalid values show an inline error and emit `sdError`. New i18n keys `core.component.barcode.*`. No new dependency.\n\n#### Data State\n\n- `<sd-data-state>` has two more states, `offline` and `not-found`, through the new type `SdDataStatePresentationKind` (`SdDataStateKind | 'offline' | 'not-found'`) accepted by `state`. `SdDataStateKind`, the template context and `sdDataStateTemplate` are unchanged.\n  - Details: `offline` uses the `wifi_off` icon on a warning tile, `not-found` the `search_off` icon on the neutral tile; both are announced with `role=\"alert\"`. With `offline` and `retryable`, the component emits `sdRetry` once when the browser goes back online. A custom `sdDataStateTemplate` does not apply to these two states. New i18n keys `core.component.data-state.{offline,not-found}.{title,message}`; icon alias `wifi_off` ↔ Lucide `wifi-off`.\n\n#### Dispatch Board\n\n- `<sd-dispatch-board>` (`SdDispatchBoard`) in the new entry point `@sdcorejs/angular/components/dispatch-board`: a queue of unassigned jobs beside `sd-scheduler`. Pick a job, then place it on a free slot of a resource row (mouse, touch or `Enter`), or choose a resource in \"Assign to…\". Each resource row shows its load as text and a bar.\n  - Details: client `queue` or paged `option.queue.onLoad` with \"Show {count} more\" and keyword search; asynchronous `onAssign` with pending, accepted and rejected states (a rejected job goes back to the queue with Retry); locked jobs; capacity near / over / idle marks. The queue is one Tab stop (`↑` `↓` `Home` `End`), `Esc` cancels placing, and every step is announced. Tokens `--sd-dispatch-queue-bg`, `--sd-dispatch-capacity-track`, `--sd-dispatch-capacity-fill`; i18n keys `core.component.dispatch-board.*`. Dragging a job from the queue onto the scheduler is not supported yet.\n\n#### Map Panel\n\n- `<sd-map-panel>` (`SdMapPanel`) in the new entry point `@sdcorejs/angular/components/map-panel`: a list kept in sync with a map slot. Core UI draws the list, the layer legend, stale and no-position marks, the detail card and the states; the map is drawn by an adapter the application provides (`SD_MAP_PANEL_ADAPTER` or the `adapter` input). Core UI ships no map engine, makes no network request and has no API key setting.\n  - Details: `[(selectedId)]`, `sdSelect` (`{ item, source }`), `sdMapError`, `staleAfter`, layers, `ng-template[sdMapPanelItemTemplate]`; list and map views on small screens; `role=\"listbox\"` with `↑` `↓` `Home` `End`, `Enter` / `Space` and two-step `Esc`. If the map is disabled or fails, the list keeps working. Tokens `--sd-map-panel-overlay-bg`, `--sd-map-panel-marker-stale` (a plain colour that adapters can read with `getComputedStyle`); i18n keys `core.component.map-panel.*`.\n\n#### Print Sheet\n\n- `<sd-print-sheet>` (`SdPrintSheet`) in the new entry point `@sdcorejs/angular/components/print-sheet`: a print frame with a paper size that previews its pages at their real proportions and prints only its own pages, without application `@media print` rules. The print is always black on white, also in dark mode.\n  - Details: document mode (projected content) and label mode (`ng-template[sdPrintLabel]` repeated for `items × copies`); papers `SD_PAPERS` (`A4`, `A5`, `label-100x150`, `label-50x30`, `a4-3x8`), `[(paper)]`, `[(copies)]`, `[(startAt)]`, `orientation`, `margin`, `ready` / `progress`, `preview: 'fit' | 'actual' | false`; `print()` with `sdBeforePrint` / `sdAfterPrint`; print hook `SD_PRINT_SHEET_ADAPTER`. Tokens `--sd-print-sheet-ground`, `--sd-print-sheet-safe-area`; i18n keys `core.component.print-sheet.*`.\n\n#### Scan Input\n\n- `<sd-scan-input>` (`SdScanInput`) in the new entry point `@sdcorejs/angular/forms/scan-input`: a form field for keyboard-wedge barcode and QR scanners, typing and, optionally, the camera. It tells a scan from typing, checks each code with an async `validate` callback, queues scans that arrive meanwhile, counts duplicates in a time window and answers with text, icon and a flash.\n  - Details: form contract as `sd-input` (`[form]` + `name`, `required`, `disabled`, `viewed`, `[(model)]`, `sdChange`); scan history with undo; optional focus keeping for scan stations; formats `SdScanFormat` (same names as `SdBarcodeFormat`). Camera decoding goes through `SD_SCAN_DECODER` (default: the browser `BarcodeDetector` when available; otherwise the camera button is hidden). Tokens `--sd-scan-input-flash-success`, `--sd-scan-input-flash-error`; i18n keys `core.component.scan-input.*`. No new dependency.\n\n#### View Tabs\n\n- `<sd-view-tabs>` (`SdViewTabs`) in the new entry point `@sdcorejs/angular/components/view-tabs`: saved views with record counts above a list. Each tab is a named `SdQuery`; system views come from code, personal and shared views from a store (`SdViewTabStore`, `localStorage` by default).\n  - Details: `[(selectedId)]`, `sdChange`, `sdSaved`, `sdRemoved`, `sdStoreError`; counts from a `counts` map or a `count(view, signal)` callback, with loading and error states; \"Filters changed\" with Save / Save as new…; save dialog with a unique name, optional sharing scope and default view; rename (`F2`) and delete with undo; overflow menu \"More ({count})\"; `appearance` and `density`. Named `SdViewTab*` to stay apart from `SdView`. Tokens `--sd-view-tabs-indicator`, `--sd-view-tabs-count-bg`, `--sd-view-tabs-count-active-bg`; i18n keys `core.component.view-tabs.*`.",
+        "items": [],
+        "children": [
+          {
+            "key": "barcode",
+            "title": "Barcode",
+            "level": 4,
+            "anchor": "unreleased-added-barcode",
+            "markdown": "- `<sd-barcode>` (`SdBarcode`) in the new entry point `@sdcorejs/angular/components/barcode`: Code 128, EAN-13 and QR drawn as a black-on-white SVG at their true print size, for parcel, shelf and waybill labels.\n  - Details: `format` (`SdBarcodeFormat`: `'code_128'`, `'ean_13'`, `'qr_code'`), `value`, module width and height in mm, optional human-readable text. Code 128 (sets B and C) and EAN-13 (check digit added or verified) are encoded by the library; QR needs an encoder provided through `SD_BARCODE_ENCODER`, and shows `core.component.barcode.error.no-qr-encoder` without one. Invalid values show an inline error and emit `sdError`. New i18n keys `core.component.barcode.*`. No new dependency.",
+            "items": [
+              {
+                "text": "`<sd-barcode>` (`SdBarcode`) in the new entry point `@sdcorejs/angular/components/barcode`: Code 128, EAN-13 and QR drawn as a black-on-white SVG at their true print size, for parcel, shelf and waybill labels.",
+                "ordered": false,
+                "children": [
+                  {
+                    "text": "Details: `format` (`SdBarcodeFormat`: `'code_128'`, `'ean_13'`, `'qr_code'`), `value`, module width and height in mm, optional human-readable text. Code 128 (sets B and C) and EAN-13 (check digit added or verified) are encoded by the library; QR needs an encoder provided through `SD_BARCODE_ENCODER`, and shows `core.component.barcode.error.no-qr-encoder` without one. Invalid values show an inline error and emit `sdError`. New i18n keys `core.component.barcode.*`. No new dependency.",
+                    "ordered": false,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "data-state",
+            "title": "Data State",
+            "level": 4,
+            "anchor": "unreleased-added-data-state",
+            "markdown": "- `<sd-data-state>` has two more states, `offline` and `not-found`, through the new type `SdDataStatePresentationKind` (`SdDataStateKind | 'offline' | 'not-found'`) accepted by `state`. `SdDataStateKind`, the template context and `sdDataStateTemplate` are unchanged.\n  - Details: `offline` uses the `wifi_off` icon on a warning tile, `not-found` the `search_off` icon on the neutral tile; both are announced with `role=\"alert\"`. With `offline` and `retryable`, the component emits `sdRetry` once when the browser goes back online. A custom `sdDataStateTemplate` does not apply to these two states. New i18n keys `core.component.data-state.{offline,not-found}.{title,message}`; icon alias `wifi_off` ↔ Lucide `wifi-off`.",
+            "items": [
+              {
+                "text": "`<sd-data-state>` has two more states, `offline` and `not-found`, through the new type `SdDataStatePresentationKind` (`SdDataStateKind | 'offline' | 'not-found'`) accepted by `state`. `SdDataStateKind`, the template context and `sdDataStateTemplate` are unchanged.",
+                "ordered": false,
+                "children": [
+                  {
+                    "text": "Details: `offline` uses the `wifi_off` icon on a warning tile, `not-found` the `search_off` icon on the neutral tile; both are announced with `role=\"alert\"`. With `offline` and `retryable`, the component emits `sdRetry` once when the browser goes back online. A custom `sdDataStateTemplate` does not apply to these two states. New i18n keys `core.component.data-state.{offline,not-found}.{title,message}`; icon alias `wifi_off` ↔ Lucide `wifi-off`.",
+                    "ordered": false,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "dispatch-board",
+            "title": "Dispatch Board",
+            "level": 4,
+            "anchor": "unreleased-added-dispatch-board",
+            "markdown": "- `<sd-dispatch-board>` (`SdDispatchBoard`) in the new entry point `@sdcorejs/angular/components/dispatch-board`: a queue of unassigned jobs beside `sd-scheduler`. Pick a job, then place it on a free slot of a resource row (mouse, touch or `Enter`), or choose a resource in \"Assign to…\". Each resource row shows its load as text and a bar.\n  - Details: client `queue` or paged `option.queue.onLoad` with \"Show {count} more\" and keyword search; asynchronous `onAssign` with pending, accepted and rejected states (a rejected job goes back to the queue with Retry); locked jobs; capacity near / over / idle marks. The queue is one Tab stop (`↑` `↓` `Home` `End`), `Esc` cancels placing, and every step is announced. Tokens `--sd-dispatch-queue-bg`, `--sd-dispatch-capacity-track`, `--sd-dispatch-capacity-fill`; i18n keys `core.component.dispatch-board.*`. Dragging a job from the queue onto the scheduler is not supported yet.",
+            "items": [
+              {
+                "text": "`<sd-dispatch-board>` (`SdDispatchBoard`) in the new entry point `@sdcorejs/angular/components/dispatch-board`: a queue of unassigned jobs beside `sd-scheduler`. Pick a job, then place it on a free slot of a resource row (mouse, touch or `Enter`), or choose a resource in \"Assign to…\". Each resource row shows its load as text and a bar.",
+                "ordered": false,
+                "children": [
+                  {
+                    "text": "Details: client `queue` or paged `option.queue.onLoad` with \"Show {count} more\" and keyword search; asynchronous `onAssign` with pending, accepted and rejected states (a rejected job goes back to the queue with Retry); locked jobs; capacity near / over / idle marks. The queue is one Tab stop (`↑` `↓` `Home` `End`), `Esc` cancels placing, and every step is announced. Tokens `--sd-dispatch-queue-bg`, `--sd-dispatch-capacity-track`, `--sd-dispatch-capacity-fill`; i18n keys `core.component.dispatch-board.*`. Dragging a job from the queue onto the scheduler is not supported yet.",
+                    "ordered": false,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "map-panel",
+            "title": "Map Panel",
+            "level": 4,
+            "anchor": "unreleased-added-map-panel",
+            "markdown": "- `<sd-map-panel>` (`SdMapPanel`) in the new entry point `@sdcorejs/angular/components/map-panel`: a list kept in sync with a map slot. Core UI draws the list, the layer legend, stale and no-position marks, the detail card and the states; the map is drawn by an adapter the application provides (`SD_MAP_PANEL_ADAPTER` or the `adapter` input). Core UI ships no map engine, makes no network request and has no API key setting.\n  - Details: `[(selectedId)]`, `sdSelect` (`{ item, source }`), `sdMapError`, `staleAfter`, layers, `ng-template[sdMapPanelItemTemplate]`; list and map views on small screens; `role=\"listbox\"` with `↑` `↓` `Home` `End`, `Enter` / `Space` and two-step `Esc`. If the map is disabled or fails, the list keeps working. Tokens `--sd-map-panel-overlay-bg`, `--sd-map-panel-marker-stale` (a plain colour that adapters can read with `getComputedStyle`); i18n keys `core.component.map-panel.*`.",
+            "items": [
+              {
+                "text": "`<sd-map-panel>` (`SdMapPanel`) in the new entry point `@sdcorejs/angular/components/map-panel`: a list kept in sync with a map slot. Core UI draws the list, the layer legend, stale and no-position marks, the detail card and the states; the map is drawn by an adapter the application provides (`SD_MAP_PANEL_ADAPTER` or the `adapter` input). Core UI ships no map engine, makes no network request and has no API key setting.",
+                "ordered": false,
+                "children": [
+                  {
+                    "text": "Details: `[(selectedId)]`, `sdSelect` (`{ item, source }`), `sdMapError`, `staleAfter`, layers, `ng-template[sdMapPanelItemTemplate]`; list and map views on small screens; `role=\"listbox\"` with `↑` `↓` `Home` `End`, `Enter` / `Space` and two-step `Esc`. If the map is disabled or fails, the list keeps working. Tokens `--sd-map-panel-overlay-bg`, `--sd-map-panel-marker-stale` (a plain colour that adapters can read with `getComputedStyle`); i18n keys `core.component.map-panel.*`.",
+                    "ordered": false,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "print-sheet",
+            "title": "Print Sheet",
+            "level": 4,
+            "anchor": "unreleased-added-print-sheet",
+            "markdown": "- `<sd-print-sheet>` (`SdPrintSheet`) in the new entry point `@sdcorejs/angular/components/print-sheet`: a print frame with a paper size that previews its pages at their real proportions and prints only its own pages, without application `@media print` rules. The print is always black on white, also in dark mode.\n  - Details: document mode (projected content) and label mode (`ng-template[sdPrintLabel]` repeated for `items × copies`); papers `SD_PAPERS` (`A4`, `A5`, `label-100x150`, `label-50x30`, `a4-3x8`), `[(paper)]`, `[(copies)]`, `[(startAt)]`, `orientation`, `margin`, `ready` / `progress`, `preview: 'fit' | 'actual' | false`; `print()` with `sdBeforePrint` / `sdAfterPrint`; print hook `SD_PRINT_SHEET_ADAPTER`. Tokens `--sd-print-sheet-ground`, `--sd-print-sheet-safe-area`; i18n keys `core.component.print-sheet.*`.",
+            "items": [
+              {
+                "text": "`<sd-print-sheet>` (`SdPrintSheet`) in the new entry point `@sdcorejs/angular/components/print-sheet`: a print frame with a paper size that previews its pages at their real proportions and prints only its own pages, without application `@media print` rules. The print is always black on white, also in dark mode.",
+                "ordered": false,
+                "children": [
+                  {
+                    "text": "Details: document mode (projected content) and label mode (`ng-template[sdPrintLabel]` repeated for `items × copies`); papers `SD_PAPERS` (`A4`, `A5`, `label-100x150`, `label-50x30`, `a4-3x8`), `[(paper)]`, `[(copies)]`, `[(startAt)]`, `orientation`, `margin`, `ready` / `progress`, `preview: 'fit' | 'actual' | false`; `print()` with `sdBeforePrint` / `sdAfterPrint`; print hook `SD_PRINT_SHEET_ADAPTER`. Tokens `--sd-print-sheet-ground`, `--sd-print-sheet-safe-area`; i18n keys `core.component.print-sheet.*`.",
+                    "ordered": false,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "scan-input",
+            "title": "Scan Input",
+            "level": 4,
+            "anchor": "unreleased-added-scan-input",
+            "markdown": "- `<sd-scan-input>` (`SdScanInput`) in the new entry point `@sdcorejs/angular/forms/scan-input`: a form field for keyboard-wedge barcode and QR scanners, typing and, optionally, the camera. It tells a scan from typing, checks each code with an async `validate` callback, queues scans that arrive meanwhile, counts duplicates in a time window and answers with text, icon and a flash.\n  - Details: form contract as `sd-input` (`[form]` + `name`, `required`, `disabled`, `viewed`, `[(model)]`, `sdChange`); scan history with undo; optional focus keeping for scan stations; formats `SdScanFormat` (same names as `SdBarcodeFormat`). Camera decoding goes through `SD_SCAN_DECODER` (default: the browser `BarcodeDetector` when available; otherwise the camera button is hidden). Tokens `--sd-scan-input-flash-success`, `--sd-scan-input-flash-error`; i18n keys `core.component.scan-input.*`. No new dependency.",
+            "items": [
+              {
+                "text": "`<sd-scan-input>` (`SdScanInput`) in the new entry point `@sdcorejs/angular/forms/scan-input`: a form field for keyboard-wedge barcode and QR scanners, typing and, optionally, the camera. It tells a scan from typing, checks each code with an async `validate` callback, queues scans that arrive meanwhile, counts duplicates in a time window and answers with text, icon and a flash.",
+                "ordered": false,
+                "children": [
+                  {
+                    "text": "Details: form contract as `sd-input` (`[form]` + `name`, `required`, `disabled`, `viewed`, `[(model)]`, `sdChange`); scan history with undo; optional focus keeping for scan stations; formats `SdScanFormat` (same names as `SdBarcodeFormat`). Camera decoding goes through `SD_SCAN_DECODER` (default: the browser `BarcodeDetector` when available; otherwise the camera button is hidden). Tokens `--sd-scan-input-flash-success`, `--sd-scan-input-flash-error`; i18n keys `core.component.scan-input.*`. No new dependency.",
+                    "ordered": false,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "view-tabs",
+            "title": "View Tabs",
+            "level": 4,
+            "anchor": "unreleased-added-view-tabs",
+            "markdown": "- `<sd-view-tabs>` (`SdViewTabs`) in the new entry point `@sdcorejs/angular/components/view-tabs`: saved views with record counts above a list. Each tab is a named `SdQuery`; system views come from code, personal and shared views from a store (`SdViewTabStore`, `localStorage` by default).\n  - Details: `[(selectedId)]`, `sdChange`, `sdSaved`, `sdRemoved`, `sdStoreError`; counts from a `counts` map or a `count(view, signal)` callback, with loading and error states; \"Filters changed\" with Save / Save as new…; save dialog with a unique name, optional sharing scope and default view; rename (`F2`) and delete with undo; overflow menu \"More ({count})\"; `appearance` and `density`. Named `SdViewTab*` to stay apart from `SdView`. Tokens `--sd-view-tabs-indicator`, `--sd-view-tabs-count-bg`, `--sd-view-tabs-count-active-bg`; i18n keys `core.component.view-tabs.*`.",
+            "items": [
+              {
+                "text": "`<sd-view-tabs>` (`SdViewTabs`) in the new entry point `@sdcorejs/angular/components/view-tabs`: saved views with record counts above a list. Each tab is a named `SdQuery`; system views come from code, personal and shared views from a store (`SdViewTabStore`, `localStorage` by default).",
+                "ordered": false,
+                "children": [
+                  {
+                    "text": "Details: `[(selectedId)]`, `sdChange`, `sdSaved`, `sdRemoved`, `sdStoreError`; counts from a `counts` map or a `count(view, signal)` callback, with loading and error states; \"Filters changed\" with Save / Save as new…; save dialog with a unique name, optional sharing scope and default view; rename (`F2`) and delete with undo; overflow menu \"More ({count})\"; `appearance` and `density`. Named `SdViewTab*` to stay apart from `SdView`. Tokens `--sd-view-tabs-indicator`, `--sd-view-tabs-count-bg`, `--sd-view-tabs-count-active-bg`; i18n keys `core.component.view-tabs.*`.",
+                    "ordered": false,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "release-3-12",
+    "title": "Release 3.12",
+    "suffix": "3.12",
+    "date": "2026-12-06",
+    "anchor": "release-3-12",
+    "unreleased": false,
+    "packageVersions": [
+      {
+        "angularMajor": 19,
+        "version": "19.3.12"
+      },
+      {
+        "angularMajor": 20,
+        "version": "20.3.12"
+      },
+      {
+        "angularMajor": 21,
+        "version": "21.3.12"
+      },
+      {
+        "angularMajor": 22,
+        "version": "22.3.12"
+      }
+    ],
+    "summaryMarkdown": "Packages `19.3.12` · `20.3.12` · `21.3.12` · `22.3.12`, validated against `*.3.11`.\n\n**Highlights**\n\n- Sidebar V4 groups can start closed with `defaultCollapsed`, and top-level menus can be pinned above the account footer with `placement: 'bottom'`.\n- Sidebar V4 active, hover and focus states are easier to read: the active item has a 3px primary bar, and `graphite` uses a softer focus ring.",
+    "markdown": "Packages `19.3.12` · `20.3.12` · `21.3.12` · `22.3.12`, validated against `*.3.11`.\n\n**Highlights**\n\n- Sidebar V4 groups can start closed with `defaultCollapsed`, and top-level menus can be pinned above the account footer with `placement: 'bottom'`.\n- Sidebar V4 active, hover and focus states are easier to read: the active item has a 3px primary bar, and `graphite` uses a softer focus ring.\n\n### Added\n\n#### Layout\n\n- Sidebar V4: set `defaultCollapsed: true` on a menu with `children` (`SdLayoutChildrenMenu`) to start that group closed in the desktop tree and the mobile drawer. A group that holds the current route still opens. Without the flag, groups start open as before.\n- Sidebar V4: set `placement: 'bottom'` (`SdLayoutMenuPlacement`) on a top-level menu to pin it in a block above the account footer, outside the scrolling menu. This works in the desktop drawer, the collapsed rail and the mobile drawer.\n  - The block scrolls on its own past 40% of the menu area. Search, the active route and `defaultCollapsed` behave as in the main menu, and Tab reaches the block after the main menu.\n  - The navigation landmark (`nav[data-v4-nav]`, `nav[data-v4m-nav]`) now wraps a scrolling `.sd-sidebar-v4__list` / `.sd-sidebar-mobile-v4__list` and the optional bottom block. Styles that target the list class keep applying to the scrolling area.\n\n#### Theme\n\n- Sidebar V4 colour tokens `--sd-sidebar-v4-active-hover-bg` (the hovered active item: 3% text over `--sd-sidebar-v4-active-bg`) and `--sd-sidebar-v4-focus-ring-color` (every focus ring in the V4 drawer, `var(--sd-focus-ring-color)` by default). `graphite` sets the focus ring to `var(--sd-border-strong)`.\n\n### Fixed\n\n#### Layout\n\n- Sidebar V4: a new `menus` array on the same route, such as one rebuilt for a badge count, no longer reopens a group the user closed. Open and closed groups are tracked by `id`, else by title path.\n- Sidebar V4: hover, active and focus states are consistent across the drawer, built from the theme palette.\n  - The active item has a 3px primary bar that reaches 3:1 on the drawer (WCAG 1.4.11): left of a top-level row, a rail item or a flyout row, as the marker a child already had on its branch rail. Before, a top-level active item in `graphite` differed from the drawer only by a 1.08:1 white background and its font weight.\n  - Hovering the active item tints it (`--sd-sidebar-v4-active-hover-bg`). Before, it did not change.\n  - Rows draw the keyboard focus ring as an inset outline, so an active row keeps its own ring under it. Every focus ring in the drawer, the shared Context Switcher and account menu included, uses `--sd-sidebar-v4-focus-ring-color`; in `graphite` that is `border-strong` (4:1) instead of a near-black ring.\n  - Child labels use the secondary text colour and take the text colour on hover, so the hierarchy no longer rests on indentation alone. Active children keep the active colour.\n  - A group that holds the current route, open or closed, now has a medium-weight label and a text-coloured icon. Before, only a closed group showed it, as a dot.\n  - The collapsed rail names its items and the search button in a tooltip that also appears on keyboard focus, instead of a native `title`.\n  - The account footer uses the menu hover background, which was close to invisible on the V4 background, and the inset focus ring of the menu rows.\n  - The header Context Switcher trigger leaves room between its focus ring and the text.\n  - A search that holds text drops to a 1px outline in the focus colour once focus leaves it, and its selected result to a 1px border, so two focus rings no longer stay on screen.",
+    "sections": [
+      {
+        "key": "added",
+        "title": "Added",
+        "level": 3,
+        "anchor": "release-3-12-added",
+        "markdown": "#### Layout\n\n- Sidebar V4: set `defaultCollapsed: true` on a menu with `children` (`SdLayoutChildrenMenu`) to start that group closed in the desktop tree and the mobile drawer. A group that holds the current route still opens. Without the flag, groups start open as before.\n- Sidebar V4: set `placement: 'bottom'` (`SdLayoutMenuPlacement`) on a top-level menu to pin it in a block above the account footer, outside the scrolling menu. This works in the desktop drawer, the collapsed rail and the mobile drawer.\n  - The block scrolls on its own past 40% of the menu area. Search, the active route and `defaultCollapsed` behave as in the main menu, and Tab reaches the block after the main menu.\n  - The navigation landmark (`nav[data-v4-nav]`, `nav[data-v4m-nav]`) now wraps a scrolling `.sd-sidebar-v4__list` / `.sd-sidebar-mobile-v4__list` and the optional bottom block. Styles that target the list class keep applying to the scrolling area.\n\n#### Theme\n\n- Sidebar V4 colour tokens `--sd-sidebar-v4-active-hover-bg` (the hovered active item: 3% text over `--sd-sidebar-v4-active-bg`) and `--sd-sidebar-v4-focus-ring-color` (every focus ring in the V4 drawer, `var(--sd-focus-ring-color)` by default). `graphite` sets the focus ring to `var(--sd-border-strong)`.",
+        "items": [],
+        "children": [
+          {
+            "key": "layout",
+            "title": "Layout",
+            "level": 4,
+            "anchor": "release-3-12-added-layout",
+            "markdown": "- Sidebar V4: set `defaultCollapsed: true` on a menu with `children` (`SdLayoutChildrenMenu`) to start that group closed in the desktop tree and the mobile drawer. A group that holds the current route still opens. Without the flag, groups start open as before.\n- Sidebar V4: set `placement: 'bottom'` (`SdLayoutMenuPlacement`) on a top-level menu to pin it in a block above the account footer, outside the scrolling menu. This works in the desktop drawer, the collapsed rail and the mobile drawer.\n  - The block scrolls on its own past 40% of the menu area. Search, the active route and `defaultCollapsed` behave as in the main menu, and Tab reaches the block after the main menu.\n  - The navigation landmark (`nav[data-v4-nav]`, `nav[data-v4m-nav]`) now wraps a scrolling `.sd-sidebar-v4__list` / `.sd-sidebar-mobile-v4__list` and the optional bottom block. Styles that target the list class keep applying to the scrolling area.",
+            "items": [
+              {
+                "text": "Sidebar V4: set `defaultCollapsed: true` on a menu with `children` (`SdLayoutChildrenMenu`) to start that group closed in the desktop tree and the mobile drawer. A group that holds the current route still opens. Without the flag, groups start open as before.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Sidebar V4: set `placement: 'bottom'` (`SdLayoutMenuPlacement`) on a top-level menu to pin it in a block above the account footer, outside the scrolling menu. This works in the desktop drawer, the collapsed rail and the mobile drawer.",
+                "ordered": false,
+                "children": [
+                  {
+                    "text": "The block scrolls on its own past 40% of the menu area. Search, the active route and `defaultCollapsed` behave as in the main menu, and Tab reaches the block after the main menu.",
+                    "ordered": false,
+                    "children": []
+                  },
+                  {
+                    "text": "The navigation landmark (`nav[data-v4-nav]`, `nav[data-v4m-nav]`) now wraps a scrolling `.sd-sidebar-v4__list` / `.sd-sidebar-mobile-v4__list` and the optional bottom block. Styles that target the list class keep applying to the scrolling area.",
+                    "ordered": false,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "theme",
+            "title": "Theme",
+            "level": 4,
+            "anchor": "release-3-12-added-theme",
+            "markdown": "- Sidebar V4 colour tokens `--sd-sidebar-v4-active-hover-bg` (the hovered active item: 3% text over `--sd-sidebar-v4-active-bg`) and `--sd-sidebar-v4-focus-ring-color` (every focus ring in the V4 drawer, `var(--sd-focus-ring-color)` by default). `graphite` sets the focus ring to `var(--sd-border-strong)`.",
+            "items": [
+              {
+                "text": "Sidebar V4 colour tokens `--sd-sidebar-v4-active-hover-bg` (the hovered active item: 3% text over `--sd-sidebar-v4-active-bg`) and `--sd-sidebar-v4-focus-ring-color` (every focus ring in the V4 drawer, `var(--sd-focus-ring-color)` by default). `graphite` sets the focus ring to `var(--sd-border-strong)`.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "key": "fixed",
+        "title": "Fixed",
+        "level": 3,
+        "anchor": "release-3-12-fixed",
+        "markdown": "#### Layout\n\n- Sidebar V4: a new `menus` array on the same route, such as one rebuilt for a badge count, no longer reopens a group the user closed. Open and closed groups are tracked by `id`, else by title path.\n- Sidebar V4: hover, active and focus states are consistent across the drawer, built from the theme palette.\n  - The active item has a 3px primary bar that reaches 3:1 on the drawer (WCAG 1.4.11): left of a top-level row, a rail item or a flyout row, as the marker a child already had on its branch rail. Before, a top-level active item in `graphite` differed from the drawer only by a 1.08:1 white background and its font weight.\n  - Hovering the active item tints it (`--sd-sidebar-v4-active-hover-bg`). Before, it did not change.\n  - Rows draw the keyboard focus ring as an inset outline, so an active row keeps its own ring under it. Every focus ring in the drawer, the shared Context Switcher and account menu included, uses `--sd-sidebar-v4-focus-ring-color`; in `graphite` that is `border-strong` (4:1) instead of a near-black ring.\n  - Child labels use the secondary text colour and take the text colour on hover, so the hierarchy no longer rests on indentation alone. Active children keep the active colour.\n  - A group that holds the current route, open or closed, now has a medium-weight label and a text-coloured icon. Before, only a closed group showed it, as a dot.\n  - The collapsed rail names its items and the search button in a tooltip that also appears on keyboard focus, instead of a native `title`.\n  - The account footer uses the menu hover background, which was close to invisible on the V4 background, and the inset focus ring of the menu rows.\n  - The header Context Switcher trigger leaves room between its focus ring and the text.\n  - A search that holds text drops to a 1px outline in the focus colour once focus leaves it, and its selected result to a 1px border, so two focus rings no longer stay on screen.",
+        "items": [],
+        "children": [
+          {
+            "key": "layout",
+            "title": "Layout",
+            "level": 4,
+            "anchor": "release-3-12-fixed-layout",
+            "markdown": "- Sidebar V4: a new `menus` array on the same route, such as one rebuilt for a badge count, no longer reopens a group the user closed. Open and closed groups are tracked by `id`, else by title path.\n- Sidebar V4: hover, active and focus states are consistent across the drawer, built from the theme palette.\n  - The active item has a 3px primary bar that reaches 3:1 on the drawer (WCAG 1.4.11): left of a top-level row, a rail item or a flyout row, as the marker a child already had on its branch rail. Before, a top-level active item in `graphite` differed from the drawer only by a 1.08:1 white background and its font weight.\n  - Hovering the active item tints it (`--sd-sidebar-v4-active-hover-bg`). Before, it did not change.\n  - Rows draw the keyboard focus ring as an inset outline, so an active row keeps its own ring under it. Every focus ring in the drawer, the shared Context Switcher and account menu included, uses `--sd-sidebar-v4-focus-ring-color`; in `graphite` that is `border-strong` (4:1) instead of a near-black ring.\n  - Child labels use the secondary text colour and take the text colour on hover, so the hierarchy no longer rests on indentation alone. Active children keep the active colour.\n  - A group that holds the current route, open or closed, now has a medium-weight label and a text-coloured icon. Before, only a closed group showed it, as a dot.\n  - The collapsed rail names its items and the search button in a tooltip that also appears on keyboard focus, instead of a native `title`.\n  - The account footer uses the menu hover background, which was close to invisible on the V4 background, and the inset focus ring of the menu rows.\n  - The header Context Switcher trigger leaves room between its focus ring and the text.\n  - A search that holds text drops to a 1px outline in the focus colour once focus leaves it, and its selected result to a 1px border, so two focus rings no longer stay on screen.",
+            "items": [
+              {
+                "text": "Sidebar V4: a new `menus` array on the same route, such as one rebuilt for a badge count, no longer reopens a group the user closed. Open and closed groups are tracked by `id`, else by title path.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Sidebar V4: hover, active and focus states are consistent across the drawer, built from the theme palette.",
+                "ordered": false,
+                "children": [
+                  {
+                    "text": "The active item has a 3px primary bar that reaches 3:1 on the drawer (WCAG 1.4.11): left of a top-level row, a rail item or a flyout row, as the marker a child already had on its branch rail. Before, a top-level active item in `graphite` differed from the drawer only by a 1.08:1 white background and its font weight.",
+                    "ordered": false,
+                    "children": []
+                  },
+                  {
+                    "text": "Hovering the active item tints it (`--sd-sidebar-v4-active-hover-bg`). Before, it did not change.",
+                    "ordered": false,
+                    "children": []
+                  },
+                  {
+                    "text": "Rows draw the keyboard focus ring as an inset outline, so an active row keeps its own ring under it. Every focus ring in the drawer, the shared Context Switcher and account menu included, uses `--sd-sidebar-v4-focus-ring-color`; in `graphite` that is `border-strong` (4:1) instead of a near-black ring.",
+                    "ordered": false,
+                    "children": []
+                  },
+                  {
+                    "text": "Child labels use the secondary text colour and take the text colour on hover, so the hierarchy no longer rests on indentation alone. Active children keep the active colour.",
+                    "ordered": false,
+                    "children": []
+                  },
+                  {
+                    "text": "A group that holds the current route, open or closed, now has a medium-weight label and a text-coloured icon. Before, only a closed group showed it, as a dot.",
+                    "ordered": false,
+                    "children": []
+                  },
+                  {
+                    "text": "The collapsed rail names its items and the search button in a tooltip that also appears on keyboard focus, instead of a native `title`.",
+                    "ordered": false,
+                    "children": []
+                  },
+                  {
+                    "text": "The account footer uses the menu hover background, which was close to invisible on the V4 background, and the inset focus ring of the menu rows.",
+                    "ordered": false,
+                    "children": []
+                  },
+                  {
+                    "text": "The header Context Switcher trigger leaves room between its focus ring and the text.",
+                    "ordered": false,
+                    "children": []
+                  },
+                  {
+                    "text": "A search that holds text drops to a 1px outline in the focus colour once focus leaves it, and its selected result to a 1px border, so two focus rings no longer stay on screen.",
+                    "ordered": false,
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "children": []
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "release-3-11",

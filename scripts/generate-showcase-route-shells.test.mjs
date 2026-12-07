@@ -184,12 +184,15 @@ test('matches the canonical v19 runtime registry and expected deployment route c
       .map(category => [category, pages.filter(page => page.category === category).length])
   );
 
-  assert.equal(pages.length, 117);
+  assert.equal(pages.length, 122);
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'ai-chat'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'window'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'modal-resizable'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'kanban'));
-  assert.ok(pages.some(page => page.category === 'components' && page.slug === 'dispatch-board'));
+  // Operations components (#179–#184): six new pages; data-state already had one.
+  for (const slug of ['barcode', 'dispatch-board', 'map-panel', 'print-sheet', 'view-tabs']) {
+    assert.ok(pages.some(page => page.category === 'components' && page.slug === slug), slug);
+  }
   assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'segmented'));
   assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'scan-input'));
   assert.ok(!pages.some(page => page.category === 'components' && page.slug === 'chart'));
@@ -224,7 +227,7 @@ test('matches the canonical v19 runtime registry and expected deployment route c
     'total = 1 root redirect + one identical block per release'
   );
   assert.deepEqual(categoryCounts, {
-    components: 50,
+    components: 54,
     directives: 6,
     forms: 24,
     guides: 4,
