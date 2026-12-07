@@ -1,3 +1,5 @@
+@use '../badge-colors' as badge;
+
 // why: màu chỉ đi qua token (INV-007). Token --sd-sidebar-v4-* do theme phát (TASK-016); fallback dựng từ --sd-* /
 // color-mix để cây hiển thị đúng cả trước khi theme có token đó. Không hex, không input màu.
 @mixin tree-tokens {
@@ -306,14 +308,21 @@
   color: inherit;
 }
 
+// why: căn giữa mực chữ số, không căn line box. Chữ số chỉ cao từ baseline tới cap height, còn line box căn theo
+// ascent/descent của font, nên số lệch theo từng font (Roboto 500: cao hơn tâm 0.9px ở badge 20px). `text-box` cắt
+// dòng còn cap…alphabetic, `align-content` căn khối đó giữa badge. Trình duyệt chưa có `text-box` căn line box như trước.
 .sd-sidebar-v4-menu-tree__badge,
 .sd-sidebar-v4-menu-tree__rail-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
+  align-content: center;
   box-sizing: border-box;
   font-weight: var(--sd-font-weight-medium, 500);
   line-height: 1;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
+  background: var(--tree-badge-bg);
+  color: var(--tree-badge-ink);
 }
 
 .sd-sidebar-v4-menu-tree__badge {
@@ -324,14 +333,16 @@
   font-size: 11.5px;
 }
 
-.sd-sidebar-v4-menu-tree__badge--warning {
-  background: var(--tree-attention);
-  color: var(--sd-warning-contrast);
+// why: màu theo `color` + `type` của sd-badge (xem _badge-colors.scss); warning solid đi qua --sd-sidebar-v4-attention như trước.
+@include badge.colors('sd-sidebar-v4-menu-tree__badge', '--tree-badge');
+
+.sd-sidebar-v4-menu-tree__badge--warning.sd-sidebar-v4-menu-tree__badge--solid {
+  --tree-badge-bg: var(--tree-attention);
 }
 
-.sd-sidebar-v4-menu-tree__badge--error {
-  background: var(--sd-error);
-  color: var(--sd-error-contrast);
+// why: nền active của preset mặc định chính là --sd-primary-light; viền 1px như sd-badge tag giữ badge round tách khỏi dòng.
+.sd-sidebar-v4-menu-tree__row--active .sd-sidebar-v4-menu-tree__badge--round {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tree-badge-ink) 22%, var(--tree-badge-bg));
 }
 
 .sd-sidebar-v4-menu-tree__status,

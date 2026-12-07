@@ -1,3 +1,5 @@
+@use '../sidebar-v4/badge-colors' as badge;
+
 // why: kích thước khai trên host (D-006) — cây V4 ở mode mobile đọc các biến này: mọi dòng 44px (README M2), radius theo
 // itemShape. Màu chỉ đi qua token (INV-007): --sd-sidebar-v4-* do theme phát, fallback dựng từ --sd-* / color-mix. Không hex.
 :host {
@@ -222,30 +224,35 @@
 }
 
 // Badge 16px và live dot 8px như rail V4; vòng 2px cùng màu bề mặt của bottom bar.
+// why: căn giữa mực chữ số như badge của sd-sidebar-v4-menu-tree (`text-box` + `align-content`, xem lý do ở đó).
 .sd-sidebar-mobile-v4__badge {
   position: absolute;
   top: -2px;
   right: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
+  align-content: center;
   box-sizing: border-box;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
   border-radius: var(--sd-radius-8, 8px);
-  background: var(--sd-sidebar-v4-attention, var(--sd-warning));
+  background: var(--v4m-badge-bg);
   box-shadow: 0 0 0 2px var(--sd-surface);
-  color: var(--sd-warning-contrast);
+  color: var(--v4m-badge-ink);
   font-size: var(--sd-font-size-10, 10px);
   font-weight: var(--sd-font-weight-medium, 500);
   line-height: 1;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
   pointer-events: none;
 }
 
-.sd-sidebar-mobile-v4__badge--error {
-  background: var(--sd-error);
-  color: var(--sd-error-contrast);
+// why: màu theo `color` + `type` của sd-badge, như badge của cây menu; warning solid đi qua --sd-sidebar-v4-attention.
+@include badge.colors('sd-sidebar-mobile-v4__badge', '--v4m-badge');
+
+.sd-sidebar-mobile-v4__badge--warning.sd-sidebar-mobile-v4__badge--solid {
+  --v4m-badge-bg: var(--sd-sidebar-v4-attention, var(--sd-warning));
 }
 
 .sd-sidebar-mobile-v4__live {

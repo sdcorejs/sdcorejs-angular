@@ -3822,7 +3822,7 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     pageKey: "modules/layout",
     sectionId: "example-sidebar-v4-navigation",
     title: "Sidebar V4 - Navigation",
-    description: "Token-driven V4: section headings, attention badge, count, live status and a coming-soon item; menu search with keyboard result navigation; flyout groups on the collapsed rail; mobile app bar with an opt-in bottom bar. Switching the Project shows a demo notice and restarts the preview instead of reloading the page. On this docs page Ctrl/⌘+K opens the docs search, which handles the shortcut first.",
+    description: "Token-driven V4: section headings, attention badges with the color and type of sd-badge (a primary round pill and a solid warning pill), count, live status and a coming-soon item; menu search with keyboard result navigation; flyout groups on the collapsed rail; mobile app bar with an opt-in bottom bar. Switching the Project shows a demo notice and restarts the preview instead of reloading the page. On this docs page Ctrl/⌘+K opens the docs search, which handles the shortcut first.",
   },
   {
     sourceKey: "modules/layout/example-sidebar-v4-graphite",

@@ -243,11 +243,14 @@ describe('LayoutDemoComponent', () => {
     }
     const tree = v4.querySelector<HTMLElement>('[data-v4-tree]');
 
-    expect(Array.from(tree?.querySelectorAll('[data-v4-section-label]') ?? [], label => label.textContent?.trim())).toEqual([
-      'Operations',
-      'Administration',
-    ]);
-    expect(tree?.querySelector('[data-v4-trailing="badge"]')?.getAttribute('aria-label')).toBe('3 pending');
+    // Settings sits in the bottom block (`placement: 'bottom'`) without a section since 3.12, so only Operations has a heading.
+    expect(Array.from(tree?.querySelectorAll('[data-v4-section-label]') ?? [], label => label.textContent?.trim())).toEqual(['Operations']);
+    const badges = Array.from(tree?.querySelectorAll<HTMLElement>('[data-v4-trailing="badge"]') ?? []);
+    expect(badges.map(badge => badge.getAttribute('aria-label'))).toEqual(['3 pending', '2 pending']);
+    expect(badges[0].classList).toContain('sd-sidebar-v4-menu-tree__badge--primary');
+    expect(badges[0].classList).toContain('sd-sidebar-v4-menu-tree__badge--round');
+    expect(badges[1].classList).toContain('sd-sidebar-v4-menu-tree__badge--warning');
+    expect(badges[1].classList).toContain('sd-sidebar-v4-menu-tree__badge--solid');
     expect(tree?.querySelector('[data-v4-trailing="count"]')?.textContent?.trim()).toBe('9');
     expect(tree?.querySelector('[data-v4-trailing="status"]')?.textContent?.trim()).toBe('1 running');
     expect(tree?.querySelector('[data-v4-status-dot]')?.classList).toContain('sd-sidebar-v4-menu-tree__status-dot--live');
@@ -265,6 +268,7 @@ describe('LayoutDemoComponent', () => {
     expect(mobile).not.toBeNull();
     expect(mobile?.querySelectorAll('[data-v4m-bottom-bar] [data-v4m-destination]').length).toBe(4);
     expect(mobile?.querySelector('[data-v4m-badge]')?.textContent?.trim()).toBe('3');
+    expect(mobile?.querySelector('[data-v4m-badge]')?.classList).toContain('sd-sidebar-mobile-v4__badge--round');
     expect(mobile?.querySelector('[data-v4m-live]')).not.toBeNull();
     expect(mobile?.querySelector('[data-v4m-more] [data-v4m-label]')?.textContent?.trim()).toBe('More');
 

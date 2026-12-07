@@ -341,7 +341,7 @@ describe('SdSidebarMobileV2', () => {
     it('renders the bar and menu sheet as before without context, even for menus with V4-only fields (AC-011, INV-001)', async () => {
       const v4Fields = {
         section: 'Workspace',
-        badge: { value: 'NEW-7', tone: 'warning' as const },
+        badge: { value: 'NEW-7', color: 'warning' as const },
         status: { label: 'Connected', tone: 'success' as const, live: true },
       };
       const soon: SdLayoutMenu = { id: 'soon', title: 'Soon', path: '/soon', permission: true, comingSoon: true, ...v4Fields };

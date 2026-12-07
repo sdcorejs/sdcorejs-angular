@@ -265,7 +265,7 @@ Desktop (`sd-sidebar-v4`):
 - Icons appear on top-level rows only. Children are text-secondary labels with a branch rail; they take the text colour on hover and the active colour when active. A group that contains the current route has a medium-weight label and a text-coloured icon, open or closed; when closed it also shows a dot. The group of the current route opens on navigation. Each row carries at most one trailing element (see [Menu model](#menu-model)).
 - Groups start open; `defaultCollapsed: true` on a group starts it closed (see [Groups that start closed](#groups-that-start-closed-defaultcollapsed-v4)).
 - Top-level menus with `placement: 'bottom'` sit in a block above the account footer, outside the scrolling menu (see [Menus pinned to the bottom](#menus-pinned-to-the-bottom-placement-bottom-v4)).
-- The collapsed rail shows top-level items with separators between sections, and only warning/error badges and live status dots. Each item, and the rail search button, names itself in a tooltip to the right that appears on hover and on keyboard focus; a group's tooltip is off while its flyout is open.
+- The collapsed rail shows top-level items with separators between sections, and only pill badges (a badge with `color` or `type`) and live status dots. Each item, and the rail search button, names itself in a tooltip to the right that appears on hover and on keyboard focus; a group's tooltip is off while its flyout is open.
 - The active item carries a 3px primary bar that reaches 3:1 on the drawer (WCAG 1.4.11) without relying on its background: on the branch rail for a child, in the 12px gap left of the row for a top-level row, a rail item or a flyout row. Hovering the active item tints it with `--sd-sidebar-v4-active-hover-bg`.
 - Menu rows, the account footer and the search share one set of states: the theme's hover background, a 2px focus ring that shows for keyboard focus only, and the active row. Rows draw the ring as an inset outline, so an active row keeps its own background and ring under it. Every focus ring in the drawer, the shared context switcher and account menu included, takes its colour from `--sd-sidebar-v4-focus-ring-color` (the theme focus colour; `graphite` uses `border-strong`). A search that holds text keeps a 1px outline in that colour once focus leaves it, and its selected result drops from the 2px ring to a 1px border.
 - The collapsed preference is stored in the same version 3 entry as V3, so an app that moves from V3 to V4 keeps each user's choice; `defaultCollapsed` applies when nothing is stored. Routing, external links, pinning and Recent behave as in V3.
@@ -322,7 +322,8 @@ const menus: SdLayoutMenu[] = [
     icon: 'space_dashboard',
     section: 'Workspace',
     children: [
-      { id: 'approvals', title: 'Approvals', path: '/approvals', permission: true, badge: { value: 3, tone: 'warning' } },
+      { id: 'approvals', title: 'Approvals', path: '/approvals', permission: true, badge: { value: 3, color: 'primary', type: 'round' } },
+      { id: 'alerts', title: 'Alerts', path: '/alerts', permission: true, badge: { value: 2, color: 'warning' } },
       { id: 'inbox', title: 'Inbox', path: '/inbox', permission: true, badge: { value: 12 } },
       { id: 'sync', title: 'Sync', path: '/sync', permission: true, status: { label: '1 running', tone: 'success', live: true } },
     ],
@@ -334,19 +335,40 @@ const menus: SdLayoutMenu[] = [
 | Field        | Type                                                                                   | V4 rendering |
 | ------------ | -------------------------------------------------------------------------------------- | ------------ |
 | `section`    | `string`                                                                               | Heading that groups top-level menus, in order of first appearance. Menus without a section get no heading |
-| `badge`      | `SdLayoutMenuBadge` — `{ value: number \| string; tone?: 'neutral' \| 'warning' \| 'error' }` | Work waiting for the user. `neutral` (the default) is a plain count; `warning` and `error` are a pill read out as "{count} pending" |
+| `badge`      | `SdLayoutMenuBadge` — `{ value: number \| string; color?: Color; type?: 'solid' \| 'round' }` | Work waiting for the user. Without `color` and `type` it is a plain count; with either it is a pill read out as "{count} pending" (see [Badge colour and type](#badge-colour-and-type-v4)) |
 | `status`     | `SdLayoutMenuStatus` — `{ label: string; tone: 'success' \| 'warning' \| 'error'; live?: boolean }` | Informational state: a dot and the label; `live` adds a ring around the dot |
 | `comingSoon` | `boolean`                                                                              | "Soon" chip and `aria-disabled="true"`; the item never navigates, a group never expands, and the item and everything under it are left out of the V4 search |
 
 - Each row shows at most one trailing element, in the order `comingSoon`, `badge`, `status`. A blank or non-finite badge value and a blank status label are skipped. Omit `badge` to hide it: `value: 0` renders `0`.
-- The collapsed rail and the mobile bottom bar show only `warning`/`error` badges and `live` status dots; neutral counts and other statuses stay in the expanded tree.
+- The collapsed rail and the mobile bottom bar show only pill badges and `live` status dots; plain counts and other statuses stay in the expanded tree.
 - A menu without `section` that follows a sectioned one starts a new group without a heading, spaced apart from the section above.
 
 Helpers exported next to `searchMenuLeaves` (which is unchanged):
 
 - `searchAvailableMenuLeaves(menus, query)` — the V4 search: accent-insensitive like `searchMenuLeaves`, without `comingSoon` leaves and without anything under a `comingSoon` group.
 - `groupMenusBySection(menus)` — `SdLayoutMenuSectionGroup[]` (`{ section: string | null; menus }`) in order of first appearance; `section: null` holds unsectioned menus.
-- `resolveMenuTrailing(menu)` — the one trailing element as `SdLayoutMenuTrailing`: `{ kind: 'soon' }`, `{ kind: 'count', value }`, `{ kind: 'badge', value, tone }`, `{ kind: 'status', label, tone, live }`, or `null`.
+- `resolveMenuTrailing(menu)` — the one trailing element as `SdLayoutMenuTrailing`: `{ kind: 'soon' }`, `{ kind: 'count', value }`, `{ kind: 'badge', value, color, type }`, `{ kind: 'status', label, tone, live }`, or `null`.
+
+#### Badge colour and type (V4)
+
+A badge takes the `color` and `type` of [`sd-badge`](../../components/badge/sd-badge.md), so a menu count looks like a badge elsewhere in the app:
+
+```ts
+badge: { value: 3, color: 'primary', type: 'round' } // light pill: --sd-primary-light, --sd-primary-dark text
+badge: { value: 2, color: 'warning' }                // solid pill (the default type)
+badge: { value: 12 }                                 // plain count
+```
+
+| `type`            | Background           | Text                    |
+| ----------------- | -------------------- | ----------------------- |
+| `solid` (default) | `--sd-<color>`       | `--sd-<color>-contrast` |
+| `round`           | `--sd-<color>-light` | `--sd-<color>-dark`     |
+
+- `color` is any `Color` of `@sdcorejs/utils/models`: `primary`, `secondary`, `info`, `success`, `warning` or `error`. It defaults to `secondary` when only `type` is set; an unknown value is ignored.
+- These are the pairs `sd-badge` uses, and every preset and dark mode keeps them at 4.5:1. A solid `warning` pill takes `--sd-sidebar-v4-attention` (the warning colour by default), as before.
+- On the active row a `round` pill gets a 1px ring in its own text colour, because the default preset paints the active row `--sd-primary-light`.
+- Every pill counts as work waiting for the user: it shows on the collapsed rail and the mobile bottom bar, and is read out as "{count} pending". Pick `color` for meaning, not for visibility.
+- `tone` was removed in 3.13: use `color: 'warning'` or `color: 'error'` for `tone: 'warning'` or `tone: 'error'`, and drop `tone: 'neutral'`. A `tone` left in untyped menu data, such as menus loaded as JSON, is ignored, so that badge becomes a plain count.
 
 ### Groups that start closed: `defaultCollapsed` (V4)
 
@@ -652,7 +674,7 @@ Labels are translated in all five bundled locales (English: "Home" / "Access Den
 - Sidebar V4 desktop: `Ctrl+K` (`⌘K` on Apple platforms) expands a collapsed drawer and focuses the menu search. The shortcut is skipped when another handler already called `preventDefault()` or when focus is inside a dialog or an overlay. The search is a combobox: the first result is preselected, `↑`/`↓` move the selection, `Enter` opens it and `Esc` clears the query. The result count and the "no match" message are announced through a live region.
 - The V4 rail flyout closes with Escape, a click outside or navigation, and returns focus to its group button.
 - The mobile V4 drawer and the context bottom sheet are modal dialogs with focus traps. Escape closes the topmost one only (the sheet before the drawer, a non-empty search before the drawer), and focus returns to the control that opened it.
-- `comingSoon` rows are `aria-disabled="true"`. Warning/error badges are read as "{count} pending"; the active context row has `aria-current="true"` and the switching row `aria-busy="true"`.
+- `comingSoon` rows are `aria-disabled="true"`. Pill badges (with `color` or `type`) are read as "{count} pending"; the active context row has `aria-current="true"` and the switching row `aria-busy="true"`.
 - With a coarse pointer, V4 menu rows are at least 44px tall; the mobile V4 drawer always uses 44px rows.
 
 ## i18n

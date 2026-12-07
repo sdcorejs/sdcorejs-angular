@@ -10,11 +10,21 @@ import {
   SdLayoutChildrenMenu,
   SdLayoutContextService,
   SdLayoutMenu,
+  SdLayoutMenuBadge,
   SdLayoutNavigationStateService,
   SdLayoutRootMenu,
 } from '../../services';
 import { SdLayoutContextSwitcher } from '../shared/context-switcher/context-switcher.component';
 import { SdSidebarV4MenuTree } from '../sidebar-v4/menu-tree/sidebar-v4-menu-tree.component';
+import {
+  BADGE_COLORS,
+  BADGE_DIGIT_VALUES,
+  BADGE_TYPES,
+  applyBadgePalette,
+  badgeInkGaps,
+  badgePaletteColors,
+  loadSkewedBadgeFont,
+} from '../sidebar-v4/sidebar-v4-badge.testing';
 import { SdSidebarMobileV4 } from './main.component';
 
 const overview: SdLayoutRootMenu = {
@@ -42,7 +52,7 @@ const approvals: SdLayoutRootMenu = {
   icon: 'approval',
   permission: true,
   section: 'Execution',
-  badge: { value: 3, tone: 'warning' },
+  badge: { value: 3, color: 'warning' },
 };
 const runs: SdLayoutRootMenu = {
   id: 'runs',
@@ -709,6 +719,102 @@ describe('SdSidebarMobileV4', () => {
       expect([width(dot), height(dot)]).toEqual([8, 8]);
       expect(describedBy('id:runs')).toBe('1 đang chạy');
       expect(destination('id:overview')?.hasAttribute('aria-describedby')).toBeFalse();
+    });
+
+    describe('badge color and type', () => {
+      let removePalette: () => void = () => undefined;
+      const bottomBar = { mobile: { bottomBar: ['approvals', 'runs', 'overview'] } };
+      const withBadges = (approvalsBadge: SdLayoutMenuBadge, overviewBadge?: SdLayoutMenuBadge): SdLayoutMenu[] =>
+        menus.map(menu =>
+          menu === approvals
+            ? { ...approvals, badge: approvalsBadge }
+            : menu === overview && overviewBadge
+              ? { ...overview, badge: overviewBadge }
+              : menu
+        );
+      const miniBadge = (key = 'id:approvals'): HTMLElement | null => (destination(key) as HTMLElement).querySelector('[data-v4m-badge]');
+      const paint = (element: HTMLElement): { background: string; ink: string } => ({
+        background: getComputedStyle(element).backgroundColor,
+        ink: getComputedStyle(element).color,
+      });
+
+      beforeEach(() => {
+        removePalette = applyBadgePalette();
+      });
+
+      afterEach(() => {
+        removePalette();
+        document.documentElement.style.removeProperty('--sd-sidebar-v4-attention');
+      });
+
+      it('paints the mini badge with the color and type of sd-badge', () => {
+        for (const color of BADGE_COLORS) {
+          for (const type of BADGE_TYPES) {
+            create(bottomBar, withBadges({ value: 4, color, type }));
+            const badge = miniBadge() as HTMLElement;
+            const context = `${color} ${type}`;
+            expect(text(badge)).withContext(context).toBe('4');
+            expect(badge.classList).withContext(context).toContain(`sd-sidebar-mobile-v4__badge--${color}`);
+            expect(badge.classList).withContext(context).toContain(`sd-sidebar-mobile-v4__badge--${type}`);
+            expect(paint(badge)).withContext(context).toEqual(badgePaletteColors(color, type));
+            fixture.destroy();
+          }
+        }
+      });
+
+      it('lets --sd-sidebar-v4-attention paint the solid warning pill only', () => {
+        document.documentElement.style.setProperty('--sd-sidebar-v4-attention', 'rgb(1, 2, 3)');
+        create(bottomBar, withBadges({ value: 3, color: 'warning' }));
+        expect(getComputedStyle(miniBadge() as HTMLElement).backgroundColor).toBe('rgb(1, 2, 3)');
+        fixture.destroy();
+
+        create(bottomBar, withBadges({ value: 3, color: 'warning', type: 'round' }));
+        expect(paint(miniBadge() as HTMLElement)).toEqual(badgePaletteColors('warning', 'round'));
+        fixture.destroy();
+
+        create(bottomBar, withBadges({ value: 2, color: 'error' }));
+        expect(paint(miniBadge() as HTMLElement)).toEqual(badgePaletteColors('error', 'solid'));
+      });
+
+      // why: `tone` đã bỏ ở 3.13; menu nạp từ JSON còn sót `tone` ra số thường, nên không lên bottom bar và không đọc "pending".
+      it('leaves a tone from menu data of releases before 3.13 out of the bottom bar', () => {
+        create(bottomBar, withBadges({ value: 3, tone: 'warning' } as unknown as SdLayoutMenuBadge));
+        expect(miniBadge()).toBeNull();
+        expect(destination('id:approvals')?.hasAttribute('aria-describedby')).toBeFalse();
+      });
+
+      // why: số việc cần xử lý (như "Cần duyệt" dùng primary round) phải hiện trên bottom bar và được đọc kèm tên mục.
+      it('shows and describes every pill in the bottom bar, but not a plain count', () => {
+        create(bottomBar, withBadges({ value: 4, color: 'primary', type: 'round' }, { value: 5 }));
+        const describedBy = (key: string): string =>
+          text(document.getElementById(destination(key)?.getAttribute('aria-describedby') ?? 'missing'));
+
+        expect(text(miniBadge())).toBe('4');
+        expect(describedBy('id:approvals')).toBe('4 pending');
+        expect(miniBadge('id:overview')).toBeNull();
+        expect(destination('id:overview')?.hasAttribute('aria-describedby')).toBeFalse();
+      });
+    });
+
+    // why: chữ số chỉ cao từ baseline tới cap height, nên badge phải căn khối đó chứ không căn line box của font.
+    it('centres the digits vertically in the mini badge', async () => {
+      const skewed = await loadSkewedBadgeFont();
+      try {
+        for (const value of BADGE_DIGIT_VALUES) {
+          const items = menus.map(menu => (menu === approvals ? { ...approvals, badge: { value, color: 'warning' as const } } : menu));
+          create({ mobile: { bottomBar: ['approvals', 'runs', 'overview'] } }, items);
+          const badge = (destination('id:approvals') as HTMLElement).querySelector('[data-v4m-badge]') as HTMLElement;
+          if (skewed) badge.style.fontFamily = skewed.family;
+          expect(text(badge)).toBe(value);
+          const { top, bottom } = badgeInkGaps(badge);
+          expect(Math.abs(top - bottom))
+            .withContext(`mini badge "${value}": ${top.toFixed(2)}px above, ${bottom.toFixed(2)}px below`)
+            .toBeLessThanOrEqual(0.5);
+          fixture.destroy();
+        }
+      } finally {
+        if (skewed) document.fonts.delete(skewed);
+      }
     });
 
     it('opens the drawer from More and returns focus to it on close', () => {
