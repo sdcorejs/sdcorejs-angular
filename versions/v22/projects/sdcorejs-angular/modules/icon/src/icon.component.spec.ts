@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatMenuModule } from '@angular/material/menu';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { LucidePlus } from '@lucide/angular';
+import { LucidePlus, LucideWifiOff } from '@lucide/angular';
 import { queryByCss, setInput } from '../../../testing/test-utils';
 import { SdIcon } from './icon.component';
 import { provideSdIcon } from './icon.provider';
@@ -81,6 +81,26 @@ describe('SdIcon', () => {
 
     const svg = queryByCss(fixture, 'svg.sd-icon__svg') as unknown as SVGElement;
     expect(svg.querySelector('path')).not.toBeNull();
+  });
+
+  // sd-data-state `offline` uses `wifi_off`: the alias has to work in both directions like `search_off` / `search-x`.
+  it('maps wifi_off to the Lucide wifi-off icon and back to Material', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SdIcon],
+      providers: [provideSdIcon({ defaultFontSet: 'lucide', lucideIcons: [LucideWifiOff] })],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(SdIcon);
+    setInput(fixture, 'name', 'wifi_off');
+
+    expect(fixture.componentInstance.resolvedName()).toBe('wifi-off');
+    expect((queryByCss(fixture, 'svg.sd-icon__svg') as unknown as SVGElement).querySelector('path')).not.toBeNull();
+
+    setInput(fixture, 'name', 'wifi-off');
+    setInput(fixture, 'fontSet', 'material-icons-outlined');
+
+    expect(fixture.componentInstance.resolvedName()).toBe('wifi_off');
+    expect(queryByCss(fixture, 'mat-icon.sd-icon__material').textContent?.trim()).toBe('wifi_off');
   });
 
   it('allows component input to override provider default icon set', async () => {

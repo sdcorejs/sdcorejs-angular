@@ -40,6 +40,13 @@
 .sd-data-state[data-state='forbidden'] .sd-data-state__icon {
   color: var(--sd-error);
 }
+// `not-found` keeps the neutral default tile (same as `empty`).
+.sd-data-state[data-state='offline'] .sd-data-state__symbol {
+  background: color-mix(in srgb, var(--sd-warning-light) 40%, transparent);
+}
+.sd-data-state[data-state='offline'] .sd-data-state__icon {
+  color: var(--sd-warning-dark);
+}
 .sd-data-state[data-state='loading'] .sd-data-state__icon {
   color: var(--sd-primary);
   animation: sd-data-state-spin 1s linear infinite;

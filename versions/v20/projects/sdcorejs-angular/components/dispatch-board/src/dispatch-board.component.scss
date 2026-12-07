@@ -1,0 +1,608 @@
+@use 'sass:map';
+
+// Tokens the board reads, each with the default light value as its fallback. The three --sd-dispatch-* tokens come
+// from the theme (#178); everything else is a semantic token shared with sd-scheduler and sd-kanban.
+$tokens: (
+  'primary': var(--sd-primary, #005cbb),
+  'primary-light': var(--sd-primary-light, #dbe8f5),
+  'surface': var(--sd-surface, #fdfbff),
+  'surface-muted': var(--sd-surface-muted, #e7e8ed),
+  'text': var(--sd-text, #1a1b1f),
+  'text-secondary': var(--sd-text-secondary, #44474f),
+  'border': var(--sd-border, #c4c6d0),
+  'border-strong': var(--sd-border-strong, #74777f),
+  'status-warning-bg': var(--sd-status-warning-bg, #f3e9db),
+  'status-warning-fg': var(--sd-status-warning-fg, #7a4900),
+  'status-error-bg': var(--sd-status-error-bg, #f5dfdf),
+  'status-error-fg': var(--sd-status-error-fg, #9c1616),
+  'focus-ring-color': var(--sd-focus-ring-color, #005cbb),
+  'queue-bg': var(--sd-dispatch-queue-bg, #f3f3f7),
+  'capacity-track': var(--sd-dispatch-capacity-track, #dcdde4),
+  'capacity-fill': var(--sd-dispatch-capacity-fill, #005cbb),
+);
+
+@function tok($name) {
+  @return map.get($tokens, $name);
+}
+
+@function fs($px) {
+  @return var(--sd-font-size-#{$px}, #{$px}px);
+}
+
+@function lh($px) {
+  @return var(--sd-line-height-#{$px}, #{$px}px);
+}
+
+@function radius($px) {
+  @return var(--sd-radius-#{$px}, #{$px}px);
+}
+
+$medium: var(--sd-font-weight-medium, 500);
+
+@mixin ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@mixin focus-ring {
+  outline: var(--sd-focus-ring-width, 2px) solid tok(focus-ring-color);
+  outline-offset: var(--sd-focus-ring-offset, 2px);
+}
+
+@mixin bare-button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  // why: the library reboot sets `body { text-align: left }`; text starts from the inline start, also in RTL.
+  text-align: start;
+}
+
+.sd-dispatch-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  color: tok(text);
+  font-size: fs(14);
+  line-height: lh(20);
+}
+
+.sd-dispatch-board__banner {
+  display: block;
+  flex: none;
+}
+
+.sd-dispatch-board__text-button {
+  @include bare-button;
+
+  padding-block: 4px;
+  padding-inline: 8px;
+  border-radius: radius(6);
+  color: tok(primary);
+  font-weight: $medium;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    color: tok(text-secondary);
+    cursor: not-allowed;
+  }
+}
+
+// ---- layout: queue column + scheduler; one column under 900px ----
+.sd-dispatch-board__main {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: var(--sd-dispatch-queue-width, 300px) minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  min-height: 320px;
+}
+
+.sd-dispatch-board__queue {
+  display: flex;
+  flex-direction: column;
+  // why: the row takes the height of the scheduler; the queue fills it and scrolls inside instead of growing it.
+  contain: size;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid tok(border);
+  border-radius: radius(12);
+  background: tok(queue-bg);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.sd-dispatch-board__queue-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-block: 12px 4px;
+  padding-inline: 12px;
+}
+
+.sd-dispatch-board__queue-title {
+  @include ellipsis;
+
+  margin: 0;
+  font-size: fs(14);
+  line-height: lh(20);
+  font-weight: $medium;
+}
+
+.sd-dispatch-board__count {
+  flex: none;
+}
+
+.sd-dispatch-board__search {
+  display: block;
+  flex: none;
+  padding-inline: 12px;
+}
+
+.sd-dispatch-board__queue-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-block: 4px 12px;
+  padding-inline: 8px;
+}
+
+.sd-dispatch-board__state {
+  display: block;
+  padding-block: 8px;
+}
+
+.sd-dispatch-board__note {
+  margin-block: 12px;
+  margin-inline: 4px;
+  color: tok(text-secondary);
+  font-size: fs(13);
+  line-height: lh(18);
+}
+
+// ---- job cards (§ Anatomy 4) ----
+.sd-dispatch-board__jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sd-dispatch-board__job {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-height: 56px;
+  border: 1px solid tok(border);
+  border-radius: radius(8);
+  background: tok(surface);
+  // why: up to 500 cards; a card's layout and paint never reach outside it.
+  contain: content;
+  transition: border-color 120ms ease;
+
+  &:hover {
+    border-color: tok(border-strong);
+  }
+
+  &:has(.sd-dispatch-board__job-main:focus-visible) {
+    @include focus-ring;
+  }
+
+  &[data-placing] {
+    border-color: tok(primary);
+    background: color-mix(in srgb, tok(primary-light) 55%, tok(surface));
+    box-shadow: inset 0 0 0 1px tok(primary);
+  }
+
+  &[data-locked] {
+    border-style: dashed;
+    background: color-mix(in srgb, tok(surface-muted) 50%, tok(surface));
+    color: tok(text-secondary);
+  }
+}
+
+.sd-dispatch-board__job-main {
+  @include bare-button;
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding-block: 8px;
+  padding-inline: 12px 4px;
+  border-radius: radius(8);
+  text-align: start;
+
+  &:focus-visible {
+    // The ring is drawn on the card (:has above).
+    outline: none;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.sd-dispatch-board__job-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sd-dispatch-board__job-title {
+  @include ellipsis;
+
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: $medium;
+}
+
+.sd-dispatch-board__job-badge {
+  flex: none;
+}
+
+.sd-dispatch-board__job-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: tok(text-secondary);
+  font-size: fs(12);
+  line-height: lh(16);
+}
+
+.sd-dispatch-board__job-description {
+  @include ellipsis;
+
+  min-width: 0;
+}
+
+.sd-dispatch-board__job-lock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: tok(text-secondary);
+  font-size: fs(12);
+  line-height: lh(16);
+  font-weight: $medium;
+}
+
+.sd-dispatch-board__job-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline-end: 4px;
+
+  // A coarse pointer gets a 44px "Assign to…" button (sd-button reads its size from this variable).
+  @media (pointer: coarse) {
+    --sd-control-height-sm: var(--sd-control-height-coarse, 44px);
+  }
+}
+
+.sd-dispatch-board__more {
+  @include bare-button;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  margin-block-start: 8px;
+  border: 1px dashed tok(border);
+  border-radius: radius(8);
+  color: tok(primary);
+  font-size: fs(13);
+  font-weight: $medium;
+
+  &:hover {
+    border-color: tok(primary);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    color: tok(text-secondary);
+    cursor: not-allowed;
+  }
+}
+
+.sd-dispatch-board__more-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-start: 8px;
+  padding: 6px 8px;
+  border-radius: radius(8);
+  background: tok(status-error-bg);
+  color: tok(status-error-fg);
+  font-size: fs(13);
+}
+
+// ---- scheduler column ----
+.sd-dispatch-board__schedule {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sd-dispatch-board__scheduler {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+// The scheduler always declares `create` (a new option reloads it): without a job being placed an empty slot shows
+// no create cursor; a refused row shows not-allowed while a job is placed; nothing is placed while one waits.
+.sd-dispatch-board:not([data-placing]) ::ng-deep [data-track] {
+  cursor: auto;
+}
+
+.sd-dispatch-board[data-placing] ::ng-deep [role='row']:has([data-dispatch-refused]) > [data-track] {
+  cursor: not-allowed;
+}
+
+.sd-dispatch-board[data-busy] ::ng-deep [data-track] {
+  cursor: progress;
+}
+
+// ---- resource cell: name, then the refusal or the capacity (§ Anatomy 5, 7) ----
+.sd-dispatch-board__resource {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sd-dispatch-board__resource-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sd-dispatch-board__avatar {
+  flex: none;
+}
+
+.sd-dispatch-board__resource-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: radius(6);
+  background: color-mix(in srgb, tok(text) 6%, tok(surface));
+  color: tok(text-secondary);
+}
+
+.sd-dispatch-board__resource-title {
+  @include ellipsis;
+
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: fs(14);
+  line-height: lh(20);
+  font-weight: $medium;
+}
+
+.sd-dispatch-board__resource-description {
+  @include ellipsis;
+
+  flex: 1 1 0;
+  min-width: 0;
+  color: tok(text-secondary);
+  font-size: fs(12);
+  line-height: lh(16);
+
+  &::before {
+    content: '· ';
+  }
+}
+
+.sd-dispatch-board__sync {
+  flex: none;
+  color: tok(primary);
+  animation: sd-dispatch-board-spin 1s linear infinite;
+}
+
+@keyframes sd-dispatch-board-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sd-dispatch-board__capacity,
+.sd-dispatch-board__refused {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: fs(12);
+  line-height: lh(16);
+}
+
+.sd-dispatch-board__capacity {
+  color: tok(text-secondary);
+
+  &[data-level='near'] {
+    --sd-dispatch-board-level: #{tok(status-warning-fg)};
+  }
+
+  &[data-level='over'] {
+    --sd-dispatch-board-level: #{tok(status-error-fg)};
+  }
+}
+
+.sd-dispatch-board__capacity-track {
+  display: block;
+  flex: 0 0 48px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: radius(999);
+  background: tok(capacity-track);
+}
+
+.sd-dispatch-board__capacity-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sd-dispatch-board-level, #{tok(capacity-fill)});
+}
+
+.sd-dispatch-board__capacity-text {
+  @include ellipsis;
+
+  min-width: 0;
+}
+
+.sd-dispatch-board__capacity-level {
+  color: var(--sd-dispatch-board-level, inherit);
+  font-weight: $medium;
+}
+
+.sd-dispatch-board__refused {
+  color: tok(status-error-fg);
+}
+
+.sd-dispatch-board__refused-text {
+  @include ellipsis;
+
+  min-width: 0;
+}
+
+.sd-dispatch-board__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// ---- narrow host (< 900px): the queue is a collapsible panel above the scheduler ----
+.sd-dispatch-board__toggle {
+  @include bare-button;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid tok(border);
+  border-radius: radius(8);
+  background: tok(queue-bg);
+  font-weight: $medium;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.sd-dispatch-board--compact {
+  .sd-dispatch-board__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .sd-dispatch-board__queue {
+    contain: none;
+    // why: the scheduler below keeps its own minimum; without one the open queue would shrink to its head.
+    min-height: min(240px, 45vh);
+    max-height: min(60vh, 420px);
+  }
+
+  .sd-dispatch-board__job {
+    min-height: 44px;
+  }
+
+  .sd-dispatch-board__job-main {
+    padding-block: 4px;
+    padding-inline: 10px 4px;
+  }
+
+  .sd-dispatch-board__schedule {
+    min-height: 360px;
+  }
+
+  // The open queue and the scheduler share the height; picking a job closes the queue again.
+  &.sd-dispatch-board--queue-open .sd-dispatch-board__schedule {
+    min-height: 240px;
+  }
+
+  .sd-dispatch-board__capacity-track {
+    flex-basis: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-dispatch-board__job {
+    transition: none;
+  }
+
+  .sd-dispatch-board__sync {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .sd-dispatch-board__job {
+    border-color: CanvasText;
+
+    &[data-placing] {
+      border-color: Highlight;
+      box-shadow: inset 0 0 0 2px Highlight;
+    }
+  }
+
+  .sd-dispatch-board__capacity-track {
+    border: 1px solid CanvasText;
+  }
+
+  .sd-dispatch-board__capacity-fill {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

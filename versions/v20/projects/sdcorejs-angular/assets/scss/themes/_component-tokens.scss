@@ -341,6 +341,30 @@ $component-tokens: (
   // lighter than the value, still >= 4.5:1 on surface and surface-muted, and it follows custom palettes.
   'view-label-color': (color-mix(in srgb, var(--sd-text) 70%, var(--sd-surface)), color-mix(in srgb, var(--sd-text) 70%, var(--sd-surface))),
   'view-value-color': (var(--sd-text), var(--sd-text)),
+  // Operations components (#178): sd-scan-input, sd-dispatch-board, sd-view-tabs, sd-print-sheet, sd-map-panel.
+  // Every value derives from a semantic palette token; the hex inside var(--x, #hex) is only the fallback, taken
+  // from the default light or dark palette. Light and dark differ in the mix ratio where a dark surface needs more
+  // tint to read.
+  // scan-input — background flash of the field when a scan is accepted, rejected or duplicate.
+  'scan-input-flash-success': (color-mix(in srgb, var(--sd-success, #2e7d32) 14%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-success, #7fd48a) 20%, var(--sd-surface, #121316))),
+  'scan-input-flash-error': (color-mix(in srgb, var(--sd-error, #ba1a1a) 12%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-error, #ffb4ab) 20%, var(--sd-surface, #121316))),
+  // dispatch-board — queue column, and the track and normal fill of a resource capacity bar (warning and over
+  // capacity use --sd-status-*).
+  'dispatch-queue-bg': (color-mix(in srgb, var(--sd-surface-muted, #e7e8ed) 45%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-surface-muted, #2e3035) 45%, var(--sd-surface, #121316))),
+  'dispatch-capacity-track': (color-mix(in srgb, var(--sd-border, #c4c6d0) 55%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-border, #44474f) 70%, var(--sd-surface, #121316))),
+  'dispatch-capacity-fill': (var(--sd-primary, #005cbb), var(--sd-primary, #abc7ff)),
+  // view-tabs — underline of the selected tab and the background of the count chip (rest and selected).
+  'view-tabs-indicator': (var(--sd-primary, #005cbb), var(--sd-primary, #abc7ff)),
+  'view-tabs-count-bg': (color-mix(in srgb, var(--sd-text, #1a1b1f) 8%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-text, #e3e2e6) 12%, var(--sd-surface, #121316))),
+  'view-tabs-count-active-bg': (var(--sd-primary-light, #dbe8f5), var(--sd-primary-light, #2b303b)),
+  // print-sheet — ground around the preview pages, and the dashed safe-area guide drawn on the paper. The paper
+  // stays white in both modes, so the guide is a neutral grey that reads on white in light and dark.
+  'print-sheet-ground': (color-mix(in srgb, var(--sd-surface-muted, #e7e8ed) 70%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-surface-muted, #2e3035) 70%, var(--sd-surface, #121316))),
+  'print-sheet-safe-area': (color-mix(in srgb, var(--sd-border-strong, #74777f) 60%, white), var(--sd-border-strong, #8e9099)),
+  // map-panel — status overlay over the map slot, and the stale-marker colour that map adapters read through
+  // getComputedStyle(host). The marker is a plain var() so the computed value is a colour a map library can parse.
+  'map-panel-overlay-bg': (color-mix(in srgb, var(--sd-surface, #fdfbff) 88%, transparent), color-mix(in srgb, var(--sd-surface, #121316) 88%, transparent)),
+  'map-panel-marker-stale': (var(--sd-text-secondary, #44474f), var(--sd-text-secondary, #c4c6d0)),
   // forms
   'autocomplete-selected-text': (#000000, #e3e2e6),
   'chip-bg': (#ebecf0, #34373d),

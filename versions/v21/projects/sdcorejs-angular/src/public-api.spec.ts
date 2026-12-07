@@ -530,6 +530,111 @@ describe('sd-angular public API', () => {
     expect(components.SD_CARD_LAYOUT).toBe(leaf.SD_CARD_LAYOUT);
   });
 
+  it('exposes Barcode from its leaf entrypoint and the components barrel', async () => {
+    const leaf = await import('../components/barcode');
+    const components = await import('../components');
+
+    expect(Object.keys(leaf).sort()).toEqual([
+      'SD_BARCODE_ENCODER',
+      'SdBarcode',
+    ]);
+    expect(components.SD_BARCODE_ENCODER).toBe(leaf.SD_BARCODE_ENCODER);
+    expect(components.SdBarcode).toBe(leaf.SdBarcode);
+  });
+
+  it('exposes Dispatch Board from its leaf entrypoint and the components barrel', async () => {
+    const leaf = await import('../components/dispatch-board');
+    const components = await import('../components');
+
+    expect(Object.keys(leaf).sort()).toEqual([
+      'SdDispatchBoard',
+      'SdDispatchEventTemplateDirective',
+      'SdDispatchJobTemplateDirective',
+      'SdDispatchResourceTemplateDirective',
+    ]);
+    expect(components.SdDispatchBoard).toBe(leaf.SdDispatchBoard);
+    expect(components.SdDispatchEventTemplateDirective).toBe(leaf.SdDispatchEventTemplateDirective);
+    expect(components.SdDispatchJobTemplateDirective).toBe(leaf.SdDispatchJobTemplateDirective);
+    expect(components.SdDispatchResourceTemplateDirective).toBe(leaf.SdDispatchResourceTemplateDirective);
+  });
+
+  it('exposes Map Panel from its leaf entrypoint and the components barrel', async () => {
+    const leaf = await import('../components/map-panel');
+    const components = await import('../components');
+
+    expect(Object.keys(leaf).sort()).toEqual([
+      'SD_MAP_PANEL_ADAPTER',
+      'SdMapPanel',
+      'SdMapPanelDetailTemplateDirective',
+      'SdMapPanelEmptyTemplateDirective',
+      'SdMapPanelItemTemplateDirective',
+    ]);
+    expect(components.SD_MAP_PANEL_ADAPTER).toBe(leaf.SD_MAP_PANEL_ADAPTER);
+    expect(components.SdMapPanel).toBe(leaf.SdMapPanel);
+    expect(components.SdMapPanelDetailTemplateDirective).toBe(leaf.SdMapPanelDetailTemplateDirective);
+    expect(components.SdMapPanelEmptyTemplateDirective).toBe(leaf.SdMapPanelEmptyTemplateDirective);
+    expect(components.SdMapPanelItemTemplateDirective).toBe(leaf.SdMapPanelItemTemplateDirective);
+  });
+
+  it('exposes Print Sheet from its leaf entrypoint and the components barrel', async () => {
+    const leaf = await import('../components/print-sheet');
+    const components = await import('../components');
+
+    expect(Object.keys(leaf).sort()).toEqual([
+      'SD_PAPERS',
+      'SD_PRINT_SHEET_ADAPTER',
+      'SdPrintLabelDirective',
+      'SdPrintSheet',
+    ]);
+    expect(components.SD_PAPERS).toBe(leaf.SD_PAPERS);
+    expect(components.SD_PRINT_SHEET_ADAPTER).toBe(leaf.SD_PRINT_SHEET_ADAPTER);
+    expect(components.SdPrintLabelDirective).toBe(leaf.SdPrintLabelDirective);
+    expect(components.SdPrintSheet).toBe(leaf.SdPrintSheet);
+  });
+
+  it('exposes View Tabs from its leaf entrypoint and the components barrel', async () => {
+    const leaf = await import('../components/view-tabs');
+    const components = await import('../components');
+
+    expect(Object.keys(leaf).sort()).toEqual([
+      'SdViewTabStoreError',
+      'SdViewTabs',
+      'sdLocalViewStore',
+      'sdViewQueryEquals',
+      'sdViewsFromSavedFilters',
+    ]);
+    expect(components.SdViewTabStoreError).toBe(leaf.SdViewTabStoreError);
+    expect(components.SdViewTabs).toBe(leaf.SdViewTabs);
+    expect(components.sdLocalViewStore).toBe(leaf.sdLocalViewStore);
+    expect(components.sdViewQueryEquals).toBe(leaf.sdViewQueryEquals);
+    expect(components.sdViewsFromSavedFilters).toBe(leaf.sdViewsFromSavedFilters);
+  });
+
+  it('exposes Scan Input from its leaf entrypoint and the forms barrel', async () => {
+    const leaf = await import('../forms/scan-input');
+    const forms = await import('../forms');
+
+    expect(Object.keys(leaf).sort()).toEqual([
+      'SD_SCAN_DECODER',
+      'SD_SCAN_FORMATS',
+      'SdScanInput',
+      'sdBarcodeDetectorScanDecoder',
+    ]);
+    expect(forms.SD_SCAN_DECODER).toBe(leaf.SD_SCAN_DECODER);
+    expect(forms.SD_SCAN_FORMATS).toBe(leaf.SD_SCAN_FORMATS);
+    expect(forms.SdScanInput).toBe(leaf.SdScanInput);
+    expect(forms.sdBarcodeDetectorScanDecoder).toBe(leaf.sdBarcodeDetectorScanDecoder);
+  });
+
+  it('exposes the operations components from the root entrypoint', async () => {
+    const root = await import('./public-api');
+    const barcode = await import('../components/barcode');
+    const scanInput = await import('../forms/scan-input');
+
+    expect(root.SdBarcode).toBe(barcode.SdBarcode);
+    expect(root.SdScanInput).toBe(scanInput.SdScanInput);
+  });
+
   it('exposes entity-picker and tree-select form entrypoints with generic key models', async () => {
     const forms = await import('../forms');
     const provider: SdEntityPickerDataProvider<{ id: number }, number> = {

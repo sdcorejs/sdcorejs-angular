@@ -1,0 +1,8 @@
+// Body of the "Save as new…" dialog: one column, 16px between the fields. The modal pads the body.
+.sd-view-tabs-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-block: 4px;
+}

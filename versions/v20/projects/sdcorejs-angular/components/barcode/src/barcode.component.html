@@ -1,0 +1,27 @@
+@let _error = error();
+@let _drawing = drawing();
+@if (_error) {
+  <div class="sd-barcode__error" [attr.data-reason]="_error.reason">{{ _error.message }}</div>
+} @else if (_drawing) {
+  <svg
+    class="sd-barcode__svg"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    shape-rendering="crispEdges"
+    [attr.aria-label]="label()"
+    [attr.data-format]="format()"
+    [attr.viewBox]="_drawing.viewBox"
+    [attr.width]="_drawing.width"
+    [attr.height]="_drawing.height">
+    <path class="sd-barcode__bars" [attr.d]="_drawing.path" />
+    @for (text of _drawing.texts; track $index) {
+      <text
+        class="sd-barcode__text"
+        [attr.x]="text.x"
+        [attr.y]="text.y"
+        [attr.text-anchor]="text.anchor"
+        [attr.font-size]="_drawing.fontSize"
+        [textContent]="text.content"></text>
+    }
+  </svg>
+}
