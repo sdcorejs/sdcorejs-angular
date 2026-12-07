@@ -1,0 +1,18 @@
+<div class="view-tabs-card">
+  <sd-view-tabs
+    #viewTabs
+    autoId="orders"
+    ariaLabel="Chế độ xem đơn hàng"
+    storeKey="showcase-orders"
+    controls="view-tabs-orders-panel"
+    [views]="views"
+    [(selectedId)]="selectedId"
+    [current]="current()"
+    [count]="count"
+    [shareScopes]="shareScopes"
+    [maxVisible]="5"
+    (sdChange)="open($event)" />
+  <div id="view-tabs-orders-panel" role="tabpanel" [attr.aria-labelledby]="viewTabs.selectedTabElementId()">
+    <sd-table #table autoId="view-tabs-orders" [option]="option" />
+  </div>
+</div>

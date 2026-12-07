@@ -328,6 +328,11 @@ export type ShowcaseExampleSourceKey =
   | "components/upload-file/example-tai-nhieu-anh-co-gioi-han"
   | "components/upload-file/example-tai-tai-lieu-bao-loi-required"
   | "components/upload-file/example-vo-hieu-hoa-chi-doc"
+  | "components/view-tabs/example-50-che-do-xem"
+  | "components/view-tabs/example-dang-pill-trong-khung-hep"
+  | "components/view-tabs/example-hang-doi-don-hang"
+  | "components/view-tabs/example-so-dem-tai-va-loi"
+  | "components/view-tabs/example-store-loi"
   | "components/view/example-gia-tri-co-sieu-lien-ket"
   | "components/view/example-nhan-va-gia-tri-co-ban"
   | "components/view/example-template-tuy-chinh-gia-tri"
@@ -2855,6 +2860,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-template-tuy-chinh-gia-tri",
     title: "Template tùy chỉnh giá trị",
     description: "Existing “Template tùy chỉnh giá trị” scenario preserved from the showcase.",
+  },
+  {
+    sourceKey: "components/view-tabs/example-hang-doi-don-hang",
+    pageKey: "components/view-tabs",
+    sectionId: "example-hang-doi-don-hang",
+    title: "Hàng đợi đơn hàng",
+    description: "Mở một tab thì bảng đổi dòng. Sửa bộ lọc cột Trạng thái hoặc Đơn vị giao thì hiện Đã sửa bộ lọc; Lưu thành mới… thêm chế độ xem riêng vào localStorage của trình duyệt. Trên tab riêng: F2 đổi tên, Delete xoá rồi Hoàn tác.",
+  },
+  {
+    sourceKey: "components/view-tabs/example-so-dem-tai-va-loi",
+    pageKey: "components/view-tabs",
+    sectionId: "example-so-dem-tai-va-loi",
+    title: "Số đếm tải và lỗi",
+    description: "Số đếm tải tối đa ba view cùng lúc, hiện ··· khi đang tải và ! khi lỗi; số lớn rút gọn theo ngôn ngữ. Giao trễ luôn đếm lỗi nhưng vẫn mở được.",
+  },
+  {
+    sourceKey: "components/view-tabs/example-store-loi",
+    pageKey: "components/view-tabs",
+    sectionId: "example-store-loi",
+    title: "Store lỗi",
+    description: "Không tải được chế độ xem riêng thì các tab hệ thống vẫn dùng được. Lưu thành mới… báo lỗi ngay trong hộp thoại và giữ hộp thoại mở.",
+  },
+  {
+    sourceKey: "components/view-tabs/example-dang-pill-trong-khung-hep",
+    pageKey: "components/view-tabs",
+    sectionId: "example-dang-pill-trong-khung-hep",
+    title: "Dạng pill trong khung hẹp",
+    description: "Khung dưới 600px: dải tab cuộn ngang và các thao tác gom vào nút ⋮. Kiểm kê bị khoá, di chuột hoặc focus để đọc lý do.",
+  },
+  {
+    sourceKey: "components/view-tabs/example-50-che-do-xem",
+    pageKey: "components/view-tabs",
+    sectionId: "example-50-che-do-xem",
+    title: "50 chế độ xem",
+    description: "Tab không vừa bề ngang vào menu Thêm (n); tab đang mở luôn ở trên dải.",
   },
   {
     sourceKey: "components/window/example-chi-tiet-va-thao-tac",
