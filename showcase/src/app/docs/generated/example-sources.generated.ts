@@ -6455,6 +6455,351 @@ export class DataStateDemoComponent {
   border-radius: 8px;
 }`,
   },
+  "components/dispatch-board/example-dieu-phoi-xe-giao-hang": {
+    typescript: `import { ChangeDetectionStrategy, Component, computed, signal, untracked } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import {
+  SdDispatchBoard,
+  type SdDispatchAssignError,
+  type SdDispatchAssignResult,
+  type SdDispatchAssigned,
+  type SdDispatchOption,
+  type SdDispatchSlot,
+  type SdDispatchUnassigned,
+} from '@sdcorejs/angular/components/dispatch-board';
+import type { SdSchedulerEvent, SdSchedulerMoveRequest } from '@sdcorejs/angular/components/scheduler';
+import {
+  DEMO_DAY,
+  delay,
+  demoOrders,
+  demoTrips,
+  demoVehicles,
+  fits,
+  loadOf,
+  minutesBetween,
+  perfOrders,
+  perfTrips,
+  perfVehicles,
+  suggestFor,
+  type Order,
+  type OrderDto,
+  type Trip,
+  type Vehicle,
+  type VehicleDto,
+} from './dispatch-board-demo.data';
+
+/** How the simulated server answers \`onAssign\` (Xe B-09 always turns it down). */
+type AssignMode = 'accept' | 'slow' | 'cancel' | 'throw';
+const MODES: readonly AssignMode[] = ['accept', 'slow', 'cancel', 'throw'];
+
+@Component({
+  selector: 'app-dispatch-board-vehicles-example',
+  standalone: true,
+  imports: [SdButton, SdDispatchBoard],
+  templateUrl: './dispatch-board-vehicles.example.html',
+  styleUrl: './dispatch-board-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DispatchBoardVehiclesExampleComponent {
+  readonly date = signal<string | null | undefined>(DEMO_DAY);
+  readonly mode = signal<AssignMode>('accept');
+  /** 150 vehicles × 200 orders, to measure picking and placing. */
+  readonly perf = signal(false);
+  readonly resources = computed<readonly Vehicle[]>(() => (this.perf() ? perfVehicles() : demoVehicles()));
+  /** The first list of the queue; the board keeps its own copy as jobs are assigned and returned. */
+  readonly queue = signal<readonly Order[]>(demoOrders());
+  /** The consumer's store of trips: the scheduler reads it through \`dataSource.onLoad\`. */
+  readonly trips = signal<readonly Trip[]>(demoTrips());
+  readonly log = signal<readonly string[]>([]);
+  /** The order behind each assigned trip, to give it back to the queue. */
+  readonly #orders = new Map<string, Order>();
+
+  readonly option = computed<SdDispatchOption<OrderDto, OrderDto, VehicleDto>>(() => {
+    // why: a new data set is a new option, so the board loads the scheduler again.
+    this.perf();
+    return {
+      dataSource: { onLoad: () => this.trips() },
+      assignable: fits,
+      capacity: loadOf,
+      suggest: async (job, signal) => {
+        await delay(500, signal);
+        return suggestFor(job, untracked(this.resources), this.trips());
+      },
+      onAssign: (job, slot, signal) => this.#assign(job, slot, signal),
+      onUnassign: (event, signal) => this.#unassign(event, signal),
+      move: { onMove: request => this.#move(request) },
+    };
+  });
+
+  cycleMode(): void {
+    this.mode.update(mode => MODES[(MODES.indexOf(mode) + 1) % MODES.length]);
+  }
+
+  togglePerf(): void {
+    const next = !this.perf();
+    this.#orders.clear();
+    this.trips.set(next ? perfTrips() : demoTrips());
+    this.queue.set(next ? perfOrders() : demoOrders());
+    this.perf.set(next);
+  }
+
+  onAssigned(event: SdDispatchAssigned<OrderDto>): void {
+    this.#write(\`sdAssigned: \${event.job.title} → \${event.resourceId} \${event.start.slice(11, 16)}–\${event.end.slice(11, 16)}\`);
+  }
+
+  onAssignError(event: SdDispatchAssignError<OrderDto>): void {
+    this.#write(\`sdAssignError: \${event.job.title} (\${event.reason})\`);
+  }
+
+  onUnassigned(event: SdDispatchUnassigned<OrderDto, OrderDto>): void {
+    this.#write(\`sdUnassigned: \${event.event.title}\`);
+  }
+
+  async #assign(job: Order, slot: SdDispatchSlot, signal: AbortSignal): Promise<SdDispatchAssignResult<OrderDto>> {
+    const mode = this.mode();
+    await delay(mode === 'slow' ? 4000 : 800, signal);
+    const vehicle = this.resources().find(resource => resource.id === slot.resourceId);
+    if (vehicle?.data?.rejects) return false;
+    if (mode === 'cancel') return 'cancel';
+    if (mode === 'throw') throw new Error('Máy chủ không phản hồi');
+    const trip: Trip = {
+      id: \`trip-\${job.id}\`,
+      title: job.title,
+      resourceId: slot.resourceId,
+      start: slot.start,
+      end: slot.end,
+      allDay: slot.allDay,
+      data: job.data,
+    };
+    this.#orders.set(trip.id, job);
+    this.trips.update(trips => [...trips, trip]);
+    return trip;
+  }
+
+  async #unassign(event: SdSchedulerEvent<OrderDto>, signal: AbortSignal): Promise<Order> {
+    await delay(500, signal);
+    this.trips.update(trips => trips.filter(trip => trip.id !== event.id));
+    const job = this.#orders.get(event.id) ?? {
+      id: event.id,
+      title: event.title,
+      duration: minutesBetween(event.start, event.end),
+      data: event.data,
+    };
+    this.#orders.delete(event.id);
+    return job;
+  }
+
+  #move(request: SdSchedulerMoveRequest<OrderDto, VehicleDto>): boolean {
+    const { to } = request;
+    this.trips.update(trips =>
+      trips.map(trip =>
+        trip.id === request.event.id ? { ...trip, start: to.start, end: to.end, allDay: to.allDay, resourceId: to.resourceId } : trip
+      )
+    );
+    return true;
+  }
+
+  #write(line: string): void {
+    this.log.update(lines => [line, ...lines].slice(0, 6));
+  }
+}`,
+    scss: `:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dispatch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dispatch-box {
+  display: flex;
+  min-width: 0;
+  height: 600px;
+
+  > sd-dispatch-board {
+    flex: 1 1 auto;
+  }
+}
+
+.dispatch-side {
+  padding: 12px;
+  border: 1px solid var(--sd-border, #c4c6d0);
+  border-radius: var(--sd-radius-12, 12px);
+  background: var(--sd-surface, #fdfbff);
+
+  h4 {
+    margin: 0 0 8px;
+  }
+}
+
+.dispatch-detail {
+  margin: 0;
+  color: var(--sd-text-secondary, #44474f);
+  font-size: 13px;
+}
+
+.dispatch-log {
+  margin: 0;
+  padding-left: 18px;
+  font-family: monospace;
+  font-size: 11px;
+  word-break: break-all;
+}`,
+  },
+  "components/dispatch-board/example-hang-cho-nap-theo-trang": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import {
+  SdDispatchBoard,
+  type SdDispatchLoadError,
+  type SdDispatchOption,
+  type SdDispatchQueueLoadArgs,
+  type SdDispatchQueueLoadResult,
+} from '@sdcorejs/angular/components/dispatch-board';
+import {
+  DEMO_DAY,
+  delay,
+  demoTrips,
+  demoVehicles,
+  fits,
+  loadOf,
+  pagedOrders,
+  type Order,
+  type OrderDto,
+  type Trip,
+  type VehicleDto,
+} from './dispatch-board-demo.data';
+
+@Component({
+  selector: 'app-dispatch-board-paged-example',
+  standalone: true,
+  imports: [SdButton, SdDispatchBoard],
+  templateUrl: './dispatch-board-paged.example.html',
+  styleUrl: './dispatch-board-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DispatchBoardPagedExampleComponent {
+  readonly resources = demoVehicles();
+  readonly date = signal<string | null | undefined>(DEMO_DAY);
+  readonly keyword = signal('');
+  readonly trips = signal<readonly Trip[]>(demoTrips());
+  /** The next queue load throws once: the error state, then Retry loads again. */
+  readonly failNext = signal(false);
+  /** Every order already has a vehicle: the empty state. */
+  readonly empty = signal(false);
+  readonly lastError = signal<string | null>(null);
+  readonly board = viewChild.required(SdDispatchBoard);
+
+  /** The server's list of unassigned orders. */
+  readonly #orders: Order[] = pagedOrders();
+
+  readonly option: SdDispatchOption<OrderDto, OrderDto, VehicleDto> = {
+    dataSource: { onLoad: () => this.trips() },
+    queue: { pageSize: 5, onLoad: args => this.#load(args) },
+    assignable: fits,
+    capacity: loadOf,
+    onAssign: async (job, slot, signal) => {
+      await delay(600, signal);
+      const index = this.#orders.findIndex(candidate => candidate.id === job.id);
+      if (index >= 0) this.#orders.splice(index, 1);
+      const trip: Trip = {
+        id: \`trip-\${job.id}\`,
+        title: job.title,
+        resourceId: slot.resourceId,
+        start: slot.start,
+        end: slot.end,
+        allDay: slot.allDay,
+        data: job.data,
+      };
+      this.trips.update(trips => [...trips, trip]);
+      return trip;
+    },
+  };
+
+  failOnce(): void {
+    this.failNext.set(true);
+    this.board().reload();
+  }
+
+  toggleEmpty(): void {
+    this.empty.update(value => !value);
+    this.board().reload();
+  }
+
+  onLoadError(event: SdDispatchLoadError): void {
+    this.lastError.set(\`\${event.source}: \${event.error instanceof Error ? event.error.message : String(event.error)}\`);
+  }
+
+  async #load({ cursor, pageSize, keyword, signal }: SdDispatchQueueLoadArgs): Promise<SdDispatchQueueLoadResult<OrderDto>> {
+    await delay(700, signal);
+    if (this.failNext()) {
+      this.failNext.set(false);
+      throw new Error('Không kết nối được máy chủ');
+    }
+    const term = keyword.trim().toLocaleLowerCase('vi');
+    const all = this.empty()
+      ? []
+      : this.#orders.filter(job => !term || \`\${job.title} \${job.description ?? ''}\`.toLocaleLowerCase('vi').includes(term));
+    const from = cursor ? Number(cursor) : 0;
+    const to = from + pageSize;
+    return { items: all.slice(from, to), nextCursor: to < all.length ? String(to) : null, total: all.length };
+  }
+}`,
+    scss: `:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dispatch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dispatch-box {
+  display: flex;
+  min-width: 0;
+  height: 600px;
+
+  > sd-dispatch-board {
+    flex: 1 1 auto;
+  }
+}
+
+.dispatch-side {
+  padding: 12px;
+  border: 1px solid var(--sd-border, #c4c6d0);
+  border-radius: var(--sd-radius-12, 12px);
+  background: var(--sd-surface, #fdfbff);
+
+  h4 {
+    margin: 0 0 8px;
+  }
+}
+
+.dispatch-detail {
+  margin: 0;
+  color: var(--sd-text-secondary, #44474f);
+  font-size: 13px;
+}
+
+.dispatch-log {
+  margin: 0;
+  padding-left: 18px;
+  font-family: monospace;
+  font-size: 11px;
+  word-break: break-all;
+}`,
+  },
   "components/editor": {
     typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
@@ -31819,6 +32164,66 @@ Bởi Nguyễn Văn A"></sd-badge>
         <article data-success>Dữ liệu đã sẵn sàng</article>
       </sd-data-state>
     </demo-section>`,
+  },
+  "components/dispatch-board/example-dieu-phoi-xe-giao-hang": {
+    ...SHOWCASE_PAGE_SOURCES["components/dispatch-board/example-dieu-phoi-xe-giao-hang"],
+    html: `<div class="dispatch-controls">
+  <sd-button type="outline" [title]="'onAssign: ' + mode()" autoId="dispatch-vehicles-mode" (click)="cycleMode()" />
+  <sd-button
+    type="outline"
+    [title]="perf() ? '150 xe × 200 việc: bật' : '150 xe × 200 việc'"
+    autoId="dispatch-vehicles-perf"
+    (click)="togglePerf()" />
+</div>
+<div class="dispatch-box">
+  <sd-dispatch-board
+    autoId="vehicles"
+    [resources]="resources()"
+    [option]="option()"
+    [queue]="queue()"
+    [(date)]="date"
+    (sdAssigned)="onAssigned($event)"
+    (sdAssignError)="onAssignError($event)"
+    (sdUnassigned)="onUnassigned($event)" />
+</div>
+<section class="dispatch-side" aria-label="Sự kiện đã phát">
+  <h4>Sự kiện</h4>
+  @if (log().length) {
+    <ol class="dispatch-log" data-dispatch-demo-log>
+      @for (line of log(); track $index) {
+        <li>{{ line }}</li>
+      }
+    </ol>
+  } @else {
+    <p class="dispatch-detail">Chọn một đơn rồi bấm vào ô trống của một xe.</p>
+  }
+</section>`,
+  },
+  "components/dispatch-board/example-hang-cho-nap-theo-trang": {
+    ...SHOWCASE_PAGE_SOURCES["components/dispatch-board/example-hang-cho-nap-theo-trang"],
+    html: `<div class="dispatch-controls">
+  <sd-button type="outline" title="Lần nạp sau lỗi" autoId="dispatch-paged-fail" (click)="failOnce()" />
+  <sd-button
+    type="outline"
+    [title]="empty() ? 'Hàng chờ rỗng: bật' : 'Hàng chờ rỗng'"
+    autoId="dispatch-paged-empty"
+    (click)="toggleEmpty()" />
+</div>
+<div class="dispatch-box">
+  <sd-dispatch-board
+    autoId="paged"
+    [resources]="resources"
+    [option]="option"
+    [(keyword)]="keyword"
+    [(date)]="date"
+    (sdLoadError)="onLoadError($event)" />
+</div>
+<p class="dispatch-detail">
+  keyword: "{{ keyword() }}"
+  @if (lastError(); as error) {
+    · sdLoadError: {{ error }}
+  }
+</p>`,
   },
   "components/editor/example-bieu-mau": {
     ...SHOWCASE_PAGE_SOURCES["components/editor"],

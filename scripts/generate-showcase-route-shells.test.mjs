@@ -184,11 +184,12 @@ test('matches the canonical v19 runtime registry and expected deployment route c
       .map(category => [category, pages.filter(page => page.category === category).length])
   );
 
-  assert.equal(pages.length, 116);
+  assert.equal(pages.length, 117);
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'ai-chat'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'window'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'modal-resizable'));
   assert.ok(pages.some(page => page.category === 'components' && page.slug === 'kanban'));
+  assert.ok(pages.some(page => page.category === 'components' && page.slug === 'dispatch-board'));
   assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'segmented'));
   assert.ok(!pages.some(page => page.category === 'components' && page.slug === 'chart'));
   assert.ok(pages.some(page => page.category === 'pipes-utilities' && page.slug === 'read-state'));
@@ -222,7 +223,7 @@ test('matches the canonical v19 runtime registry and expected deployment route c
     'total = 1 root redirect + one identical block per release'
   );
   assert.deepEqual(categoryCounts, {
-    components: 49,
+    components: 50,
     directives: 6,
     forms: 23,
     guides: 4,
