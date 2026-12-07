@@ -1,1 +1,0 @@
-import"./chunk-N476K7ZS.js";import{a,j as b}from"./chunk-BYPZLHE3.js";import"./chunk-W3TER6WP.js";import"./chunk-LUAXHKWE.js";import"./chunk-CBHWGQC4.js";import"./chunk-HJ6IQRKX.js";import"./chunk-BCB4ECAA.js";import"./chunk-E3XYAKZB.js";import"./chunk-E6UTHR5O.js";import"./chunk-ZJ3UP5H2.js";export{a as SD_PATTERN_ROUTES,b as provideSdPatterns};
