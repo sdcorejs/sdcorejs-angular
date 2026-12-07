@@ -1,5 +1,20 @@
 # Reviewed release snapshots
 
+## Release 3.13
+
+The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/47789472488) came from `d5b55d9e5eb0f5fc4697a07e31370fc679f4e6e5` using Node `24.22.1` and npm `11.5.1`. The first tag run stopped at the package comparison before publication. SHA-256, SHA-1, npm integrity and packed file inventories match the retained metadata. The same-major `*.3.12` baselines were packed from the npm registry. All 16 baseline fingerprints equal the candidate fingerprints of `3.12.json`, because the published 3.12 packages are that snapshot's candidates.
+
+| Version | SHA-256 of first Linux tarball | Files added / removed | Declarations added / removed / changed | Authored sources added / changed |
+| --- | --- | --- | --- | --- |
+| 19.3.13 | `8eceee4a36cf9244dfd28e528bfbf2214735fc60246859676416f64b155c68fb` | 0 / 0 | 0 / 0 / 4 | 0 / 5 |
+| 20.3.13 | `2ae7a2e1ccb2efba7a17b7d69d91bcde54f446069b6a7ef13df62303f1590d5f` | 0 / 0 | 0 / 0 / 1 | 0 / 5 |
+| 21.3.13 | `6461434dce438448db5b73db235cc710cdda31b22610452abffb7eafad046b8e` | 0 / 0 | 0 / 0 / 1 | 0 / 5 |
+| 22.3.13 | `dae088594fe366dc1dc150beefdb597317f4af9fa623707c625df3647f157cae` | 0 / 0 | 0 / 0 / 1 | 0 / 5 |
+
+All the changes are in Sidebar V4 under `./modules/layout`. The menu badge takes `color` and `type` (`SdLayoutMenuBadgeType`), and `tone` is removed from it and from the `resolveMenuTrailing` result. The changed sources are the menu tree and mobile V4 templates and components and `menu.utils.ts`. The 19.3.13 declarations change per file: the two components, `menu.model.d.ts` and `menu.utils.d.ts`. The other lines change their single layout declaration bundle. The shared badge colour mixin and the spec-only badge fixture are compiled away or not packed, so no packed file is added. Dependencies, peer ranges, engines, export maps and the ExcelJS alias `npm:exceljs-lts@4.5.6` match each published baseline. The [3.13 changelog](../../CHANGELOG.md#313---2026-12-07) documents the breaking removal of `tone` and its migration.
+
+The strict consumer compile passed for all four tarballs on Linux at the reviewed source SHA with Node `24.22.1` and npm `11.5.1`.
+
 ## Release 3.12
 
 The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/47631775012) came from `7991c187ee6e0cb8690bc2f959b8d34f4c38f4b4` using Node `24.22.1` and npm `11.5.1`. The first tag run stopped at the package comparison before publication. SHA-256, SHA-1, npm integrity and packed file inventories match the retained metadata. The same-major `*.3.11` baselines were packed from the npm registry. The builder that produced this snapshot reproduced all 32 fingerprints of `3.11.json` from the retained 3.11 artifacts.
