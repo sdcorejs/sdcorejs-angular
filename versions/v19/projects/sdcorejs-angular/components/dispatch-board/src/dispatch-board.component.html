@@ -1,0 +1,344 @@
+@let _placing = placing();
+@let _pending = pending();
+@let _failure = failure();
+@let _compact = compact();
+@let _jobs = jobs();
+@let _activeId = activeJobId();
+@let _locked = locked();
+@let _busy = busy();
+@let _disabled = disabled();
+@let _hasSuggest = hasSuggest();
+@let _suggest = suggestions();
+@let _jobTemplate = jobTemplate();
+@let _eventTemplate = eventTemplate();
+@let _queueStatus = queueStatus();
+@let _more = moreState();
+@let _queueOpen = queueOpen();
+<section
+  class="sd-dispatch-board"
+  role="region"
+  [class.sd-dispatch-board--compact]="_compact"
+  [attr.aria-label]="regionLabel()"
+  [attr.data-autoid]="rootAutoId()"
+  [attr.data-placing]="_placing ? token(_placing.id) : null"
+  [attr.data-busy]="_busy || null"
+  [attr.data-compact]="_compact || null"
+  [style.--sd-dispatch-queue-width.px]="queueWidthPx()"
+  (keydown)="onKeydown($event)">
+  @if (_pending) {
+    <sd-inform class="sd-dispatch-board__banner" color="info" data-dispatch-banner="pending" [description]="pendingText()" />
+  } @else if (_placing) {
+    <sd-inform class="sd-dispatch-board__banner" color="info" data-dispatch-banner="placing" [description]="placingText()" />
+  }
+  @if (_failure) {
+    @for (failure of [_failure]; track failure.id) {
+      <sd-inform
+        class="sd-dispatch-board__banner"
+        color="error"
+        closable
+        [attr.data-dispatch-failure]="failure.kind"
+        [description]="failure.message"
+        (sdClosed)="dismissFailure()">
+        @if (failure.kind === 'assign') {
+          <button
+            sdInformAction
+            type="button"
+            class="sd-dispatch-board__text-button"
+            data-dispatch-retry
+            [attr.data-autoid]="childAutoId('retry')"
+            [disabled]="_locked || _busy"
+            (click)="retryAssign()">
+            {{ 'core.component.dispatch-board.retry' | sdTranslate }}
+          </button>
+        }
+      </sd-inform>
+    }
+  }
+
+  <div class="sd-dispatch-board__main">
+    @if (_compact) {
+      <button
+        type="button"
+        class="sd-dispatch-board__toggle"
+        data-dispatch-queue-toggle
+        [attr.data-autoid]="childAutoId('queue-toggle')"
+        [attr.aria-expanded]="_queueOpen"
+        [attr.aria-controls]="queueId"
+        (click)="toggleQueue()">
+        <sd-icon [name]="_queueOpen ? 'expand_less' : 'expand_more'" size="20px" aria-hidden="true" />
+        <span>{{ 'core.component.dispatch-board.queue.toggle' | sdTranslate: { count: countText() } }}</span>
+      </button>
+    }
+    <div class="sd-dispatch-board__queue" data-dispatch-queue [id]="queueId" [hidden]="_compact && !_queueOpen">
+      <div class="sd-dispatch-board__queue-head">
+        <h3 class="sd-dispatch-board__queue-title" [id]="headingId">{{ 'core.component.dispatch-board.queue.title' | sdTranslate }}</h3>
+        <sd-badge class="sd-dispatch-board__count" type="round" color="secondary" size="sm" data-dispatch-count [title]="countText()" />
+      </div>
+      <sd-input
+        class="sd-dispatch-board__search"
+        size="sm"
+        hideInlineError
+        clearable
+        [label]="'core.component.dispatch-board.queue.search' | sdTranslate"
+        [model]="keyword()"
+        [disabled]="_disabled"
+        [autoId]="childAutoId('search')"
+        (modelChange)="setKeyword($event)" />
+      <div class="sd-dispatch-board__queue-body">
+        @switch (_queueStatus) {
+          @case ('loading') {
+            <sd-data-state class="sd-dispatch-board__state" state="loading" compact data-dispatch-queue-state="loading" />
+          }
+          @case ('error') {
+            <sd-data-state
+              class="sd-dispatch-board__state"
+              state="error"
+              compact
+              retryable
+              data-dispatch-queue-state="error"
+              [message]="'core.component.dispatch-board.queue.error' | sdTranslate"
+              [retryLabel]="'core.component.dispatch-board.retry' | sdTranslate"
+              (sdRetry)="retryQueue()" />
+          }
+          @case ('empty') {
+            <sd-data-state
+              class="sd-dispatch-board__state"
+              state="empty"
+              compact
+              data-dispatch-queue-state="empty"
+              [title]="'core.component.dispatch-board.empty.title' | sdTranslate"
+              [message]="'core.component.dispatch-board.empty.message' | sdTranslate" />
+          }
+          @case ('no-results') {
+            <p class="sd-dispatch-board__note" data-dispatch-queue-state="no-results">
+              {{ 'core.component.dispatch-board.no-results' | sdTranslate }}
+            </p>
+          }
+          @default {
+            <ul
+              class="sd-dispatch-board__jobs"
+              [attr.aria-labelledby]="headingId"
+              [attr.aria-busy]="_more.status === 'loading-more' || null">
+              @for (job of _jobs; track job.id) {
+                @let _token = token(job.id);
+                @let _isPlacing = _placing?.id === job.id;
+                @let _jobLocked = !!job.locked;
+                @let _inactive = _jobLocked || _locked || _busy;
+                <li class="sd-dispatch-board__job-item">
+                  <article
+                    class="sd-dispatch-board__job"
+                    [attr.data-job-id]="_token"
+                    [attr.data-autoid]="childAutoId('job-' + _token)"
+                    [attr.data-placing]="_isPlacing || null"
+                    [attr.data-locked]="_jobLocked || null"
+                    [attr.aria-label]="job.title">
+                    <button
+                      type="button"
+                      class="sd-dispatch-board__job-main"
+                      [attr.data-dispatch-job-main]="_token"
+                      [disabled]="_disabled"
+                      [attr.tabindex]="job.id === _activeId ? 0 : -1"
+                      [attr.aria-pressed]="_isPlacing"
+                      [attr.aria-disabled]="_inactive || null"
+                      [attr.aria-keyshortcuts]="_hasSuggest && !_jobLocked ? 'Shift+F10' : null"
+                      (focus)="onJobFocus(job)"
+                      (click)="onJobClick(job)"
+                      (keydown)="onJobKeydown($event, job)"
+                      (contextmenu)="onJobContextMenu($event, job)">
+                      @if (_jobTemplate) {
+                        <ng-container
+                          [ngTemplateOutlet]="_jobTemplate.template"
+                          [ngTemplateOutletContext]="jobContext(job, _isPlacing, _compact)" />
+                      } @else {
+                        <span class="sd-dispatch-board__job-line">
+                          <span class="sd-dispatch-board__job-title" [id]="baseId + '-job-' + _token + '-title'">{{ job.title }}</span>
+                          @for (badge of job.badges?.slice(0, 2) ?? []; track $index) {
+                            <sd-badge
+                              class="sd-dispatch-board__job-badge"
+                              type="tag"
+                              size="sm"
+                              [color]="badge.color ?? 'secondary'"
+                              [title]="badge.label" />
+                          }
+                        </span>
+                        @if (job.description || _jobLocked) {
+                          <span class="sd-dispatch-board__job-meta">
+                            @if (_jobLocked) {
+                              <span class="sd-dispatch-board__job-lock" data-dispatch-locked>
+                                <sd-icon name="lock" size="14px" aria-hidden="true" />
+                                {{ 'core.component.dispatch-board.locked' | sdTranslate }}
+                              </span>
+                            }
+                            @if (job.description) {
+                              <span class="sd-dispatch-board__job-description">{{ job.description }}</span>
+                            }
+                          </span>
+                        }
+                      }
+                      @if (_jobTemplate && _jobLocked) {
+                        <span class="sd-dispatch-board__job-lock sd-dispatch-board__job-lock--overlay" data-dispatch-locked>
+                          <sd-icon name="lock" size="14px" aria-hidden="true" />
+                          {{ 'core.component.dispatch-board.locked' | sdTranslate }}
+                        </span>
+                      }
+                    </button>
+                    @if (_hasSuggest) {
+                      @let _open = _suggest?.jobId === job.id ? _suggest : null;
+                      <span class="sd-dispatch-board__job-tools">
+                        <sd-button
+                          #menu="sdDispatchJobMenu"
+                          type="text"
+                          size="sm"
+                          prefixIcon="more_horiz"
+                          [tooltip]="'core.component.dispatch-board.assign-to' | sdTranslate"
+                          [disabled]="_inactive"
+                          [sdDispatchJobMenu]="_token"
+                          [sdDispatchJobMenuAutoId]="childAutoId('job-menu-' + _token)"
+                          [sdDispatchJobMenuDescribedBy]="_jobTemplate ? null : baseId + '-job-' + _token + '-title'"
+                          (sdOpenedChange)="onMenuOpened($event, job, menu)">
+                          @if (_open?.status === 'ready') {
+                            @for (item of _open!.items; track $index) {
+                              <sd-button-item
+                                [disabled]="item.refused || _busy"
+                                [autoId]="childAutoId('job-' + _token + '-suggestion-' + $index)"
+                                (click)="chooseSuggestion(job, item)"
+                                >{{ item.label }}</sd-button-item
+                              >
+                            } @empty {
+                              <sd-button-item disabled>{{ 'core.component.dispatch-board.suggest.empty' | sdTranslate }}</sd-button-item>
+                            }
+                          } @else if (_open?.status === 'error') {
+                            <sd-button-item disabled>{{ 'core.component.dispatch-board.suggest.error' | sdTranslate }}</sd-button-item>
+                          } @else {
+                            <sd-button-item disabled>{{ 'core.component.dispatch-board.suggest.loading' | sdTranslate }}</sd-button-item>
+                          }
+                        </sd-button>
+                      </span>
+                    }
+                  </article>
+                </li>
+              }
+            </ul>
+            @switch (_more.status) {
+              @case ('loading-more') {
+                <sd-data-state class="sd-dispatch-board__state sd-dispatch-board__state--more" state="loading" compact />
+              }
+              @case ('error') {
+                <div class="sd-dispatch-board__more-error" data-dispatch-more-error>
+                  <span>{{ 'core.component.dispatch-board.queue.error' | sdTranslate }}</span>
+                  <button type="button" class="sd-dispatch-board__text-button" data-dispatch-more-retry (click)="retryQueue()">
+                    {{ 'core.component.dispatch-board.retry' | sdTranslate }}
+                  </button>
+                </div>
+              }
+              @case ('more') {
+                <button
+                  type="button"
+                  class="sd-dispatch-board__more"
+                  data-dispatch-more
+                  [attr.data-autoid]="childAutoId('queue-more')"
+                  [disabled]="_disabled"
+                  (click)="loadMore()">
+                  {{ 'core.component.dispatch-board.queue.more' | sdTranslate: { count: _more.count } }}
+                </button>
+              }
+            }
+          }
+        }
+      </div>
+    </div>
+
+    <div class="sd-dispatch-board__schedule">
+      <sd-scheduler
+        class="sd-dispatch-board__scheduler"
+        [option]="schedulerOption()"
+        [resources]="resources()"
+        [(date)]="date"
+        [(view)]="view"
+        [views]="views()"
+        [disabled]="_disabled"
+        [readonly]="readonly()"
+        [autoId]="scheduleAutoId()"
+        (sdSelect)="onScheduleSelect($event)"
+        (sdMove)="onScheduleMove($event)"
+        (sdLoadError)="onScheduleLoadError($event)">
+        <ng-template sdSchedulerResourceTemplate let-resource let-group="group" let-compact="compact">
+          <!-- why: the scheduler renders this template; it reads the board's signals, not the @let values above. -->
+          @let _capacity = capacityOf(resource.id);
+          @let _refusal = refusalOf(resource.id);
+          @let _resourceTemplate = resourceTemplate();
+          <div
+            class="sd-dispatch-board__resource"
+            [attr.data-dispatch-resource]="resource.id"
+            [attr.data-pending]="isPendingOn(resource.id) || null">
+            <div class="sd-dispatch-board__resource-head">
+              @if (_resourceTemplate) {
+                <ng-container
+                  [ngTemplateOutlet]="_resourceTemplate.template"
+                  [ngTemplateOutletContext]="{ $implicit: resource, resource: resource, group: group, compact: compact }" />
+              } @else {
+                @if (resource.avatar) {
+                  <sd-avatar class="sd-dispatch-board__avatar" [src]="resource.avatar" [name]="resource.title" [size]="compact ? 20 : 24" />
+                } @else if (resource.icon) {
+                  <span class="sd-dispatch-board__resource-icon" aria-hidden="true"><sd-icon [name]="resource.icon" size="16px" /></span>
+                }
+                <span class="sd-dispatch-board__resource-title">{{ resource.title }}</span>
+                @if (resource.description && !compact) {
+                  <span class="sd-dispatch-board__resource-description">{{ resource.description }}</span>
+                }
+              }
+              @if (isPendingOn(resource.id)) {
+                <sd-icon class="sd-dispatch-board__sync" name="sync" size="14px" aria-hidden="true" />
+              }
+            </div>
+            @if (_refusal !== undefined) {
+              <span class="sd-dispatch-board__refused" data-dispatch-refused [attr.title]="_refusal || null">
+                <sd-icon name="block" size="14px" aria-hidden="true" />
+                @if (_refusal) {
+                  <span class="sd-dispatch-board__refused-text">{{
+                    'core.component.dispatch-board.refused' | sdTranslate: { reason: _refusal }
+                  }}</span>
+                }
+              </span>
+            } @else if (_capacity) {
+              <span class="sd-dispatch-board__capacity" data-dispatch-capacity [attr.data-level]="_capacity.level">
+                <span class="sd-dispatch-board__capacity-track" aria-hidden="true">
+                  <span class="sd-dispatch-board__capacity-fill" [style.inline-size.%]="_capacity.fill * 100"></span>
+                </span>
+                <span class="sd-dispatch-board__capacity-text">
+                  {{ capacityText(_capacity) }}
+                  @if (levelText(_capacity); as _level) {
+                    <span class="sd-dispatch-board__capacity-level">· {{ _level }}</span>
+                  }
+                </span>
+              </span>
+            }
+          </div>
+        </ng-template>
+        @if (_eventTemplate) {
+          <ng-template
+            sdSchedulerEventTemplate
+            let-event
+            let-range="range"
+            let-resource="resource"
+            let-view="view"
+            let-compact="compact"
+            let-pending="pending">
+            <ng-container
+              [ngTemplateOutlet]="eventTemplate()?.template ?? null"
+              [ngTemplateOutletContext]="{
+                $implicit: event,
+                event: event,
+                range: range,
+                resource: resource,
+                view: view,
+                compact: compact,
+                pending: pending,
+              }" />
+          </ng-template>
+        }
+      </sd-scheduler>
+    </div>
+  </div>
+  <p class="sd-dispatch-board__sr-only" role="status" aria-live="polite" aria-atomic="true" data-dispatch-status>{{ announcement() }}</p>
+</section>
