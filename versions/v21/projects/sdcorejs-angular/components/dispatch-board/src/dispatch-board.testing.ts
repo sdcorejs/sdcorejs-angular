@@ -30,8 +30,11 @@ export type Job = SdDispatchJob<Cargo>;
 
 export function trucks(): SdSchedulerResource<Truck>[] {
   return [
+    // @i18n-ignore: spec fixture data, not shown to users
     { id: 'truck-a', title: 'Xe A-01', description: '2,5 tấn', icon: 'local_shipping', data: { payload: 2.5 } },
+    // @i18n-ignore: spec fixture data, not shown to users
     { id: 'truck-b', title: 'Xe B-02', description: '1 tấn', icon: 'local_shipping', data: { payload: 1 } },
+    // @i18n-ignore: spec fixture data, not shown to users
     { id: 'truck-c', title: 'Xe C-03', description: '5 tấn', icon: 'local_shipping', data: { payload: 5 } },
   ];
 }
@@ -40,6 +43,7 @@ export function trips(): SdSchedulerEvent<Cargo>[] {
   return [
     {
       id: 'trip-1',
+      // @i18n-ignore: spec fixture data, not shown to users
       title: 'Chuyến 1',
       resourceId: 'truck-a',
       start: '2026/11/09 08:00:00',
@@ -48,6 +52,7 @@ export function trips(): SdSchedulerEvent<Cargo>[] {
     },
     {
       id: 'trip-2',
+      // @i18n-ignore: spec fixture data, not shown to users
       title: 'Chuyến 2',
       resourceId: 'truck-a',
       start: '2026/11/09 13:00:00',
@@ -61,17 +66,24 @@ export function orders(count = 4): Job[] {
   const jobs: Job[] = [
     {
       id: 'job-1',
+      // @i18n-ignore: spec fixture data, not shown to users
       title: 'Đơn 101',
+      // @i18n-ignore: spec fixture data, not shown to users
       description: 'Kho Bắc · 1,2 tấn',
       duration: 90,
+      // @i18n-ignore: spec fixture data, not shown to users
       badges: [{ label: 'Gấp', color: 'error' }],
       data: { weight: 1.2 },
     },
+    // @i18n-ignore: spec fixture data, not shown to users
     { id: 'job-2', title: 'Đơn 102', description: 'Kho Nam · 0,4 tấn', duration: 60, data: { weight: 0.4 } },
+    // @i18n-ignore: spec fixture data, not shown to users
     { id: 'job-3', title: 'Đơn 103', description: 'Kho Tây · 0,6 tấn', locked: true, data: { weight: 0.6 } },
+    // @i18n-ignore: spec fixture data, not shown to users
     { id: 'job-4', title: 'Đơn 104', description: 'Kho Đông · 2 tấn', duration: 30, data: { weight: 2 } },
   ];
   for (let index = jobs.length; index < count; index++) {
+    // @i18n-ignore: spec fixture data, not shown to users
     jobs.push({ id: `job-${index + 1}`, title: `Đơn ${101 + index}`, description: `Kho ${index % 3} · 0,5 tấn`, data: { weight: 0.5 } });
   }
   return jobs.slice(0, count);
@@ -82,6 +94,7 @@ export function tonnes(
   resource: SdSchedulerResource<Truck>,
   events: readonly SdSchedulerEvent<Cargo>[]
 ): { used: number; max: number; unit: string } {
+  // @i18n-ignore: spec fixture data, not shown to users
   return { used: events.reduce((sum, event) => sum + (event.data?.weight ?? 0), 0), max: resource.data?.payload ?? 1, unit: 'tấn' };
 }
 
