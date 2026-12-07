@@ -381,6 +381,19 @@ const COMPONENT_PAGES = [
   }),
   defineDocPage({
     category: 'components',
+    slug: 'print-sheet',
+    title: 'Print Sheet',
+    description: 'Khung in theo khổ giấy: xem trước theo trang, in phiếu hoặc nhãn lặp trên cuộn nhãn và tờ decal.',
+    selector: 'sd-print-sheet',
+    importPath: '@sdcorejs/angular/components/print-sheet',
+    publishedDocId: 'components/print-sheet/sd-print-sheet',
+    keywords: ['print', 'paper', 'page', 'label', 'sticker', '@page', 'A4', 'A5', 'receipt', 'pdf'],
+    status: 'stable',
+    demoSectionCount: 5,
+    loadComponent: () => import('../../pages/components/print-sheet/print-sheet-demo.component').then(m => m.PrintSheetDemoComponent),
+  }),
+  defineDocPage({
+    category: 'components',
     slug: 'image-editor',
     title: 'Image Editor',
     description:

@@ -1,0 +1,186 @@
+@let _root = rootAutoId();
+@let _labels = labelMode();
+@let _run = labelRun();
+@let _printable = printable();
+@let _failures = failures();
+@let _grid = grid();
+@let _ready = ready();
+@let _disabled = disabled();
+@let _hasContent = hasContent();
+@let _preview = preview();
+@let _caption = caption();
+@let _emptyText = 'core.component.print-sheet.empty' | sdTranslate;
+
+@if (!hideToolbar()) {
+  <div class="sd-print-sheet__toolbar" [attr.data-autoid]="_root ? _root + '-toolbar' : null">
+    @let _papers = paperOptions();
+    @if (_papers.length) {
+      <sd-select
+        class="sd-print-sheet__paper"
+        size="sm"
+        hideInlineError
+        required
+        [label]="'core.component.print-sheet.paper' | sdTranslate"
+        [items]="_papers"
+        valueField="id"
+        displayField="label"
+        [model]="resolvedPaper().id"
+        (modelChange)="selectPaper($event)"
+        [attr.data-autoid]="_root ? _root + '-paper' : null"></sd-select>
+    }
+    @if (_labels) {
+      <sd-input-number
+        class="sd-print-sheet__number"
+        size="sm"
+        type="positive"
+        hideInlineError
+        [precision]="0"
+        [min]="1"
+        [max]="999"
+        [label]="'core.component.print-sheet.copies' | sdTranslate"
+        [model]="copies()"
+        (sdChange)="setCopies($event)"
+        [attr.data-autoid]="_root ? _root + '-copies' : null"></sd-input-number>
+      @if (_grid) {
+        <sd-input-number
+          class="sd-print-sheet__number"
+          size="sm"
+          type="positive"
+          hideInlineError
+          [precision]="0"
+          [min]="1"
+          [max]="cellsPerPage()"
+          [label]="'core.component.print-sheet.start-at' | sdTranslate"
+          [model]="startCell()"
+          (sdChange)="setStartCell($event)"
+          [attr.data-autoid]="_root ? _root + '-start-at' : null"></sd-input-number>
+      }
+      <span class="sd-print-sheet__summary" [attr.data-autoid]="_root ? _root + '-summary' : null">{{
+        'core.component.print-sheet.summary' | sdTranslate: { labels: _printable.labels, pages: _printable.pages }
+      }}</span>
+    }
+    <div class="sd-print-sheet__extra">
+      <ng-content select="[sdPrintToolbar]"></ng-content>
+    </div>
+    <div class="sd-print-sheet__action">
+      @if (!_hasContent) {
+        <span class="sd-print-sheet__hint" [attr.data-autoid]="_root ? _root + '-reason' : null">{{ _emptyText }}</span>
+      }
+      <sd-button
+        #printButton
+        class="sd-print-sheet__print"
+        type="fill"
+        color="primary"
+        size="md"
+        htmlType="button"
+        prefixIcon="print"
+        [title]="
+          _labels
+            ? ('core.component.print-sheet.print-labels' | sdTranslate: { count: _printable.labels })
+            : ('core.component.print-sheet.print' | sdTranslate)
+        "
+        [disabled]="_disabled"
+        [loading]="!_ready"
+        [attr.data-autoid]="_root ? _root + '-print' : null"
+        (click)="onPrintClick()"></sd-button>
+    </div>
+  </div>
+}
+
+<div class="sd-print-sheet__status">
+  @if (!_ready) {
+    @let _progress = progress();
+    <sd-inform
+      class="sd-print-sheet__inform"
+      color="info"
+      icon="hourglass_empty"
+      [autoId]="_root ? _root + '-preparing' : undefined"
+      [title]="
+        _progress
+          ? ('core.component.print-sheet.preparing' | sdTranslate: { done: _progress.done, total: _progress.total })
+          : ('core.component.print-sheet.preparing-plain' | sdTranslate)
+      "></sd-inform>
+  }
+  @if (_failures.size) {
+    <sd-inform
+      class="sd-print-sheet__inform"
+      color="warning"
+      [autoId]="_root ? _root + '-errors' : undefined"
+      [title]="'core.component.print-sheet.label-error' | sdTranslate: { count: _failures.size }"></sd-inform>
+  }
+  <p class="sd-print-sheet__live" role="status" aria-live="polite" [attr.data-autoid]="_root ? _root + '-live' : null">{{
+    announcement()
+  }}</p>
+</div>
+
+@if (_labels && !hasItems()) {
+  <sd-data-state
+    class="sd-print-sheet__empty"
+    state="empty"
+    compact
+    icon="print"
+    [title]="_emptyText"
+    message=""
+    [attr.data-autoid]="_root ? _root + '-empty' : null"></sd-data-state>
+} @else {
+  <p class="sd-print-sheet__caption" [id]="captionId" [attr.data-preview]="_preview === false ? 'false' : _preview">
+    {{ 'core.component.print-sheet.page' | sdTranslate: _caption }}
+  </p>
+  <div
+    #region
+    class="sd-print-sheet__preview"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="'core.component.print-sheet.preview' | sdTranslate"
+    [attr.aria-describedby]="captionId"
+    [attr.data-preview]="_preview === false ? 'false' : _preview"
+    [attr.data-autoid]="_root ? _root + '-preview' : null"
+    (scroll)="onPreviewScroll()">
+    <!-- The paper keeps the light palette in dark mode: only the ground around it follows the theme. -->
+    <div class="sd-print-sheet__pages" data-sd-theme="light" [style]="pageVars()" [style.zoom]="scale()">
+      @if (_run) {
+        @let _template = labelTemplate()!.template;
+        @for (page of _run.pages; track page.key) {
+          <div
+            class="sd-print-sheet__page"
+            [attr.data-page]="page.number"
+            [attr.data-dropped]="_printable.dropped.has(page.key) ? 'true' : null"
+            [attr.data-autoid]="_root ? _root + '-page-' + page.number : null">
+            <div class="sd-print-sheet__area" [class.sd-print-sheet__area--grid]="!!_grid">
+              @for (cell of page.cells; track cell.key) {
+                @if (cell.context; as context) {
+                  @let _message = _failures.get(cell.failKey!);
+                  <div
+                    class="sd-print-sheet__label"
+                    [attr.data-index]="cell.index"
+                    [attr.data-copy]="cell.copy"
+                    [attr.data-failed]="_message !== undefined ? 'true' : null"
+                    [attr.data-autoid]="_root ? _root + '-label-' + cell.index + (cell.copy ? '-' + cell.copy : '') : null">
+                    <ng-container [ngTemplateOutlet]="_template" [ngTemplateOutletContext]="context"></ng-container>
+                    @if (_message !== undefined) {
+                      <span class="sd-print-sheet__label-error">{{
+                        'core.component.print-sheet.label-failed' | sdTranslate: { index: cell.index + 1, message: _message }
+                      }}</span>
+                    }
+                  </div>
+                } @else {
+                  <div class="sd-print-sheet__label sd-print-sheet__label--blank" data-blank="true"></div>
+                }
+              }
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="sd-print-sheet__page sd-print-sheet__page--document" data-page="1" [attr.data-autoid]="_root ? _root + '-page-1' : null">
+          <span #ruler class="sd-print-sheet__ruler"></span>
+          @for (offset of documentBreaks(); track $index) {
+            <span class="sd-print-sheet__break" [style.top]="'calc(' + offset + 'mm + var(--sd-print-sheet-margin-top))'"></span>
+          }
+          <div #documentArea class="sd-print-sheet__area sd-print-sheet__area--document">
+            <ng-content></ng-content>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

@@ -201,6 +201,11 @@ export type ShowcaseExampleSourceKey =
   | "components/preview/example-thu-vien-anh"
   | "components/preview/example-xem-pdf"
   | "components/preview/example-xem-video"
+  | "components/print-sheet/example-dark-mode"
+  | "components/print-sheet/example-nhan-kien-100-150-mm"
+  | "components/print-sheet/example-phieu-thu-kho-a5"
+  | "components/print-sheet/example-to-nhan-a4-3-8-dung-do"
+  | "components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi"
   | "components/query-bar/example-che-do-inline"
   | "components/query-bar/example-che-do-popover"
   | "components/query-builder/example-bat-dau-trong-dung-tu-dau"
@@ -1950,6 +1955,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-nguon-video-bi-chan",
     title: "Nguồn video bị chặn",
     description: "URL không qua sdIsSafeResourceUrl không được gắn vào trình phát — hiện thông báo lỗi.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-phieu-thu-kho-a5",
+    pageKey: "components/print-sheet",
+    sectionId: "example-phieu-thu-kho-a5",
+    title: "Phiếu thu khổ A5",
+    description: "Nội dung chiếu vào là trang in; đổi khổ ở toolbar. Mỗi trang chỉ có một khung in hoạt động: ví dụ khác giữ khung thì bấm Mở khung in ở đây.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-nhan-kien-100-150-mm",
+    pageKey: "components/print-sheet",
+    sectionId: "example-nhan-kien-100-150-mm",
+    title: "Nhãn kiện 100×150 mm",
+    description: "Mỗi nhãn một trang; khối nét đứt giữ chỗ cho mã vạch. Nút ở toolbar đổi giữa 3 và 200 kiện mẫu.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-to-nhan-a4-3-8-dung-do",
+    pageKey: "components/print-sheet",
+    sectionId: "example-to-nhan-a4-3-8-dung-do",
+    title: "Tờ nhãn A4 3×8 dùng dở",
+    description: "24 ô mỗi trang, 5 ô đầu đã dùng nên in từ ô 6; bản sao của một mã nằm cạnh nhau. Nút ở toolbar đổi giữa 30 và 240 mã mẫu.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi",
+    pageKey: "components/print-sheet",
+    sectionId: "example-trang-thai-chuan-bi-rong-nhan-loi",
+    title: "Trạng thái: chuẩn bị, rỗng, nhãn lỗi",
+    description: "Nhãn 4 và 9 có mã sai nên gọi fail(): bị loại khỏi bản in và được đếm ở cảnh báo. Hai nút ở toolbar bật trạng thái đang chuẩn bị và danh sách rỗng.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-dark-mode",
+    pageKey: "components/print-sheet",
+    sectionId: "example-dark-mode",
+    title: "Dark mode",
+    description: "Toolbar và nền xem trước theo theme tối; trang giấy vẫn trắng và bản in luôn chữ đen trên nền trắng.",
   },
   {
     sourceKey: "components/query-bar/example-che-do-popover",

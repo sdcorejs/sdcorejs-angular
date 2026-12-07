@@ -1,0 +1,54 @@
+@if (stage.open() === 'receipt') {
+  <!-- Document mode: the projected content is the page. Change the paper in the toolbar. -->
+  <sd-print-sheet class="print-demo__sheet" autoId="receipt" paper="A5" [papers]="papers">
+    <article class="receipt">
+      <header class="receipt__head">
+        <div>
+          <strong>Kho trung chuyển số 2</strong>
+          <span>Lô B2, đường số 5, khu công nghiệp A</span>
+        </div>
+        <div class="receipt__number">
+          <span>Số PT-2026-0412</span>
+          <span>Ngày 07/12/2026</span>
+        </div>
+      </header>
+      <h4 class="receipt__title">Phiếu thu</h4>
+      <dl class="receipt__fields">
+        <dt>Người nộp</dt>
+        <dd>Công ty Vận tải Minh An</dd>
+        <dt>Lý do</dt>
+        <dd>Thanh toán dịch vụ kho tháng 11/2026</dd>
+      </dl>
+      <table class="receipt__lines">
+        <thead>
+          <tr>
+            <th scope="col">Nội dung</th>
+            <th scope="col">Số lượng</th>
+            <th scope="col">Thành tiền</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of lines; track line.name) {
+            <tr>
+              <td>{{ line.name }}</td>
+              <td>{{ line.quantity }}</td>
+              <td>{{ money(line.amount) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="2">Tổng cộng</th>
+            <td>{{ money(total) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="receipt__signatures">
+        <span>Người nộp tiền</span>
+        <span>Thủ quỹ</span>
+      </div>
+    </article>
+  </sd-print-sheet>
+} @else {
+  <app-print-sheet-demo-closed autoId="receipt-open" (opened)="stage.show('receipt')" />
+}

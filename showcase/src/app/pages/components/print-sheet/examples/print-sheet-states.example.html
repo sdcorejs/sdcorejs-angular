@@ -1,0 +1,38 @@
+@if (stage.open() === 'states') {
+  <!-- ready=false holds print() and shows the progress; no items shows the empty state; fail() leaves a label out. -->
+  <sd-print-sheet
+    class="print-demo__sheet"
+    autoId="states"
+    paper="label-50x30"
+    [items]="items()"
+    [ready]="!preparing()"
+    [progress]="preparing() ? { done: 4, total: 12 } : null"
+    (sdError)="onError($event)">
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="states-preparing"
+      [title]="preparing() ? 'Chuẩn bị xong' : 'Đang chuẩn bị'"
+      (click)="preparing.set(!preparing())" />
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="states-empty"
+      [title]="emptied() ? 'Nạp lại 12 ô kệ' : 'Bỏ hết ô kệ'"
+      (click)="emptied.set(!emptied()); errors.set([])" />
+    <ng-template [sdPrintLabel]="items()" let-shelf let-fail="fail">
+      <div class="shelf">
+        <strong>{{ shelf.name }}</strong>
+        <app-print-sheet-code [code]="shelf.code" (invalid)="fail($event)" />
+      </div>
+    </ng-template>
+  </sd-print-sheet>
+  <p class="print-demo__readout" data-autoid="states-readout">
+    sdError: {{ errors().length ? '' : '—' }}
+    @for (error of errors(); track $index) {
+      <span>#{{ error.index + 1 }} {{ error.message }}</span>
+    }
+  </p>
+} @else {
+  <app-print-sheet-demo-closed autoId="states-open" (opened)="stage.show('states')" />
+}

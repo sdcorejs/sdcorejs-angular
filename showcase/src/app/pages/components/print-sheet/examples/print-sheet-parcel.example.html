@@ -1,0 +1,33 @@
+@if (stage.open() === 'parcel') {
+  <!-- One label per page on a 100×150 mm roll. The dashed block stands in for a barcode. -->
+  <sd-print-sheet class="print-demo__sheet" autoId="parcel" paper="label-100x150" [items]="items()">
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="parcel-sample"
+      [title]="count() === 3 ? 'Dùng 200 kiện mẫu' : 'Dùng 3 kiện mẫu'"
+      (click)="count.set(count() === 3 ? 200 : 3)" />
+    <ng-template [sdPrintLabel]="items()" let-parcel>
+      <div class="parcel">
+        <div class="parcel__route">
+          <span>Tuyến</span>
+          <strong>{{ parcel.route }}</strong>
+        </div>
+        <dl class="parcel__fields">
+          <dt>Từ</dt>
+          <dd>Kho trung chuyển số 2</dd>
+          <dt>Đến</dt>
+          <dd>{{ parcel.stop }}</dd>
+        </dl>
+        <div class="print-demo__code parcel__code">Mã vạch</div>
+        <span class="parcel__number">{{ parcel.code }}</span>
+        <div class="parcel__foot">
+          <span>Kiện {{ parcel.position }}</span>
+          <span>{{ parcel.weight }}</span>
+        </div>
+      </div>
+    </ng-template>
+  </sd-print-sheet>
+} @else {
+  <app-print-sheet-demo-closed autoId="parcel-open" (opened)="stage.show('parcel')" />
+}
