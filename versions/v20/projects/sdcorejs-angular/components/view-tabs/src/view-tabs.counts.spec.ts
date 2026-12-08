@@ -116,9 +116,11 @@ describe('sd-view-tabs counts', () => {
     );
     expect(queue.pending).toBe(3);
     jobs[0].pending.resolve(1);
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
+    // why: a fixed number of `await Promise.resolve()` depends on how many microtasks `finally` and the queue's
+    // `then` take, which differs between Promise implementations (zone.js, coverage builds). One macrotask drains them.
+    await new Promise(resolve => setTimeout(resolve));
+    expect(results).toEqual([['a', 1]]);
+    expect(queue.pending).toBe(2);
     queue.abort();
     jobs[1].pending.resolve(2);
     jobs[2].pending.resolve(3);
