@@ -21,6 +21,10 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
     description:
       'Dropdown that picks the type, color and icon of sd-badge together, commits the value when the panel closes and registers with forms.',
   },
+  'components-barcode': {
+    description:
+      'Code 128, EAN-13 and QR codes as black-on-white SVG at their true print size, for parcel, shelf location and waybill labels.',
+  },
   'components-button': { description: 'Action button with variants, sizes, icons and a loading state.' },
   'components-breadcrumb': { description: 'Static or router-generated breadcrumb with async labels, overflow and semantic navigation.' },
   'components-calendar': {
@@ -28,7 +32,9 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
       'Month, week, day and agenda calendar: loads by range, creates by click or sweep, moves by drag, edge drag or Alt + arrow keys.',
   },
   'components-code-editor': { description: 'Source code editor with Prism highlighting and copy support.' },
-  'components-data-state': { description: 'Accessible loading, empty, error, forbidden and transparent success presentation.' },
+  'components-data-state': {
+    description: 'Accessible loading, empty, error, forbidden, offline, not-found and transparent success presentation.',
+  },
   'components-editor': { description: 'Rich text editor with a CoreUI toolbar, validation and FormGroup binding.' },
   'components-file-explorer': {
     description: 'Google Drive-style file browser: folder tree, list/grid, search, preview, upload/download and a transfer queue.',
@@ -36,6 +42,13 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
   'components-scheduler': {
     description:
       'Resource scheduler: rooms, vehicles and people as rows; the day by hour, the week and month by day; collapsible groups and moves on two axes.',
+  },
+  'components-view-tabs': {
+    description: 'Saved views above a list: each tab is a filter with a count; save, rename and delete your own views, with undo.',
+  },
+  'components-dispatch-board': {
+    description:
+      'A queue of unassigned jobs beside the resource scheduler: pick a job, then place it on a free slot; each row shows its load.',
   },
   'modules-integrations-generic': { description: 'Dynamic form builder and renderer with drag/drop, conditions and runtime preview.' },
   'components-image-editor': {
@@ -57,6 +70,10 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
   'modules-integrations-icon': { description: 'Shared icon facade for Material filled, Material outlined and Lucide SVG.' },
   'components-import-excel': { description: 'Excel import flow covering template, upload, validation, preview and valid data.' },
   'components-inform': { description: 'Page-anchored notification banner for errors, warnings and information.' },
+  'components-map-panel': {
+    description:
+      'A list in sync with a map slot drawn by an application adapter: layer legend, stale positions, detail card. Core UI bundles no map provider and takes no API key.',
+  },
   'components-mini-editor': { description: 'Compact editor for comments and short notes, supporting HTML or Markdown.' },
   'components-modal': { description: 'Dialog and bottom sheet with shared header/footer slots.' },
   'components-modal-resizable': { description: 'Compatibility alias of Window; use SdWindow and sd-window for new code.' },
@@ -71,6 +88,9 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
       'List screen with sd-table: body fits the screen, the paginator is always visible and detail is a child route (page or drawer).',
   },
   'components-preview': { description: 'Image and PDF viewer with zoom, rotate, fullscreen and download.' },
+  'components-print-sheet': {
+    description: 'Paper-sized print frame: page preview, printing a document or repeated labels on label rolls and label sheets.',
+  },
   'components-query-bar': { description: 'Filter chip bar supporting AND/OR, saved filters, popover and inline mode.' },
   'components-api-contract-builder': { description: 'JSON API contract editor: input schema, request, response and output mapping.' },
   'components-query-builder': { description: 'Tree-style condition builder with nested AND/OR groups and many field types.' },
@@ -106,6 +126,9 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
   'forms-input-color': { description: 'HEX code input with a swatch and a color palette.' },
   'forms-input-number': { description: 'Number input with thousands formatting, min/max, prefix and suffix.' },
   'forms-radio': { description: 'Pick one value from a group in a horizontal or vertical layout.' },
+  'forms-scan-input': {
+    description: 'Barcode and QR field for a scanner or the camera: tells a scan from typing, checks each code and gives clear feedback.',
+  },
   'forms-select': { description: 'Single-value dropdown with templates and footer actions.' },
   'forms-switch': { description: 'Boolean switch with three sizes, theme colors and disabled/viewed states.' },
   'forms-textarea': { description: 'Multi-line input with helper text, length validation and locked states.' },
@@ -294,6 +317,25 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/breadcrumb/example-router-generated': {
     description: 'No items passed: the component reads the primary route chain of this documentation page and updates after NavigationEnd.',
   },
+  'components/barcode/example-code-128': {
+    description: 'Set B for letters and set C for digit pairs, chosen for the shortest code. 10-module quiet zone on each side.',
+  },
+  'components/barcode/example-ean-13': {
+    description: '12 digits get the check digit appended; 13 digits have it verified. Guard bars are longer than the data bars.',
+  },
+  'components/barcode/example-kich-thuoc-in': {
+    title: 'Print size',
+    description:
+      'On screen the code shrinks with a narrow frame; in print it keeps its exact mm size. ABC-123 at 0.25 mm is 33 mm wide, EAN-13 at 0.33 mm is 37.29 mm.',
+  },
+  'components/barcode/example-loi-du-lieu': {
+    title: 'Data errors',
+    description: 'Invalid data shows an error block instead of the code and emits sdError once per (value, format) pair.',
+  },
+  'components/barcode/example-qr': {
+    description:
+      'Core UI does not bundle a QR algorithm. This page uses a fake encoder that returns a precomputed matrix for one fixed value; a real application provides SD_BARCODE_ENCODER around a QR library of its choice.',
+  },
   'components/button/example-bang-mau': { title: 'Color palette' },
   'components/button/example-bien-the': { title: 'Variants' },
   'components/button/example-chi-icon': { title: 'Icon only' },
@@ -448,6 +490,13 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
       'Default is a square with 8px radius (token --sd-icon-shape-radius). circle keeps the old round style; none removes the background and keeps the box size.',
   },
   'components/data-state/example-loi-va-retry-tren-ba-control': { title: 'Error and retry on three controls' },
+  'components/data-state/example-not-found': {
+    description: 'A detail screen opened a deleted record or a wrong URL: use not-found instead of empty/error with hand-written text.',
+  },
+  'components/data-state/example-offline': {
+    description:
+      'The application sets the offline state; the component does not detect a lost connection. With retryable, the browser online event emits sdRetry exactly once. The counter adds every sdRetry, including Retry clicks. The compact copy in the list frame has no retryable, so it does not retry by itself.',
+  },
   'components/data-state/example-panel-hep-va-lua-chon-dang-giu': {
     title: 'Narrow panel and held selections',
     description:
@@ -551,6 +600,29 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
     description:
       'Pattern P1. Drag an order out of the first column: the done column fades at once. Moving an order to the cancelled column asks for a reason; closing the dialog cancels the move. The toast undoes the move. Click an order to open its details.',
   },
+  'components/map-panel/example-500-muc': {
+    title: '500 items',
+    description: 'The list is not virtualized: the time from setting the items to the end of their render is measured here. Filter larger sets on the server.',
+  },
+  'components/map-panel/example-bo-cuc-hep': {
+    title: 'Narrow layout',
+    description:
+      'A 420px frame shows one area at a time. The map mounts on the first switch to Map; a marker opens the detail card as a bottom sheet inside the frame.',
+  },
+  'components/map-panel/example-danh-sach-rong': {
+    title: 'Empty list',
+    description: 'No item: the list column shows the empty state and the map gets setItems([]).',
+  },
+  'components/map-panel/example-trang-thai-ban-do': {
+    title: 'Map states',
+    description:
+      'Loading: mount has not finished, the list still works. Error: mount rejects; Try again mounts again (the fake adapter succeeds the second time). Off: mapState="disabled", the list takes the whole panel.',
+  },
+  'components/map-panel/example-van-tai': {
+    title: 'Transport',
+    description:
+      'A list selection (mouse, Enter, Space) pans the map to the marker; a marker click selects in the list without moving the focus. Esc closes the card, then clears the selection. Xe 04 has no position; Xe 03 and Xe 07 have an old position.',
+  },
   'components/mini-editor/example-bieu-mau': { title: 'Form' },
   'components/mini-editor/example-dinh-dang-dau-ra-html': { title: 'HTML output format' },
   'components/mini-editor/example-dinh-dang-dau-ra-markdown': { title: 'Markdown output format' },
@@ -616,6 +688,29 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/preview/example-xem-video': {
     description: 'Native player: with controls, no autoplay, and only metadata is loaded when opened.',
   },
+  'components/print-sheet/example-dark-mode': {
+    description: 'The toolbar and the preview ground follow the dark theme; the paper stays white and always prints black on white.',
+  },
+  'components/print-sheet/example-nhan-kien-100-150-mm': {
+    title: '100×150 mm parcel labels',
+    description:
+      'One label per page; the dashed block stands in for a barcode. The toolbar button switches between 3 and 200 sample parcels.',
+  },
+  'components/print-sheet/example-phieu-thu-kho-a5': {
+    title: 'A5 receipt',
+    description:
+      'The projected content is the printed page; change the paper in the toolbar. A page has one active print sheet: when another example holds it, press Open the print sheet here.',
+  },
+  'components/print-sheet/example-to-nhan-a4-3-8-dung-do': {
+    title: 'Used A4 3×8 label sheet',
+    description:
+      '24 cells per page; the first 5 cells are used, so printing starts at cell 6 and copies of a code sit side by side. The toolbar button switches between 30 and 240 sample codes.',
+  },
+  'components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi': {
+    title: 'States: preparing, empty, failed labels',
+    description:
+      'Labels 4 and 9 have a wrong code and call fail(): they are left out of the print and counted in the warning. Two toolbar buttons turn on the preparing state and the empty list.',
+  },
   'components/query-bar/example-che-do-inline': {
     title: 'Inline mode',
     description:
@@ -670,6 +765,16 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/scheduler/example-xe-giao-hang': {
     title: 'Delivery vehicles',
     description: 'A trip within one day is a timed block, a trip over several days an all-day bar; drag to change the vehicle or the day.',
+  },
+  'components/dispatch-board/example-dieu-phoi-xe-giao-hang': {
+    title: 'Dispatching delivery vehicles',
+    description:
+      'Click an order name to pick it, then click or sweep a free slot of a vehicle; a vehicle that cannot carry the order blocks its row and shows why. The ⋯ button (or Shift+F10) opens Assign to… with the vehicles that have the most room. The simulated server always turns Xe B-09 down: the error band has Retry. Delete on a trip returns the order to the queue. The 150 vehicles × 200 jobs button builds heavy data to measure performance. The docs column is narrower than 900px, so the board is in its narrow layout; expand the example to see the queue beside the scheduler.',
+  },
+  'components/dispatch-board/example-hang-cho-nap-theo-trang': {
+    title: 'Queue loaded by page',
+    description:
+      'The queue loads 5 orders at a time and Show more loads the next page. The Search jobs box loads again from the start after 300ms. Two buttons build the error state (with Retry) and the empty state.',
   },
   'components/section/example-icon-shape': {
     description:
@@ -972,6 +1077,30 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
       "Click Validate (simulates submit → markAllAsTouched) with no file attached: the red error message 'Please upload a file' appears right below the upload area. Attach a file and validate again → the error disappears.",
   },
   'components/upload-file/example-vo-hieu-hoa-chi-doc': { title: 'Disabled (read-only)' },
+  'components/view-tabs/example-50-che-do-xem': {
+    title: '50 views',
+    description: 'Tabs that do not fit the width go to the More (n) menu; the open tab always stays on the strip.',
+  },
+  'components/view-tabs/example-dang-pill-trong-khung-hep': {
+    title: 'Pill in a narrow frame',
+    description:
+      'Below 600px the strip scrolls sideways and the actions move into the ⋮ button. The stock check view is locked; hover or focus it to read why.',
+  },
+  'components/view-tabs/example-hang-doi-don-hang': {
+    title: 'Order queue',
+    description:
+      'Opening a tab changes the rows of the table. Editing the Status or Carrier column filter shows Filters changed; Save as new… adds a view of your own to the browser localStorage. On your own tab: F2 renames, Delete removes, then Undo.',
+  },
+  'components/view-tabs/example-so-dem-tai-va-loi': {
+    title: 'Counts loading and failing',
+    description:
+      'Counts load at most three views at a time, show ··· while loading and ! on error; large numbers are shortened for the locale. Late deliveries always fail to count but still open.',
+  },
+  'components/view-tabs/example-store-loi': {
+    title: 'Failing store',
+    description:
+      'When your own views cannot load, the system tabs still work. Save as new… reports the error inside the dialog and keeps it open.',
+  },
   'components/view/example-gia-tri-co-sieu-lien-ket': { title: 'Value with hyperlink' },
   'components/view/example-nhan-va-gia-tri-co-ban': { title: 'Basic label and value' },
   'components/view/example-template-tuy-chinh-gia-tri': { title: 'Custom value template' },

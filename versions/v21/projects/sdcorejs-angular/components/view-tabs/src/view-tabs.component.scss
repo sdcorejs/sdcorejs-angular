@@ -1,0 +1,279 @@
+// sd-view-tabs — saved views above a list. Colours: --sd-view-tabs-* (component tokens of #178) and semantic tokens.
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.sd-view-tabs {
+  // Tab height per density (sd-view-tabs.md, Sizes); a coarse pointer raises compact to 44px.
+  --sd-view-tabs-tab-height: 48px;
+  --sd-view-tabs-tab-padding: 0 16px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  color: var(--sd-text);
+  font-size: var(--sd-font-size-13, 13px);
+  border-bottom: 1px solid var(--sd-border);
+}
+.sd-view-tabs--compact {
+  --sd-view-tabs-tab-height: 36px;
+  --sd-view-tabs-tab-padding: 0 12px;
+}
+.sd-view-tabs--pill {
+  --sd-view-tabs-tab-height: 36px;
+  --sd-view-tabs-tab-padding: 0 14px;
+  border-bottom: 0;
+  &.sd-view-tabs--compact {
+    --sd-view-tabs-tab-height: 30px;
+    --sd-view-tabs-tab-padding: 0 12px;
+  }
+}
+@media (pointer: coarse) {
+  .sd-view-tabs--compact,
+  .sd-view-tabs--pill {
+    --sd-view-tabs-tab-height: 44px;
+  }
+}
+
+// Strip + "More (n)" (+ "⋮" when narrow) on the first row. Its basis is the width of its tabs, so tools that do not
+// fit beside it wrap to a second row instead of squeezing the strip.
+.sd-view-tabs__tabs {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+.sd-view-tabs__scroller {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.sd-view-tabs--narrow .sd-view-tabs__scroller {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.sd-view-tabs__list {
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+}
+.sd-view-tabs--pill .sd-view-tabs__list {
+  gap: 4px;
+  padding-block: 4px;
+}
+
+.sd-view-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--sd-view-tabs-tab-height);
+  margin: 0;
+  padding: var(--sd-view-tabs-tab-padding);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--sd-text-secondary);
+  font: inherit;
+  font-size: var(--sd-font-size-13, 13px);
+  font-weight: var(--sd-font-weight-medium, 500);
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--sd-duration-fast, 120ms) ease,
+    color var(--sd-duration-fast, 120ms) ease;
+
+  &:hover:not(.sd-view-tabs__tab--disabled) {
+    background: var(--sd-surface-muted);
+  }
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color);
+    outline-offset: -2px;
+  }
+}
+.sd-view-tabs__tab--selected {
+  color: var(--sd-primary);
+  // 2px underline of the selected tab.
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--sd-view-tabs-indicator);
+  }
+}
+.sd-view-tabs__tab--disabled {
+  color: var(--sd-disabled-text, var(--sd-text-secondary));
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.sd-view-tabs__tab--renaming {
+  visibility: hidden;
+}
+.sd-view-tabs--pill .sd-view-tabs__tab {
+  border-radius: var(--sd-radius-999, 999px);
+  &.sd-view-tabs__tab--selected {
+    background: var(--sd-primary-light);
+    &::after {
+      content: none;
+    }
+  }
+  &:focus-visible {
+    outline-offset: 0;
+  }
+}
+
+.sd-view-tabs__icon {
+  flex: none;
+}
+.sd-view-tabs__label {
+  overflow: hidden;
+  max-width: 240px;
+  text-overflow: ellipsis;
+}
+.sd-view-tabs__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--sd-radius-10, 10px);
+  background: var(--sd-view-tabs-count-bg);
+  color: inherit;
+  font-size: var(--sd-font-size-11, 11px);
+  font-weight: var(--sd-font-weight-medium, 500);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.sd-view-tabs__tab--selected .sd-view-tabs__count {
+  background: var(--sd-view-tabs-count-active-bg);
+}
+.sd-view-tabs--pill .sd-view-tabs__tab--selected .sd-view-tabs__count {
+  background: var(--sd-surface);
+}
+.sd-view-tabs__count[data-state='loading'] {
+  letter-spacing: 1px;
+}
+.sd-view-tabs__count[data-state='error'] {
+  background: var(--sd-status-error-bg);
+  color: var(--sd-status-error-fg);
+}
+
+// Rename in place: an input over the tab, outside the tablist (only tabs live in it).
+.sd-view-tabs__rename {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--sd-control-border-focus, var(--sd-primary));
+  border-radius: var(--sd-control-radius, 8px);
+  background: var(--sd-surface);
+  color: var(--sd-text);
+  font: inherit;
+  font-size: var(--sd-font-size-13, 13px);
+  &:focus-visible {
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color);
+    outline-offset: -2px;
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--sd-status-error-fg);
+  }
+}
+
+.sd-view-tabs__more,
+.sd-view-tabs__actions {
+  flex: none;
+}
+
+.sd-view-tabs__tools {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+// Narrow host: the tools take their own row under the strip.
+.sd-view-tabs--narrow .sd-view-tabs__tools {
+  flex: 1 1 100%;
+  &:has(.sd-view-tabs__modified, .sd-view-tabs__note) {
+    padding-block: 4px 8px;
+  }
+}
+.sd-view-tabs__status {
+  display: inline-flex;
+  min-width: 0;
+}
+.sd-view-tabs__modified,
+.sd-view-tabs__note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-13, 13px);
+  line-height: 18px;
+}
+.sd-view-tabs__note--error {
+  color: var(--sd-status-error-fg);
+}
+.sd-view-tabs__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sd-status-warning-fg);
+}
+
+// Hidden mirror of the tabs, measured in one pass. Never visible, never in the accessibility tree.
+.sd-view-tabs__measure {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  display: flex;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.sd-view-tabs__more-measure {
+  flex: none;
+  font-size: var(--sd-font-size-14, 14px);
+  font-weight: var(--sd-font-weight-medium, 500);
+}
+
+@media (forced-colors: active) {
+  .sd-view-tabs__tab--selected::after {
+    background: Highlight;
+  }
+  .sd-view-tabs__count,
+  .sd-view-tabs__dot {
+    border: 1px solid CanvasText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-view-tabs__tab {
+    transition: none;
+  }
+}

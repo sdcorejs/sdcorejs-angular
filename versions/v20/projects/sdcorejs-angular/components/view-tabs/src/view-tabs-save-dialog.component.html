@@ -1,0 +1,50 @@
+@let _autoId = autoId();
+<sd-modal [title]="'core.component.view-tabs.dialog.title' | sdTranslate" width="480px" [enableBackdropClose]="true">
+  <div class="sd-view-tabs-dialog" [attr.data-sd-view-tabs-dialog]="dialogKey" [attr.data-autoid]="_autoId">
+    @if (failure(); as _failure) {
+      <sd-inform error [description]="_failure" [autoId]="_autoId ? _autoId + '-error' : undefined"></sd-inform>
+    }
+    <sd-input
+      name="name"
+      [form]="form"
+      [label]="'core.component.view-tabs.dialog.name' | sdTranslate"
+      [model]="name()"
+      [inlineError]="nameError()"
+      [maxlength]="120"
+      autocomplete="off"
+      (modelChange)="onNameChange($event)"
+      (keyupEnter)="submit()"></sd-input>
+    @if (shareScopes().length) {
+      <sd-radio
+        name="scope"
+        display="column"
+        valueField="id"
+        displayField="label"
+        [form]="form"
+        [label]="'core.component.view-tabs.dialog.scope' | sdTranslate"
+        [items]="scopeItems()"
+        [model]="scope()"
+        (modelChange)="onScopeChange($event)"></sd-radio>
+    }
+    <sd-checkbox
+      name="default"
+      [form]="form"
+      [label]="'core.component.view-tabs.dialog.default' | sdTranslate"
+      [model]="isDefault()"
+      (modelChange)="isDefault.set(!!$event)"></sd-checkbox>
+  </div>
+  <sd-button
+    sdFooterRight
+    type="text"
+    [title]="'core.common.cancel' | sdTranslate"
+    [attr.data-autoid]="_autoId ? _autoId + '-cancel' : null"
+    (click)="close()"></sd-button>
+  <sd-button
+    sdFooterRight
+    type="fill"
+    color="primary"
+    [title]="'core.component.view-tabs.save' | sdTranslate"
+    [loading]="saving()"
+    [attr.data-autoid]="_autoId ? _autoId + '-submit' : null"
+    (click)="submit()"></sd-button>
+</sd-modal>

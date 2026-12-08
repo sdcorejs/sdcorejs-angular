@@ -55,6 +55,11 @@ export type ShowcaseExampleSourceKey =
   | "components/badge/example-so-dem"
   | "components/badge/example-solid"
   | "components/badge/example-ten-dai-trong-o-hep"
+  | "components/barcode/example-code-128"
+  | "components/barcode/example-ean-13"
+  | "components/barcode/example-kich-thuoc-in"
+  | "components/barcode/example-loi-du-lieu"
+  | "components/barcode/example-qr"
   | "components/breadcrumb/example-danh-sach-tinh"
   | "components/breadcrumb/example-nhan-async"
   | "components/breadcrumb/example-router-generated"
@@ -109,8 +114,12 @@ export type ShowcaseExampleSourceKey =
   | "components/data-state/example-icon-shape"
   | "components/data-state/example-loading"
   | "components/data-state/example-loi-va-retry-tren-ba-control"
+  | "components/data-state/example-not-found"
+  | "components/data-state/example-offline"
   | "components/data-state/example-panel-hep-va-lua-chon-dang-giu"
   | "components/data-state/example-success"
+  | "components/dispatch-board/example-dieu-phoi-xe-giao-hang"
+  | "components/dispatch-board/example-hang-cho-nap-theo-trang"
   | "components/editor/example-bieu-mau"
   | "components/editor/example-chi-doc"
   | "components/editor/example-soan-noi-dung"
@@ -158,6 +167,11 @@ export type ShowcaseExampleSourceKey =
   | "components/kanban/example-cms-mapping"
   | "components/kanban/example-orders"
   | "components/kanban/example-tasks"
+  | "components/map-panel/example-500-muc"
+  | "components/map-panel/example-bo-cuc-hep"
+  | "components/map-panel/example-danh-sach-rong"
+  | "components/map-panel/example-trang-thai-ban-do"
+  | "components/map-panel/example-van-tai"
   | "components/mini-editor/example-bieu-mau"
   | "components/mini-editor/example-dinh-dang-dau-ra-html"
   | "components/mini-editor/example-dinh-dang-dau-ra-markdown"
@@ -194,6 +208,11 @@ export type ShowcaseExampleSourceKey =
   | "components/preview/example-thu-vien-anh"
   | "components/preview/example-xem-pdf"
   | "components/preview/example-xem-video"
+  | "components/print-sheet/example-dark-mode"
+  | "components/print-sheet/example-nhan-kien-100-150-mm"
+  | "components/print-sheet/example-phieu-thu-kho-a5"
+  | "components/print-sheet/example-to-nhan-a4-3-8-dung-do"
+  | "components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi"
   | "components/query-bar/example-che-do-inline"
   | "components/query-bar/example-che-do-popover"
   | "components/query-builder/example-bat-dau-trong-dung-tu-dau"
@@ -321,6 +340,11 @@ export type ShowcaseExampleSourceKey =
   | "components/upload-file/example-tai-nhieu-anh-co-gioi-han"
   | "components/upload-file/example-tai-tai-lieu-bao-loi-required"
   | "components/upload-file/example-vo-hieu-hoa-chi-doc"
+  | "components/view-tabs/example-50-che-do-xem"
+  | "components/view-tabs/example-dang-pill-trong-khung-hep"
+  | "components/view-tabs/example-hang-doi-don-hang"
+  | "components/view-tabs/example-so-dem-tai-va-loi"
+  | "components/view-tabs/example-store-loi"
   | "components/view/example-gia-tri-co-sieu-lien-ket"
   | "components/view/example-nhan-va-gia-tri-co-ban"
   | "components/view/example-template-tuy-chinh-gia-tri"
@@ -421,6 +445,11 @@ export type ShowcaseExampleSourceKey =
   | "forms/radio/example-hien-thi"
   | "forms/radio/example-trang-thai"
   | "forms/radio/example-validator"
+  | "forms/scan-input/example-camera"
+  | "forms/scan-input/example-duplicates"
+  | "forms/scan-input/example-form-integration"
+  | "forms/scan-input/example-inline-in-a-toolbar"
+  | "forms/scan-input/example-receiving-station"
   | "forms/segmented/example-form-and-states"
   | "forms/segmented/example-multiple-and-templates"
   | "forms/segmented/example-single-choice"
@@ -913,6 +942,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     description: "Existing “Chỉ xem và vô hiệu” scenario preserved from the showcase.",
   },
   {
+    sourceKey: "components/barcode/example-code-128",
+    pageKey: "components/barcode",
+    sectionId: "example-code-128",
+    title: "Code 128",
+    description: "Set B cho chữ, set C cho cặp chữ số, tự chọn để mã ngắn nhất. Vùng trống 10 module mỗi bên.",
+  },
+  {
+    sourceKey: "components/barcode/example-ean-13",
+    pageKey: "components/barcode",
+    sectionId: "example-ean-13",
+    title: "EAN-13",
+    description: "12 chữ số thì tự thêm số kiểm; 13 chữ số thì kiểm số kiểm. Guard bar dài hơn vạch dữ liệu.",
+  },
+  {
+    sourceKey: "components/barcode/example-qr",
+    pageKey: "components/barcode",
+    sectionId: "example-qr",
+    title: "QR",
+    description: "Core UI không bundle thuật toán QR. Trang này dùng encoder giả trả ma trận tính sẵn cho một giá trị cố định; ứng dụng thật cung cấp SD_BARCODE_ENCODER bọc thư viện QR tự chọn.",
+  },
+  {
+    sourceKey: "components/barcode/example-loi-du-lieu",
+    pageKey: "components/barcode",
+    sectionId: "example-loi-du-lieu",
+    title: "Lỗi dữ liệu",
+    description: "Dữ liệu sai hiện khối lỗi thay cho mã và phát sdError một lần cho mỗi cặp (value, format).",
+  },
+  {
+    sourceKey: "components/barcode/example-kich-thuoc-in",
+    pageKey: "components/barcode",
+    sectionId: "example-kich-thuoc-in",
+    title: "Kích thước in",
+    description: "Trên màn hình mã co theo khung hẹp; khi in giữ đúng kích thước mm. ABC-123 ở 0,25 mm rộng 33 mm, EAN-13 ở 0,33 mm rộng 37,29 mm.",
+  },
+  {
     sourceKey: "components/breadcrumb/example-danh-sach-tinh",
     pageKey: "components/breadcrumb",
     sectionId: "example-danh-sach-tinh",
@@ -1277,6 +1341,20 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     description: "Existing “Forbidden” scenario preserved from the showcase.",
   },
   {
+    sourceKey: "components/data-state/example-offline",
+    pageKey: "components/data-state",
+    sectionId: "example-offline",
+    title: "Offline",
+    description: "Ứng dụng tự đặt state offline; component không tự phát hiện mất mạng. Có retryable thì sự kiện online của trình duyệt phát sdRetry đúng một lần. Dòng đếm cộng mọi sdRetry, kể cả khi bấm Thử lại. Bản compact trong khung danh sách không bật retryable nên không tự thử lại.",
+  },
+  {
+    sourceKey: "components/data-state/example-not-found",
+    pageKey: "components/data-state",
+    sectionId: "example-not-found",
+    title: "Not found",
+    description: "Màn chi tiết mở bản ghi đã bị xoá hoặc URL sai: dùng not-found thay cho empty/error với chữ tự viết.",
+  },
+  {
     sourceKey: "components/data-state/example-success",
     pageKey: "components/data-state",
     sectionId: "example-success",
@@ -1303,6 +1381,20 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-icon-shape",
     title: "Icon shape",
     description: "Mặc định square bo 8px (token --sd-icon-shape-radius). circle giữ kiểu tròn cũ; none bỏ nền, giữ kích thước ô.",
+  },
+  {
+    sourceKey: "components/dispatch-board/example-dieu-phoi-xe-giao-hang",
+    pageKey: "components/dispatch-board",
+    sectionId: "example-dieu-phoi-xe-giao-hang",
+    title: "Điều phối xe giao hàng",
+    description: "Bấm tên đơn để chọn, rồi bấm hoặc quét một ô trống của xe; xe chở không nổi đơn thì hàng đó bị chặn và ghi lý do. Nút ⋯ (hoặc Shift+F10) mở Gán cho… với các xe còn nhiều chỗ. Xe B-09 luôn bị máy chủ giả lập từ chối: dải lỗi có Thử lại. Delete trên một chuyến trả đơn về hàng chờ. Nút 150 xe × 200 việc dựng dữ liệu nặng để đo hiệu năng. Cột tài liệu hẹp hơn 900px nên bảng ở dạng thu gọn; mở rộng ví dụ để thấy hàng chờ cạnh lịch.",
+  },
+  {
+    sourceKey: "components/dispatch-board/example-hang-cho-nap-theo-trang",
+    pageKey: "components/dispatch-board",
+    sectionId: "example-hang-cho-nap-theo-trang",
+    title: "Hàng chờ nạp theo trang",
+    description: "Hàng chờ nạp 5 đơn mỗi lần, Xem thêm nạp trang sau. Ô Tìm việc nạp lại từ đầu sau 300ms. Hai nút dựng trạng thái lỗi (có Thử lại) và rỗng.",
   },
   {
     sourceKey: "components/editor/example-soan-noi-dung",
@@ -1634,6 +1726,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     description: "Start a move, then confirm, reject, fail or cancel it. The card stays in its column until the answer. Refreshing the data aborts the pending move.",
   },
   {
+    sourceKey: "components/map-panel/example-van-tai",
+    pageKey: "components/map-panel",
+    sectionId: "example-van-tai",
+    title: "Vận tải",
+    description: "Chọn ở danh sách (chuột, Enter, Space) thì bản đồ pan tới marker; bấm marker thì danh sách chọn theo, focus không đổi. Esc lần 1 đóng thẻ, lần 2 bỏ chọn. Xe 04 chưa có vị trí; Xe 03, Xe 07 có vị trí cũ.",
+  },
+  {
+    sourceKey: "components/map-panel/example-trang-thai-ban-do",
+    pageKey: "components/map-panel",
+    sectionId: "example-trang-thai-ban-do",
+    title: "Trạng thái bản đồ",
+    description: "Đang tải: mount chưa xong, danh sách vẫn dùng được. Lỗi: mount bị từ chối, bấm Thử lại thì mount lại (adapter giả thành công ở lần 2). Tắt: mapState=disabled, danh sách chiếm toàn bộ.",
+  },
+  {
+    sourceKey: "components/map-panel/example-danh-sach-rong",
+    pageKey: "components/map-panel",
+    sectionId: "example-danh-sach-rong",
+    title: "Danh sách rỗng",
+    description: "Không có mục: cột danh sách hiện trạng thái rỗng, bản đồ nhận setItems([]).",
+  },
+  {
+    sourceKey: "components/map-panel/example-bo-cuc-hep",
+    pageKey: "components/map-panel",
+    sectionId: "example-bo-cuc-hep",
+    title: "Bố cục hẹp",
+    description: "Khung rộng 420px: mỗi lúc một vùng. Bản đồ chỉ mount khi chuyển sang Bản đồ lần đầu; chọn marker mở thẻ chi tiết dạng bottom sheet trong khung.",
+  },
+  {
+    sourceKey: "components/map-panel/example-500-muc",
+    pageKey: "components/map-panel",
+    sectionId: "example-500-muc",
+    title: "500 mục",
+    description: "Danh sách không ảo hoá: đo thời gian từ lúc đặt items tới khi render xong. Dữ liệu lớn hơn nên lọc phía server.",
+  },
+  {
     sourceKey: "components/mini-editor/example-dinh-dang-dau-ra-html",
     pageKey: "components/mini-editor",
     sectionId: "example-dinh-dang-dau-ra-html",
@@ -1884,6 +2011,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-nguon-video-bi-chan",
     title: "Nguồn video bị chặn",
     description: "URL không qua sdIsSafeResourceUrl không được gắn vào trình phát — hiện thông báo lỗi.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-phieu-thu-kho-a5",
+    pageKey: "components/print-sheet",
+    sectionId: "example-phieu-thu-kho-a5",
+    title: "Phiếu thu khổ A5",
+    description: "Nội dung chiếu vào là trang in; đổi khổ ở toolbar. Mỗi trang chỉ có một khung in hoạt động: ví dụ khác giữ khung thì bấm Mở khung in ở đây.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-nhan-kien-100-150-mm",
+    pageKey: "components/print-sheet",
+    sectionId: "example-nhan-kien-100-150-mm",
+    title: "Nhãn kiện 100×150 mm",
+    description: "Mỗi nhãn một trang; khối nét đứt giữ chỗ cho mã vạch. Nút ở toolbar đổi giữa 3 và 200 kiện mẫu.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-to-nhan-a4-3-8-dung-do",
+    pageKey: "components/print-sheet",
+    sectionId: "example-to-nhan-a4-3-8-dung-do",
+    title: "Tờ nhãn A4 3×8 dùng dở",
+    description: "24 ô mỗi trang, 5 ô đầu đã dùng nên in từ ô 6; bản sao của một mã nằm cạnh nhau. Nút ở toolbar đổi giữa 30 và 240 mã mẫu.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi",
+    pageKey: "components/print-sheet",
+    sectionId: "example-trang-thai-chuan-bi-rong-nhan-loi",
+    title: "Trạng thái: chuẩn bị, rỗng, nhãn lỗi",
+    description: "Nhãn 4 và 9 có mã sai nên gọi fail(): bị loại khỏi bản in và được đếm ở cảnh báo. Hai nút ở toolbar bật trạng thái đang chuẩn bị và danh sách rỗng.",
+  },
+  {
+    sourceKey: "components/print-sheet/example-dark-mode",
+    pageKey: "components/print-sheet",
+    sectionId: "example-dark-mode",
+    title: "Dark mode",
+    description: "Toolbar và nền xem trước theo theme tối; trang giấy vẫn trắng và bản in luôn chữ đen trên nền trắng.",
   },
   {
     sourceKey: "components/query-bar/example-che-do-popover",
@@ -2796,6 +2958,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     description: "Existing “Template tùy chỉnh giá trị” scenario preserved from the showcase.",
   },
   {
+    sourceKey: "components/view-tabs/example-hang-doi-don-hang",
+    pageKey: "components/view-tabs",
+    sectionId: "example-hang-doi-don-hang",
+    title: "Hàng đợi đơn hàng",
+    description: "Mở một tab thì bảng đổi dòng. Sửa bộ lọc cột Trạng thái hoặc Đơn vị giao thì hiện Đã sửa bộ lọc; Lưu thành mới… thêm chế độ xem riêng vào localStorage của trình duyệt. Trên tab riêng: F2 đổi tên, Delete xoá rồi Hoàn tác.",
+  },
+  {
+    sourceKey: "components/view-tabs/example-so-dem-tai-va-loi",
+    pageKey: "components/view-tabs",
+    sectionId: "example-so-dem-tai-va-loi",
+    title: "Số đếm tải và lỗi",
+    description: "Số đếm tải tối đa ba view cùng lúc, hiện ··· khi đang tải và ! khi lỗi; số lớn rút gọn theo ngôn ngữ. Giao trễ luôn đếm lỗi nhưng vẫn mở được.",
+  },
+  {
+    sourceKey: "components/view-tabs/example-store-loi",
+    pageKey: "components/view-tabs",
+    sectionId: "example-store-loi",
+    title: "Store lỗi",
+    description: "Không tải được chế độ xem riêng thì các tab hệ thống vẫn dùng được. Lưu thành mới… báo lỗi ngay trong hộp thoại và giữ hộp thoại mở.",
+  },
+  {
+    sourceKey: "components/view-tabs/example-dang-pill-trong-khung-hep",
+    pageKey: "components/view-tabs",
+    sectionId: "example-dang-pill-trong-khung-hep",
+    title: "Dạng pill trong khung hẹp",
+    description: "Khung dưới 600px: dải tab cuộn ngang và các thao tác gom vào nút ⋮. Kiểm kê bị khoá, di chuột hoặc focus để đọc lý do.",
+  },
+  {
+    sourceKey: "components/view-tabs/example-50-che-do-xem",
+    pageKey: "components/view-tabs",
+    sectionId: "example-50-che-do-xem",
+    title: "50 chế độ xem",
+    description: "Tab không vừa bề ngang vào menu Thêm (n); tab đang mở luôn ở trên dải.",
+  },
+  {
     sourceKey: "components/window/example-chi-tiet-va-thao-tac",
     pageKey: "components/window",
     sectionId: "example-chi-tiet-va-thao-tac",
@@ -3473,6 +3670,41 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-chinh-sua-noi-tuyen",
     title: "Chỉnh sửa nội tuyến",
     description: "Radio vẫn chọn được; khi disabled thì hiện text tĩnh (viewed=true).",
+  },
+  {
+    sourceKey: "forms/scan-input/example-inline-in-a-toolbar",
+    pageKey: "forms/scan-input",
+    sectionId: "example-inline-in-a-toolbar",
+    title: "Inline in a toolbar",
+    description: "The small size fits a toolbar: no mode chip and no history, the feedback line stays. Scan, or type a code and press Enter.",
+  },
+  {
+    sourceKey: "forms/scan-input/example-receiving-station",
+    pageKey: "forms/scan-input",
+    sectionId: "example-receiving-station",
+    title: "Receiving station",
+    description: "Codes on the delivery note: PKG-24001 to PKG-24006. Any other code is rejected. Scans made while a code is checked wait in order. Turn on Scanner mode to keep the focus in the field.",
+  },
+  {
+    sourceKey: "forms/scan-input/example-duplicates",
+    pageKey: "forms/scan-input",
+    sectionId: "example-duplicates",
+    title: "Duplicates",
+    description: "Scan the same code twice within 10 seconds. Warn checks it again and marks it as a duplicate; block answers at once without checking.",
+  },
+  {
+    sourceKey: "forms/scan-input/example-camera",
+    pageKey: "forms/scan-input",
+    sectionId: "example-camera",
+    title: "Camera",
+    description: "This example provides a demo decoder that reads the fictional code 2000000000015 one second after the camera starts. The browser asks for the camera; nothing is sent anywhere. Without a decoder the camera button does not show.",
+  },
+  {
+    sourceKey: "forms/scan-input/example-form-integration",
+    pageKey: "forms/scan-input",
+    sectionId: "example-form-integration",
+    title: "Form integration",
+    description: "The control holds the last accepted code. A required field shows its error once it was touched.",
   },
   {
     sourceKey: "forms/segmented/example-single-choice",

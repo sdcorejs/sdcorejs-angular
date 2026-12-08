@@ -1,0 +1,18 @@
+<div class="view-tabs-controls">
+  <sd-button type="outline" title="Tải lại chế độ xem" autoId="view-tabs-store-reload" (click)="viewTabs.reloadViews()" />
+</div>
+<div class="view-tabs-card">
+  <sd-view-tabs
+    #viewTabs
+    autoId="offline"
+    ariaLabel="Chế độ xem khi máy chủ lỗi"
+    storeKey="showcase-offline"
+    [views]="views"
+    [store]="store"
+    [(selectedId)]="selectedId"
+    [current]="current()"
+    (sdStoreError)="onError($event)" />
+  @for (line of log(); track $index) {
+    <p class="view-tabs-log">{{ line }}</p>
+  }
+</div>

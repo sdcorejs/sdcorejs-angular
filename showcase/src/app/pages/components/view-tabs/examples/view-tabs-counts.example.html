@@ -1,0 +1,16 @@
+<div class="view-tabs-controls">
+  <sd-button type="outline" title="Đếm lại" autoId="view-tabs-counts-refresh" (click)="viewTabs.refreshCounts()" />
+  <sd-button
+    type="outline"
+    autoId="view-tabs-counts-hold"
+    [title]="hold() ? 'Máy chủ: trả lời lại' : 'Máy chủ: không trả lời'"
+    (click)="toggleHold()" />
+</div>
+<sd-view-tabs
+  #viewTabs
+  autoId="counts"
+  ariaLabel="Chế độ xem vận chuyển"
+  density="compact"
+  [views]="views"
+  [(selectedId)]="selectedId"
+  [count]="count" />

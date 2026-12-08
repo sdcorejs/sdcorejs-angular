@@ -2269,6 +2269,201 @@ export class BadgePickerDemoComponent {
   gap: 8px;
 }`,
   },
+  "components/barcode": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { SdBarcode, type SdBarcodeError } from '@sdcorejs/angular/components/barcode';
+import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-page.component';
+import { DemoQrFixtureEncoderDirective, QR_FIXTURE_VALUE } from './examples/qr-fixture';
+
+@Component({
+  selector: 'app-barcode-demo',
+  standalone: true,
+  imports: [DemoPageComponent, DemoSectionComponent, SdBarcode, DemoQrFixtureEncoderDirective],
+  template: \`
+    <demo-page
+      #demoPage
+      title="Barcode"
+      description="SdBarcode – mã Code 128, EAN-13 và QR dạng SVG đen trên trắng, đúng kích thước khi in. Dữ liệu mẫu hư cấu.">
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-code-128') {
+        <demo-section
+          heading="Code 128"
+          [props]="[
+            { name: 'format', value: 'code_128' },
+            { name: 'moduleWidth', value: '0.25 mm' },
+          ]"
+          note="Set B cho chữ, set C cho cặp chữ số, tự chọn để mã ngắn nhất. Vùng trống 10 module mỗi bên.">
+          <div class="codes">
+            @for (value of code128Values; track value) {
+              <figure>
+                <sd-barcode [value]="value" [autoId]="'code128-' + $index"></sd-barcode>
+                <figcaption>{{ value }}</figcaption>
+              </figure>
+            }
+          </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-ean-13') {
+        <demo-section
+          heading="EAN-13"
+          [props]="[
+            { name: 'format', value: 'ean_13' },
+            { name: 'moduleWidth', value: '0.33 mm' },
+          ]"
+          note="12 chữ số thì tự thêm số kiểm; 13 chữ số thì kiểm số kiểm. Guard bar dài hơn vạch dữ liệu.">
+          <div class="codes">
+            <figure>
+              <sd-barcode value="590123412345" format="ean_13" autoId="ean-12"></sd-barcode>
+              <figcaption>590123412345 (12 số, tự thêm số kiểm)</figcaption>
+            </figure>
+            <figure>
+              <sd-barcode value="4006381333931" format="ean_13" autoId="ean-13"></sd-barcode>
+              <figcaption>4006381333931 (13 số hợp lệ)</figcaption>
+            </figure>
+          </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-qr') {
+        <demo-section
+          heading="QR"
+          [props]="[
+            { name: 'format', value: 'qr_code' },
+            { name: 'SD_BARCODE_ENCODER', value: 'fixture' },
+          ]"
+          note="Core UI không bundle thuật toán QR. Trang này dùng encoder giả trả ma trận tính sẵn cho một giá trị cố định; ứng dụng thật cung cấp SD_BARCODE_ENCODER bọc thư viện QR tự chọn.">
+          <div class="codes" demoQrFixtureEncoder>
+            <figure>
+              <sd-barcode [value]="qrValue" format="qr_code" autoId="qr"></sd-barcode>
+              <figcaption>{{ qrValue }} · mức sửa lỗi M</figcaption>
+            </figure>
+          </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-loi-du-lieu') {
+        <demo-section
+          heading="Lỗi dữ liệu"
+          [props]="[{ name: 'sdError', value: 'SdBarcodeError' }]"
+          note="Dữ liệu sai hiện khối lỗi thay cho mã và phát sdError một lần cho mỗi cặp (value, format).">
+          <div class="codes codes--errors">
+            <sd-barcode value="89350495001" format="ean_13" autoId="error-length" (sdError)="record($event)"></sd-barcode>
+            <sd-barcode value="5901234123458" format="ean_13" autoId="error-checksum" (sdError)="record($event)"></sd-barcode>
+            <sd-barcode value="VD-2026-01Đ" autoId="error-charset" (sdError)="record($event)"></sd-barcode>
+            <sd-barcode [value]="qrValue" format="qr_code" autoId="error-no-encoder" (sdError)="record($event)"></sd-barcode>
+          </div>
+          <p class="error-log" data-error-log>sdError: {{ errors().length }} · {{ reasons() }}</p>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-kich-thuoc-in') {
+        <demo-section
+          heading="Kích thước in"
+          [props]="[
+            { name: 'moduleWidth', value: '0.25 / 0.33 / 0.5 mm' },
+            { name: '@media print', value: 'mm' },
+          ]"
+          note="Trên màn hình mã co theo khung hẹp; khi in giữ đúng kích thước mm. ABC-123 ở 0,25 mm rộng 33 mm, EAN-13 ở 0,33 mm rộng 37,29 mm.">
+          <div class="codes" demoQrFixtureEncoder>
+            <figure>
+              <sd-barcode value="ABC-123" [moduleWidth]="0.25" autoId="print-code128"></sd-barcode>
+              <figcaption>Code 128 · 0,25 mm · 33 mm</figcaption>
+            </figure>
+            <figure>
+              <sd-barcode value="590123412345" format="ean_13" [moduleWidth]="0.33" autoId="print-ean13"></sd-barcode>
+              <figcaption>EAN-13 · 0,33 mm · 37,29 mm</figcaption>
+            </figure>
+            <figure>
+              <sd-barcode [value]="qrValue" format="qr_code" [moduleWidth]="0.5" autoId="print-qr"></sd-barcode>
+              <figcaption>QR 21 × 21 · 0,5 mm · 14,5 mm</figcaption>
+            </figure>
+          </div>
+          <button type="button" class="print-button" (click)="print()">In thử</button>
+        </demo-section>
+      }
+    </demo-page>
+  \`,
+  styles: [
+    \`
+      .codes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 24px;
+        max-width: 100%;
+      }
+      .codes--errors {
+        flex-direction: column;
+        gap: 12px;
+      }
+      figure {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        max-width: 100%;
+        margin: 0;
+      }
+      figcaption,
+      .error-log {
+        color: var(--sd-text-secondary);
+        font-size: var(--sd-font-size-12, 12px);
+        overflow-wrap: anywhere;
+      }
+      .print-button {
+        margin-top: 16px;
+      }
+    \`,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class BarcodeDemoComponent {
+  protected readonly code128Values = ['ABC-123', '12345678', '1234567', 'VD-2026-0141'];
+  protected readonly qrValue = QR_FIXTURE_VALUE;
+  protected readonly errors = signal<SdBarcodeError[]>([]);
+  protected readonly reasons = (): string =>
+    this.errors()
+      .map(error => error.reason)
+      .join(', ');
+
+  protected record(error: SdBarcodeError): void {
+    this.errors.update(errors => [...errors, error]);
+  }
+
+  protected print(): void {
+    window.print();
+  }
+}
+`,
+    scss: `.codes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  max-width: 100%;
+}
+.codes--errors {
+  flex-direction: column;
+  gap: 12px;
+}
+figure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+figcaption,
+.error-log {
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-12, 12px);
+  overflow-wrap: anywhere;
+}
+.print-button {
+  margin-top: 16px;
+}`,
+  },
   "components/breadcrumb": {
     typescript: `import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { SdBreadcrumb, SdBreadcrumbItem } from '@sdcorejs/angular/components/breadcrumb';
@@ -6172,7 +6367,7 @@ type DemoControl = 'table' | 'select' | 'autocomplete';
     <demo-page
       #demoPage
       title="Data State"
-      description="SdDataState – presentation nhất quán cho loading, empty, error, forbidden và success mà không trộn với utilities/data-state.">
+      description="SdDataState – presentation nhất quán cho loading, empty, error, forbidden, offline, not-found và success mà không trộn với utilities/data-state.">
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-loading') {
         <demo-section heading="Loading" [props]="[{ name: 'compact', value: 'true' }]">
           <sd-data-state state="loading" compact></sd-data-state>
@@ -6207,6 +6402,42 @@ type DemoControl = 'table' | 'select' | 'autocomplete';
           <div class="full-page-preview">
             <sd-data-state state="forbidden" fullPage></sd-data-state>
           </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-offline') {
+        <demo-section
+          heading="Offline"
+          [props]="[
+            { name: 'state', value: 'offline' },
+            { name: 'retryable', value: 'true' },
+          ]"
+          note="Ứng dụng tự đặt state offline; component không tự phát hiện mất mạng. Có retryable thì sự kiện online của trình duyệt phát sdRetry đúng một lần. Dòng đếm cộng mọi sdRetry, kể cả khi bấm Thử lại. Bản compact trong khung danh sách không bật retryable nên không tự thử lại.">
+          <div class="state-pair">
+            <div class="state-pair__item">
+              <sd-data-state state="offline" retryable (sdRetry)="onOfflineRetry()"></sd-data-state>
+              <div data-offline-retries>Tự thử lại: {{ offlineRetryCount() }}</div>
+            </div>
+            <div class="list-frame">
+              <div class="list-frame__header">Chuyến hàng hôm nay</div>
+              <sd-data-state state="offline" compact></sd-data-state>
+            </div>
+          </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-not-found') {
+        <demo-section
+          heading="Not found"
+          [props]="[
+            { name: 'fullPage', value: 'true' },
+            { name: 'actionLabel', value: 'Về danh sách' },
+          ]"
+          note="Màn chi tiết mở bản ghi đã bị xoá hoặc URL sai: dùng not-found thay cho empty/error với chữ tự viết.">
+          <div class="full-page-preview full-page-preview--wide">
+            <sd-data-state state="not-found" fullPage actionLabel="Về danh sách" (sdAction)="onNotFoundAction()"></sd-data-state>
+          </div>
+          <div data-not-found-actions>Về danh sách: {{ notFoundActionCount() }}</div>
         </demo-section>
       }
 
@@ -6361,6 +6592,33 @@ type DemoControl = 'table' | 'select' | 'autocomplete';
       border: 1px solid #e4e7ec;
       border-radius: 8px;
     }
+    .full-page-preview--wide {
+      width: 100%;
+    }
+
+    .state-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      align-items: start;
+      gap: 16px;
+      width: 100%;
+    }
+    .state-pair__item {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+    .list-frame {
+      min-width: 0;
+      border: 1px solid var(--sd-border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .list-frame__header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--sd-border);
+      font-weight: 600;
+    }
   \`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -6383,6 +6641,17 @@ export class DataStateDemoComponent {
 
   onAction(): void {
     this.actionCount.update(value => value + 1);
+  }
+
+  readonly offlineRetryCount = signal(0);
+  readonly notFoundActionCount = signal(0);
+
+  onOfflineRetry(): void {
+    this.offlineRetryCount.update(value => value + 1);
+  }
+
+  onNotFoundAction(): void {
+    this.notFoundActionCount.update(value => value + 1);
   }
   readonly mode = signal<'error' | 'ready' | 'empty'>('error');
   readonly hideReadError = signal(false);
@@ -6453,6 +6722,378 @@ export class DataStateDemoComponent {
   overflow: auto;
   border: 1px solid #e4e7ec;
   border-radius: 8px;
+}
+.full-page-preview--wide {
+  width: 100%;
+}
+
+.state-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+}
+.state-pair__item {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.list-frame {
+  min-width: 0;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.list-frame__header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--sd-border);
+  font-weight: 600;
+}`,
+  },
+  "components/dispatch-board/example-dieu-phoi-xe-giao-hang": {
+    typescript: `import { ChangeDetectionStrategy, Component, computed, signal, untracked } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import {
+  SdDispatchBoard,
+  type SdDispatchAssignError,
+  type SdDispatchAssignResult,
+  type SdDispatchAssigned,
+  type SdDispatchOption,
+  type SdDispatchSlot,
+  type SdDispatchUnassigned,
+} from '@sdcorejs/angular/components/dispatch-board';
+import type { SdSchedulerEvent, SdSchedulerMoveRequest } from '@sdcorejs/angular/components/scheduler';
+import {
+  DEMO_DAY,
+  delay,
+  demoOrders,
+  demoTrips,
+  demoVehicles,
+  fits,
+  loadOf,
+  minutesBetween,
+  perfOrders,
+  perfTrips,
+  perfVehicles,
+  suggestFor,
+  type Order,
+  type OrderDto,
+  type Trip,
+  type Vehicle,
+  type VehicleDto,
+} from './dispatch-board-demo.data';
+
+/** How the simulated server answers \`onAssign\` (Xe B-09 always turns it down). */
+type AssignMode = 'accept' | 'slow' | 'cancel' | 'throw';
+const MODES: readonly AssignMode[] = ['accept', 'slow', 'cancel', 'throw'];
+
+@Component({
+  selector: 'app-dispatch-board-vehicles-example',
+  standalone: true,
+  imports: [SdButton, SdDispatchBoard],
+  templateUrl: './dispatch-board-vehicles.example.html',
+  styleUrl: './dispatch-board-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DispatchBoardVehiclesExampleComponent {
+  readonly date = signal<string | null | undefined>(DEMO_DAY);
+  readonly mode = signal<AssignMode>('accept');
+  /** 150 vehicles × 200 orders, to measure picking and placing. */
+  readonly perf = signal(false);
+  readonly resources = computed<readonly Vehicle[]>(() => (this.perf() ? perfVehicles() : demoVehicles()));
+  /** The first list of the queue; the board keeps its own copy as jobs are assigned and returned. */
+  readonly queue = signal<readonly Order[]>(demoOrders());
+  /** The consumer's store of trips: the scheduler reads it through \`dataSource.onLoad\`. */
+  readonly trips = signal<readonly Trip[]>(demoTrips());
+  readonly log = signal<readonly string[]>([]);
+  /** The order behind each assigned trip, to give it back to the queue. */
+  readonly #orders = new Map<string, Order>();
+
+  readonly option = computed<SdDispatchOption<OrderDto, OrderDto, VehicleDto>>(() => {
+    // why: a new data set is a new option, so the board loads the scheduler again.
+    this.perf();
+    return {
+      dataSource: { onLoad: () => this.trips() },
+      assignable: fits,
+      capacity: loadOf,
+      suggest: async (job, signal) => {
+        await delay(500, signal);
+        return suggestFor(job, untracked(this.resources), this.trips());
+      },
+      onAssign: (job, slot, signal) => this.#assign(job, slot, signal),
+      onUnassign: (event, signal) => this.#unassign(event, signal),
+      move: { onMove: request => this.#move(request) },
+    };
+  });
+
+  cycleMode(): void {
+    this.mode.update(mode => MODES[(MODES.indexOf(mode) + 1) % MODES.length]);
+  }
+
+  togglePerf(): void {
+    const next = !this.perf();
+    this.#orders.clear();
+    this.trips.set(next ? perfTrips() : demoTrips());
+    this.queue.set(next ? perfOrders() : demoOrders());
+    this.perf.set(next);
+  }
+
+  onAssigned(event: SdDispatchAssigned<OrderDto>): void {
+    this.#write(\`sdAssigned: \${event.job.title} → \${event.resourceId} \${event.start.slice(11, 16)}–\${event.end.slice(11, 16)}\`);
+  }
+
+  onAssignError(event: SdDispatchAssignError<OrderDto>): void {
+    this.#write(\`sdAssignError: \${event.job.title} (\${event.reason})\`);
+  }
+
+  onUnassigned(event: SdDispatchUnassigned<OrderDto, OrderDto>): void {
+    this.#write(\`sdUnassigned: \${event.event.title}\`);
+  }
+
+  async #assign(job: Order, slot: SdDispatchSlot, signal: AbortSignal): Promise<SdDispatchAssignResult<OrderDto>> {
+    const mode = this.mode();
+    await delay(mode === 'slow' ? 4000 : 800, signal);
+    const vehicle = this.resources().find(resource => resource.id === slot.resourceId);
+    if (vehicle?.data?.rejects) return false;
+    if (mode === 'cancel') return 'cancel';
+    if (mode === 'throw') throw new Error('Máy chủ không phản hồi');
+    const trip: Trip = {
+      id: \`trip-\${job.id}\`,
+      title: job.title,
+      resourceId: slot.resourceId,
+      start: slot.start,
+      end: slot.end,
+      allDay: slot.allDay,
+      data: job.data,
+    };
+    this.#orders.set(trip.id, job);
+    this.trips.update(trips => [...trips, trip]);
+    return trip;
+  }
+
+  async #unassign(event: SdSchedulerEvent<OrderDto>, signal: AbortSignal): Promise<Order> {
+    await delay(500, signal);
+    this.trips.update(trips => trips.filter(trip => trip.id !== event.id));
+    const job = this.#orders.get(event.id) ?? {
+      id: event.id,
+      title: event.title,
+      duration: minutesBetween(event.start, event.end),
+      data: event.data,
+    };
+    this.#orders.delete(event.id);
+    return job;
+  }
+
+  #move(request: SdSchedulerMoveRequest<OrderDto, VehicleDto>): boolean {
+    const { to } = request;
+    this.trips.update(trips =>
+      trips.map(trip =>
+        trip.id === request.event.id ? { ...trip, start: to.start, end: to.end, allDay: to.allDay, resourceId: to.resourceId } : trip
+      )
+    );
+    return true;
+  }
+
+  #write(line: string): void {
+    this.log.update(lines => [line, ...lines].slice(0, 6));
+  }
+}`,
+    scss: `:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dispatch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dispatch-box {
+  display: flex;
+  min-width: 0;
+  height: 600px;
+
+  > sd-dispatch-board {
+    flex: 1 1 auto;
+  }
+}
+
+.dispatch-side {
+  padding: 12px;
+  border: 1px solid var(--sd-border, #c4c6d0);
+  border-radius: var(--sd-radius-12, 12px);
+  background: var(--sd-surface, #fdfbff);
+
+  h4 {
+    margin: 0 0 8px;
+  }
+}
+
+.dispatch-detail {
+  margin: 0;
+  color: var(--sd-text-secondary, #44474f);
+  font-size: 13px;
+}
+
+.dispatch-log {
+  margin: 0;
+  padding-left: 18px;
+  font-family: monospace;
+  font-size: 11px;
+  word-break: break-all;
+}`,
+  },
+  "components/dispatch-board/example-hang-cho-nap-theo-trang": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import {
+  SdDispatchBoard,
+  type SdDispatchLoadError,
+  type SdDispatchOption,
+  type SdDispatchQueueLoadArgs,
+  type SdDispatchQueueLoadResult,
+} from '@sdcorejs/angular/components/dispatch-board';
+import {
+  DEMO_DAY,
+  delay,
+  demoTrips,
+  demoVehicles,
+  fits,
+  loadOf,
+  pagedOrders,
+  type Order,
+  type OrderDto,
+  type Trip,
+  type VehicleDto,
+} from './dispatch-board-demo.data';
+
+@Component({
+  selector: 'app-dispatch-board-paged-example',
+  standalone: true,
+  imports: [SdButton, SdDispatchBoard],
+  templateUrl: './dispatch-board-paged.example.html',
+  styleUrl: './dispatch-board-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DispatchBoardPagedExampleComponent {
+  readonly resources = demoVehicles();
+  readonly date = signal<string | null | undefined>(DEMO_DAY);
+  readonly keyword = signal('');
+  readonly trips = signal<readonly Trip[]>(demoTrips());
+  /** The next queue load throws once: the error state, then Retry loads again. */
+  readonly failNext = signal(false);
+  /** Every order already has a vehicle: the empty state. */
+  readonly empty = signal(false);
+  readonly lastError = signal<string | null>(null);
+  readonly board = viewChild.required(SdDispatchBoard);
+
+  /** The server's list of unassigned orders. */
+  readonly #orders: Order[] = pagedOrders();
+
+  readonly option: SdDispatchOption<OrderDto, OrderDto, VehicleDto> = {
+    dataSource: { onLoad: () => this.trips() },
+    queue: { pageSize: 5, onLoad: args => this.#load(args) },
+    assignable: fits,
+    capacity: loadOf,
+    onAssign: async (job, slot, signal) => {
+      await delay(600, signal);
+      const index = this.#orders.findIndex(candidate => candidate.id === job.id);
+      if (index >= 0) this.#orders.splice(index, 1);
+      const trip: Trip = {
+        id: \`trip-\${job.id}\`,
+        title: job.title,
+        resourceId: slot.resourceId,
+        start: slot.start,
+        end: slot.end,
+        allDay: slot.allDay,
+        data: job.data,
+      };
+      this.trips.update(trips => [...trips, trip]);
+      return trip;
+    },
+  };
+
+  failOnce(): void {
+    this.failNext.set(true);
+    this.board().reload();
+  }
+
+  toggleEmpty(): void {
+    this.empty.update(value => !value);
+    this.board().reload();
+  }
+
+  onLoadError(event: SdDispatchLoadError): void {
+    this.lastError.set(\`\${event.source}: \${event.error instanceof Error ? event.error.message : String(event.error)}\`);
+  }
+
+  async #load({ cursor, pageSize, keyword, signal }: SdDispatchQueueLoadArgs): Promise<SdDispatchQueueLoadResult<OrderDto>> {
+    await delay(700, signal);
+    if (this.failNext()) {
+      this.failNext.set(false);
+      throw new Error('Không kết nối được máy chủ');
+    }
+    const term = keyword.trim().toLocaleLowerCase('vi');
+    const all = this.empty()
+      ? []
+      : this.#orders.filter(job => !term || \`\${job.title} \${job.description ?? ''}\`.toLocaleLowerCase('vi').includes(term));
+    const from = cursor ? Number(cursor) : 0;
+    const to = from + pageSize;
+    return { items: all.slice(from, to), nextCursor: to < all.length ? String(to) : null, total: all.length };
+  }
+}`,
+    scss: `:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dispatch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dispatch-box {
+  display: flex;
+  min-width: 0;
+  height: 600px;
+
+  > sd-dispatch-board {
+    flex: 1 1 auto;
+  }
+}
+
+.dispatch-side {
+  padding: 12px;
+  border: 1px solid var(--sd-border, #c4c6d0);
+  border-radius: var(--sd-radius-12, 12px);
+  background: var(--sd-surface, #fdfbff);
+
+  h4 {
+    margin: 0 0 8px;
+  }
+}
+
+.dispatch-detail {
+  margin: 0;
+  color: var(--sd-text-secondary, #44474f);
+  font-size: 13px;
+}
+
+.dispatch-log {
+  margin: 0;
+  padding-left: 18px;
+  font-family: monospace;
+  font-size: 11px;
+  word-break: break-all;
 }`,
   },
   "components/editor": {
@@ -10659,6 +11300,400 @@ strong {
   font-size: 13px;
 }`,
   },
+  "components/map-panel": {
+    typescript: `import { ChangeDetectionStrategy, Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import {
+  SdMapPanel,
+  SdMapPanelDetailTemplateDirective,
+  SdMapPanelItemTemplateDirective,
+  type SdMapPanelItem,
+  type SdMapPanelSelectEvent,
+} from '@sdcorejs/angular/components/map-panel';
+import { SdSegmentedComponent, type SdSegmentedItem, type SdSegmentedModel } from '@sdcorejs/angular/forms/segmented';
+import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-page.component';
+import { DemoFakeMapAdapter, type FakeMapMode } from './examples/fake-map-adapter';
+import { DEMO_LAYERS, DEMO_STALE_AFTER, type DemoStop, demoFleet, demoLargeFleet } from './examples/map-panel-demo.data';
+
+type MapStateChoice = FakeMapMode | 'disabled';
+
+@Component({
+  selector: 'app-map-panel-demo',
+  standalone: true,
+  imports: [
+    DemoPageComponent,
+    DemoSectionComponent,
+    SdButton,
+    SdMapPanel,
+    SdMapPanelDetailTemplateDirective,
+    SdMapPanelItemTemplateDirective,
+    SdSegmentedComponent,
+  ],
+  template: \`
+    <demo-page
+      #demoPage
+      title="Map Panel"
+      description="SdMapPanel – danh sách đồng bộ với khe bản đồ do adapter của ứng dụng vẽ. Core UI không gắn nhà cung cấp bản đồ, không nhận khoá API. Trang này dùng adapter giả (SVG tự vẽ, không gọi mạng) và dữ liệu mẫu hư cấu.">
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-van-tai') {
+        <demo-section
+          heading="Vận tải"
+          [props]="[
+            { name: 'adapter', value: 'adapter giả (SVG)' },
+            { name: 'layers', value: '3 lớp' },
+            { name: 'staleAfter', value: '10 phút' },
+            { name: 'sdMapPanelDetailTemplate', value: 'Mở chuyến' },
+          ]"
+          note="Chọn ở danh sách (chuột, Enter, Space) thì bản đồ pan tới marker; bấm marker thì danh sách chọn theo, focus không đổi. Esc lần 1 đóng thẻ, lần 2 bỏ chọn. Xe 04 chưa có vị trí; Xe 03, Xe 07 có vị trí cũ.">
+          <div class="map-example">
+            <sd-map-panel
+              class="map-example__panel"
+              ariaLabel="Đội xe và điểm giao"
+              autoId="fleet"
+              [items]="fleetItems()"
+              [adapter]="fleetAdapter"
+              [layers]="layers"
+              [staleAfter]="staleAfter"
+              [(selectedId)]="selectedId"
+              [(visibleLayers)]="visibleLayers"
+              (sdSelect)="onSelect($event)">
+              <div sdMapPanelToolbar class="map-example__toolbar">
+                <input
+                  class="map-example__search"
+                  type="search"
+                  placeholder="Tìm theo tên"
+                  aria-label="Tìm theo tên"
+                  [value]="keyword()"
+                  (input)="keyword.set($any($event.target).value)" />
+              </div>
+              <ng-template [sdMapPanelItemTemplate]="fleetItems()" let-item>
+                <span class="map-item">
+                  <span class="map-item__title">{{ item.title }}</span>
+                  <span class="map-item__status">{{ item.data.status }}</span>
+                </span>
+                @if (item.subtitle) {
+                  <span class="map-item__subtitle">{{ item.subtitle }}</span>
+                }
+              </ng-template>
+              <ng-template [sdMapPanelDetailTemplate]="fleetItems()" let-item let-close="close">
+                <dl class="map-detail">
+                  <dt>Mã</dt>
+                  <dd>{{ item.data.code }}</dd>
+                  <dt>Trạng thái</dt>
+                  <dd>{{ item.data.status }}</dd>
+                  @if (item.data.progress) {
+                    <dt>Điểm đã giao</dt>
+                    <dd>{{ item.data.progress }}</dd>
+                  }
+                </dl>
+                @if (item.data.kind === 'vehicle') {
+                  <div class="map-detail__footer">
+                    <sd-button type="fill" color="primary" title="Mở chuyến" autoId="map-open-trip" (click)="openTrip(item)" />
+                  </div>
+                }
+              </ng-template>
+            </sd-map-panel>
+            <p class="map-example__log" data-select-log>{{ log() }}</p>
+          </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-trang-thai-ban-do') {
+        <demo-section
+          heading="Trạng thái bản đồ"
+          [props]="[
+            { name: 'mapState', value: 'auto | disabled' },
+            { name: 'sdMapError', value: 'unknown' },
+          ]"
+          note="Đang tải: mount chưa xong, danh sách vẫn dùng được. Lỗi: mount bị từ chối, bấm Thử lại thì mount lại (adapter giả thành công ở lần 2). Tắt: mapState=disabled, danh sách chiếm toàn bộ.">
+          <div class="map-example">
+            <sd-segmented label="Trạng thái" size="sm" [items]="stateChoices" [model]="mapChoice()" (sdChange)="chooseState($event)" />
+            <sd-map-panel
+              class="map-example__panel map-example__panel--short"
+              ariaLabel="Đội xe"
+              autoId="states"
+              [items]="stateItems"
+              [adapter]="stateAdapter()"
+              [mapState]="mapChoice() === 'disabled' ? 'disabled' : 'auto'"
+              [staleAfter]="staleAfter"
+              (sdMapError)="mapErrors.set(mapErrors() + 1)" />
+            <p class="map-example__log" data-error-log>sdMapError: {{ mapErrors() }}</p>
+          </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-danh-sach-rong') {
+        <demo-section
+          heading="Danh sách rỗng"
+          [props]="[{ name: 'items', value: '[]' }]"
+          note="Không có mục: cột danh sách hiện trạng thái rỗng, bản đồ nhận setItems([]).">
+          <div class="map-example">
+            <sd-map-panel class="map-example__panel map-example__panel--short" ariaLabel="Đội xe" autoId="empty" [items]="[]" [adapter]="emptyAdapter" />
+          </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-bo-cuc-hep') {
+        <demo-section
+          heading="Bố cục hẹp"
+          [props]="[
+            { name: 'host', value: '< 900px' },
+            { name: 'sd-segmented', value: 'Danh sách | Bản đồ' },
+          ]"
+          note="Khung rộng 420px: mỗi lúc một vùng. Bản đồ chỉ mount khi chuyển sang Bản đồ lần đầu; chọn marker mở thẻ chi tiết dạng bottom sheet trong khung.">
+          <div class="map-example map-example--narrow">
+            <sd-map-panel
+              class="map-example__panel"
+              ariaLabel="Đội xe"
+              autoId="narrow"
+              [items]="narrowItems"
+              [adapter]="narrowAdapter"
+              [layers]="layers"
+              [staleAfter]="staleAfter" />
+          </div>
+        </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-500-muc') {
+        <demo-section
+          heading="500 mục"
+          [props]="[
+            { name: 'items', value: '500' },
+            { name: 'density', value: 'compact' },
+          ]"
+          note="Danh sách không ảo hoá: đo thời gian từ lúc đặt items tới khi render xong. Dữ liệu lớn hơn nên lọc phía server.">
+          <div class="map-example">
+            <sd-button type="light" color="primary" title="Nạp 500 mục" autoId="map-load-500" (click)="loadLarge()" />
+            <sd-map-panel
+              class="map-example__panel"
+              ariaLabel="500 xe"
+              autoId="large"
+              density="compact"
+              [items]="largeItems()"
+              [adapter]="largeAdapter" />
+            <p class="map-example__log" data-render-time>{{ renderTime() }}</p>
+          </div>
+        </demo-section>
+      }
+    </demo-page>
+  \`,
+  styles: [
+    \`
+      .map-example {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+      }
+      .map-example--narrow {
+        max-width: 420px;
+      }
+      .map-example__panel {
+        height: 560px;
+      }
+      .map-example__panel--short {
+        height: 420px;
+      }
+      .map-example__toolbar {
+        display: flex;
+      }
+      .map-example__search {
+        box-sizing: border-box;
+        width: 100%;
+        height: var(--sd-control-height-sm, 32px);
+        padding: 0 10px;
+        border: 1px solid var(--sd-control-border, var(--sd-border));
+        border-radius: var(--sd-control-radius, 8px);
+        background: var(--sd-surface);
+        color: var(--sd-text);
+        font: inherit;
+      }
+      .map-example__log {
+        margin: 0;
+        color: var(--sd-text-secondary);
+        font-size: var(--sd-font-size-12, 12px);
+      }
+      .map-item {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .map-item__title {
+        font-weight: var(--sd-font-weight-medium, 500);
+        overflow-wrap: anywhere;
+      }
+      .map-item__status,
+      .map-item__subtitle {
+        color: var(--sd-text-secondary);
+        font-size: var(--sd-font-size-12, 12px);
+        white-space: nowrap;
+      }
+      .map-detail {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        margin: 0;
+        font-size: var(--sd-font-size-14, 14px);
+      }
+      .map-detail dt {
+        color: var(--sd-text-secondary);
+      }
+      .map-detail dd {
+        margin: 0;
+      }
+      .map-detail__footer {
+        display: flex;
+        justify-content: flex-end;
+        margin: 12px -16px -12px;
+        padding: 12px 16px;
+        border-top: 1px solid var(--sd-border);
+      }
+    \`,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MapPanelDemoComponent {
+  readonly #injector = inject(Injector);
+  readonly #now = Date.now();
+  protected readonly layers = DEMO_LAYERS;
+  protected readonly staleAfter = DEMO_STALE_AFTER;
+
+  // Vận tải
+  protected readonly fleetAdapter = new DemoFakeMapAdapter();
+  readonly #fleet = demoFleet(this.#now);
+  protected readonly keyword = signal('');
+  protected readonly fleetItems = computed(() => {
+    const keyword = this.keyword().trim().toLocaleLowerCase('vi');
+    return keyword ? this.#fleet.filter(item => item.title.toLocaleLowerCase('vi').includes(keyword)) : this.#fleet;
+  });
+  protected readonly selectedId = signal<string | null>(null);
+  protected readonly visibleLayers = signal<readonly string[] | null>(null);
+  protected readonly log = signal('sdSelect: —');
+
+  // Trạng thái bản đồ
+  protected readonly stateChoices: readonly SdSegmentedItem<MapStateChoice>[] = [
+    { value: 'ready', label: 'Đã tải' },
+    { value: 'loading', label: 'Đang tải' },
+    { value: 'fail-once', label: 'Lỗi' },
+    { value: 'disabled', label: 'Tắt' },
+  ];
+  protected readonly mapChoice = signal<MapStateChoice>('ready');
+  protected readonly stateAdapter = signal(new DemoFakeMapAdapter());
+  protected readonly stateItems = demoFleet(this.#now).slice(0, 6);
+  protected readonly mapErrors = signal(0);
+
+  // Danh sách rỗng, bố cục hẹp
+  protected readonly emptyAdapter = new DemoFakeMapAdapter();
+  protected readonly narrowAdapter = new DemoFakeMapAdapter();
+  protected readonly narrowItems = demoFleet(this.#now);
+
+  // 500 mục
+  protected readonly largeAdapter = new DemoFakeMapAdapter();
+  protected readonly largeItems = signal<readonly SdMapPanelItem<DemoStop>[]>(demoLargeFleet(20, this.#now));
+  protected readonly renderTime = signal('Bấm “Nạp 500 mục” để đo.');
+
+  protected onSelect(event: SdMapPanelSelectEvent<DemoStop>): void {
+    this.log.set(\`sdSelect: \${event.item.title} (\${event.source === 'map' ? 'từ bản đồ' : 'từ danh sách'})\`);
+  }
+
+  protected openTrip(item: SdMapPanelItem<DemoStop>): void {
+    this.log.set(\`Mở chuyến của \${item.title} (\${item.data.code})\`);
+  }
+
+  protected chooseState(value: SdSegmentedModel<MapStateChoice>): void {
+    if (typeof value !== 'string') return;
+    this.mapChoice.set(value);
+    // A new adapter for each choice: the panel destroys the old handle and mounts the new adapter.
+    if (value !== 'disabled') this.stateAdapter.set(new DemoFakeMapAdapter({ mode: value }));
+  }
+
+  /** MP-E-03: time from setting 500 items to the end of the render that shows them. */
+  protected loadLarge(): void {
+    const start = performance.now();
+    this.largeItems.set(demoLargeFleet(500));
+    afterNextRender(
+      () => {
+        const options = document.querySelectorAll('[data-autoid="components-map-panel-large"] [role="option"]').length;
+        this.renderTime.set(\`Render \${options} mục: \${Math.round(performance.now() - start)} ms\`);
+      },
+      { injector: this.#injector }
+    );
+  }
+}
+`,
+    scss: `.map-example {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.map-example--narrow {
+  max-width: 420px;
+}
+.map-example__panel {
+  height: 560px;
+}
+.map-example__panel--short {
+  height: 420px;
+}
+.map-example__toolbar {
+  display: flex;
+}
+.map-example__search {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--sd-control-height-sm, 32px);
+  padding: 0 10px;
+  border: 1px solid var(--sd-control-border, var(--sd-border));
+  border-radius: var(--sd-control-radius, 8px);
+  background: var(--sd-surface);
+  color: var(--sd-text);
+  font: inherit;
+}
+.map-example__log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-12, 12px);
+}
+.map-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.map-item__title {
+  font-weight: var(--sd-font-weight-medium, 500);
+  overflow-wrap: anywhere;
+}
+.map-item__status,
+.map-item__subtitle {
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-12, 12px);
+  white-space: nowrap;
+}
+.map-detail {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: var(--sd-font-size-14, 14px);
+}
+.map-detail dt {
+  color: var(--sd-text-secondary);
+}
+.map-detail dd {
+  margin: 0;
+}
+.map-detail__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin: 12px -16px -12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--sd-border);
+}`,
+  },
   "components/mini-editor": {
     typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -12229,6 +13264,1316 @@ export class PreviewDemoComponent {
 .preview-box--video {
   height: auto;
   min-height: 240px;
+}`,
+  },
+  "components/print-sheet/example-dark-mode": {
+    typescript: `import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { SdPrintSheet } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+@Component({
+  selector: 'app-print-sheet-dark-example',
+  standalone: true,
+  imports: [SdPrintSheet, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-dark.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetDarkExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly checks = ['Niêm phong còn nguyên', 'Đủ 24 kiện theo phiếu xuất', 'Không có kiện móp, ướt'];
+
+  constructor() {
+    this.stage.join('dark');
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}`,
+  },
+  "components/print-sheet/example-nhan-kien-100-150-mm": {
+    typescript: `import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdPrintLabelDirective, SdPrintSheet } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+interface Parcel {
+  readonly code: string;
+  readonly stop: string;
+  readonly route: string;
+  readonly weight: string;
+  readonly position: string;
+}
+
+const STOPS = ['Điểm giao 14 · Cửa hàng số 3', 'Điểm giao 21 · Kho lẻ phía bắc', 'Điểm giao 08 · Siêu thị mẫu'];
+
+/** Sample parcels of one shipment. */
+function parcels(count: number): Parcel[] {
+  return Array.from({ length: count }, (_, index) => ({
+    code: \`VD-2026-\${String(index + 1).padStart(6, '0')}\`,
+    stop: STOPS[index % STOPS.length],
+    route: \`T-\${String((index % 9) + 1).padStart(2, '0')}\`,
+    weight: \`\${(8 + ((index * 7) % 23) / 2).toLocaleString('vi-VN')} kg\`,
+    position: \`\${index + 1}/\${count}\`,
+  }));
+}
+
+@Component({
+  selector: 'app-print-sheet-parcel-example',
+  standalone: true,
+  imports: [SdPrintSheet, SdPrintLabelDirective, SdButton, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-parcel.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetParcelExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly count = signal(3);
+  protected readonly items = computed(() => parcels(this.count()));
+
+  constructor() {
+    this.stage.join('parcel');
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}`,
+  },
+  "components/print-sheet/example-phieu-thu-kho-a5": {
+    typescript: `import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { SD_PAPERS, SdPrintSheet } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+interface ReceiptLine {
+  readonly name: string;
+  readonly quantity: string;
+  readonly amount: number;
+}
+
+@Component({
+  selector: 'app-print-sheet-receipt-example',
+  standalone: true,
+  imports: [SdPrintSheet, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-receipt.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetReceiptExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly papers = [SD_PAPERS.A5, SD_PAPERS.A4];
+  protected readonly lines: readonly ReceiptLine[] = [
+    { name: 'Phí lưu kho pallet tháng 11', quantity: '120 pallet', amount: 18_000_000 },
+    { name: 'Phí bốc xếp hàng nhập', quantity: '46 tấn', amount: 4_140_000 },
+    { name: 'Phí dán nhãn và đóng gói lại', quantity: '1.250 kiện', amount: 2_500_000 },
+  ];
+  protected readonly total = this.lines.reduce((sum, line) => sum + line.amount, 0);
+
+  constructor() {
+    this.stage.join('receipt');
+  }
+
+  protected money(value: number): string {
+    return \`\${value.toLocaleString('vi-VN')} đ\`;
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}`,
+  },
+  "components/print-sheet/example-to-nhan-a4-3-8-dung-do": {
+    typescript: `import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdPrintLabelDirective, SdPrintSheet } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+interface Sku {
+  readonly code: string;
+  readonly name: string;
+  readonly bin: string;
+}
+
+const NAMES = [
+  'Thùng carton 40×30',
+  'Băng keo trong 5 cm',
+  'Màng PE quấn pallet',
+  'Túi khí chèn hàng',
+  'Dây đai nhựa',
+  'Nhãn cảnh báo dễ vỡ',
+];
+
+/** Sample stock items of one shelf. */
+function skus(count: number): Sku[] {
+  return Array.from({ length: count }, (_, index) => ({
+    code: \`SKU-\${String(1001 + index)}\`,
+    name: NAMES[index % NAMES.length],
+    bin: \`Kệ \${String.fromCharCode(65 + (index % 6))}-\${String(Math.floor(index / 6) + 1).padStart(2, '0')}\`,
+  }));
+}
+
+@Component({
+  selector: 'app-print-sheet-sheet-of-labels-example',
+  standalone: true,
+  imports: [SdPrintSheet, SdPrintLabelDirective, SdButton, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-sheet-of-labels.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetSheetOfLabelsExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly count = signal(30);
+  protected readonly items = computed(() => skus(this.count()));
+  /** The first 5 cells of the sheet were used before. */
+  protected readonly startAt = signal(5);
+  protected readonly copies = signal(1);
+
+  constructor() {
+    this.stage.join('sheet');
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}`,
+  },
+  "components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi": {
+    typescript: `import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdPrintLabelDirective, SdPrintSheet, type SdPrintSheetError } from '@sdcorejs/angular/components/print-sheet';
+import { PrintSheetDemoClosedComponent, PrintSheetDemoStage } from './print-sheet-demo.stage';
+
+interface Shelf {
+  readonly code: string;
+  readonly name: string;
+}
+
+const SHELVES: readonly Shelf[] = Array.from({ length: 12 }, (_, index) => ({
+  // Items 4 and 9 carry a code with a letter: their labels fail.
+  code: index === 3 || index === 8 ? \`8930\${index}X12\` : \`8930\${String(1000 + index * 37).padStart(4, '0')}\`,
+  name: \`Ô kệ A-\${String(index + 1).padStart(2, '0')}\`,
+}));
+
+/** Stands in for a barcode renderer: an 8-digit code, or \`invalid\` once. */
+@Component({
+  selector: 'app-print-sheet-code',
+  standalone: true,
+  template: \`<div class="code">{{ code() }}</div>\`,
+  styles: \`
+    :host {
+      display: flex;
+      flex: 1;
+    }
+    .code {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0.4mm dashed currentColor;
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 7pt;
+    }
+  \`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetCodeComponent {
+  readonly code = input.required<string>();
+  readonly invalid = output<string>();
+
+  constructor() {
+    effect(() => {
+      if (!/^\\d{8}$/.test(this.code())) this.invalid.emit('mã không đủ 8 chữ số');
+    });
+  }
+}
+
+@Component({
+  selector: 'app-print-sheet-states-example',
+  standalone: true,
+  imports: [SdPrintSheet, SdPrintLabelDirective, SdButton, PrintSheetCodeComponent, PrintSheetDemoClosedComponent],
+  templateUrl: './print-sheet-states.example.html',
+  styleUrl: './print-sheet-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PrintSheetStatesExampleComponent {
+  protected readonly stage = inject(PrintSheetDemoStage);
+  protected readonly preparing = signal(false);
+  protected readonly emptied = signal(false);
+  protected readonly items = computed(() => (this.emptied() ? [] : SHELVES));
+  protected readonly errors = signal<readonly SdPrintSheetError[]>([]);
+
+  constructor() {
+    this.stage.join('states');
+  }
+
+  protected onError(error: SdPrintSheetError): void {
+    this.errors.update(list => [...list, error]);
+  }
+}`,
+    scss: `// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
 }`,
   },
   "components/query-bar": {
@@ -21544,6 +23889,452 @@ export class ViewDemoComponent {
   width: 100%;
 }`,
   },
+  "components/view-tabs/example-50-che-do-xem": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { SdViewTabs, type SdViewTab } from '@sdcorejs/angular/components/view-tabs';
+
+interface Trip {
+  route: string;
+}
+
+const ROUTES: readonly SdViewTab<Trip>[] = Array.from({ length: 50 }, (_, index) => {
+  const id = \`route-\${String(index + 1).padStart(2, '0')}\`;
+  return {
+    id,
+    label: \`Tuyến \${String(index + 1).padStart(2, '0')}\`,
+    query: { filters: [{ field: 'route', operator: 'EQUAL', data: id }] },
+    scope: 'system',
+  };
+});
+
+@Component({
+  selector: 'app-view-tabs-many-example',
+  standalone: true,
+  imports: [SdViewTabs],
+  templateUrl: './view-tabs-many.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsManyExampleComponent {
+  readonly views = ROUTES;
+  /** Counts the application already has: no count() call. */
+  readonly counts = Object.fromEntries(ROUTES.map((route, index) => [route.id, (index * 37) % 140]));
+  readonly selectedId = signal<string | null>('route-01');
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
+  "components/view-tabs/example-dang-pill-trong-khung-hep": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { SdViewTabs, type SdViewTab, type SdViewTabStore } from '@sdcorejs/angular/components/view-tabs';
+import type { DemoOrder } from './view-tabs-demo.data';
+
+const view = (
+  id: string,
+  label: string,
+  scope: SdViewTab<DemoOrder>['scope'],
+  extra: Partial<SdViewTab<DemoOrder>> = {}
+): SdViewTab<DemoOrder> => ({
+  id,
+  label,
+  query: { filters: [{ field: 'status', operator: 'EQUAL', data: id }] },
+  scope,
+  ...extra,
+});
+
+/** A custom store kept in memory: the contract an application implements against its own backend. */
+function memoryStore(initial: readonly SdViewTab<DemoOrder>[]): SdViewTabStore<DemoOrder> {
+  let views = [...initial];
+  return {
+    list: async () => views,
+    save: async (_key, saved) => {
+      views = views.some(item => item.id === saved.id) ? views.map(item => (item.id === saved.id ? saved : item)) : [...views, saved];
+      return saved;
+    },
+    remove: async (_key, id) => {
+      views = views.filter(item => item.id !== id);
+    },
+  };
+}
+
+@Component({
+  selector: 'app-view-tabs-pill-example',
+  standalone: true,
+  imports: [SdViewTabs],
+  templateUrl: './view-tabs-pill.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsPillExampleComponent {
+  readonly views: readonly SdViewTab<DemoOrder>[] = [
+    view('inbound', 'Nhập kho', 'system', { default: true }),
+    view('outbound', 'Xuất kho', 'system'),
+    view('audit', 'Kiểm kê', 'system', { disabled: true, disabledReason: 'Chỉ trưởng ca được mở kiểm kê' }),
+    view('transfer', 'Chuyển kho', 'system'),
+  ];
+  readonly store = memoryStore([view('night', 'Ca đêm', 'personal'), view('dock', 'Cửa nhận hàng 3', 'shared', { shareScopeId: 'team' })]);
+  readonly counts = { inbound: 12, outbound: 7, audit: 0, transfer: 3, night: 4, dock: 9 };
+  readonly selectedId = signal<string | null>('night');
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
+  "components/view-tabs/example-hang-doi-don-hang": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { SdTable, type SdTableOption } from '@sdcorejs/angular/components/table';
+import { SdViewTabs, type SdViewTab, type SdViewTabCountFn, type SdViewTabShareScope } from '@sdcorejs/angular/components/view-tabs';
+import {
+  CARRIER_ITEMS,
+  DEMO_ORDERS,
+  ORDER_VIEWS,
+  STATUS_ITEMS,
+  fromColumnFilter,
+  matches,
+  toColumnFilter,
+  wait,
+  type DemoOrder,
+  type DemoQuery,
+} from './view-tabs-demo.data';
+
+@Component({
+  selector: 'app-view-tabs-orders-example',
+  standalone: true,
+  imports: [SdTable, SdViewTabs],
+  templateUrl: './view-tabs-orders.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsOrdersExampleComponent {
+  readonly views = ORDER_VIEWS;
+  readonly selectedId = signal<string | null>('pending');
+  /** The filter the table applies now; differs from the open view → "Filters changed". */
+  readonly current = signal<DemoQuery>({ filters: [] });
+  readonly shareScopes: readonly SdViewTabShareScope[] = [
+    { id: 'team', label: 'Nhóm điều phối' },
+    { id: 'all', label: 'Mọi người trong kho' },
+  ];
+  readonly table = viewChild.required<SdTable<DemoOrder>>('table');
+
+  /** Demo backend: counts each view after a short delay; the signal aborts a count no longer wanted. */
+  readonly count: SdViewTabCountFn<DemoOrder> = async (view, signal) => {
+    await wait(300 + (view.id.length % 4) * 150, signal);
+    return DEMO_ORDERS.filter(order => matches(order, view.query)).length;
+  };
+
+  readonly option: SdTableOption<DemoOrder> = {
+    type: 'server',
+    rowKey: 'id',
+    items: async ({ rawColumnFilter, pageNumber, pageSize }) => {
+      // The filter the table really applies, the user's edits included.
+      const query = fromColumnFilter(rawColumnFilter);
+      this.current.set(query);
+      await wait(250);
+      const rows = DEMO_ORDERS.filter(order => matches(order, query));
+      return { items: rows.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize), total: rows.length };
+    },
+    paginate: { pageSize: 6, pages: [6, 12, 24] },
+    filter: { cacheable: false },
+    columns: [
+      { field: 'code', title: 'Mã đơn', type: 'string', width: '120px', filter: { disabled: true } },
+      { field: 'customer', title: 'Khách hàng', type: 'string', width: '200px', filter: { disabled: true } },
+      {
+        field: 'carrier',
+        title: 'Đơn vị giao',
+        type: 'values',
+        width: '200px',
+        option: { items: [...CARRIER_ITEMS], valueField: 'value', displayField: 'label' },
+      },
+      {
+        field: 'status',
+        title: 'Trạng thái',
+        type: 'values',
+        width: '200px',
+        option: { items: [...STATUS_ITEMS], valueField: 'value', displayField: 'label' },
+        // Matches the view open at first ("Chờ xử lý").
+        filter: { default: 'pending' },
+      },
+    ],
+  };
+
+  /** Opening a view: write its filter into the table, then read the first page again. */
+  open(view: SdViewTab<DemoOrder>): void {
+    this.current.set(view.query);
+    const table = this.table();
+    table.setFilter({ columnFilter: toColumnFilter(view.query) });
+    void table.reloadFirstPage();
+  }
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
+  "components/view-tabs/example-so-dem-tai-va-loi": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdViewTabs, type SdViewTab, type SdViewTabCountFn } from '@sdcorejs/angular/components/view-tabs';
+import { wait } from './view-tabs-demo.data';
+
+interface Shipment {
+  stage: string;
+}
+
+const stage = (id: string, label: string): SdViewTab<Shipment> => ({
+  id,
+  label,
+  query: { filters: [{ field: 'stage', operator: 'EQUAL', data: id }] },
+  scope: 'system',
+});
+
+/** Fictional totals of the demo backend; "late" always fails to count. */
+const TOTALS: Readonly<Record<string, number>> = { waiting: 18, stored: 1240, outbound: 125000 };
+
+@Component({
+  selector: 'app-view-tabs-counts-example',
+  standalone: true,
+  imports: [SdButton, SdViewTabs],
+  templateUrl: './view-tabs-counts.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsCountsExampleComponent {
+  readonly views: readonly SdViewTab<Shipment>[] = [
+    { ...stage('waiting', 'Chờ lấy hàng'), default: true },
+    stage('stored', 'Trong kho'),
+    stage('outbound', 'Đã xuất kho'),
+    stage('late', 'Giao trễ'),
+  ];
+  readonly selectedId = signal<string | null>('waiting');
+  /** While true the demo backend never answers: every count stays "···". */
+  readonly hold = signal(false);
+  readonly viewTabs = viewChild.required<SdViewTabs<Shipment>>('viewTabs');
+
+  readonly count: SdViewTabCountFn<Shipment> = async (view, signal) => {
+    if (this.hold()) {
+      await new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+    }
+    await wait(500 + Object.keys(TOTALS).indexOf(view.id) * 300, signal);
+    if (!(view.id in TOTALS)) throw new Error('count failed');
+    return TOTALS[view.id];
+  };
+
+  toggleHold(): void {
+    this.hold.update(value => !value);
+    this.viewTabs().refreshCounts();
+  }
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
+  "components/view-tabs/example-store-loi": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { SdButton } from '@sdcorejs/angular/components/button';
+import { SdViewTabs, type SdViewTabStore, type SdViewTabStoreErrorEvent } from '@sdcorejs/angular/components/view-tabs';
+import { ORDER_VIEWS, wait, type DemoOrder, type DemoQuery } from './view-tabs-demo.data';
+
+/** A backend that is down: every call fails after a short delay. */
+const offline: SdViewTabStore<DemoOrder> = {
+  list: async (_key, signal) => {
+    await wait(400, signal);
+    throw new Error('503 Service Unavailable');
+  },
+  save: async () => {
+    await wait(400);
+    throw new Error('503 Service Unavailable');
+  },
+  remove: async () => {
+    await wait(400);
+    throw new Error('503 Service Unavailable');
+  },
+};
+
+@Component({
+  selector: 'app-view-tabs-store-error-example',
+  standalone: true,
+  imports: [SdButton, SdViewTabs],
+  templateUrl: './view-tabs-store-error.example.html',
+  styleUrl: './view-tabs-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ViewTabsStoreErrorExampleComponent {
+  readonly views = ORDER_VIEWS.slice(0, 3);
+  readonly store = offline;
+  readonly selectedId = signal<string | null>('pending');
+  /** The filters on screen differ from the open view, so "Save as new…" shows. */
+  readonly current = signal<DemoQuery>({
+    filters: [
+      { field: 'status', operator: 'EQUAL', data: 'pending' },
+      { field: 'carrier', operator: 'EQUAL', data: 'post' },
+    ],
+  });
+  readonly log = signal<string[]>([]);
+
+  onError(event: SdViewTabStoreErrorEvent): void {
+    const message = event.error instanceof Error ? event.error.message : String(event.error);
+    this.log.update(lines => [\`sdStoreError · \${event.action} · \${message}\`, ...lines].slice(0, 3));
+  }
+}`,
+    scss: `:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}`,
+  },
   "components/window": {
     typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { SdButton } from '@sdcorejs/angular/components/button';
@@ -24381,6 +27172,349 @@ export class RadioDemoComponent {
   reset() { this.formValid.reset(); this.formValid.markAsUntouched(); }
 }
 `,
+  },
+  "forms/scan-input": {
+    typescript: `import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import {
+  SD_SCAN_DECODER,
+  SdScanDecoder,
+  SdScanDetection,
+  SdScanError,
+  SdScanEvent,
+  SdScanInput,
+  SdScanResult,
+  SdScanValidator,
+} from '@sdcorejs/angular/forms/scan-input';
+import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-page.component';
+
+/** Fictional delivery note of the receiving example. */
+const DELIVERY_NOTE = ['PKG-24001', 'PKG-24002', 'PKG-24003', 'PKG-24004', 'PKG-24005', 'PKG-24006'] as const;
+/** Fictional code read by the demo decoder (GS1 prefix 20–29 is for internal use, never a real product). */
+const CAMERA_CODE = '2000000000015';
+
+/** Resolves after \`ms\`, or rejects when the field goes away (\`signal\` aborted). */
+function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    });
+  });
+}
+
+/**
+ * A decoder for the demo: it reads {@link CAMERA_CODE} one second after the camera starts. Nothing is decoded and
+ * nothing leaves the browser; a real application provides a decoder of its own, or keeps the BarcodeDetector default.
+ */
+function demoDecoder(): SdScanDecoder {
+  // When each camera stream started, by stream id: every opening of the camera starts a new stream.
+  const started = new Map<string, number>();
+  return {
+    isSupported: () => Promise.resolve(true),
+    detect: (video): Promise<readonly SdScanDetection[]> => {
+      const stream = (video.srcObject as MediaStream | null)?.id ?? '';
+      const now = Date.now();
+      if (!started.has(stream)) started.set(stream, now);
+      return Promise.resolve(now - started.get(stream)! >= 1_000 ? [{ rawValue: CAMERA_CODE, format: 'ean_13' }] : []);
+    },
+  };
+}
+
+@Component({
+  selector: 'app-scan-input-camera-example',
+  standalone: true,
+  imports: [SdScanInput],
+  providers: [{ provide: SD_SCAN_DECODER, useFactory: demoDecoder }],
+  template: \`
+    <div class="fields">
+      <sd-scan-input
+        autoId="camera"
+        label="Shelf label"
+        [formats]="['ean_13', 'code_128', 'qr_code']"
+        [historySize]="3"
+        (sdScan)="last.set($event)"
+        (sdScanError)="error.set($event)" />
+      <sd-scan-input
+        autoId="camera-only"
+        label="Shelf label, camera only"
+        camera="only"
+        (sdScan)="last.set($event)"
+        (sdScanError)="error.set($event)" />
+    </div>
+    <p class="demo-result">
+      Last read: {{ last()?.code ?? 'none' }}
+      @if (last(); as event) {
+        <span> ({{ event.source }}, {{ event.format ?? 'no format' }})</span>
+      }
+      @if (error(); as failure) {
+        <span> · Camera error: {{ failure.reason }}</span>
+      }
+    </p>
+  \`,
+  styles: [
+    \`
+      .fields {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .fields > sd-scan-input {
+        flex: 1 1 260px;
+        min-width: 0;
+      }
+    \`,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ScanInputCameraExampleComponent {
+  readonly last = signal<SdScanEvent | null>(null);
+  readonly error = signal<SdScanError | null>(null);
+}
+
+@Component({
+  selector: 'app-scan-input-demo',
+  standalone: true,
+  imports: [DemoPageComponent, DemoSectionComponent, SdScanInput, ScanInputCameraExampleComponent],
+  // why: the page shows the camera only where it provides the demo decoder; elsewhere the fields have no camera, so
+  // the pictures and tests do not depend on the BarcodeDetector support of the browser.
+  providers: [{ provide: SD_SCAN_DECODER, useValue: null }],
+  template: \`
+    <demo-page
+      #demoPage
+      title="Scan Input"
+      description="A field for barcode and QR scanners: it tells a scan from typing, checks each code and answers with text, an icon and a flash.">
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-inline-in-a-toolbar') {
+        <demo-section
+          heading="Inline in a toolbar"
+          [props]="[{ name: 'size', value: 'sm' }]"
+          note="The small size fits a toolbar: no mode chip and no history, the feedback line stays. Scan, or type a code and press Enter.">
+          <div class="toolbar">
+            <strong>Stock count</strong>
+            <sd-scan-input autoId="toolbar" size="sm" (sdScan)="toolbarLast.set($event.code)" />
+            <span class="demo-result">Last code: {{ toolbarLast() ?? 'none' }}</span>
+          </div>
+        </demo-section>
+      }
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-receiving-station') {
+        <demo-section
+          heading="Receiving station"
+          [props]="[
+            { name: 'size', value: 'lg' },
+            { name: 'validate', value: '400ms' },
+            { name: 'historySize', value: '8' },
+            { name: 'undoable', value: 'true' },
+          ]"
+          note="Codes on the delivery note: PKG-24001 to PKG-24006. Any other code is rejected. Scans made while a code is checked wait in order. Turn on Scanner mode to keep the focus in the field.">
+          <sd-scan-input
+            autoId="station"
+            size="lg"
+            label="Parcel code"
+            [validate]="checkParcel"
+            [historySize]="8"
+            undoable
+            [(keepFocus)]="keepFocus"
+            (sdScan)="onStationScan($event)"
+            (sdUndo)="onStationUndo($event)" />
+          <p class="demo-result">Received {{ received().length }} of {{ deliveryNote.length }}: {{ receivedText() }}</p>
+        </demo-section>
+      }
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-duplicates') {
+        <demo-section
+          heading="Duplicates"
+          [props]="[
+            { name: 'duplicate', value: 'warn / block' },
+            { name: 'duplicateWindow', value: '10000' },
+          ]"
+          note="Scan the same code twice within 10 seconds. Warn checks it again and marks it as a duplicate; block answers at once without checking.">
+          <div class="fields">
+            <div>
+              <sd-scan-input
+                autoId="dup-warn"
+                label="Warn"
+                [validate]="checkQuickly"
+                [historySize]="5"
+                (sdScan)="warnScans.set(warnScans() + 1)" />
+              <p class="demo-result" data-demo-count="dup-warn">{{ warnScans() }} scans</p>
+            </div>
+            <div>
+              <sd-scan-input
+                autoId="dup-block"
+                label="Block"
+                duplicate="block"
+                [validate]="checkQuickly"
+                [historySize]="5"
+                (sdScan)="blockScans.set(blockScans() + 1)" />
+              <p class="demo-result" data-demo-count="dup-block">{{ blockScans() }} scans</p>
+            </div>
+          </div>
+        </demo-section>
+      }
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-camera') {
+        <demo-section
+          heading="Camera"
+          [props]="[
+            { name: 'camera', value: 'auto / only' },
+            { name: 'SD_SCAN_DECODER', value: 'demo decoder' },
+          ]"
+          note="This example provides a demo decoder that reads the fictional code 2000000000015 one second after the camera starts. The browser asks for the camera; nothing is sent anywhere. Without a decoder the camera button does not show.">
+          <app-scan-input-camera-example />
+        </demo-section>
+      }
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-form-integration') {
+        <demo-section
+          heading="Form integration"
+          [props]="[
+            { name: 'form / name / required', value: 'Core UI form registration' },
+            { name: 'disabled / viewed', value: 'true' },
+          ]"
+          note="The control holds the last accepted code. A required field shows its error once it was touched.">
+          <sd-scan-input
+            autoId="seal"
+            label="Seal number"
+            [form]="form"
+            name="seal"
+            required
+            helperText="Scan the seal on the container door." />
+          <div class="demo-actions">
+            <button type="button" (click)="form.markAllAsTouched()">Check form</button>
+            <button type="button" (click)="reset()">Reset</button>
+          </div>
+          <p class="demo-result">Form value: {{ formValue() }}</p>
+          <div class="fields">
+            <sd-scan-input autoId="disabled" label="Disabled" disabled />
+            <sd-scan-input autoId="viewed" label="Viewed" viewed [model]="'SEAL-7731'" />
+          </div>
+        </demo-section>
+      }
+    </demo-page>
+  \`,
+  styles: [
+    \`
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        border: 1px solid var(--sd-border);
+        border-radius: 8px;
+        background: var(--sd-surface-muted);
+      }
+      .toolbar > sd-scan-input {
+        flex: 1 1 220px;
+        min-width: 0;
+      }
+      .fields {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .fields > * {
+        flex: 1 1 260px;
+        min-width: 0;
+      }
+      .demo-result {
+        margin: 8px 0 0;
+        color: var(--sd-text-secondary);
+        overflow-wrap: anywhere;
+      }
+      .demo-actions {
+        display: flex;
+        gap: 8px;
+        margin: 12px 0 0;
+      }
+    \`,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ScanInputDemoComponent {
+  readonly deliveryNote = DELIVERY_NOTE;
+  readonly toolbarLast = signal<string | null>(null);
+  readonly keepFocus = signal(false);
+  readonly received = signal<readonly string[]>([]);
+  readonly receivedText = computed(() => this.received().join(', ') || 'nothing yet');
+  readonly warnScans = signal(0);
+  readonly blockScans = signal(0);
+
+  readonly form = new FormGroup<{ seal?: FormControl<string | null> }>({});
+  readonly formValue = signal('{}');
+
+  constructor() {
+    this.form.valueChanges.subscribe(() => this.formValue.set(JSON.stringify(this.form.getRawValue())));
+  }
+
+  /** Checks a parcel against the delivery note, as a server would (400ms). */
+  readonly checkParcel: SdScanValidator = async (code, context): Promise<SdScanResult> => {
+    await wait(400, context.signal);
+    const index = DELIVERY_NOTE.indexOf(code as (typeof DELIVERY_NOTE)[number]);
+    if (index < 0) return { status: 'rejected', message: 'Not on this delivery note' };
+    return { status: 'accepted', message: \`Parcel \${index + 1}/\${DELIVERY_NOTE.length}\` };
+  };
+
+  /** Accepts every code after 100ms. */
+  readonly checkQuickly: SdScanValidator = async (_code, context): Promise<SdScanResult> => {
+    await wait(100, context.signal);
+    return { status: 'accepted' };
+  };
+
+  onStationScan(event: SdScanEvent): void {
+    if (event.result.status !== 'accepted' || this.received().includes(event.code)) return;
+    this.received.update(codes => [...codes, event.code]);
+  }
+
+  onStationUndo(event: SdScanEvent): void {
+    // A duplicate did not add the parcel, so undoing it leaves the count alone.
+    if (event.result.status !== 'accepted') return;
+    this.received.update(codes => codes.filter(code => code !== event.code));
+  }
+
+  reset(): void {
+    this.form.reset();
+    this.form.markAsUntouched();
+    this.form.markAsPristine();
+  }
+}
+`,
+    scss: `.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+  background: var(--sd-surface-muted);
+}
+.toolbar > sd-scan-input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 16px;
+}
+.fields > * {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.demo-result {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  overflow-wrap: anywhere;
+}
+.demo-actions {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+}`,
   },
   "forms/segmented": {
     typescript: `import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
@@ -30810,6 +33944,104 @@ Bởi Nguyễn Văn A"></sd-badge>
           </div>
         </demo-section>`,
   },
+  "components/barcode/example-code-128": {
+    ...SHOWCASE_PAGE_SOURCES["components/barcode"],
+    html: `<demo-section
+      heading="Code 128"
+      [props]="[
+        { name: 'format', value: 'code_128' },
+        { name: 'moduleWidth', value: '0.25 mm' },
+      ]"
+      note="Set B cho chữ, set C cho cặp chữ số, tự chọn để mã ngắn nhất. Vùng trống 10 module mỗi bên.">
+      <div class="codes">
+        @for (value of code128Values; track value) {
+          <figure>
+            <sd-barcode [value]="value" [autoId]="'code128-' + $index"></sd-barcode>
+            <figcaption>{{ value }}</figcaption>
+          </figure>
+        }
+      </div>
+    </demo-section>`,
+  },
+  "components/barcode/example-ean-13": {
+    ...SHOWCASE_PAGE_SOURCES["components/barcode"],
+    html: `<demo-section
+      heading="EAN-13"
+      [props]="[
+        { name: 'format', value: 'ean_13' },
+        { name: 'moduleWidth', value: '0.33 mm' },
+      ]"
+      note="12 chữ số thì tự thêm số kiểm; 13 chữ số thì kiểm số kiểm. Guard bar dài hơn vạch dữ liệu.">
+      <div class="codes">
+        <figure>
+          <sd-barcode value="590123412345" format="ean_13" autoId="ean-12"></sd-barcode>
+          <figcaption>590123412345 (12 số, tự thêm số kiểm)</figcaption>
+        </figure>
+        <figure>
+          <sd-barcode value="4006381333931" format="ean_13" autoId="ean-13"></sd-barcode>
+          <figcaption>4006381333931 (13 số hợp lệ)</figcaption>
+        </figure>
+      </div>
+    </demo-section>`,
+  },
+  "components/barcode/example-kich-thuoc-in": {
+    ...SHOWCASE_PAGE_SOURCES["components/barcode"],
+    html: `<demo-section
+      heading="Kích thước in"
+      [props]="[
+        { name: 'moduleWidth', value: '0.25 / 0.33 / 0.5 mm' },
+        { name: '@media print', value: 'mm' },
+      ]"
+      note="Trên màn hình mã co theo khung hẹp; khi in giữ đúng kích thước mm. ABC-123 ở 0,25 mm rộng 33 mm, EAN-13 ở 0,33 mm rộng 37,29 mm.">
+      <div class="codes" demoQrFixtureEncoder>
+        <figure>
+          <sd-barcode value="ABC-123" [moduleWidth]="0.25" autoId="print-code128"></sd-barcode>
+          <figcaption>Code 128 · 0,25 mm · 33 mm</figcaption>
+        </figure>
+        <figure>
+          <sd-barcode value="590123412345" format="ean_13" [moduleWidth]="0.33" autoId="print-ean13"></sd-barcode>
+          <figcaption>EAN-13 · 0,33 mm · 37,29 mm</figcaption>
+        </figure>
+        <figure>
+          <sd-barcode [value]="qrValue" format="qr_code" [moduleWidth]="0.5" autoId="print-qr"></sd-barcode>
+          <figcaption>QR 21 × 21 · 0,5 mm · 14,5 mm</figcaption>
+        </figure>
+      </div>
+      <button type="button" class="print-button" (click)="print()">In thử</button>
+    </demo-section>`,
+  },
+  "components/barcode/example-loi-du-lieu": {
+    ...SHOWCASE_PAGE_SOURCES["components/barcode"],
+    html: `<demo-section
+      heading="Lỗi dữ liệu"
+      [props]="[{ name: 'sdError', value: 'SdBarcodeError' }]"
+      note="Dữ liệu sai hiện khối lỗi thay cho mã và phát sdError một lần cho mỗi cặp (value, format).">
+      <div class="codes codes--errors">
+        <sd-barcode value="89350495001" format="ean_13" autoId="error-length" (sdError)="record($event)"></sd-barcode>
+        <sd-barcode value="5901234123458" format="ean_13" autoId="error-checksum" (sdError)="record($event)"></sd-barcode>
+        <sd-barcode value="VD-2026-01Đ" autoId="error-charset" (sdError)="record($event)"></sd-barcode>
+        <sd-barcode [value]="qrValue" format="qr_code" autoId="error-no-encoder" (sdError)="record($event)"></sd-barcode>
+      </div>
+      <p class="error-log" data-error-log>sdError: {{ errors().length }} · {{ reasons() }}</p>
+    </demo-section>`,
+  },
+  "components/barcode/example-qr": {
+    ...SHOWCASE_PAGE_SOURCES["components/barcode"],
+    html: `<demo-section
+      heading="QR"
+      [props]="[
+        { name: 'format', value: 'qr_code' },
+        { name: 'SD_BARCODE_ENCODER', value: 'fixture' },
+      ]"
+      note="Core UI không bundle thuật toán QR. Trang này dùng encoder giả trả ma trận tính sẵn cho một giá trị cố định; ứng dụng thật cung cấp SD_BARCODE_ENCODER bọc thư viện QR tự chọn.">
+      <div class="codes" demoQrFixtureEncoder>
+        <figure>
+          <sd-barcode [value]="qrValue" format="qr_code" autoId="qr"></sd-barcode>
+          <figcaption>{{ qrValue }} · mức sửa lỗi M</figcaption>
+        </figure>
+      </div>
+    </demo-section>`,
+  },
   "components/breadcrumb/example-danh-sach-tinh": {
     ...SHOWCASE_PAGE_SOURCES["components/breadcrumb"],
     html: `<demo-section
@@ -31792,6 +35024,42 @@ Bởi Nguyễn Văn A"></sd-badge>
       </p>
     </demo-section>`,
   },
+  "components/data-state/example-not-found": {
+    ...SHOWCASE_PAGE_SOURCES["components/data-state"],
+    html: `<demo-section
+      heading="Not found"
+      [props]="[
+        { name: 'fullPage', value: 'true' },
+        { name: 'actionLabel', value: 'Về danh sách' },
+      ]"
+      note="Màn chi tiết mở bản ghi đã bị xoá hoặc URL sai: dùng not-found thay cho empty/error với chữ tự viết.">
+      <div class="full-page-preview full-page-preview--wide">
+        <sd-data-state state="not-found" fullPage actionLabel="Về danh sách" (sdAction)="onNotFoundAction()"></sd-data-state>
+      </div>
+      <div data-not-found-actions>Về danh sách: {{ notFoundActionCount() }}</div>
+    </demo-section>`,
+  },
+  "components/data-state/example-offline": {
+    ...SHOWCASE_PAGE_SOURCES["components/data-state"],
+    html: `<demo-section
+      heading="Offline"
+      [props]="[
+        { name: 'state', value: 'offline' },
+        { name: 'retryable', value: 'true' },
+      ]"
+      note="Ứng dụng tự đặt state offline; component không tự phát hiện mất mạng. Có retryable thì sự kiện online của trình duyệt phát sdRetry đúng một lần. Dòng đếm cộng mọi sdRetry, kể cả khi bấm Thử lại. Bản compact trong khung danh sách không bật retryable nên không tự thử lại.">
+      <div class="state-pair">
+        <div class="state-pair__item">
+          <sd-data-state state="offline" retryable (sdRetry)="onOfflineRetry()"></sd-data-state>
+          <div data-offline-retries>Tự thử lại: {{ offlineRetryCount() }}</div>
+        </div>
+        <div class="list-frame">
+          <div class="list-frame__header">Chuyến hàng hôm nay</div>
+          <sd-data-state state="offline" compact></sd-data-state>
+        </div>
+      </div>
+    </demo-section>`,
+  },
   "components/data-state/example-panel-hep-va-lua-chon-dang-giu": {
     ...SHOWCASE_PAGE_SOURCES["components/data-state"],
     html: `<demo-section
@@ -31827,6 +35095,66 @@ Bởi Nguyễn Văn A"></sd-badge>
         <article data-success>Dữ liệu đã sẵn sàng</article>
       </sd-data-state>
     </demo-section>`,
+  },
+  "components/dispatch-board/example-dieu-phoi-xe-giao-hang": {
+    ...SHOWCASE_PAGE_SOURCES["components/dispatch-board/example-dieu-phoi-xe-giao-hang"],
+    html: `<div class="dispatch-controls">
+  <sd-button type="outline" [title]="'onAssign: ' + mode()" autoId="dispatch-vehicles-mode" (click)="cycleMode()" />
+  <sd-button
+    type="outline"
+    [title]="perf() ? '150 xe × 200 việc: bật' : '150 xe × 200 việc'"
+    autoId="dispatch-vehicles-perf"
+    (click)="togglePerf()" />
+</div>
+<div class="dispatch-box">
+  <sd-dispatch-board
+    autoId="vehicles"
+    [resources]="resources()"
+    [option]="option()"
+    [queue]="queue()"
+    [(date)]="date"
+    (sdAssigned)="onAssigned($event)"
+    (sdAssignError)="onAssignError($event)"
+    (sdUnassigned)="onUnassigned($event)" />
+</div>
+<section class="dispatch-side" aria-label="Sự kiện đã phát">
+  <h4>Sự kiện</h4>
+  @if (log().length) {
+    <ol class="dispatch-log" data-dispatch-demo-log>
+      @for (line of log(); track $index) {
+        <li>{{ line }}</li>
+      }
+    </ol>
+  } @else {
+    <p class="dispatch-detail">Chọn một đơn rồi bấm vào ô trống của một xe.</p>
+  }
+</section>`,
+  },
+  "components/dispatch-board/example-hang-cho-nap-theo-trang": {
+    ...SHOWCASE_PAGE_SOURCES["components/dispatch-board/example-hang-cho-nap-theo-trang"],
+    html: `<div class="dispatch-controls">
+  <sd-button type="outline" title="Lần nạp sau lỗi" autoId="dispatch-paged-fail" (click)="failOnce()" />
+  <sd-button
+    type="outline"
+    [title]="empty() ? 'Hàng chờ rỗng: bật' : 'Hàng chờ rỗng'"
+    autoId="dispatch-paged-empty"
+    (click)="toggleEmpty()" />
+</div>
+<div class="dispatch-box">
+  <sd-dispatch-board
+    autoId="paged"
+    [resources]="resources"
+    [option]="option"
+    [(keyword)]="keyword"
+    [(date)]="date"
+    (sdLoadError)="onLoadError($event)" />
+</div>
+<p class="dispatch-detail">
+  keyword: "{{ keyword() }}"
+  @if (lastError(); as error) {
+    · sdLoadError: {{ error }}
+  }
+</p>`,
   },
   "components/editor/example-bieu-mau": {
     ...SHOWCASE_PAGE_SOURCES["components/editor"],
@@ -32843,6 +36171,147 @@ Bởi Nguyễn Văn A"></sd-badge>
       </div>
     </demo-section>`,
   },
+  "components/map-panel/example-500-muc": {
+    ...SHOWCASE_PAGE_SOURCES["components/map-panel"],
+    html: `<demo-section
+      heading="500 mục"
+      [props]="[
+        { name: 'items', value: '500' },
+        { name: 'density', value: 'compact' },
+      ]"
+      note="Danh sách không ảo hoá: đo thời gian từ lúc đặt items tới khi render xong. Dữ liệu lớn hơn nên lọc phía server.">
+      <div class="map-example">
+        <sd-button type="light" color="primary" title="Nạp 500 mục" autoId="map-load-500" (click)="loadLarge()" />
+        <sd-map-panel
+          class="map-example__panel"
+          ariaLabel="500 xe"
+          autoId="large"
+          density="compact"
+          [items]="largeItems()"
+          [adapter]="largeAdapter" />
+        <p class="map-example__log" data-render-time>{{ renderTime() }}</p>
+      </div>
+    </demo-section>`,
+  },
+  "components/map-panel/example-bo-cuc-hep": {
+    ...SHOWCASE_PAGE_SOURCES["components/map-panel"],
+    html: `<demo-section
+      heading="Bố cục hẹp"
+      [props]="[
+        { name: 'host', value: '< 900px' },
+        { name: 'sd-segmented', value: 'Danh sách | Bản đồ' },
+      ]"
+      note="Khung rộng 420px: mỗi lúc một vùng. Bản đồ chỉ mount khi chuyển sang Bản đồ lần đầu; chọn marker mở thẻ chi tiết dạng bottom sheet trong khung.">
+      <div class="map-example map-example--narrow">
+        <sd-map-panel
+          class="map-example__panel"
+          ariaLabel="Đội xe"
+          autoId="narrow"
+          [items]="narrowItems"
+          [adapter]="narrowAdapter"
+          [layers]="layers"
+          [staleAfter]="staleAfter" />
+      </div>
+    </demo-section>`,
+  },
+  "components/map-panel/example-danh-sach-rong": {
+    ...SHOWCASE_PAGE_SOURCES["components/map-panel"],
+    html: `<demo-section
+      heading="Danh sách rỗng"
+      [props]="[{ name: 'items', value: '[]' }]"
+      note="Không có mục: cột danh sách hiện trạng thái rỗng, bản đồ nhận setItems([]).">
+      <div class="map-example">
+        <sd-map-panel class="map-example__panel map-example__panel--short" ariaLabel="Đội xe" autoId="empty" [items]="[]" [adapter]="emptyAdapter" />
+      </div>
+    </demo-section>`,
+  },
+  "components/map-panel/example-trang-thai-ban-do": {
+    ...SHOWCASE_PAGE_SOURCES["components/map-panel"],
+    html: `<demo-section
+      heading="Trạng thái bản đồ"
+      [props]="[
+        { name: 'mapState', value: 'auto | disabled' },
+        { name: 'sdMapError', value: 'unknown' },
+      ]"
+      note="Đang tải: mount chưa xong, danh sách vẫn dùng được. Lỗi: mount bị từ chối, bấm Thử lại thì mount lại (adapter giả thành công ở lần 2). Tắt: mapState=disabled, danh sách chiếm toàn bộ.">
+      <div class="map-example">
+        <sd-segmented label="Trạng thái" size="sm" [items]="stateChoices" [model]="mapChoice()" (sdChange)="chooseState($event)" />
+        <sd-map-panel
+          class="map-example__panel map-example__panel--short"
+          ariaLabel="Đội xe"
+          autoId="states"
+          [items]="stateItems"
+          [adapter]="stateAdapter()"
+          [mapState]="mapChoice() === 'disabled' ? 'disabled' : 'auto'"
+          [staleAfter]="staleAfter"
+          (sdMapError)="mapErrors.set(mapErrors() + 1)" />
+        <p class="map-example__log" data-error-log>sdMapError: {{ mapErrors() }}</p>
+      </div>
+    </demo-section>`,
+  },
+  "components/map-panel/example-van-tai": {
+    ...SHOWCASE_PAGE_SOURCES["components/map-panel"],
+    html: `<demo-section
+      heading="Vận tải"
+      [props]="[
+        { name: 'adapter', value: 'adapter giả (SVG)' },
+        { name: 'layers', value: '3 lớp' },
+        { name: 'staleAfter', value: '10 phút' },
+        { name: 'sdMapPanelDetailTemplate', value: 'Mở chuyến' },
+      ]"
+      note="Chọn ở danh sách (chuột, Enter, Space) thì bản đồ pan tới marker; bấm marker thì danh sách chọn theo, focus không đổi. Esc lần 1 đóng thẻ, lần 2 bỏ chọn. Xe 04 chưa có vị trí; Xe 03, Xe 07 có vị trí cũ.">
+      <div class="map-example">
+        <sd-map-panel
+          class="map-example__panel"
+          ariaLabel="Đội xe và điểm giao"
+          autoId="fleet"
+          [items]="fleetItems()"
+          [adapter]="fleetAdapter"
+          [layers]="layers"
+          [staleAfter]="staleAfter"
+          [(selectedId)]="selectedId"
+          [(visibleLayers)]="visibleLayers"
+          (sdSelect)="onSelect($event)">
+          <div sdMapPanelToolbar class="map-example__toolbar">
+            <input
+              class="map-example__search"
+              type="search"
+              placeholder="Tìm theo tên"
+              aria-label="Tìm theo tên"
+              [value]="keyword()"
+              (input)="keyword.set($any($event.target).value)" />
+          </div>
+          <ng-template [sdMapPanelItemTemplate]="fleetItems()" let-item>
+            <span class="map-item">
+              <span class="map-item__title">{{ item.title }}</span>
+              <span class="map-item__status">{{ item.data.status }}</span>
+            </span>
+            @if (item.subtitle) {
+              <span class="map-item__subtitle">{{ item.subtitle }}</span>
+            }
+          </ng-template>
+          <ng-template [sdMapPanelDetailTemplate]="fleetItems()" let-item let-close="close">
+            <dl class="map-detail">
+              <dt>Mã</dt>
+              <dd>{{ item.data.code }}</dd>
+              <dt>Trạng thái</dt>
+              <dd>{{ item.data.status }}</dd>
+              @if (item.data.progress) {
+                <dt>Điểm đã giao</dt>
+                <dd>{{ item.data.progress }}</dd>
+              }
+            </dl>
+            @if (item.data.kind === 'vehicle') {
+              <div class="map-detail__footer">
+                <sd-button type="fill" color="primary" title="Mở chuyến" autoId="map-open-trip" (click)="openTrip(item)" />
+              </div>
+            }
+          </ng-template>
+        </sd-map-panel>
+        <p class="map-example__log" data-select-log>{{ log() }}</p>
+      </div>
+    </demo-section>`,
+  },
   "components/mini-editor/example-bieu-mau": {
     ...SHOWCASE_PAGE_SOURCES["components/mini-editor"],
     html: `<demo-section heading="Biểu mẫu" [props]="[{ name: '[formControl]', value: 'FormControl' }]">
@@ -33405,6 +36874,192 @@ Bởi Nguyễn Văn A"></sd-badge>
         <sd-preview-video [source]="videoSource" fileName="flower.mp4" autoId="demo"></sd-preview-video>
       </div>
     </demo-section>`,
+  },
+  "components/print-sheet/example-dark-mode": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-dark-mode"],
+    html: `<!-- The application is dark: the toolbar and the ground follow it, the paper stays white and prints black on white. -->
+<div class="print-demo__dark" data-sd-theme="dark">
+  @if (stage.open() === 'dark') {
+    <sd-print-sheet class="print-demo__sheet" autoId="dark" paper="A5" orientation="landscape">
+      <article class="handover">
+        <h4 class="receipt__title">Biên bản giao nhận</h4>
+        <p>Số BB-2026-0877 · Xe số 3 · Tuyến T-07</p>
+        <ul>
+          @for (check of checks; track check) {
+            <li>{{ check }}</li>
+          }
+        </ul>
+        <div class="receipt__signatures">
+          <span>Bên giao</span>
+          <span>Bên nhận</span>
+        </div>
+      </article>
+    </sd-print-sheet>
+  } @else {
+    <app-print-sheet-demo-closed autoId="dark-open" (opened)="stage.show('dark')" />
+  }
+</div>`,
+  },
+  "components/print-sheet/example-nhan-kien-100-150-mm": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-nhan-kien-100-150-mm"],
+    html: `@if (stage.open() === 'parcel') {
+  <!-- One label per page on a 100×150 mm roll. The dashed block stands in for a barcode. -->
+  <sd-print-sheet class="print-demo__sheet" autoId="parcel" paper="label-100x150" [items]="items()">
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="parcel-sample"
+      [title]="count() === 3 ? 'Dùng 200 kiện mẫu' : 'Dùng 3 kiện mẫu'"
+      (click)="count.set(count() === 3 ? 200 : 3)" />
+    <ng-template [sdPrintLabel]="items()" let-parcel>
+      <div class="parcel">
+        <div class="parcel__route">
+          <span>Tuyến</span>
+          <strong>{{ parcel.route }}</strong>
+        </div>
+        <dl class="parcel__fields">
+          <dt>Từ</dt>
+          <dd>Kho trung chuyển số 2</dd>
+          <dt>Đến</dt>
+          <dd>{{ parcel.stop }}</dd>
+        </dl>
+        <div class="print-demo__code parcel__code">Mã vạch</div>
+        <span class="parcel__number">{{ parcel.code }}</span>
+        <div class="parcel__foot">
+          <span>Kiện {{ parcel.position }}</span>
+          <span>{{ parcel.weight }}</span>
+        </div>
+      </div>
+    </ng-template>
+  </sd-print-sheet>
+} @else {
+  <app-print-sheet-demo-closed autoId="parcel-open" (opened)="stage.show('parcel')" />
+}`,
+  },
+  "components/print-sheet/example-phieu-thu-kho-a5": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-phieu-thu-kho-a5"],
+    html: `@if (stage.open() === 'receipt') {
+  <!-- Document mode: the projected content is the page. Change the paper in the toolbar. -->
+  <sd-print-sheet class="print-demo__sheet" autoId="receipt" paper="A5" [papers]="papers">
+    <article class="receipt">
+      <header class="receipt__head">
+        <div>
+          <strong>Kho trung chuyển số 2</strong>
+          <span>Lô B2, đường số 5, khu công nghiệp A</span>
+        </div>
+        <div class="receipt__number">
+          <span>Số PT-2026-0412</span>
+          <span>Ngày 07/12/2026</span>
+        </div>
+      </header>
+      <h4 class="receipt__title">Phiếu thu</h4>
+      <dl class="receipt__fields">
+        <dt>Người nộp</dt>
+        <dd>Công ty Vận tải Minh An</dd>
+        <dt>Lý do</dt>
+        <dd>Thanh toán dịch vụ kho tháng 11/2026</dd>
+      </dl>
+      <table class="receipt__lines">
+        <thead>
+          <tr>
+            <th scope="col">Nội dung</th>
+            <th scope="col">Số lượng</th>
+            <th scope="col">Thành tiền</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of lines; track line.name) {
+            <tr>
+              <td>{{ line.name }}</td>
+              <td>{{ line.quantity }}</td>
+              <td>{{ money(line.amount) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="2">Tổng cộng</th>
+            <td>{{ money(total) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="receipt__signatures">
+        <span>Người nộp tiền</span>
+        <span>Thủ quỹ</span>
+      </div>
+    </article>
+  </sd-print-sheet>
+} @else {
+  <app-print-sheet-demo-closed autoId="receipt-open" (opened)="stage.show('receipt')" />
+}`,
+  },
+  "components/print-sheet/example-to-nhan-a4-3-8-dung-do": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-to-nhan-a4-3-8-dung-do"],
+    html: `@if (stage.open() === 'sheet') {
+  <!-- A4 sheet of 3×8 labels, started from cell 6. The toolbar changes copies and the first cell. -->
+  <sd-print-sheet class="print-demo__sheet" autoId="sheet" paper="a4-3x8" [items]="items()" [(startAt)]="startAt" [(copies)]="copies">
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="sheet-sample"
+      [title]="count() === 30 ? 'Dùng 240 mã mẫu' : 'Dùng 30 mã mẫu'"
+      (click)="count.set(count() === 30 ? 240 : 30)" />
+    <ng-template [sdPrintLabel]="items()" let-sku>
+      <div class="sku">
+        <strong class="sku__name">{{ sku.name }}</strong>
+        <div class="print-demo__code sku__code">Mã vạch</div>
+        <div class="sku__foot">
+          <span>{{ sku.code }}</span>
+          <span>{{ sku.bin }}</span>
+        </div>
+      </div>
+    </ng-template>
+  </sd-print-sheet>
+  <p class="print-demo__readout" data-autoid="sheet-readout">startAt = {{ startAt() }} · copies = {{ copies() }}</p>
+} @else {
+  <app-print-sheet-demo-closed autoId="sheet-open" (opened)="stage.show('sheet')" />
+}`,
+  },
+  "components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi": {
+    ...SHOWCASE_PAGE_SOURCES["components/print-sheet/example-trang-thai-chuan-bi-rong-nhan-loi"],
+    html: `@if (stage.open() === 'states') {
+  <!-- ready=false holds print() and shows the progress; no items shows the empty state; fail() leaves a label out. -->
+  <sd-print-sheet
+    class="print-demo__sheet"
+    autoId="states"
+    paper="label-50x30"
+    [items]="items()"
+    [ready]="!preparing()"
+    [progress]="preparing() ? { done: 4, total: 12 } : null"
+    (sdError)="onError($event)">
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="states-preparing"
+      [title]="preparing() ? 'Chuẩn bị xong' : 'Đang chuẩn bị'"
+      (click)="preparing.set(!preparing())" />
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="states-empty"
+      [title]="emptied() ? 'Nạp lại 12 ô kệ' : 'Bỏ hết ô kệ'"
+      (click)="emptied.set(!emptied()); errors.set([])" />
+    <ng-template [sdPrintLabel]="items()" let-shelf let-fail="fail">
+      <div class="shelf">
+        <strong>{{ shelf.name }}</strong>
+        <app-print-sheet-code [code]="shelf.code" (invalid)="fail($event)" />
+      </div>
+    </ng-template>
+  </sd-print-sheet>
+  <p class="print-demo__readout" data-autoid="states-readout">
+    sdError: {{ errors().length ? '' : '—' }}
+    @for (error of errors(); track $index) {
+      <span>#{{ error.index + 1 }} {{ error.message }}</span>
+    }
+  </p>
+} @else {
+  <app-print-sheet-demo-closed autoId="states-open" (opened)="stage.show('states')" />
+}`,
   },
   "components/query-bar/example-che-do-inline": {
     ...SHOWCASE_PAGE_SOURCES["components/query-bar"],
@@ -36026,6 +39681,85 @@ Bởi Nguyễn Văn A"></sd-badge>
       </div>
     </demo-section>`,
   },
+  "components/view-tabs/example-50-che-do-xem": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-50-che-do-xem"],
+    html: `<sd-view-tabs autoId="many" ariaLabel="Tuyến giao hàng" [views]="views" [counts]="counts" [(selectedId)]="selectedId" />`,
+  },
+  "components/view-tabs/example-dang-pill-trong-khung-hep": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-dang-pill-trong-khung-hep"],
+    html: `<div class="view-tabs-narrow">
+  <sd-view-tabs
+    autoId="pill"
+    ariaLabel="Chế độ xem kho"
+    appearance="pill"
+    storeKey="showcase-pill"
+    [views]="views"
+    [store]="store"
+    [counts]="counts"
+    [(selectedId)]="selectedId" />
+</div>`,
+  },
+  "components/view-tabs/example-hang-doi-don-hang": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-hang-doi-don-hang"],
+    html: `<div class="view-tabs-card">
+  <sd-view-tabs
+    #viewTabs
+    autoId="orders"
+    ariaLabel="Chế độ xem đơn hàng"
+    storeKey="showcase-orders"
+    controls="view-tabs-orders-panel"
+    [views]="views"
+    [(selectedId)]="selectedId"
+    [current]="current()"
+    [count]="count"
+    [shareScopes]="shareScopes"
+    [maxVisible]="5"
+    (sdChange)="open($event)" />
+  <div id="view-tabs-orders-panel" role="tabpanel" [attr.aria-labelledby]="viewTabs.selectedTabElementId()">
+    <sd-table #table autoId="view-tabs-orders" [option]="option" />
+  </div>
+</div>`,
+  },
+  "components/view-tabs/example-so-dem-tai-va-loi": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-so-dem-tai-va-loi"],
+    html: `<div class="view-tabs-controls">
+  <sd-button type="outline" title="Đếm lại" autoId="view-tabs-counts-refresh" (click)="viewTabs.refreshCounts()" />
+  <sd-button
+    type="outline"
+    autoId="view-tabs-counts-hold"
+    [title]="hold() ? 'Máy chủ: trả lời lại' : 'Máy chủ: không trả lời'"
+    (click)="toggleHold()" />
+</div>
+<sd-view-tabs
+  #viewTabs
+  autoId="counts"
+  ariaLabel="Chế độ xem vận chuyển"
+  density="compact"
+  [views]="views"
+  [(selectedId)]="selectedId"
+  [count]="count" />`,
+  },
+  "components/view-tabs/example-store-loi": {
+    ...SHOWCASE_PAGE_SOURCES["components/view-tabs/example-store-loi"],
+    html: `<div class="view-tabs-controls">
+  <sd-button type="outline" title="Tải lại chế độ xem" autoId="view-tabs-store-reload" (click)="viewTabs.reloadViews()" />
+</div>
+<div class="view-tabs-card">
+  <sd-view-tabs
+    #viewTabs
+    autoId="offline"
+    ariaLabel="Chế độ xem khi máy chủ lỗi"
+    storeKey="showcase-offline"
+    [views]="views"
+    [store]="store"
+    [(selectedId)]="selectedId"
+    [current]="current()"
+    (sdStoreError)="onError($event)" />
+  @for (line of log(); track $index) {
+    <p class="view-tabs-log">{{ line }}</p>
+  }
+</div>`,
+  },
   "components/view/example-gia-tri-co-sieu-lien-ket": {
     ...SHOWCASE_PAGE_SOURCES["components/view"],
     html: `<demo-section heading="Giá trị có siêu liên kết" [props]="[{ name: 'hyperlink', value: 'url' }]">
@@ -37460,6 +41194,114 @@ Bởi Nguyễn Văn A"></sd-badge>
       </div>
     </div>
   </demo-section>`,
+  },
+  "forms/scan-input/example-camera": {
+    ...SHOWCASE_PAGE_SOURCES["forms/scan-input"],
+    html: `<demo-section
+      heading="Camera"
+      [props]="[
+        { name: 'camera', value: 'auto / only' },
+        { name: 'SD_SCAN_DECODER', value: 'demo decoder' },
+      ]"
+      note="This example provides a demo decoder that reads the fictional code 2000000000015 one second after the camera starts. The browser asks for the camera; nothing is sent anywhere. Without a decoder the camera button does not show.">
+      <app-scan-input-camera-example />
+    </demo-section>`,
+  },
+  "forms/scan-input/example-duplicates": {
+    ...SHOWCASE_PAGE_SOURCES["forms/scan-input"],
+    html: `<demo-section
+      heading="Duplicates"
+      [props]="[
+        { name: 'duplicate', value: 'warn / block' },
+        { name: 'duplicateWindow', value: '10000' },
+      ]"
+      note="Scan the same code twice within 10 seconds. Warn checks it again and marks it as a duplicate; block answers at once without checking.">
+      <div class="fields">
+        <div>
+          <sd-scan-input
+            autoId="dup-warn"
+            label="Warn"
+            [validate]="checkQuickly"
+            [historySize]="5"
+            (sdScan)="warnScans.set(warnScans() + 1)" />
+          <p class="demo-result" data-demo-count="dup-warn">{{ warnScans() }} scans</p>
+        </div>
+        <div>
+          <sd-scan-input
+            autoId="dup-block"
+            label="Block"
+            duplicate="block"
+            [validate]="checkQuickly"
+            [historySize]="5"
+            (sdScan)="blockScans.set(blockScans() + 1)" />
+          <p class="demo-result" data-demo-count="dup-block">{{ blockScans() }} scans</p>
+        </div>
+      </div>
+    </demo-section>`,
+  },
+  "forms/scan-input/example-form-integration": {
+    ...SHOWCASE_PAGE_SOURCES["forms/scan-input"],
+    html: `<demo-section
+      heading="Form integration"
+      [props]="[
+        { name: 'form / name / required', value: 'Core UI form registration' },
+        { name: 'disabled / viewed', value: 'true' },
+      ]"
+      note="The control holds the last accepted code. A required field shows its error once it was touched.">
+      <sd-scan-input
+        autoId="seal"
+        label="Seal number"
+        [form]="form"
+        name="seal"
+        required
+        helperText="Scan the seal on the container door." />
+      <div class="demo-actions">
+        <button type="button" (click)="form.markAllAsTouched()">Check form</button>
+        <button type="button" (click)="reset()">Reset</button>
+      </div>
+      <p class="demo-result">Form value: {{ formValue() }}</p>
+      <div class="fields">
+        <sd-scan-input autoId="disabled" label="Disabled" disabled />
+        <sd-scan-input autoId="viewed" label="Viewed" viewed [model]="'SEAL-7731'" />
+      </div>
+    </demo-section>`,
+  },
+  "forms/scan-input/example-inline-in-a-toolbar": {
+    ...SHOWCASE_PAGE_SOURCES["forms/scan-input"],
+    html: `<demo-section
+      heading="Inline in a toolbar"
+      [props]="[{ name: 'size', value: 'sm' }]"
+      note="The small size fits a toolbar: no mode chip and no history, the feedback line stays. Scan, or type a code and press Enter.">
+      <div class="toolbar">
+        <strong>Stock count</strong>
+        <sd-scan-input autoId="toolbar" size="sm" (sdScan)="toolbarLast.set($event.code)" />
+        <span class="demo-result">Last code: {{ toolbarLast() ?? 'none' }}</span>
+      </div>
+    </demo-section>`,
+  },
+  "forms/scan-input/example-receiving-station": {
+    ...SHOWCASE_PAGE_SOURCES["forms/scan-input"],
+    html: `<demo-section
+      heading="Receiving station"
+      [props]="[
+        { name: 'size', value: 'lg' },
+        { name: 'validate', value: '400ms' },
+        { name: 'historySize', value: '8' },
+        { name: 'undoable', value: 'true' },
+      ]"
+      note="Codes on the delivery note: PKG-24001 to PKG-24006. Any other code is rejected. Scans made while a code is checked wait in order. Turn on Scanner mode to keep the focus in the field.">
+      <sd-scan-input
+        autoId="station"
+        size="lg"
+        label="Parcel code"
+        [validate]="checkParcel"
+        [historySize]="8"
+        undoable
+        [(keepFocus)]="keepFocus"
+        (sdScan)="onStationScan($event)"
+        (sdUndo)="onStationUndo($event)" />
+      <p class="demo-result">Received {{ received().length }} of {{ deliveryNote.length }}: {{ receivedText() }}</p>
+    </demo-section>`,
   },
   "forms/segmented/example-form-and-states": {
     ...SHOWCASE_PAGE_SOURCES["forms/segmented"],

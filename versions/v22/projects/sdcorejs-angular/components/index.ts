@@ -43,3 +43,8 @@ export * from '@sdcorejs/angular/components/file-explorer';
 export * from '@sdcorejs/angular/components/kanban';
 export * from '@sdcorejs/angular/components/image-editor';
 export * from '@sdcorejs/angular/components/highlight';
+export * from '@sdcorejs/angular/components/barcode';
+export * from '@sdcorejs/angular/components/dispatch-board';
+export * from '@sdcorejs/angular/components/map-panel';
+export * from '@sdcorejs/angular/components/print-sheet';
+export * from '@sdcorejs/angular/components/view-tabs';

@@ -449,6 +449,29 @@ accent, the text on it and the error colour come from the palette ramps:
 Contrast pairs are in `scripts/theme-contrast.test.mjs`. `--sd-upload-file-overlay-fg` (“+N” over the last visible
 image) keeps its value.
 
+## Operations component tokens
+
+Tokens for `sd-scan-input`, `sd-dispatch-board`, `sd-view-tabs`, `sd-print-sheet` and `sd-map-panel`. Every value derives
+from a semantic palette token; the hex inside `var(--x, #hex)` is only a fallback taken from the default palette. Warning
+and error states of these components use `--sd-status-*`.
+
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `--sd-scan-input-flash-success` | `--sd-success` 14% on `--sd-surface` | `--sd-success` 20% on `--sd-surface` | Field flash when a scan is accepted |
+| `--sd-scan-input-flash-error` | `--sd-error` 12% on `--sd-surface` | `--sd-error` 20% on `--sd-surface` | Field flash when a scan is rejected or duplicate |
+| `--sd-dispatch-queue-bg` | `--sd-surface-muted` 45% on `--sd-surface` | same | Background of the unassigned-jobs queue column |
+| `--sd-dispatch-capacity-track` | `--sd-border` 55% on `--sd-surface` | `--sd-border` 70% on `--sd-surface` | Track of a resource capacity bar |
+| `--sd-dispatch-capacity-fill` | `var(--sd-primary)` | same | Used part of the capacity bar at a normal load |
+| `--sd-view-tabs-indicator` | `var(--sd-primary)` | same | Underline of the selected view tab |
+| `--sd-view-tabs-count-bg` | `--sd-text` 8% on `--sd-surface` | `--sd-text` 12% on `--sd-surface` | Count chip of a view tab |
+| `--sd-view-tabs-count-active-bg` | `var(--sd-primary-light)` | same | Count chip of the selected view tab |
+| `--sd-print-sheet-ground` | `--sd-surface-muted` 70% on `--sd-surface` | same | Ground around the pages of the print preview |
+| `--sd-print-sheet-safe-area` | `--sd-border-strong` 60% on white | `var(--sd-border-strong)` | Dashed safe-area guide on the (always white) paper |
+| `--sd-map-panel-overlay-bg` | `--sd-surface` 88% | same | Status overlay over the map slot |
+| `--sd-map-panel-marker-stale` | `var(--sd-text-secondary)` | same | Stale-position marker; a plain `var()` so map adapters can read it with `getComputedStyle(host)` |
+
+Contrast pairs are in `scripts/theme-contrast.test.mjs`.
+
 ## Focus ring
 
 - Colour: `var(--sd-focus-ring-color)` (the primary colour). Width and offset: `--sd-focus-ring-width` and

@@ -1,0 +1,23 @@
+<div class="dispatch-controls">
+  <sd-button type="outline" title="Lần nạp sau lỗi" autoId="dispatch-paged-fail" (click)="failOnce()" />
+  <sd-button
+    type="outline"
+    [title]="empty() ? 'Hàng chờ rỗng: bật' : 'Hàng chờ rỗng'"
+    autoId="dispatch-paged-empty"
+    (click)="toggleEmpty()" />
+</div>
+<div class="dispatch-box">
+  <sd-dispatch-board
+    autoId="paged"
+    [resources]="resources"
+    [option]="option"
+    [(keyword)]="keyword"
+    [(date)]="date"
+    (sdLoadError)="onLoadError($event)" />
+</div>
+<p class="dispatch-detail">
+  keyword: "{{ keyword() }}"
+  @if (lastError(); as error) {
+    · sdLoadError: {{ error }}
+  }
+</p>

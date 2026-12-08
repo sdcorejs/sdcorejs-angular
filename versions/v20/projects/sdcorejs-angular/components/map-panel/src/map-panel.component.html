@@ -1,0 +1,191 @@
+@let _entries = entries();
+@let _selected = selectedId();
+@let _active = activeId();
+@let _narrow = narrow();
+@let _mapEnabled = mapEnabled();
+@let _status = mapStatus();
+@let _itemTemplate = itemTemplate();
+@let _detail = detailItem();
+@let _noPosition = noPositionCount();
+<section
+  class="sd-map-panel"
+  [class.sd-map-panel--narrow]="_narrow"
+  [class.sd-map-panel--compact]="density() === 'compact'"
+  [class.sd-map-panel--map-off]="!_mapEnabled"
+  [attr.data-narrow]="_narrow || null"
+  [attr.data-map-status]="_mapEnabled ? _status : 'disabled'"
+  [attr.data-view]="_narrow && _mapEnabled ? view() : null"
+  [style.--sd-map-panel-list-width.px]="listWidth()"
+  [attr.data-autoid]="autoId() ? 'components-map-panel-' + autoId() : null">
+  @if (!_mapEnabled) {
+    <sd-inform class="sd-map-panel__inform" info [description]="'core.component.map-panel.disabled' | sdTranslate" />
+  } @else if (_narrow) {
+    <div class="sd-map-panel__switch">
+      <sd-segmented
+        size="lg"
+        [items]="viewItems()"
+        [option]="{ stretch: true }"
+        [model]="view()"
+        (sdChange)="changeView($event)" />
+    </div>
+  }
+
+  <div class="sd-map-panel__list-pane" [hidden]="!listShown()">
+    <div class="sd-map-panel__toolbar">
+      <ng-content select="[sdMapPanelToolbar]" />
+    </div>
+    @if (!_mapEnabled && layerEntries().length) {
+      <ng-container [ngTemplateOutlet]="layersCard" [ngTemplateOutletContext]="{ inline: true }" />
+    }
+    @if (_noPosition > 0) {
+      <div class="sd-map-panel__summary">
+        <sd-badge
+          type="round"
+          color="secondary"
+          [title]="'core.component.map-panel.no-position-count' | sdTranslate: { count: _noPosition }" />
+      </div>
+    }
+    @if (_entries.length) {
+      <div class="sd-map-panel__list" role="listbox" [attr.aria-label]="listLabel()">
+        @for (entry of _entries; track entry.item.id) {
+          @let _isSelected = entry.item.id === _selected;
+          <div
+            class="sd-map-panel__option"
+            role="option"
+            [attr.aria-selected]="_isSelected"
+            [attr.tabindex]="entry.item.id === _active ? 0 : -1"
+            [attr.data-map-panel-option]="entry.token"
+            [attr.data-stale]="entry.stale || null"
+            [attr.data-no-position]="!entry.hasPosition || null"
+            (click)="select(entry.item)"
+            (keydown)="listKeydown($event)"
+            (focus)="optionFocus(entry.item.id)"
+            (blur)="optionBlur(entry.item.id)">
+            <span
+              class="sd-map-panel__chip"
+              aria-hidden="true"
+              [attr.data-color]="entry.item.color || 'secondary'"
+              >{{ entry.chip }}</span
+            >
+            <span class="sd-map-panel__option-body">
+              <span class="sd-map-panel__option-content">
+                @if (_itemTemplate) {
+                  <ng-container
+                    [ngTemplateOutlet]="_itemTemplate.template"
+                    [ngTemplateOutletContext]="{
+                      $implicit: entry.item,
+                      item: entry.item,
+                      selected: _isSelected,
+                      stale: entry.stale,
+                      hasPosition: entry.hasPosition,
+                    }" />
+                } @else {
+                  <span class="sd-map-panel__title">{{ entry.item.title }}</span>
+                  @if (entry.item.subtitle) {
+                    <span class="sd-map-panel__subtitle">{{ entry.item.subtitle }}</span>
+                  }
+                }
+              </span>
+              @if (!entry.hasPosition) {
+                <sd-badge class="sd-map-panel__badge" type="round" color="secondary" [title]="'core.component.map-panel.no-position' | sdTranslate" />
+              } @else if (entry.stale) {
+                <sd-badge
+                  class="sd-map-panel__badge"
+                  type="round"
+                  color="warning"
+                  [title]="'core.component.map-panel.stale' | sdTranslate: { ago: entry.ago ?? '' }" />
+              }
+            </span>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="sd-map-panel__empty">
+        @if (emptyTemplate(); as empty) {
+          <ng-container [ngTemplateOutlet]="empty.template" [ngTemplateOutletContext]="{}" />
+        } @else {
+          <sd-data-state state="empty" compact />
+        }
+      </div>
+    }
+  </div>
+
+  @if (_mapEnabled) {
+    <div class="sd-map-panel__stage" [hidden]="!mapShown()">
+      <div #slot class="sd-map-panel__slot" role="region" [attr.aria-label]="mapLabel()"></div>
+      @if (_status === 'loading') {
+        <div class="sd-map-panel__overlay">
+          <sd-data-state state="loading" compact [title]="'core.component.map-panel.loading' | sdTranslate" message="" />
+        </div>
+      } @else if (_status === 'error') {
+        <div class="sd-map-panel__overlay">
+          <sd-data-state
+            state="error"
+            compact
+            retryable
+            [title]="'core.component.map-panel.error' | sdTranslate"
+            message=""
+            [retryLabel]="'core.component.map-panel.retry' | sdTranslate"
+            (sdRetry)="retryMap()" />
+        </div>
+      }
+      @if (layerEntries().length) {
+        <ng-container [ngTemplateOutlet]="layersCard" [ngTemplateOutletContext]="{ inline: false }" />
+      }
+      @if (_status === 'ready') {
+        <sd-button
+          class="sd-map-panel__fit"
+          type="light"
+          color="secondary"
+          size="md"
+          prefixIcon="fit_screen"
+          [tooltip]="'core.component.map-panel.fit' | sdTranslate"
+          (click)="fitBounds()" />
+      }
+    </div>
+  }
+
+  @if (_detail) {
+    @let _detailEntry = detailEntry();
+    <section
+      class="sd-map-panel__detail"
+      role="region"
+      [class.sd-map-panel__detail--sheet]="_narrow"
+      [attr.aria-labelledby]="id + '-detail-title'"
+      (keydown)="detailKeydown($event)">
+      <div class="sd-map-panel__detail-header">
+        <div class="sd-map-panel__detail-title" [id]="id + '-detail-title'">{{ _detail.title }}</div>
+        <button type="button" class="sd-map-panel__detail-close" [attr.aria-label]="'core.common.close' | sdTranslate" (click)="closeDetail()">
+          <sd-icon name="close" aria-hidden="true" />
+        </button>
+      </div>
+      <div class="sd-map-panel__detail-body">
+        @if (detailTemplate(); as template) {
+          <ng-container [ngTemplateOutlet]="template.template" [ngTemplateOutletContext]="detailContext()" />
+        } @else {
+          @if (_detail.subtitle) {
+            <p class="sd-map-panel__detail-subtitle">{{ _detail.subtitle }}</p>
+          }
+          @if (_detailEntry && !_detailEntry.hasPosition) {
+            <sd-badge type="round" color="secondary" [title]="'core.component.map-panel.no-position' | sdTranslate" />
+          } @else if (_detailEntry?.stale) {
+            <sd-badge type="round" color="warning" [title]="'core.component.map-panel.stale' | sdTranslate: { ago: _detailEntry?.ago ?? '' }" />
+          }
+        }
+      </div>
+    </section>
+  }
+</section>
+<p class="sd-map-panel__sr-only" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</p>
+
+<ng-template #layersCard let-inline="inline">
+  <div class="sd-map-panel__layers" [class.sd-map-panel__layers--inline]="inline" role="group" [attr.aria-labelledby]="id + (inline ? '-layers-inline' : '-layers')">
+    <div class="sd-map-panel__layers-title" [id]="id + (inline ? '-layers-inline' : '-layers')">{{ 'core.component.map-panel.layers' | sdTranslate }}</div>
+    @for (entry of layerEntries(); track entry.layer.id) {
+      <div class="sd-map-panel__layer">
+        <span class="sd-map-panel__swatch" aria-hidden="true" [attr.data-color]="entry.layer.color || 'secondary'"></span>
+        <sd-checkbox size="sm" [label]="entry.label" [model]="entry.checked" (sdChange)="toggleLayer(entry.layer.id, $event)" />
+      </div>
+    }
+  </div>
+</ng-template>

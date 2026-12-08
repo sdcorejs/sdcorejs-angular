@@ -1,0 +1,34 @@
+:host {
+  // why: the demo section lays its content out as a wrapping flex row; take the whole row and let the strip measure it.
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
+.view-tabs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.view-tabs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.view-tabs-narrow {
+  max-width: 360px;
+  padding: 8px;
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+}
+
+.view-tabs-log {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: 13px;
+}

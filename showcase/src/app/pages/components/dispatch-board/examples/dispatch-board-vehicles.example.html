@@ -1,0 +1,31 @@
+<div class="dispatch-controls">
+  <sd-button type="outline" [title]="'onAssign: ' + mode()" autoId="dispatch-vehicles-mode" (click)="cycleMode()" />
+  <sd-button
+    type="outline"
+    [title]="perf() ? '150 xe × 200 việc: bật' : '150 xe × 200 việc'"
+    autoId="dispatch-vehicles-perf"
+    (click)="togglePerf()" />
+</div>
+<div class="dispatch-box">
+  <sd-dispatch-board
+    autoId="vehicles"
+    [resources]="resources()"
+    [option]="option()"
+    [queue]="queue()"
+    [(date)]="date"
+    (sdAssigned)="onAssigned($event)"
+    (sdAssignError)="onAssignError($event)"
+    (sdUnassigned)="onUnassigned($event)" />
+</div>
+<section class="dispatch-side" aria-label="Sự kiện đã phát">
+  <h4>Sự kiện</h4>
+  @if (log().length) {
+    <ol class="dispatch-log" data-dispatch-demo-log>
+      @for (line of log(); track $index) {
+        <li>{{ line }}</li>
+      }
+    </ol>
+  } @else {
+    <p class="dispatch-detail">Chọn một đơn rồi bấm vào ô trống của một xe.</p>
+  }
+</section>

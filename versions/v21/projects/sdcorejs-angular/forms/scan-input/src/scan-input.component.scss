@@ -1,0 +1,552 @@
+@use '../../../assets/scss/core/control' as control;
+
+// sd-scan-input. A hand-written box control (no mat-form-field), on the shared control tokens: border
+// --sd-control-border, hover --sd-control-border-hover, focus --sd-control-border-focus + --sd-control-ring,
+// heights --sd-control-height-sm|md|lg. Result colours come from --sd-status-* and the two flash tokens.
+
+:host {
+  --sd-scan-input-height: var(--sd-control-height-md, 40px);
+  --sd-scan-input-code-size: var(--sd-font-size-14, 14px);
+  --sd-scan-input-feedback-height: var(--sd-control-height-sm, 32px);
+  --sd-scan-input-mono: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  display: block;
+  min-width: 0;
+}
+
+:host([data-size='sm']) {
+  --sd-scan-input-height: var(--sd-control-height-sm, 32px);
+  --sd-scan-input-code-size: var(--sd-font-size-13, 13px);
+  --sd-scan-input-feedback-height: 24px;
+}
+
+:host([data-size='lg']) {
+  --sd-scan-input-height: var(--sd-control-height-lg, 48px);
+  --sd-scan-input-code-size: var(--sd-font-size-20, 20px);
+  --sd-scan-input-feedback-height: 36px;
+}
+
+// Room for the label that sits on the top border.
+:host(.sd-scan-input--float-label) {
+  padding-top: 8px;
+}
+
+.sd-scan-input {
+  min-width: 0;
+}
+
+.sd-scan-input__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+// ---- Field ----
+
+.sd-scan-input__box {
+  --sd-scan-input-flash: transparent;
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: var(--sd-scan-input-height);
+  padding: 0 12px;
+  background: transparent;
+  cursor: text;
+  transition:
+    border-color var(--sd-duration-fast, 120ms) ease,
+    box-shadow var(--sd-duration-fast, 120ms) ease;
+  @include control.box(':focus-within');
+}
+
+.sd-scan-input__box--invalid {
+  border-color: var(--sd-error, #ba1a1a);
+
+  &:hover {
+    border-color: var(--sd-error, #ba1a1a);
+  }
+
+  &:focus-within {
+    border-color: var(--sd-error, #ba1a1a);
+    box-shadow: var(--sd-control-ring-error, none);
+  }
+}
+
+.sd-scan-input__box--disabled {
+  border-color: var(--sd-control-border-disabled, var(--sd-border));
+  background: var(--sd-control-bg-disabled, var(--sd-disabled-bg));
+  cursor: not-allowed;
+
+  &:hover {
+    border-color: var(--sd-control-border-disabled, var(--sd-border));
+  }
+}
+
+.sd-scan-input__mode-icon {
+  flex: none;
+  color: var(--sd-text-secondary);
+}
+
+.sd-scan-input__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--sd-text);
+  font-family: var(--sd-scan-input-mono);
+  font-size: var(--sd-scan-input-code-size);
+  letter-spacing: 0.02em;
+
+  &::placeholder {
+    color: var(--sd-text-secondary);
+    font-family: inherit;
+    font-size: min(var(--sd-scan-input-code-size), var(--sd-font-size-14, 14px));
+    letter-spacing: normal;
+    opacity: 1;
+  }
+
+  &:disabled {
+    color: var(--sd-disabled-text);
+    cursor: not-allowed;
+  }
+}
+
+// Label on the top border, like the floated label of an outlined sd-input.
+.sd-scan-input__float-label {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  padding: 0 4px;
+  overflow: hidden;
+  transform: translateY(-50%);
+  background: var(--sd-control-label-bg, var(--sd-surface, #fdfbff));
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-12, 12px);
+  line-height: var(--sd-line-height-16, 16px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .sd-scan-input__box:focus-within & {
+    color: var(--sd-primary);
+  }
+
+  .sd-scan-input__box--invalid & {
+    color: var(--sd-error, #ba1a1a);
+  }
+
+  .sd-scan-input__box--disabled & {
+    color: var(--sd-disabled-text);
+  }
+}
+
+.sd-scan-input__required {
+  color: var(--sd-error, #ba1a1a);
+}
+
+.sd-scan-input__error-icon {
+  flex: none;
+  color: var(--sd-error, #ba1a1a);
+}
+
+// ---- Flash after a result ----
+// Two identical keyframes: switching the name restarts the flash when two results come close together.
+
+.sd-scan-input__box--flash-success {
+  --sd-scan-input-flash: var(--sd-scan-input-flash-success, #dcebdc);
+}
+
+.sd-scan-input__box--flash-error {
+  --sd-scan-input-flash: var(--sd-scan-input-flash-error, #f6dede);
+}
+
+.sd-scan-input__box[data-flash-cycle='0'] {
+  animation: sd-scan-input-flash-a 600ms ease-out;
+}
+
+.sd-scan-input__box[data-flash-cycle='1'] {
+  animation: sd-scan-input-flash-b 600ms ease-out;
+}
+
+@keyframes sd-scan-input-flash-a {
+  from {
+    background-color: var(--sd-scan-input-flash);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes sd-scan-input-flash-b {
+  from {
+    background-color: var(--sd-scan-input-flash);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+// ---- Mode chip and camera button ----
+
+.sd-scan-input__chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: var(--sd-control-height-sm, 32px);
+  padding: 0 12px;
+  border: 1px solid var(--sd-control-border, var(--sd-border));
+  border-radius: var(--sd-radius-999, 999px);
+  background: transparent;
+  color: var(--sd-text-secondary);
+  font: inherit;
+  font-size: var(--sd-font-size-13, 13px);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--sd-control-border-hover, var(--sd-border-strong));
+  }
+
+  &:focus-visible {
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color);
+    outline-offset: var(--sd-focus-ring-offset, 2px);
+  }
+
+  &:disabled {
+    border-color: var(--sd-control-border-disabled, var(--sd-border));
+    color: var(--sd-disabled-text);
+    cursor: not-allowed;
+  }
+}
+
+.sd-scan-input__chip--pressed:not(:disabled) {
+  border-color: var(--sd-primary);
+  background: var(--sd-primary-light);
+  color: var(--sd-primary-dark);
+  font-weight: var(--sd-font-weight-semibold, 600);
+}
+
+.sd-scan-input__camera {
+  flex: none;
+}
+
+// The camera button is round.
+:host ::ng-deep .sd-scan-input__camera .c-button {
+  border-radius: var(--sd-radius-999, 999px);
+}
+
+:host ::ng-deep .sd-scan-input__camera-only {
+  display: block;
+}
+
+.sd-scan-input__camera-warning {
+  display: block;
+  margin-top: 8px;
+}
+
+// ---- Error / helper ----
+
+.sd-scan-input__error,
+.sd-scan-input__helper {
+  margin: 4px 0 0;
+  font-size: var(--sd-font-size-12, 12px);
+  line-height: var(--sd-line-height-16, 16px);
+}
+
+.sd-scan-input__error {
+  color: var(--sd-error, #ba1a1a);
+}
+
+.sd-scan-input__helper {
+  color: var(--sd-text-secondary);
+}
+
+// ---- Feedback line: same height in every state ----
+
+.sd-scan-input__feedback {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--sd-scan-input-feedback-height);
+  margin-top: 6px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: var(--sd-radius-8, 8px);
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-13, 13px);
+  line-height: var(--sd-line-height-20, 20px);
+
+  &[data-tone='success'] {
+    background: var(--sd-status-success-bg);
+    color: var(--sd-status-success-fg);
+  }
+
+  &[data-tone='warning'] {
+    background: var(--sd-status-warning-bg);
+    color: var(--sd-status-warning-fg);
+  }
+
+  &[data-tone='error'] {
+    background: var(--sd-status-error-bg);
+    color: var(--sd-status-error-fg);
+  }
+
+  &[data-tone='info'] {
+    background: var(--sd-status-info-bg);
+    color: var(--sd-status-info-fg);
+  }
+}
+
+.sd-scan-input__live {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sd-scan-input__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.sd-scan-input__line-icon {
+  flex: none;
+}
+
+.sd-scan-input__line-code {
+  flex: 0 1 auto;
+  max-width: 60%;
+  overflow: hidden;
+  font-family: var(--sd-scan-input-mono);
+  font-weight: var(--sd-font-weight-semibold, 600);
+  text-overflow: ellipsis;
+}
+
+.sd-scan-input__line-result {
+  flex: none;
+  font-weight: var(--sd-font-weight-semibold, 600);
+}
+
+.sd-scan-input__line-message {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sd-scan-input__ready {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-scan-input__undo {
+  flex: none;
+  margin-left: auto;
+}
+
+.sd-scan-input__spinner {
+  box-sizing: border-box;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sd-scan-input-spin 0.8s linear infinite;
+}
+
+@keyframes sd-scan-input-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ---- History ----
+
+.sd-scan-input__history {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--sd-font-size-13, 13px);
+  line-height: var(--sd-line-height-20, 20px);
+
+  caption {
+    // why: the base reset puts captions at the bottom; the title of the history goes above it.
+    caption-side: top;
+    padding-bottom: 6px;
+    color: var(--sd-text);
+    font-size: var(--sd-font-size-14, 14px);
+    font-weight: var(--sd-font-weight-semibold, 600);
+    text-align: left;
+  }
+
+  th {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--sd-border);
+    color: var(--sd-text-secondary);
+    font-weight: var(--sd-font-weight-medium, 500);
+    text-align: left;
+  }
+
+  th:first-child {
+    width: 84px;
+  }
+
+  th:last-child {
+    width: 42%;
+  }
+
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--sd-border);
+    color: var(--sd-text);
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+}
+
+.sd-scan-input__history-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-scan-input__history-code {
+  font-family: var(--sd-scan-input-mono);
+}
+
+.sd-scan-input__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: var(--sd-font-weight-semibold, 600);
+
+  &[data-status='accepted'] {
+    color: var(--sd-status-success-fg);
+  }
+
+  &[data-status='duplicate'] {
+    color: var(--sd-status-warning-fg);
+  }
+
+  &[data-status='rejected'] {
+    color: var(--sd-status-error-fg);
+  }
+}
+
+.sd-scan-input__history-message {
+  display: block;
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-12, 12px);
+  line-height: var(--sd-line-height-16, 16px);
+}
+
+.sd-scan-input__history .sd-scan-input__history-empty {
+  padding: 16px 8px;
+  color: var(--sd-text-secondary);
+  text-align: center;
+}
+
+// ---- Camera dialog (projected into sd-modal, still styled here) ----
+
+.sd-scan-input__viewfinder {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--sd-radius-8, 8px);
+  background: var(--sd-surface-muted);
+}
+
+.sd-scan-input__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sd-scan-input__aim {
+  position: absolute;
+  inset: 22% 12%;
+  border: 2px solid var(--sd-primary);
+  border-radius: var(--sd-radius-12, 12px);
+  pointer-events: none;
+}
+
+// ---- Narrow screens: the field takes the whole line, chip and camera wrap below it ----
+
+@media (max-width: 599.98px) {
+  .sd-scan-input__box {
+    flex-basis: 100%;
+  }
+}
+
+// ---- Coarse pointer: 44px targets ----
+
+@media (pointer: coarse) {
+  .sd-scan-input__chip {
+    min-height: var(--sd-control-height-coarse, 44px);
+  }
+
+  .sd-scan-input__feedback {
+    height: var(--sd-control-height-coarse, 44px);
+  }
+
+  :host ::ng-deep .sd-scan-input__camera .c-button,
+  :host ::ng-deep .sd-scan-input__undo .c-button {
+    min-width: var(--sd-control-height-coarse, 44px) !important;
+    min-height: var(--sd-control-height-coarse, 44px) !important;
+  }
+
+  // why: the icon-only sd-button is square with `min-width: auto !important`; this selector outranks it, so the
+  // 40px square grows to 44px (lg stays 48px).
+  :host ::ng-deep sd-button.sd-scan-input__camera button.c-button.c-square {
+    min-width: var(--sd-control-height-coarse, 44px) !important;
+  }
+}
+
+// ---- Preferences ----
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-scan-input__box,
+  .sd-scan-input__box[data-flash-cycle] {
+    transition: none;
+    animation: none;
+  }
+
+  .sd-scan-input__spinner {
+    animation: none;
+  }
+}
+
+// Forced colours drop backgrounds: result states use a border instead.
+@media (forced-colors: active) {
+  .sd-scan-input__box--flash-success,
+  .sd-scan-input__box--flash-error {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  .sd-scan-input__feedback[data-tone] {
+    border: 1px solid CanvasText;
+  }
+
+  .sd-scan-input__chip--pressed:not(:disabled) {
+    border-width: 2px;
+  }
+}

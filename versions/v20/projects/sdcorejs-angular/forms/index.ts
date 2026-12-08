@@ -21,4 +21,5 @@ export * from '@sdcorejs/angular/forms/textarea';
 export * from '@sdcorejs/angular/forms/chip';
 export * from '@sdcorejs/angular/forms/chip-calendar';
 export * from '@sdcorejs/angular/forms/checkbox';
+export * from '@sdcorejs/angular/forms/scan-input';
 export * from './src/forms.module';

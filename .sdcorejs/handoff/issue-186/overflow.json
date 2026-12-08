@@ -1,0 +1,170 @@
+[
+  {
+    "page": "components/barcode",
+    "mode": "1440-light",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/data-state",
+    "mode": "1440-light",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/dispatch-board",
+    "mode": "1440-light",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/map-panel",
+    "mode": "1440-light",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/print-sheet",
+    "mode": "1440-light",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "forms/scan-input",
+    "mode": "1440-light",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/view-tabs",
+    "mode": "1440-light",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/barcode",
+    "mode": "1440-dark",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "dark",
+    "ok": true
+  },
+  {
+    "page": "components/data-state",
+    "mode": "1440-dark",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "dark",
+    "ok": true
+  },
+  {
+    "page": "components/dispatch-board",
+    "mode": "1440-dark",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "dark",
+    "ok": true
+  },
+  {
+    "page": "components/map-panel",
+    "mode": "1440-dark",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "dark",
+    "ok": true
+  },
+  {
+    "page": "components/print-sheet",
+    "mode": "1440-dark",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "dark",
+    "ok": true
+  },
+  {
+    "page": "forms/scan-input",
+    "mode": "1440-dark",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "dark",
+    "ok": true
+  },
+  {
+    "page": "components/view-tabs",
+    "mode": "1440-dark",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "theme": "dark",
+    "ok": true
+  },
+  {
+    "page": "components/barcode",
+    "mode": "390-light",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/data-state",
+    "mode": "390-light",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/dispatch-board",
+    "mode": "390-light",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/map-panel",
+    "mode": "390-light",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/print-sheet",
+    "mode": "390-light",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "forms/scan-input",
+    "mode": "390-light",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "theme": "light",
+    "ok": true
+  },
+  {
+    "page": "components/view-tabs",
+    "mode": "390-light",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "theme": "light",
+    "ok": true
+  }
+]

@@ -1,0 +1,52 @@
+:host {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.sd-barcode__svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  // why: mã là "nhãn dán" cho máy quét đọc, giống bản in: nền trắng, vạch đen ở cả light và dark, không theo theme.
+  background: white;
+  // why: chế độ tương phản cao (forced colors) không được đảo màu vạch.
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
+.sd-barcode__bars {
+  // why: vạch luôn đen, cố ý không theo theme (xem nền ở trên).
+  fill: black;
+}
+
+.sd-barcode__text {
+  // why: chữ người đọc in cùng mã, đen trên nền trắng như vạch.
+  fill: black;
+  // why: bố cục chữ tính bề ngang theo font đơn cách (0,6 em mỗi ký tự), không đo DOM.
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  user-select: text;
+}
+
+.sd-barcode__error {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--sd-radius-8, 8px);
+  background: var(--sd-status-error-bg, var(--sd-error-light));
+  color: var(--sd-status-error-fg, var(--sd-error-dark));
+  font-size: var(--sd-font-size-13, 13px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  // why: bản in giữ đúng kích thước mm của `moduleWidth`, không co theo khung như trên màn hình.
+  :host,
+  .sd-barcode__svg {
+    max-width: none;
+  }
+}

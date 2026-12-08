@@ -1,0 +1,368 @@
+$colors: primary, secondary, info, success, warning, error;
+
+:host {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  // why: the panel takes the height its host is given (a sized box, a flex or grid cell); never 100vh.
+  height: 100%;
+  min-height: 320px;
+  min-width: 0;
+}
+
+.sd-map-panel {
+  --sd-map-panel-option-height: 56px;
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, var(--sd-map-panel-list-width, 340px)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  min-height: inherit;
+  overflow: hidden;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-panel-radius, 10px);
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+.sd-map-panel--compact {
+  --sd-map-panel-option-height: 44px;
+}
+.sd-map-panel--map-off {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.sd-map-panel--narrow {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.sd-map-panel--narrow.sd-map-panel--map-off {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sd-map-panel__inform,
+.sd-map-panel__switch {
+  grid-column: 1 / -1;
+  padding: 12px 12px 0;
+}
+.sd-map-panel__switch {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sd-border);
+
+  // why: sd-segmented is inline-block; `stretch` only fills its host, so the host takes the full row.
+  sd-segmented {
+    display: block;
+  }
+}
+
+// ---- List column -------------------------------------------------------------------------------------------------
+
+.sd-map-panel__list-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: 1px solid var(--sd-border);
+}
+.sd-map-panel--narrow .sd-map-panel__list-pane,
+.sd-map-panel--map-off .sd-map-panel__list-pane {
+  border-inline-end: 0;
+}
+.sd-map-panel__toolbar {
+  flex: 0 0 auto;
+  padding: 12px 12px 0;
+}
+.sd-map-panel__toolbar:empty {
+  display: none;
+}
+.sd-map-panel__summary {
+  flex: 0 0 auto;
+  padding: 8px 12px 0;
+}
+.sd-map-panel__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+}
+.sd-map-panel__option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--sd-map-panel-option-height);
+  padding: 6px 10px;
+  border-radius: var(--sd-radius-8, 8px);
+  cursor: pointer;
+  outline: none;
+  // why: Core draws no animation (prefers-reduced-motion has nothing to turn off).
+  transition: none;
+}
+.sd-map-panel__option + .sd-map-panel__option {
+  margin-top: 2px;
+}
+.sd-map-panel__option:hover {
+  background: var(--sd-surface-muted);
+}
+.sd-map-panel__option[aria-selected='true'] {
+  background: var(--sd-primary-light);
+}
+.sd-map-panel__option:focus-visible {
+  outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color);
+  outline-offset: calc(-1 * var(--sd-focus-ring-width, 2px));
+}
+.sd-map-panel__chip {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: var(--sd-radius-999, 999px);
+  font-size: var(--sd-font-size-12, 12px);
+  font-weight: var(--sd-font-weight-semibold, 600);
+  line-height: 1;
+  white-space: nowrap;
+}
+.sd-map-panel--compact .sd-map-panel__chip {
+  min-width: 28px;
+  height: 28px;
+}
+@each $color in $colors {
+  .sd-map-panel__chip[data-color='#{$color}'],
+  .sd-map-panel__swatch[data-color='#{$color}'] {
+    background: var(--sd-#{$color});
+    color: var(--sd-#{$color}-contrast);
+  }
+}
+.sd-map-panel__option-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.sd-map-panel__option-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+.sd-map-panel__title {
+  font-size: var(--sd-font-size-14, 14px);
+  font-weight: var(--sd-font-weight-medium, 500);
+  line-height: var(--sd-line-height-20, 20px);
+  overflow-wrap: anywhere;
+}
+.sd-map-panel__subtitle {
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-12, 12px);
+  line-height: var(--sd-line-height-16, 16px);
+  overflow-wrap: anywhere;
+}
+.sd-map-panel__badge {
+  max-width: 100%;
+}
+.sd-map-panel__empty {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 8px 12px;
+}
+
+// ---- Map slot ----------------------------------------------------------------------------------------------------
+
+.sd-map-panel__stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--sd-surface-muted);
+}
+.sd-map-panel__slot {
+  position: absolute;
+  inset: 0;
+}
+.sd-map-panel__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--sd-map-panel-overlay-bg);
+}
+.sd-map-panel__overlay sd-data-state {
+  display: block;
+  max-width: 360px;
+}
+.sd-map-panel__layers {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius-8, 8px);
+  background: var(--sd-surface);
+}
+.sd-map-panel__stage .sd-map-panel__layers {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: var(--sd-z-floating);
+  max-width: calc(100% - 24px);
+  box-shadow: var(--sd-shadow-md);
+}
+.sd-map-panel__layers--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  margin: 8px 12px 0;
+}
+.sd-map-panel__layers-title {
+  font-size: var(--sd-font-size-12, 12px);
+  font-weight: var(--sd-font-weight-semibold, 600);
+  line-height: var(--sd-line-height-16, 16px);
+  color: var(--sd-text-secondary);
+}
+.sd-map-panel__layer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.sd-map-panel__swatch {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--sd-radius-999, 999px);
+}
+.sd-map-panel__fit {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  z-index: var(--sd-z-floating);
+  border-radius: var(--sd-radius-999, 999px);
+  box-shadow: var(--sd-shadow-md);
+}
+// why: the "Fit" control is a round icon-only button (design); sd-button draws a square one at this size.
+.sd-map-panel__fit ::ng-deep button.c-button {
+  border-radius: var(--sd-radius-999, 999px);
+}
+
+// ---- Detail card -------------------------------------------------------------------------------------------------
+
+.sd-map-panel__detail {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-start: calc(var(--sd-map-panel-list-width, 340px) + 12px);
+  z-index: var(--sd-z-floating);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100% - var(--sd-map-panel-list-width, 340px) - 24px));
+  max-height: calc(100% - 24px);
+  overflow: hidden;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-panel-radius, 10px);
+  background: var(--sd-surface);
+  box-shadow: var(--sd-shadow-md);
+}
+.sd-map-panel--map-off .sd-map-panel__detail {
+  inset-inline-start: auto;
+  inset-inline-end: 12px;
+  width: min(360px, calc(100% - 24px));
+}
+.sd-map-panel__detail--sheet,
+.sd-map-panel--map-off .sd-map-panel__detail--sheet {
+  inset-block-end: 0;
+  inset-inline: 0;
+  width: 100%;
+  max-height: 60%;
+  border-width: 1px 0 0;
+  border-radius: var(--sd-panel-radius, 10px) var(--sd-panel-radius, 10px) 0 0;
+}
+.sd-map-panel__detail-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--sd-border);
+}
+.sd-map-panel__detail-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--sd-font-size-16, 16px);
+  font-weight: var(--sd-font-weight-semibold, 600);
+  line-height: var(--sd-line-height-24, 24px);
+  overflow-wrap: anywhere;
+}
+.sd-map-panel__detail-close {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sd-radius-999, 999px);
+  background: transparent;
+  color: var(--sd-text-secondary);
+  cursor: pointer;
+  line-height: 0;
+}
+.sd-map-panel__detail-close:hover {
+  background: var(--sd-surface-muted);
+  color: var(--sd-text);
+}
+.sd-map-panel__detail-close:focus-visible {
+  outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color);
+  outline-offset: var(--sd-focus-ring-offset, 2px);
+}
+.sd-map-panel__detail-close sd-icon {
+  width: 20px;
+  height: 20px;
+  font-size: var(--sd-font-size-20, 20px);
+}
+.sd-map-panel__detail-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px;
+}
+.sd-map-panel__detail-subtitle {
+  margin: 0 0 8px;
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-14, 14px);
+  line-height: var(--sd-line-height-20, 20px);
+}
+
+@media (pointer: coarse) {
+  .sd-map-panel__detail-close {
+    width: var(--sd-control-height-coarse, 44px);
+    height: var(--sd-control-height-coarse, 44px);
+  }
+}
+
+.sd-map-panel__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

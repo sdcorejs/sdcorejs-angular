@@ -1,0 +1,216 @@
+// Content of the printed pages. Lengths are in mm and pt, like the paper; colours come from the paper (black on
+// white), so there is no print rule here: sd-print-sheet hides the rest of the page when it prints.
+:host {
+  display: block;
+  width: 100%;
+}
+
+// The sheet fills the height it is given and the preview scrolls inside, like in a page or a drawer.
+.print-demo__sheet {
+  height: 640px;
+}
+
+.print-demo__readout {
+  margin: 8px 0 0;
+  color: var(--sd-text-secondary);
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+
+  span + span::before {
+    content: ' · ';
+  }
+}
+
+// A dark application around the sheet.
+.print-demo__dark {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+}
+
+// Stands in for a barcode until the application renders one.
+.print-demo__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.4mm dashed currentColor;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+// Receipt and hand-over note (document mode).
+.receipt,
+.handover {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  font-size: 8.5pt;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.receipt__number {
+  text-align: right;
+}
+
+.receipt__title {
+  margin: 6mm 0 4mm;
+  font-size: 15pt;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt__fields {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  gap: 1mm 3mm;
+  margin: 0 0 4mm;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+
+  th,
+  td {
+    padding: 1.5mm 2mm;
+    border: 0.25mm solid currentColor;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  tfoot th {
+    text-align: right;
+  }
+}
+
+.receipt__signatures {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8mm;
+  padding-bottom: 18mm;
+  font-weight: 600;
+}
+
+.handover ul {
+  margin: 3mm 0;
+  padding-left: 6mm;
+}
+
+// Parcel label, 94 × 144 mm inside its margin.
+.parcel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 100%;
+  padding: 4mm;
+  border: 0.5mm solid currentColor;
+  font-size: 10pt;
+}
+
+.parcel__route {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 30pt;
+    line-height: 1;
+  }
+}
+
+.parcel__fields {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm 2mm;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.parcel__code {
+  flex: 1;
+  min-height: 30mm;
+}
+
+.parcel__number {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12pt;
+  text-align: center;
+}
+
+.parcel__foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 2mm;
+  border-top: 0.3mm solid currentColor;
+  font-weight: 600;
+}
+
+// Stock label, one 70 × 37 mm cell of the a4-3x8 sheet.
+.sku {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  padding: 3mm 4mm;
+  font-size: 8pt;
+}
+
+.sku__name {
+  font-size: 9pt;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sku__code {
+  flex: 1;
+}
+
+.sku__foot {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Shelf label, 46 × 26 mm inside its margin.
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  height: 100%;
+  font-size: 8pt;
+}

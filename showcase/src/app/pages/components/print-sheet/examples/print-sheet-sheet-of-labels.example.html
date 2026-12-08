@@ -1,0 +1,24 @@
+@if (stage.open() === 'sheet') {
+  <!-- A4 sheet of 3×8 labels, started from cell 6. The toolbar changes copies and the first cell. -->
+  <sd-print-sheet class="print-demo__sheet" autoId="sheet" paper="a4-3x8" [items]="items()" [(startAt)]="startAt" [(copies)]="copies">
+    <sd-button
+      sdPrintToolbar
+      type="outline"
+      autoId="sheet-sample"
+      [title]="count() === 30 ? 'Dùng 240 mã mẫu' : 'Dùng 30 mã mẫu'"
+      (click)="count.set(count() === 30 ? 240 : 30)" />
+    <ng-template [sdPrintLabel]="items()" let-sku>
+      <div class="sku">
+        <strong class="sku__name">{{ sku.name }}</strong>
+        <div class="print-demo__code sku__code">Mã vạch</div>
+        <div class="sku__foot">
+          <span>{{ sku.code }}</span>
+          <span>{{ sku.bin }}</span>
+        </div>
+      </div>
+    </ng-template>
+  </sd-print-sheet>
+  <p class="print-demo__readout" data-autoid="sheet-readout">startAt = {{ startAt() }} · copies = {{ copies() }}</p>
+} @else {
+  <app-print-sheet-demo-closed autoId="sheet-open" (opened)="stage.show('sheet')" />
+}

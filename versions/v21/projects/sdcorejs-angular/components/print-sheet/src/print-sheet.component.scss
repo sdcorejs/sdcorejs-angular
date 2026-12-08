@@ -1,0 +1,269 @@
+// sd-print-sheet. Sizes of the paper come from custom properties set on .sd-print-sheet__pages by the component
+// (--sd-print-sheet-page-*, -area-*, -margin, -cols, -rows, -gap-*); they are layout values, not theme tokens.
+
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  color: var(--sd-text);
+}
+
+// ---- Toolbar ----
+.sd-print-sheet__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.sd-print-sheet__paper {
+  flex: 0 1 220px;
+  min-width: 160px;
+}
+.sd-print-sheet__number {
+  flex: 0 1 120px;
+  min-width: 96px;
+}
+.sd-print-sheet__summary,
+.sd-print-sheet__hint {
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-14, 14px);
+  line-height: var(--sd-line-height-20, 20px);
+  overflow-wrap: anywhere;
+}
+.sd-print-sheet__extra {
+  display: contents;
+}
+.sd-print-sheet__action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  margin-inline-start: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.sd-print-sheet__print {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (pointer: coarse) {
+  .sd-print-sheet__print ::ng-deep .c-button {
+    min-height: 44px;
+  }
+}
+
+// ---- Status ----
+// The informs and the live region are items of the host column; an empty live region stays in the tree (it must
+// exist before its text changes) without taking room.
+.sd-print-sheet__status {
+  display: contents;
+}
+.sd-print-sheet__live {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-14, 14px);
+  line-height: var(--sd-line-height-20, 20px);
+  &:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// ---- Preview ----
+.sd-print-sheet__caption {
+  margin: 0;
+  color: var(--sd-text-secondary);
+  font-size: var(--sd-font-size-12, 12px);
+  line-height: var(--sd-line-height-18, 18px);
+  text-align: end;
+}
+.sd-print-sheet__preview {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+  border-radius: var(--sd-radius-8, 8px);
+  background: var(--sd-print-sheet-ground);
+  &:focus-visible {
+    outline: 2px solid var(--sd-focus-ring-color);
+    outline-offset: 2px;
+  }
+}
+.sd-print-sheet__caption[data-preview='false'],
+.sd-print-sheet__preview[data-preview='false'] {
+  display: none;
+}
+.sd-print-sheet__pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-items: safe center;
+  gap: 16px;
+  // why: data-sd-theme="light" on this element gives the paper the light palette; the ground is on the parent.
+  background: transparent;
+}
+.sd-print-sheet__page {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: var(--sd-print-sheet-page-width);
+  height: var(--sd-print-sheet-page-height);
+  padding: var(--sd-print-sheet-margin);
+  overflow: hidden;
+  color: black;
+  background: white;
+  box-shadow: var(--sd-shadow-sm);
+  color-scheme: light;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sd-print-sheet__area {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  outline: 1px dashed var(--sd-print-sheet-safe-area);
+}
+.sd-print-sheet__area--grid {
+  display: grid;
+  grid-template-columns: repeat(var(--sd-print-sheet-cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--sd-print-sheet-rows), minmax(0, 1fr));
+  column-gap: var(--sd-print-sheet-gap-x);
+  row-gap: var(--sd-print-sheet-gap-y);
+}
+.sd-print-sheet__label {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.sd-print-sheet__area--grid > .sd-print-sheet__label {
+  outline: 1px dashed var(--sd-print-sheet-safe-area);
+  outline-offset: -1px;
+}
+.sd-print-sheet__label[data-failed] {
+  outline: 2px solid var(--sd-status-error-fg);
+  outline-offset: -2px;
+}
+.sd-print-sheet__label-error {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2px 6px;
+  color: var(--sd-status-error-fg);
+  background: var(--sd-status-error-bg);
+  font-size: var(--sd-font-size-12, 12px);
+  line-height: var(--sd-line-height-16, 16px);
+  overflow-wrap: anywhere;
+}
+
+// Document mode: one sheet that grows with its content; the browser paginates it when printing.
+.sd-print-sheet__page--document {
+  height: auto;
+  min-height: var(--sd-print-sheet-page-height);
+  overflow: visible;
+}
+.sd-print-sheet__area--document {
+  height: auto;
+  min-height: var(--sd-print-sheet-area-height);
+  // Basic pagination help for projected content (out of the component's style scope).
+  ::ng-deep :where(tr, img, figure, svg, canvas) {
+    break-inside: avoid;
+  }
+}
+.sd-print-sheet__ruler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: var(--sd-print-sheet-area-height);
+  visibility: hidden;
+  pointer-events: none;
+}
+.sd-print-sheet__break {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px dashed var(--sd-print-sheet-safe-area);
+  pointer-events: none;
+}
+
+.sd-print-sheet__empty {
+  flex: 1 1 auto;
+}
+
+// ---- Print: only the pages, at their real size, black on white ----
+@media print {
+  :host {
+    display: block !important;
+    color: black !important;
+    background: white !important;
+    color-scheme: light;
+  }
+  .sd-print-sheet__toolbar,
+  .sd-print-sheet__status,
+  .sd-print-sheet__caption,
+  .sd-print-sheet__empty,
+  .sd-print-sheet__ruler,
+  .sd-print-sheet__break,
+  .sd-print-sheet__label-error,
+  .sd-print-sheet__page[data-dropped] {
+    display: none !important;
+  }
+  .sd-print-sheet__preview,
+  .sd-print-sheet__preview[data-preview='false'] {
+    display: block !important;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    outline: none;
+  }
+  .sd-print-sheet__pages {
+    display: block;
+    zoom: 1 !important;
+  }
+  // The @page margin already frames the printable area: a page is exactly that area.
+  .sd-print-sheet__page {
+    width: var(--sd-print-sheet-area-width);
+    height: var(--sd-print-sheet-area-height);
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .sd-print-sheet__page:not([data-dropped]) ~ .sd-print-sheet__page:not([data-dropped]) {
+    break-before: page;
+  }
+  .sd-print-sheet__page--document {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    break-inside: auto;
+  }
+  .sd-print-sheet__area,
+  .sd-print-sheet__area--grid > .sd-print-sheet__label {
+    outline: none;
+  }
+  .sd-print-sheet__area--document {
+    min-height: 0;
+  }
+  .sd-print-sheet__label[data-failed] {
+    visibility: hidden;
+    outline: none;
+  }
+}
