@@ -43,6 +43,11 @@ import { sdLocalViewStore } from './view-tabs.store';
 
 type ListState = 'idle' | 'loading' | 'ready' | 'error';
 
+interface ViewStoreScope<T> {
+  readonly store: SdViewTabStore<T>;
+  readonly key: string | undefined;
+}
+
 /** One tab as the template renders it. */
 interface ViewTabItem<T> {
   readonly view: SdViewTab<T>;
@@ -160,11 +165,17 @@ export class SdViewTabs<T = unknown> {
   readonly #stored = signal<readonly SdViewTab<T>[]>([]);
   readonly #listState = signal<ListState>('idle');
   #listController?: AbortController;
-  readonly #store = computed(() => this.store() ?? this.#defaultStore);
+  readonly #storeScope = computed<ViewStoreScope<T>>(() => ({
+    store: this.store() ?? this.#defaultStore,
+    key: this.storeKey(),
+  }));
+  readonly #listScope = signal<ViewStoreScope<T> | undefined>(undefined);
+  #draftScope: ViewStoreScope<T> | undefined;
 
   /** System views, then the user's views (a stored view with the id of a system view is left out). */
   protected readonly allViews = computed<readonly SdViewTab<T>[]>(() => {
     const system = this.views() ?? [];
+    if (!this.#isCurrentScope(this.#listScope())) return system;
     const ids = new Set(system.map(view => view.id));
     return [...system, ...this.#stored().filter(view => !ids.has(view.id))];
   });
@@ -344,9 +355,8 @@ export class SdViewTabs<T = unknown> {
 
     // Load the user's views whenever the store or the key changes.
     effect(() => {
-      const store = this.#store();
-      const key = this.storeKey();
-      untracked(() => this.#load(store, key));
+      const scope = this.#storeScope();
+      untracked(() => this.#load(scope));
     });
 
     // §2: selectedId matches no view → open the default view once the user's views are known.
@@ -354,7 +364,7 @@ export class SdViewTabs<T = unknown> {
       const views = this.allViews();
       const state = this.#listState();
       const id = this.selectedId();
-      if (state === 'loading' || !views.length) return;
+      if (!this.#isCurrentScope(this.#listScope()) || state === 'loading' || !views.length) return;
       if (id !== null && this.#byId().has(id)) return;
       const fallback = this.#fallback();
       if (!fallback) return;
@@ -401,6 +411,7 @@ export class SdViewTabs<T = unknown> {
 
     destroyRef.onDestroy(() => {
       this.#listController?.abort();
+      this.#listScope.set(undefined);
       this.#queue.abort();
       if (this.#announceTimer) clearTimeout(this.#announceTimer);
       if (this.#frame && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(this.#frame);
@@ -417,13 +428,15 @@ export class SdViewTabs<T = unknown> {
 
   /** Opens "Save as new…" for the current query. Does nothing without `storeKey`. */
   openSaveDialog(): void {
-    if (!this.storeKey()) return;
+    const scope = this.#storeScope();
+    if (!scope.key || !this.#isCurrentScope(scope)) return;
+    this.#draftScope = scope;
     this.dialog().open();
   }
 
   /** Lists the user's views again from the store. */
   reloadViews(): void {
-    this.#load(this.#store(), this.storeKey());
+    this.#load(this.#storeScope());
   }
 
   // ---- opening ----------------------------------------------------------------------------------------------------
@@ -499,15 +512,17 @@ export class SdViewTabs<T = unknown> {
   protected async saveCurrent(): Promise<void> {
     const view = this.selectedView();
     if (!view || !this.selectedEditable()) return;
+    const scope = this.#storeScope();
     const saved = await this.#persist({ ...view, query: this.#currentQuery() });
+    if (!this.#isCurrentScope(scope)) return;
     if (saved) this.#notify.success(this.#i18n.t('core.component.view-tabs.saved', { name: saved.label }));
     else this.#notify.error(this.#i18n.t('core.component.view-tabs.save-error', { name: view.label }));
   }
 
   /** The dialog's save: creates the view, selects it and reports the result for the dialog to show. */
   protected readonly saveDraft = async (draft: ɵSdViewTabDraft): Promise<ɵSdViewTabSaveResult> => {
-    const key = this.storeKey();
-    if (!key) return 'error';
+    const scope = this.#draftScope;
+    if (!scope?.key || !this.#isCurrentScope(scope)) return 'error';
     const view: SdViewTab<T> = {
       id: `view-${Utilities.generateUuid()}`,
       label: draft.name,
@@ -518,13 +533,14 @@ export class SdViewTabs<T = unknown> {
     };
     let saved: SdViewTab<T>;
     try {
-      saved = await this.#store().save(key, view);
+      saved = await scope.store.save(scope.key, view);
     } catch (error) {
+      if (!this.#isCurrentScope(scope)) return 'error';
       if ((error as { code?: unknown } | null)?.code === 'name-taken') return 'name-taken';
       this.sdStoreError.emit({ action: 'save', error });
       return 'error';
     }
-    if (key !== this.storeKey()) return 'saved';
+    if (!this.#isCurrentScope(scope)) return 'error';
     this.#upsert(saved, view.id);
     // The table already shows this query: the new tab is selected without sdChange.
     this.selectedId.set(saved.id);
@@ -595,15 +611,16 @@ export class SdViewTabs<T = unknown> {
     }
     this.renaming.set(null);
     this.#focusTab(state.id);
+    const scope = this.#storeScope();
     const saved = await this.#persist({ ...view, label: name });
-    if (!saved) this.#notify.error(this.#i18n.t('core.component.view-tabs.save-error', { name }));
+    if (this.#isCurrentScope(scope) && !saved) this.#notify.error(this.#i18n.t('core.component.view-tabs.save-error', { name }));
   }
 
   // ---- delete -----------------------------------------------------------------------------------------------------
 
   protected async remove(view: SdViewTab<T>): Promise<void> {
-    const key = this.storeKey();
-    if (!key || !this.#itemById().get(view.id)?.editable) return;
+    const scope = this.#storeScope();
+    if (!scope.key || !this.#itemById().get(view.id)?.editable) return;
     const name = view.label;
     try {
       await this.#confirm.confirm(this.#i18n.t('core.component.view-tabs.delete-confirm', { name }), {
@@ -615,16 +632,18 @@ export class SdViewTabs<T = unknown> {
       // Cancelled: the dialog gives focus back to the tab or the "⋯" button.
       return;
     }
+    if (!this.#isCurrentScope(scope)) return;
     const index = this.#stored().findIndex(item => item.id === view.id);
     const wasSelected = this.selectedView()?.id === view.id;
     try {
-      await this.#store().remove(key, view.id);
+      await scope.store.remove(scope.key, view.id);
     } catch (error) {
+      if (!this.#isCurrentScope(scope)) return;
       this.sdStoreError.emit({ action: 'remove', error });
       this.#notify.error(this.#i18n.t('core.component.view-tabs.delete-error', { name }));
       return;
     }
-    if (key !== this.storeKey()) return;
+    if (!this.#isCurrentScope(scope)) return;
     this.#stored.update(list => list.filter(item => item.id !== view.id));
     this.sdRemoved.emit(view.id);
     // An open view that is gone: the fallback effect opens the default view and emits sdChange.
@@ -634,20 +653,22 @@ export class SdViewTabs<T = unknown> {
     this.#notify.success(this.#i18n.t('core.component.view-tabs.deleted', { name }), {
       duration: 8000,
       actionLabel: this.#i18n.t('core.component.view-tabs.undo'),
-      onAction: () => void this.#undo(key, view, index, wasSelected),
+      onAction: () => void this.#undo(scope, view, index, wasSelected),
     });
   }
 
-  async #undo(key: string, view: SdViewTab<T>, index: number, wasSelected: boolean): Promise<void> {
+  async #undo(scope: ViewStoreScope<T>, view: SdViewTab<T>, index: number, wasSelected: boolean): Promise<void> {
+    if (!scope.key || !this.#isCurrentScope(scope)) return;
     let saved: SdViewTab<T>;
     try {
-      saved = await this.#store().save(key, view);
+      saved = await scope.store.save(scope.key, view);
     } catch (error) {
+      if (!this.#isCurrentScope(scope)) return;
       this.sdStoreError.emit({ action: 'save', error });
       this.#notify.error(this.#i18n.t('core.component.view-tabs.save-error', { name: view.label }));
       return;
     }
-    if (key !== this.storeKey()) return;
+    if (!this.#isCurrentScope(scope)) return;
     this.#upsert(saved, view.id, index);
     this.sdSaved.emit(saved);
     if (wasSelected) this.open(saved);
@@ -662,18 +683,17 @@ export class SdViewTabs<T = unknown> {
 
   /** Saves an existing view, replaces it in the list and emits `sdSaved`; `null` on failure (already reported). */
   async #persist(view: SdViewTab<T>): Promise<SdViewTab<T> | null> {
-    const key = this.storeKey();
-    if (!key) return null;
+    const scope = this.#storeScope();
+    if (!scope.key || !this.#isCurrentScope(scope)) return null;
     try {
-      const saved = await this.#store().save(key, view);
-      if (key === this.storeKey()) {
-        this.#upsert(saved, view.id);
-        if (saved.id !== view.id && this.selectedId() === view.id) this.selectedId.set(saved.id);
-      }
+      const saved = await scope.store.save(scope.key, view);
+      if (!this.#isCurrentScope(scope)) return null;
+      this.#upsert(saved, view.id);
+      if (saved.id !== view.id && this.selectedId() === view.id) this.selectedId.set(saved.id);
       this.sdSaved.emit(saved);
       return saved;
     } catch (error) {
-      this.sdStoreError.emit({ action: 'save', error });
+      if (this.#isCurrentScope(scope)) this.sdStoreError.emit({ action: 'save', error });
       return null;
     }
   }
@@ -690,11 +710,23 @@ export class SdViewTabs<T = unknown> {
     });
   }
 
-  #load(store: SdViewTabStore<T>, key: string | undefined): void {
+  #isCurrentScope(scope: ViewStoreScope<T> | undefined): boolean {
+    return scope !== undefined && scope === this.#storeScope() && scope === this.#listScope();
+  }
+
+  #load(scope: ViewStoreScope<T>): void {
     this.#listController?.abort();
     this.#listController = undefined;
-    if (!key) {
+    if (scope !== this.#listScope()) {
       this.#stored.set([]);
+      this.#fetched.set(new Map());
+      this.renaming.set(null);
+      if (this.#draftScope) this.dialog().close();
+      this.#draftScope = undefined;
+      this.#listScope.set(scope);
+    }
+    const { store, key } = scope;
+    if (!key) {
       this.#listState.set('idle');
       return;
     }
@@ -705,12 +737,12 @@ export class SdViewTabs<T = unknown> {
       .then(() => store.list(key, controller.signal))
       .then(
         views => {
-          if (controller.signal.aborted) return;
+          if (controller.signal.aborted || !this.#isCurrentScope(scope)) return;
           this.#stored.set((Array.isArray(views) ? views : []).filter(view => !!view && typeof view.id === 'string' && !!view.id));
           this.#listState.set('ready');
         },
         error => {
-          if (controller.signal.aborted) return;
+          if (controller.signal.aborted || !this.#isCurrentScope(scope)) return;
           this.#stored.set([]);
           this.#listState.set('error');
           this.sdStoreError.emit({ action: 'list', error });

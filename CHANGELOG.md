@@ -34,6 +34,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+> [!IMPORTANT]
+> **Before upgrading:** If your code reads `SdDataState.state()` directly, update it to handle the two new presentation states.
+
+### Changed (BREAKING for consumers)
+
+#### Data State
+
+- The return type of `SdDataState.state()` is now `SdDataStatePresentationKind`. Update explicit types and exhaustive switches that read the component instance to handle `offline` and `not-found`. Existing Angular template bindings and the shared `SdDataStateKind` and `SdDataStateTemplateContext` types remain compatible.
+
 ### Added
 
 #### Barcode

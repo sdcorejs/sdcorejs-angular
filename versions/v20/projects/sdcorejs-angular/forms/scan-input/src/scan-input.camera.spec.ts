@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { I18N_MESSAGES, SD_I18N_PRELOADED } from '@sdcorejs/angular/i18n';
 
 import { SdScanInput } from './scan-input.component';
 import { SD_SCAN_DECODER, sdBarcodeDetectorScanDecoder } from './scan-input.decoder';
@@ -19,7 +20,11 @@ describe('sd-scan-input camera', () => {
   function setup(decoder: SdScanDecoder | null): void {
     TestBed.configureTestingModule({
       imports: [ScanHostComponent],
-      providers: [provideNoopAnimations(), { provide: SD_SCAN_DECODER, useValue: decoder }],
+      providers: [
+        provideNoopAnimations(),
+        { provide: SD_I18N_PRELOADED, useValue: I18N_MESSAGES },
+        { provide: SD_SCAN_DECODER, useValue: decoder },
+      ],
     });
     fixture = TestBed.createComponent(ScanHostComponent);
     host = fixture.componentInstance;
@@ -73,6 +78,36 @@ describe('sd-scan-input camera', () => {
     const supported = 'BarcodeDetector' in window;
     expect(!!cameraButton()).toBe(supported);
     flush();
+  }));
+
+  it('does not request camera permission after the component is destroyed', fakeAsync(() => {
+    let resolveSupport: (supported: boolean) => void = () => undefined;
+    const support = new Promise<boolean>(resolve => (resolveSupport = resolve));
+    setup({ ...fakeDecoder(true), isSupported: () => support });
+    const getUserMedia = stubCamera(fakeStream().stream);
+    render();
+    void component().openCamera();
+    fixture.destroy();
+    resolveSupport(true);
+    flush();
+    expect(getUserMedia).not.toHaveBeenCalled();
+  }));
+
+  it('only requests camera access once for overlapping open calls', fakeAsync(() => {
+    setup(fakeDecoder(true));
+    const { stream, stops } = fakeStream();
+    const getUserMedia = stubCamera(stream);
+    render();
+
+    void component().openCamera();
+    void component().openCamera();
+    settle();
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+
+    component().closeCamera();
+    settle();
+    flush();
+    for (const stop of stops) expect(stop).toHaveBeenCalled();
   }));
 
   it('[SCN-U-21] a code from the decoder is sent with source camera and the dialog closes', fakeAsync(() => {
@@ -172,13 +207,7 @@ describe('sd-scan-input camera', () => {
     tick(300);
     cameraButton()!.click();
     settle();
-    console.log(
-      (navigator.mediaDevices.getUserMedia as jasmine.Spy).calls.count(),
-      'dialog',
-      !!dialog(),
-      'video',
-      (document.querySelector('.sd-scan-input__video') as HTMLVideoElement | null)?.srcObject === second.stream
-    );
+    expect((document.querySelector('.sd-scan-input__video') as HTMLVideoElement | null)?.srcObject).toBe(second.stream);
     for (const stop of second.stops) expect(stop).not.toHaveBeenCalled();
     fixture.destroy();
     flush();

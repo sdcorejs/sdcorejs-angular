@@ -51,6 +51,57 @@ describe('sd-view-tabs saving', () => {
     expect(t.notify.success).toHaveBeenCalledWith('Đã lưu "Đơn gấp"');
   });
 
+  it('only displays and saves personal views for the current store key', async () => {
+    const store = memoryStore([personal('mine', 'Đơn gấp', status('pending'))]);
+    const t = await createViewTabs(host => {
+      host.store.set(store);
+      host.storeKey.set(KEY);
+      host.current.set(status('shipping'));
+    });
+    t.tab('mine').click();
+    await t.stable();
+    expect(t.by('save')).not.toBeNull();
+
+    let finishLoading: (views: typeof store.views) => void = () => undefined;
+    store.list.and.returnValue(new Promise<typeof store.views>(resolve => (finishLoading = resolve)));
+    t.host.storeKey.set('orders-other');
+    t.fixture.detectChanges();
+    expect(t.by('save')).toBeNull();
+    expect(t.ids()).not.toContain('mine');
+    expect(store.save).not.toHaveBeenCalled();
+
+    finishLoading([personal('other', 'Đơn mới', status('pending'))]);
+    await t.stable();
+    t.tab('other').click();
+    await t.stable();
+    t.by('save')!.querySelector('button')!.click();
+    await t.stable();
+    expect(store.save).toHaveBeenCalledOnceWith('orders-other', jasmine.objectContaining({ id: 'other' }));
+  });
+
+  it('ignores a pending save result if the store changes under the same key', async () => {
+    const store = memoryStore([personal('mine', 'Đơn gấp')]);
+    const nextStore = memoryStore([personal('mine', 'Đơn mới')]);
+    const t = await createViewTabs(host => {
+      host.store.set(store);
+      host.storeKey.set(KEY);
+      host.current.set(status('shipping'));
+    });
+    t.tab('mine').click();
+    await t.stable();
+
+    let finishSaving: (view: (typeof store.views)[number]) => void = () => undefined;
+    store.save.and.returnValue(new Promise<(typeof store.views)[number]>(resolve => (finishSaving = resolve)));
+    t.by('save')!.querySelector('button')!.click();
+    expect(store.save).toHaveBeenCalledTimes(1);
+    t.host.store.set(nextStore);
+    t.fixture.detectChanges();
+    finishSaving(personal('mine', 'Đơn gấp', status('shipping')));
+    await t.stable();
+    expect(t.tab('mine').textContent).toContain('Đơn mới');
+    expect(t.host.saved).toEqual([]);
+  });
+
   it('[VTB-U-12] requires a name and refuses a name in use (any case) without calling the store', async () => {
     const store = memoryStore();
     const t = await createViewTabs(host => {
