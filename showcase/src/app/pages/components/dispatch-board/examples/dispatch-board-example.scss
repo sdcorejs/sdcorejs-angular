@@ -13,13 +13,7 @@
 }
 
 .dispatch-box {
-  display: flex;
-  min-width: 0;
   height: 600px;
-
-  > sd-dispatch-board {
-    flex: 1 1 auto;
-  }
 }
 
 .dispatch-side {

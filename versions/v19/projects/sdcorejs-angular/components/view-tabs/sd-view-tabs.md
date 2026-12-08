@@ -27,28 +27,32 @@ import { SdViewTabs, sdLocalViewStore, sdViewsFromSavedFilters, type SdViewTab }
 
 ## Quick start
 
-Put it in the `[sdSubheader]` slot of `sd-page-list`, above the table it filters.
+Put it in the `[sdSubheader]` slot of `sd-page-list`, above the table it filters. There it lines up with the header row on its own (16px from both edges). The `role="tabpanel"` wrapper takes `sdPageListMain`, so the table still fills the height left under the header. Neither needs CSS of the application.
 
 ```ts
 import { SdViewTabs, type SdViewTab } from '@sdcorejs/angular/components/view-tabs';
 import type { SdQuery } from '@sdcorejs/angular/components/query-bar';
 import { SdTable, type SdTableOption } from '@sdcorejs/angular/components/table';
+import { SdPageList } from '@sdcorejs/angular/modules/layout';
 
 @Component({
-  imports: [SdViewTabs, SdTable],
+  imports: [SdPageList, SdViewTabs, SdTable],
   template: `
-    <sd-view-tabs
-      ariaLabel="Order views"
-      storeKey="orders"
-      controls="orders-table"
-      [views]="views"
-      [current]="current()"
-      [count]="countOrders"
-      [(selectedId)]="viewId"
-      (sdChange)="apply($event)" />
-    <div id="orders-table" role="tabpanel" [attr.aria-labelledby]="viewTabs().selectedTabElementId()">
-      <sd-table [option]="option" />
-    </div>
+    <sd-page-list title="Orders">
+      <sd-view-tabs
+        sdSubheader
+        ariaLabel="Order views"
+        storeKey="orders"
+        controls="orders-table"
+        [views]="views"
+        [current]="current()"
+        [count]="countOrders"
+        [(selectedId)]="viewId"
+        (sdChange)="apply($event)" />
+      <div sdPageListMain id="orders-table" role="tabpanel" [attr.aria-labelledby]="viewTabs().selectedTabElementId()">
+        <sd-table [option]="option" />
+      </div>
+    </sd-page-list>
   `,
 })
 export class OrdersPage {

@@ -7,6 +7,7 @@ import {
   type SdMapPanelItem,
   type SdMapPanelSelectEvent,
 } from '@sdcorejs/angular/components/map-panel';
+import { SdInput } from '@sdcorejs/angular/forms/input';
 import { SdSegmentedComponent, type SdSegmentedItem, type SdSegmentedModel } from '@sdcorejs/angular/forms/segmented';
 import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-page.component';
 import { DemoFakeMapAdapter, type FakeMapMode } from './examples/fake-map-adapter';
@@ -21,6 +22,7 @@ type MapStateChoice = FakeMapMode | 'disabled';
     DemoPageComponent,
     DemoSectionComponent,
     SdButton,
+    SdInput,
     SdMapPanel,
     SdMapPanelDetailTemplateDirective,
     SdMapPanelItemTemplateDirective,
@@ -53,15 +55,7 @@ type MapStateChoice = FakeMapMode | 'disabled';
               [(selectedId)]="selectedId"
               [(visibleLayers)]="visibleLayers"
               (sdSelect)="onSelect($event)">
-              <div sdMapPanelToolbar class="map-example__toolbar">
-                <input
-                  class="map-example__search"
-                  type="search"
-                  placeholder="Tìm theo tên"
-                  aria-label="Tìm theo tên"
-                  [value]="keyword()"
-                  (input)="keyword.set($any($event.target).value)" />
-              </div>
+              <sd-input sdMapPanelToolbar size="sm" label="Tìm theo tên" autocomplete="off" clearable hideInlineError [(model)]="keyword" />
               <ng-template [sdMapPanelItemTemplate]="fleetItems()" let-item>
                 <span class="map-item">
                   <span class="map-item__title">{{ item.title }}</span>
@@ -191,20 +185,6 @@ type MapStateChoice = FakeMapMode | 'disabled';
       .map-example__panel--short {
         height: 420px;
       }
-      .map-example__toolbar {
-        display: flex;
-      }
-      .map-example__search {
-        box-sizing: border-box;
-        width: 100%;
-        height: var(--sd-control-height-sm, 32px);
-        padding: 0 10px;
-        border: 1px solid var(--sd-control-border, var(--sd-border));
-        border-radius: var(--sd-control-radius, 8px);
-        background: var(--sd-surface);
-        color: var(--sd-text);
-        font: inherit;
-      }
       .map-example__log {
         margin: 0;
         color: var(--sd-text-secondary);
@@ -259,9 +239,9 @@ export class MapPanelDemoComponent {
   // Vận tải
   protected readonly fleetAdapter = new DemoFakeMapAdapter();
   readonly #fleet = demoFleet(this.#now);
-  protected readonly keyword = signal('');
+  protected readonly keyword = signal<string | null>('');
   protected readonly fleetItems = computed(() => {
-    const keyword = this.keyword().trim().toLocaleLowerCase('vi');
+    const keyword = (this.keyword() ?? '').trim().toLocaleLowerCase('vi');
     return keyword ? this.#fleet.filter(item => item.title.toLocaleLowerCase('vi').includes(keyword)) : this.#fleet;
   });
   protected readonly selectedId = signal<string | null>(null);

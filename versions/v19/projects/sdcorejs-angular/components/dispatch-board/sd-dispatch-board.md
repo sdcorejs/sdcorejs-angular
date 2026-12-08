@@ -50,7 +50,7 @@ export class DispatchPage {
 }
 ```
 
-Give the host a height: the scheduler fills it and the queue scrolls inside the same row. Without one the scheduler is at most about 640px tall and the queue follows it.
+Give the host a height: the scheduler fills it and the queue scrolls inside the same row. In `sd-page-list`, put `sdPageListMain` on the board instead: it takes the height left under the header, without CSS. The host is a flex column with `width: 100%`, so a sized box, a flex row or a grid cell needs no CSS on the board either. Without a height the scheduler is at most about 640px tall and the queue follows it.
 
 ## API
 
@@ -204,7 +204,7 @@ Only one assignment or return waits at a time. A new `option` or new `resources`
 | `--sd-status-warning-fg`, `--sd-status-error-fg`, `--sd-status-error-bg` | Near / over capacity, refusals and the inline load error. |
 | `--sd-primary`, `--sd-primary-light`, `--sd-border`, `--sd-border-strong`, `--sd-surface`, `--sd-focus-ring-color` | Cards, placing state and focus. |
 
-The scheduler keeps its own sizes: override `--sd-scheduler-resource-width`, `--sd-scheduler-hour-width` and the other `--sd-scheduler-*` variables on `sd-dispatch-board` or above it. The rows keep the scheduler's height (`max(48, 8 + 32 × lanes)` px); the resource cell shows the name, then the load or the refusal.
+The scheduler keeps its own sizes. `sd-scheduler` declares `--sd-scheduler-resource-width`, `--sd-scheduler-hour-width` and the other `--sd-scheduler-*` variables on its own host, so a value set on `sd-dispatch-board` or above it does not reach it: set them on the scheduler inside the board, e.g. `.dispatch sd-scheduler { --sd-scheduler-resource-width: 200px; }` in a global stylesheet. The rows keep the scheduler's height (`max(48, 8 + 32 × lanes)` px); the resource cell shows the name, then the load or the refusal.
 
 ## Layout
 

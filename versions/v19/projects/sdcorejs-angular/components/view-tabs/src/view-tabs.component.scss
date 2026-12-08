@@ -205,6 +205,17 @@
   flex: none;
 }
 
+// In the [sdSubheader] slot of sd-page / sd-page-list, which has no side padding at full width: line the strip up
+// with the header row, 16px from both edges. Underline tabs already start their label 16px in; pills and the tools
+// (beside the strip, or on their own row when narrow) do not.
+:host([sdSubheader]) .sd-view-tabs {
+  padding-inline-end: 16px;
+}
+:host([sdSubheader]) .sd-view-tabs--pill,
+:host([sdSubheader]) .sd-view-tabs--narrow .sd-view-tabs__tools {
+  padding-inline-start: 16px;
+}
+
 .sd-view-tabs__tools {
   display: flex;
   flex: none;

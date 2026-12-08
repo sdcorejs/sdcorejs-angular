@@ -42,7 +42,7 @@ import {
 </sd-map-panel>
 ```
 
-Give the host a height (a sized box, a flex or grid cell). The panel takes 100% of it and never sets `100vh`; its minimum height is 320px.
+Give the host a height (a sized box, a flex or grid cell). The panel takes 100% of it and never sets `100vh`; its minimum height is 320px. In `sd-page-list`, put `sdPageListMain` on the panel instead: it takes the height left under the header, without CSS. The panel is its own stacking context: the z-indexes of the map engine stay inside the map slot, and its cards never cover the header or the drawers of the page.
 
 ## Inputs
 

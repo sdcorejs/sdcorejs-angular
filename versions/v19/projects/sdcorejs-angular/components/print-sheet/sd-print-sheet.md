@@ -142,6 +142,7 @@ const SHEET_2X7: SdPaper = { id: 'sheet-2x7', label: 'A4 · 2×7', width: 210, h
 - Without a grid, one label is one page and `startAt` does not apply.
 - The `@page` margin frames the printable area; a printed page (and the grid) is the paper minus its margin.
 - Labels never break across pages (`break-inside: avoid`); every page starts on a new sheet.
+- The root element of the label template fills its cell (or its page without a grid): it needs no `height: 100%`. Further root elements follow at their own height.
 - Document mode is one sheet that grows with its content. The preview draws a dashed line where each printed page ends; the browser paginates the content when printing (`break-inside: avoid` on table rows, images and figures). There is no other automatic page breaking.
 
 ## Printing

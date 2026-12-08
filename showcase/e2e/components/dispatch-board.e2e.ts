@@ -192,8 +192,8 @@ test.describe('sd-dispatch-board · showcase', () => {
   test('[DSP-E-04] under 900px of host the queue is a collapsible panel above the scheduler', async ({ page }) => {
     const root = await open(page, 'vehicles');
     await root.evaluate(element => {
-      // why: the example box is a flex row that stretches the board; fix its width instead.
-      (element.closest('sd-dispatch-board') as HTMLElement).style.flex = '0 0 820px';
+      // why: the board takes the width of its box (`width: 100%`); fix a narrower one.
+      (element.closest('sd-dispatch-board') as HTMLElement).style.width = '820px';
     });
     await expect(root).toHaveAttribute('data-compact', 'true');
     const toggle = root.locator('[data-dispatch-queue-toggle]');
