@@ -22,6 +22,10 @@ type SdDataStatePresentationKind = SdDataStateKind | 'offline' | 'not-found';
 
 `offline` and `not-found` exist only on this presentation component. Read-state controls (`sd-table`, `sd-select`, `sd-autocomplete`) and `SdReadState` never emit them, so `SdDataStateKind` and `SdDataStateTemplateContext` keep their five members: an exhaustive `switch` or a `Record<SdDataStateKind, …>` in application code keeps compiling. Any `SdDataStateKind` value is also a valid `SdDataStatePresentationKind`.
 
+### Reading the component instance
+
+Existing template bindings still accept every `SdDataStateKind` value. If application code reads `SdDataState.state()` directly (for example, from a view query), the result is now `SdDataStatePresentationKind`. Widen explicit return types and handle `offline` and `not-found` before passing the value to code that accepts only `SdDataStateKind`.
+
 ## Inputs
 
 | Name          | Type                          | Default        | Notes                                                                                                                                                                                                                                |
