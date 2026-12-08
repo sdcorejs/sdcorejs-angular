@@ -60,6 +60,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `<sd-dispatch-board>` (`SdDispatchBoard`) in the new entry point `@sdcorejs/angular/components/dispatch-board`: a queue of unassigned jobs beside `sd-scheduler`. Pick a job, then place it on a free slot of a resource row (mouse, touch or `Enter`), or choose a resource in "Assign to…". Each resource row shows its load as text and a bar.
   - Details: client `queue` or paged `option.queue.onLoad` with "Show {count} more" and keyword search; asynchronous `onAssign` with pending, accepted and rejected states (a rejected job goes back to the queue with Retry); locked jobs; capacity near / over / idle marks. The queue is one Tab stop (`↑` `↓` `Home` `End`), `Esc` cancels placing, and every step is announced. Tokens `--sd-dispatch-queue-bg`, `--sd-dispatch-capacity-track`, `--sd-dispatch-capacity-fill`; i18n keys `core.component.dispatch-board.*`. Dragging a job from the queue onto the scheduler is not supported yet.
 
+#### Inform
+
+- `<sd-inform>` takes `live` (boolean, default `true`). `[live]="false"` renders the default banner as `role="note"` instead of a `status` / `alert` live region, for a component that already announces the same sentence through its own live region. `sd-dispatch-board` uses it for its placing, pending and error bands, so screen readers read each sentence once.
+
 #### Map Panel
 
 - `<sd-map-panel>` (`SdMapPanel`) in the new entry point `@sdcorejs/angular/components/map-panel`: a list kept in sync with a map slot. Core UI draws the list, the layer legend, stale and no-position marks, the detail card and the states; the map is drawn by an adapter the application provides (`SD_MAP_PANEL_ADAPTER` or the `adapter` input). Core UI ships no map engine, makes no network request and has no API key setting.

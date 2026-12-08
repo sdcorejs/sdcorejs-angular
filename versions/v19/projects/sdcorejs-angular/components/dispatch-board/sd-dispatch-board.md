@@ -176,7 +176,7 @@ Only one assignment or return waits at a time. A new `option` or new `resources`
 | State | What shows |
 | --- | --- |
 | Default, hover, focus | Card on the surface; hover darkens the border; focus draws the focus ring around the card. |
-| Placing | Primary border, `aria-pressed="true"`, the placing band (`sd-inform` info, `role="status"`). |
+| Placing | Primary border, `aria-pressed="true"`, the placing band (`sd-inform` info, a plain note: the board's live region reads it). |
 | Locked (`job.locked`) | Dashed card with "Locked"; the name button is `aria-disabled` and cannot be picked; no menu. |
 | Loading | Queue: `sd-data-state` loading until the first page arrives. When the first page loads again (`reload()`, a new `keyword`), the jobs on screen stay with `aria-busy="true"` until the result arrives, as `sd-kanban`. Scheduler: its own progress. The two load independently. |
 | Waiting for `onAssign` | Dashed block on the target row (grid placement), a sync icon in the resource cell, the band "Assigning {job} to {resource}…". |
@@ -189,7 +189,7 @@ Only one assignment or return waits at a time. A new `option` or new `resources`
 
 - The board is a `region` named by `ariaLabel`. The queue is a `ul` named by its heading; each card is an `article` with a name button (`aria-pressed`) and the "⋯" button, as the cards of `sd-kanban`. There is no `listbox`: a card holds a button, which `listbox` options cannot (axe `nested-interactive`).
 - The "⋯" button is out of the Tab order (the queue stays one Tab stop); the name button carries `aria-keyshortcuts="Shift+F10"`.
-- One `role="status"` `aria-live="polite"` region reads: placing, cancelled, "Assigning…", "Assigned {job} to {resource}, {time}", failures, "Returned {job} to the queue" and queue load errors. The placing band and the error band are live regions of `sd-inform` too, so some screen readers read the sentence twice.
+- One `role="status"` `aria-live="polite"` region reads: placing, cancelled, "Assigning…", "Assigned {job} to {resource}, {time}", failures, "Returned {job} to the queue" and queue load errors. The placing, pending and error bands show the same sentences as `sd-inform` with `[live]="false"` (`role="note"`), so each sentence is read once.
 - A refusal is written in the resource cell ("Not accepted: {reason}"), not only shown by the not-allowed cursor. The load is always written as text next to the bar.
 - `prefers-reduced-motion` stops the transitions and the sync spin. `forced-colors` draws the cards with `CanvasText` and the placed card with `Highlight`.
 - Coarse pointers get a 44px "⋯" button. Under 900px the cards are 44px tall.
