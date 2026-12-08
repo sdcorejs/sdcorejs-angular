@@ -35,6 +35,7 @@ const PRIVATE = 'sd-view-tabs:private';
 export class ɵSdViewTabsSaveDialog {
   readonly #i18n = inject(I18nService);
   readonly #injector = inject(Injector);
+  #opening = 0;
   /** `data-autoid` of the dialog body, or `null`. */
   readonly autoId = input<string | null>(null);
   readonly shareScopes = input<readonly SdViewTabShareScope[]>([]);
@@ -76,6 +77,7 @@ export class ɵSdViewTabsSaveDialog {
   }
 
   open(): void {
+    ++this.#opening;
     // Errors show once a field is touched; a new dialog starts clean.
     this.form.markAsUntouched();
     this.form.markAsPristine();
@@ -90,6 +92,7 @@ export class ɵSdViewTabsSaveDialog {
   }
 
   close(): void {
+    ++this.#opening;
     this.modal().forceClose();
   }
 
@@ -111,6 +114,7 @@ export class ɵSdViewTabsSaveDialog {
       return;
     }
     const name = this.name().trim();
+    const opening = this.#opening;
     this.saving.set(true);
     this.failure.set(null);
     let result: ɵSdViewTabSaveResult;
@@ -119,6 +123,7 @@ export class ɵSdViewTabsSaveDialog {
     } catch {
       result = 'error';
     }
+    if (opening !== this.#opening) return;
     this.saving.set(false);
     if (result === 'saved') {
       this.close();
