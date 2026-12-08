@@ -327,6 +327,15 @@ export class SdScanInput {
     });
 
     effect(() => {
+      const cameraDisabled = this.isDisabled() || this.camera() === 'off';
+      if (!cameraDisabled) return;
+      untracked(() => {
+        if (this.cameraOpen()) this.closeCamera();
+        else ++this.#cameraRun;
+      });
+    });
+
+    effect(() => {
       if (isDevMode() && this.historySize() > HISTORY_LIMIT) {
         console.warn(`[sd-scan-input] historySize ${this.historySize()} is clamped to ${HISTORY_LIMIT}.`);
       }
@@ -371,32 +380,33 @@ export class SdScanInput {
       this.#cameraFailed('unsupported');
       return;
     }
+    const run = ++this.#cameraRun;
     let supported = false;
     try {
       supported = await decoder.isSupported(this.#formats());
     } catch {
       supported = false;
     }
+    if (!this.#canUseCamera(run)) return;
     if (!supported) {
       this.#cameraFailed('unsupported');
       return;
     }
-    const run = ++this.#cameraRun;
     this.#lastCameraCode = null;
     this.cameraOpen.set(true);
     this.modalRef()?.open();
     try {
       const stream = await media.getUserMedia({ video: { facingMode: 'environment' } });
-      if (run !== this.#cameraRun || !this.cameraOpen() || this.#destroyed) {
+      if (!this.#canUseCamera(run) || !this.cameraOpen()) {
         stopTracks(stream);
         return;
       }
       this.#attach(stream);
       this.cameraUnavailable.set(false);
-      void this.#countCameras(media);
+      void this.#countCameras(media, run);
       this.#scheduleDetect(run);
     } catch (error) {
-      if (run !== this.#cameraRun) return;
+      if (!this.#canUseCamera(run)) return;
       this.closeCamera();
       this.#cameraFailed(isPermissionError(error) ? 'camera-denied' : 'unsupported', error);
     }
@@ -786,39 +796,46 @@ export class SdScanInput {
     }
   }
 
-  async #countCameras(media: MediaDevices): Promise<void> {
+  #canUseCamera(run: number): boolean {
+    return run === this.#cameraRun && !this.#destroyed && !this.isDisabled() && this.camera() !== 'off';
+  }
+
+  async #countCameras(media: MediaDevices, run: number): Promise<void> {
+    let count = 0;
     try {
       const devices = await media.enumerateDevices();
-      this.cameraCount.set(devices.filter(device => device.kind === 'videoinput').length);
+      count = devices.filter(device => device.kind === 'videoinput').length;
     } catch {
-      this.cameraCount.set(0);
+      // The active camera remains usable if device enumeration fails.
     }
+    if (this.#canUseCamera(run)) this.cameraCount.set(count);
   }
 
   async #switchCamera(): Promise<void> {
     const media = this.#mediaDevices();
-    if (!media || !this.cameraOpen()) return;
+    const activeRun = this.#cameraRun;
+    if (!media || !this.cameraOpen() || !this.#canUseCamera(activeRun)) return;
     let cameras: MediaDeviceInfo[] = [];
     try {
       cameras = (await media.enumerateDevices()).filter(device => device.kind === 'videoinput');
     } catch {
       cameras = [];
     }
-    if (cameras.length < 2) return;
+    if (cameras.length < 2 || !this.#canUseCamera(activeRun)) return;
     const current = this.#stream?.getVideoTracks()[0]?.getSettings().deviceId;
     const next = cameras[(cameras.findIndex(device => device.deviceId === current) + 1) % cameras.length];
     const run = ++this.#cameraRun;
     this.#stopStream();
     try {
       const stream = await media.getUserMedia({ video: { deviceId: { exact: next.deviceId } } });
-      if (run !== this.#cameraRun || !this.cameraOpen() || this.#destroyed) {
+      if (!this.#canUseCamera(run) || !this.cameraOpen()) {
         stopTracks(stream);
         return;
       }
       this.#attach(stream);
       this.#scheduleDetect(run);
     } catch (error) {
-      if (run !== this.#cameraRun) return;
+      if (!this.#canUseCamera(run)) return;
       this.closeCamera();
       this.#cameraFailed(isPermissionError(error) ? 'camera-denied' : 'unsupported', error);
     }
