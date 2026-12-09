@@ -1,0 +1,25 @@
+html,
+body {
+  margin: 0;
+}
+
+main {
+  padding: 16px 24px 480px;
+  max-width: 1100px;
+}
+
+section {
+  margin-bottom: 32px;
+}
+
+p[data-control] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+}
+
+output {
+  margin-left: auto;
+  font-family: monospace;
+}

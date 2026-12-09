@@ -161,6 +161,19 @@ jobs:
           node "$fixture/verify-layout.mjs" tmp/locale-after tmp/locale-evidence
           node "$fixture/verify-ssr.mjs" tmp/locale-after tmp/locale-evidence
 
+      # why: from Angular Material 21 select and autocomplete panels open inside the hidden editor of an
+      # inline control. The Showcase runs Angular 19, so only a packed v22 consumer can show that the
+      # panels take the real mouse (scripts/fixtures/inline-overlay-consumer).
+      - name: Test inline editor overlays with the real mouse in Chromium
+        if: ${{ matrix.version == 'v22' }}
+        shell: bash
+        run: |
+          export npm_execpath="$(npm root -g)/npm/bin/npm-cli.js"
+          mkdir -p tmp/inline-overlay-pack
+          archive=$(npm pack ./versions/v22/dist/sdcorejs-angular --pack-destination tmp/inline-overlay-pack --silent)
+          node scripts/fixtures/inline-overlay-consumer/build.mjs tmp/inline-overlay "file:$PWD/tmp/inline-overlay-pack/$archive" v22
+          node scripts/fixtures/inline-overlay-consumer/verify.mjs tmp/inline-overlay tmp/locale-evidence/inline-overlay
+
       - name: Upload locale consumer measurements
         if: ${{ matrix.version == 'v22' && always() }}
         uses: actions/upload-artifact@v4
