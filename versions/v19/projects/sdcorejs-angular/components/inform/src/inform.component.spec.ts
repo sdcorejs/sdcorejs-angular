@@ -60,6 +60,18 @@ describe('SdInform', () => {
       setInput(fixture, 'warning', true);
       expect(queryByCss<HTMLElement>(fixture, 'div.c-inform').getAttribute('role')).toBe('alert');
     });
+    it('[live]="false" renders a plain note for every color, so a host live region is the only one read', () => {
+      fixture.componentRef.setInput('live', false);
+      for (const color of ['primary', 'info', 'success', 'warning', 'error'] as Color[]) {
+        setInput(fixture, 'color', color);
+        const banner = queryByCss<HTMLElement>(fixture, 'div.c-inform');
+        expect(banner.getAttribute('role')).withContext(color).toBe('note');
+        expect(banner.hasAttribute('aria-live')).withContext(color).toBeFalse();
+      }
+      fixture.componentRef.setInput('live', true);
+      fixture.detectChanges();
+      expect(queryByCss<HTMLElement>(fixture, 'div.c-inform').getAttribute('role')).toBe('alert');
+    });
   });
 
   describe('color system', () => {

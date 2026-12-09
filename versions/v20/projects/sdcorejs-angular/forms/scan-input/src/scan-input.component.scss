@@ -124,7 +124,7 @@
 .sd-scan-input__float-label {
   position: absolute;
   top: 0;
-  left: 8px;
+  inset-inline-start: 8px;
   max-width: calc(100% - 16px);
   padding: 0 4px;
   overflow: hidden;
@@ -357,7 +357,7 @@
 
 .sd-scan-input__undo {
   flex: none;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .sd-scan-input__spinner {
@@ -394,7 +394,7 @@
     color: var(--sd-text);
     font-size: var(--sd-font-size-14, 14px);
     font-weight: var(--sd-font-weight-semibold, 600);
-    text-align: left;
+    text-align: start;
   }
 
   th {
@@ -402,7 +402,7 @@
     border-bottom: 1px solid var(--sd-border);
     color: var(--sd-text-secondary);
     font-weight: var(--sd-font-weight-medium, 500);
-    text-align: left;
+    text-align: start;
   }
 
   th:first-child {

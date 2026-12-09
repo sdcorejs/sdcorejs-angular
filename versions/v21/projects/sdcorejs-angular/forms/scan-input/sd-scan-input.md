@@ -204,6 +204,7 @@ The feedback line has the same height in every state (one line, the message is c
 | `--sd-scan-input-flash-success`, `--sd-scan-input-flash-error` | Field flash after an accepted / rejected or duplicate scan. |
 | `--sd-control-border`, `--sd-control-border-hover`, `--sd-control-border-focus`, `--sd-control-ring`, `--sd-control-ring-error`, `--sd-control-bg-disabled` | Field box, as other Core UI box controls. |
 | `--sd-control-height-sm`, `-md`, `-lg`, `-coarse` | Field heights and touch targets. |
+| `--sd-control-label-bg` | Patch behind the label on the top border (default `--sd-surface`). Set it to the background the field sits on when that is not `--sd-surface` (a muted toolbar, a tinted card), as for the table filter fields. |
 | `--sd-status-{success,warning,error,info}-{bg,fg}` | Feedback line and history results. |
 | `--sd-radius-8`, `--sd-duration-fast`, `--sd-focus-ring-color` | Corners, transitions, focus ring of the chip. |
 

@@ -34,6 +34,41 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+#### Inform
+
+- `<sd-inform>` takes `live` (boolean, default `true`). `[live]="false"` renders the default banner as `role="note"` instead of a `status` / `alert` live region, for a component that already announces the same sentence through its own live region. `sd-dispatch-board` uses it for its placing, pending and error bands.
+
+### Changed
+
+#### Dispatch Board
+
+- The host is a flex column with `width: 100%` and `height: 100%`, as `sd-table`: a sized box, a flex row, a grid cell or `sdPageListMain` in `sd-page-list` reaches the scheduler without CSS on the board. A board in a parent with a definite height now fills it; without one, the scheduler stays at most about 640px tall.
+
+#### Print Sheet
+
+- A label cell is a one-cell grid: the root element of the `sdPrintLabel` template fills its cell (or its page) without `height: 100%`. Further root elements follow at their own height.
+
+#### View Tabs
+
+- In the `[sdSubheader]` slot of `sd-page` / `sd-page-list`, the strip lines up with the header row: a 16px inset at the inline end, and at the start for pills and for the tools row of a narrow strip.
+
+### Fixed
+
+#### Dispatch Board
+
+- Screen readers read the placing, "Assigning…" and failure sentences once: the bands are `sd-inform` with `[live]="false"`, and only the board's own live region reads them.
+- Docs: the scheduler size variables (`--sd-scheduler-*`) are set on `sd-scheduler` inside the board; a value set on the board does not reach it.
+
+#### Map Panel
+
+- The panel is its own stacking context and the map slot has `z-index: 0`: the panes and controls of a map engine (Leaflet 400 / 1000) stay under the overlay, the layer card, Fit and the detail card, and those cards no longer rise above the page header or drawers.
+
+#### Scan Input
+
+- Logical properties for the floating label, the undo button and the history table, so they follow right-to-left pages.
+
 ## [3.14] - 2026-12-09
 
 Packages `19.3.14` · `20.3.14` · `21.3.14` · `22.3.14`, validated against `*.3.13`.

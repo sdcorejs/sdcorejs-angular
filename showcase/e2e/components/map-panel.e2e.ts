@@ -133,7 +133,7 @@ for (const theme of THEMES) {
       await expect(root.locator('svg[data-fake-map] [data-marker-id="xe-02"] circle')).toHaveCount(1);
 
       // Focus: Tab from the toolbar lands on the active option.
-      await root.getByRole('searchbox', { name: 'Tìm theo tên' }).focus();
+      await root.getByRole('textbox', { name: 'Tìm theo tên' }).focus();
       await page.keyboard.press('Tab');
       await expect(option(root, 'Xe 01')).toBeFocused();
       await shot(root, `1440-${theme}-focus`);

@@ -184,6 +184,9 @@ export const jobIds = (host: HTMLElement): string[] =>
 /** The live region; `text` folds the trailing no-break space of a repeated message. */
 export const status = (host: HTMLElement): string => text(q(host, '[data-dispatch-status]'));
 export const banner = (host: HTMLElement): HTMLElement | null => q(host, '[data-dispatch-banner]');
+/** Every element a screen reader reads on change: `aria-live` regions and the implicit ones of `status` / `alert`. */
+export const liveRegions = (host: HTMLElement): HTMLElement[] =>
+  Array.from(host.querySelectorAll<HTMLElement>('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]'));
 export const failure = (host: HTMLElement): HTMLElement | null => q(host, '[data-dispatch-failure]');
 export const resourceCell = (host: HTMLElement, id: string): HTMLElement | null => q(host, `[data-dispatch-resource="${id}"]`);
 

@@ -70,6 +70,12 @@ export class SdInform {
   });
 
   closable = input(false, { transform: booleanAttribute });
+  /**
+   * `false`: the banner is a plain note (`role="note"`), not a live region. For a host that already reads the same
+   * sentence through its own live region, so screen readers do not read it twice. Ignored by `type="tip"`, which is
+   * never live.
+   */
+  live = input(true, { transform: booleanAttribute });
   actionLabel = input<string | undefined>();
   lineClamp = input<number | undefined>();
   autoId = input<string | undefined>();
@@ -134,7 +140,7 @@ export class SdInform {
 
   // why: error/warning là cảnh báo → assertive 'alert'; các màu còn lại là thông tin → polite 'status'.
   liveRole = computed<'alert' | 'status' | 'note'>(() => {
-    if (this.type() === 'tip') return 'note';
+    if (this.type() === 'tip' || !this.live()) return 'note';
     const c = this.effectiveColor();
     return c === 'error' || c === 'warning' ? 'alert' : 'status';
   });

@@ -10,6 +10,7 @@ import {
   failure,
   jobIds,
   label,
+  liveRegions,
   main,
   renderBoard,
   resourceCell,
@@ -115,6 +116,7 @@ describe('sd-dispatch-board · assign', () => {
       expect(banner(rendered.host)!.getAttribute('data-dispatch-banner')).toBe('pending');
       expect(text(banner(rendered.host))).toContain('Đang gán Đơn 101 cho Xe A-01…');
       expect(status(rendered.host)).toBe('Đang gán Đơn 101 cho Xe A-01…');
+      expect(liveRegions(rendered.host).filter(region => text(region).includes('Đang gán Đơn 101')).length).toBe(1);
       expect(resourceCell(rendered.host, 'truck-a')!.hasAttribute('data-pending')).toBeTrue();
       // Another job cannot be picked or placed.
       main(rendered.host, 'job-2')!.click();
@@ -201,8 +203,9 @@ describe('sd-dispatch-board · assign', () => {
       expect(jobIds(rendered.host)).toContain('job-1');
       const band = failure(rendered.host)!;
       expect(text(band)).toContain('Không gán được Đơn 101. Việc đã trả về hàng chờ.');
-      expect(q(band, '[role="alert"]')).not.toBeNull();
+      expect(q(band, '[role="note"]')).withContext('sd-inform [live]="false"').not.toBeNull();
       expect(status(rendered.host)).toBe('Không gán được Đơn 101. Việc đã trả về hàng chờ.');
+      expect(liveRegions(rendered.host).filter(region => text(region).includes('Không gán được Đơn 101')).length).toBe(1);
       expect(rendered.placements.map(job => job?.id ?? null)).toEqual(['job-1', null]);
       const retry = q<HTMLButtonElement>(band, '[data-dispatch-retry]')!;
       expect(retry.getAttribute('data-autoid')).toBe('components-dispatch-board-test-retry');

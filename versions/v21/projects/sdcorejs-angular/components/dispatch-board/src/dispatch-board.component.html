@@ -27,9 +27,9 @@
   [style.--sd-dispatch-queue-width.px]="queueWidthPx()"
   (keydown)="onKeydown($event)">
   @if (_pending) {
-    <sd-inform class="sd-dispatch-board__banner" color="info" data-dispatch-banner="pending" [description]="pendingText()" />
+    <sd-inform class="sd-dispatch-board__banner" color="info" data-dispatch-banner="pending" [live]="false" [description]="pendingText()" />
   } @else if (_placing) {
-    <sd-inform class="sd-dispatch-board__banner" color="info" data-dispatch-banner="placing" [description]="placingText()" />
+    <sd-inform class="sd-dispatch-board__banner" color="info" data-dispatch-banner="placing" [live]="false" [description]="placingText()" />
   }
   @if (_failure) {
     @for (failure of [_failure]; track failure.id) {
@@ -37,6 +37,7 @@
         class="sd-dispatch-board__banner"
         color="error"
         closable
+        [live]="false"
         [attr.data-dispatch-failure]="failure.kind"
         [description]="failure.message"
         (sdClosed)="dismissFailure()">

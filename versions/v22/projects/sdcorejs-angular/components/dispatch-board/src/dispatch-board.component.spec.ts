@@ -16,6 +16,7 @@ import {
   card,
   createOn,
   label,
+  liveRegions,
   main,
   orders,
   renderBoard,
@@ -74,9 +75,11 @@ describe('sd-dispatch-board · component', () => {
       expect(card(rendered.host, 'job-1')!.hasAttribute('data-placing')).toBeTrue();
       const band = banner(rendered.host)!;
       expect(band.getAttribute('data-dispatch-banner')).toBe('placing');
-      expect(q(band, '[role="status"]')).withContext('sd-inform info').not.toBeNull();
+      // The band is a plain note: the board's own live region is the only one that reads the sentence.
+      expect(q(band, '[role="note"]')).withContext('sd-inform [live]="false"').not.toBeNull();
       expect(text(band)).toContain('Đang đặt Đơn 101.');
       expect(status(rendered.host)).toContain('Đang đặt Đơn 101');
+      expect(liveRegions(rendered.host).filter(region => text(region).includes('Đang đặt Đơn 101')).length).toBe(1);
       expect(rendered.placements.map(job => job?.id ?? null)).toEqual(['job-1']);
       expect(rendered.selects).toEqual([{ kind: 'job', item: jasmine.objectContaining({ id: 'job-1' }) }]);
       expect(q(rendered.host, '.sd-dispatch-board')!.getAttribute('data-placing')).toBe('job-1');

@@ -58,8 +58,149 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
     "unreleased": true,
     "packageVersions": [],
     "summaryMarkdown": "",
-    "markdown": "",
-    "sections": []
+    "markdown": "### Added\n\n#### Inform\n\n- `<sd-inform>` takes `live` (boolean, default `true`). `[live]=\"false\"` renders the default banner as `role=\"note\"` instead of a `status` / `alert` live region, for a component that already announces the same sentence through its own live region. `sd-dispatch-board` uses it for its placing, pending and error bands.\n\n### Changed\n\n#### Dispatch Board\n\n- The host is a flex column with `width: 100%` and `height: 100%`, as `sd-table`: a sized box, a flex row, a grid cell or `sdPageListMain` in `sd-page-list` reaches the scheduler without CSS on the board. A board in a parent with a definite height now fills it; without one, the scheduler stays at most about 640px tall.\n\n#### Print Sheet\n\n- A label cell is a one-cell grid: the root element of the `sdPrintLabel` template fills its cell (or its page) without `height: 100%`. Further root elements follow at their own height.\n\n#### View Tabs\n\n- In the `[sdSubheader]` slot of `sd-page` / `sd-page-list`, the strip lines up with the header row: a 16px inset at the inline end, and at the start for pills and for the tools row of a narrow strip.\n\n### Fixed\n\n#### Dispatch Board\n\n- Screen readers read the placing, \"Assigning…\" and failure sentences once: the bands are `sd-inform` with `[live]=\"false\"`, and only the board's own live region reads them.\n- Docs: the scheduler size variables (`--sd-scheduler-*`) are set on `sd-scheduler` inside the board; a value set on the board does not reach it.\n\n#### Map Panel\n\n- The panel is its own stacking context and the map slot has `z-index: 0`: the panes and controls of a map engine (Leaflet 400 / 1000) stay under the overlay, the layer card, Fit and the detail card, and those cards no longer rise above the page header or drawers.\n\n#### Scan Input\n\n- Logical properties for the floating label, the undo button and the history table, so they follow right-to-left pages.",
+    "sections": [
+      {
+        "key": "added",
+        "title": "Added",
+        "level": 3,
+        "anchor": "unreleased-added",
+        "markdown": "#### Inform\n\n- `<sd-inform>` takes `live` (boolean, default `true`). `[live]=\"false\"` renders the default banner as `role=\"note\"` instead of a `status` / `alert` live region, for a component that already announces the same sentence through its own live region. `sd-dispatch-board` uses it for its placing, pending and error bands.",
+        "items": [],
+        "children": [
+          {
+            "key": "inform",
+            "title": "Inform",
+            "level": 4,
+            "anchor": "unreleased-added-inform",
+            "markdown": "- `<sd-inform>` takes `live` (boolean, default `true`). `[live]=\"false\"` renders the default banner as `role=\"note\"` instead of a `status` / `alert` live region, for a component that already announces the same sentence through its own live region. `sd-dispatch-board` uses it for its placing, pending and error bands.",
+            "items": [
+              {
+                "text": "`<sd-inform>` takes `live` (boolean, default `true`). `[live]=\"false\"` renders the default banner as `role=\"note\"` instead of a `status` / `alert` live region, for a component that already announces the same sentence through its own live region. `sd-dispatch-board` uses it for its placing, pending and error bands.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "key": "changed",
+        "title": "Changed",
+        "level": 3,
+        "anchor": "unreleased-changed",
+        "markdown": "#### Dispatch Board\n\n- The host is a flex column with `width: 100%` and `height: 100%`, as `sd-table`: a sized box, a flex row, a grid cell or `sdPageListMain` in `sd-page-list` reaches the scheduler without CSS on the board. A board in a parent with a definite height now fills it; without one, the scheduler stays at most about 640px tall.\n\n#### Print Sheet\n\n- A label cell is a one-cell grid: the root element of the `sdPrintLabel` template fills its cell (or its page) without `height: 100%`. Further root elements follow at their own height.\n\n#### View Tabs\n\n- In the `[sdSubheader]` slot of `sd-page` / `sd-page-list`, the strip lines up with the header row: a 16px inset at the inline end, and at the start for pills and for the tools row of a narrow strip.",
+        "items": [],
+        "children": [
+          {
+            "key": "dispatch-board",
+            "title": "Dispatch Board",
+            "level": 4,
+            "anchor": "unreleased-changed-dispatch-board",
+            "markdown": "- The host is a flex column with `width: 100%` and `height: 100%`, as `sd-table`: a sized box, a flex row, a grid cell or `sdPageListMain` in `sd-page-list` reaches the scheduler without CSS on the board. A board in a parent with a definite height now fills it; without one, the scheduler stays at most about 640px tall.",
+            "items": [
+              {
+                "text": "The host is a flex column with `width: 100%` and `height: 100%`, as `sd-table`: a sized box, a flex row, a grid cell or `sdPageListMain` in `sd-page-list` reaches the scheduler without CSS on the board. A board in a parent with a definite height now fills it; without one, the scheduler stays at most about 640px tall.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "print-sheet",
+            "title": "Print Sheet",
+            "level": 4,
+            "anchor": "unreleased-changed-print-sheet",
+            "markdown": "- A label cell is a one-cell grid: the root element of the `sdPrintLabel` template fills its cell (or its page) without `height: 100%`. Further root elements follow at their own height.",
+            "items": [
+              {
+                "text": "A label cell is a one-cell grid: the root element of the `sdPrintLabel` template fills its cell (or its page) without `height: 100%`. Further root elements follow at their own height.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "view-tabs",
+            "title": "View Tabs",
+            "level": 4,
+            "anchor": "unreleased-changed-view-tabs",
+            "markdown": "- In the `[sdSubheader]` slot of `sd-page` / `sd-page-list`, the strip lines up with the header row: a 16px inset at the inline end, and at the start for pills and for the tools row of a narrow strip.",
+            "items": [
+              {
+                "text": "In the `[sdSubheader]` slot of `sd-page` / `sd-page-list`, the strip lines up with the header row: a 16px inset at the inline end, and at the start for pills and for the tools row of a narrow strip.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      {
+        "key": "fixed",
+        "title": "Fixed",
+        "level": 3,
+        "anchor": "unreleased-fixed",
+        "markdown": "#### Dispatch Board\n\n- Screen readers read the placing, \"Assigning…\" and failure sentences once: the bands are `sd-inform` with `[live]=\"false\"`, and only the board's own live region reads them.\n- Docs: the scheduler size variables (`--sd-scheduler-*`) are set on `sd-scheduler` inside the board; a value set on the board does not reach it.\n\n#### Map Panel\n\n- The panel is its own stacking context and the map slot has `z-index: 0`: the panes and controls of a map engine (Leaflet 400 / 1000) stay under the overlay, the layer card, Fit and the detail card, and those cards no longer rise above the page header or drawers.\n\n#### Scan Input\n\n- Logical properties for the floating label, the undo button and the history table, so they follow right-to-left pages.",
+        "items": [],
+        "children": [
+          {
+            "key": "dispatch-board",
+            "title": "Dispatch Board",
+            "level": 4,
+            "anchor": "unreleased-fixed-dispatch-board",
+            "markdown": "- Screen readers read the placing, \"Assigning…\" and failure sentences once: the bands are `sd-inform` with `[live]=\"false\"`, and only the board's own live region reads them.\n- Docs: the scheduler size variables (`--sd-scheduler-*`) are set on `sd-scheduler` inside the board; a value set on the board does not reach it.",
+            "items": [
+              {
+                "text": "Screen readers read the placing, \"Assigning…\" and failure sentences once: the bands are `sd-inform` with `[live]=\"false\"`, and only the board's own live region reads them.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Docs: the scheduler size variables (`--sd-scheduler-*`) are set on `sd-scheduler` inside the board; a value set on the board does not reach it.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "map-panel",
+            "title": "Map Panel",
+            "level": 4,
+            "anchor": "unreleased-fixed-map-panel",
+            "markdown": "- The panel is its own stacking context and the map slot has `z-index: 0`: the panes and controls of a map engine (Leaflet 400 / 1000) stay under the overlay, the layer card, Fit and the detail card, and those cards no longer rise above the page header or drawers.",
+            "items": [
+              {
+                "text": "The panel is its own stacking context and the map slot has `z-index: 0`: the panes and controls of a map engine (Leaflet 400 / 1000) stay under the overlay, the layer card, Fit and the detail card, and those cards no longer rise above the page header or drawers.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "scan-input",
+            "title": "Scan Input",
+            "level": 4,
+            "anchor": "unreleased-fixed-scan-input",
+            "markdown": "- Logical properties for the floating label, the undo button and the history table, so they follow right-to-left pages.",
+            "items": [
+              {
+                "text": "Logical properties for the floating label, the undo button and the history table, so they follow right-to-left pages.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "release-3-14",

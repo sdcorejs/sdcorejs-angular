@@ -145,6 +145,11 @@
 .sd-print-sheet__label {
   position: relative;
   box-sizing: border-box;
+  // why: the root of the label template fills its cell or page without `height: 100%` of its own; further roots
+  // follow at their own height.
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
   height: 100%;

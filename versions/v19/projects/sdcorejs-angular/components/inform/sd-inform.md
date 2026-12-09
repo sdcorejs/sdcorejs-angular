@@ -40,6 +40,7 @@ Page-level banner / alert (báo lỗi / cảnh báo / thông tin) neo trên page
 | `fontSet` | `SdIconSet` | `undefined` | Optional icon set override passed to `<sd-icon>`. Leave unset to inherit `provideSdIcon({ defaultFontSet })`. |
 | `iconShape` | `SdIconShape \| null \| undefined` | `undefined` | Icon tile shape: `'square'` (8px radius), `'circle'` or `'none'` (no background). Leave unset to inherit `provideSdIcon({ defaultShape })` (default `square`). See [icon tile shape](../../modules/icon/sd-icon.md#icon-tile-shape). The tip variant is always flat and transparent. |
 | `closable` | `boolean` | `false` | `transform: booleanAttribute` — bare attribute = true. Show the `×` dismiss button. |
+| `live` | `boolean` | `true` | `transform: booleanAttribute`. `false` renders the default banner as `role="note"` instead of a live region, for a host that already reads the same sentence through its own live region (so screen readers do not read it twice). `type="tip"` is never live. |
 | `actionLabel` | `string \| undefined` | `undefined` | Text-link action rendered at the end of the content. Overridden by the `[sdInformAction]` projected slot when present. |
 | `lineClamp` | `number \| undefined` | `undefined` | Clamp the body to N lines and show a show-more / show-less toggle when it overflows. Values `<= 0` are treated as no clamp. |
 | `autoId` | `string \| undefined` | `undefined` | Emitted as `data-autoId` / `data-autoid` on the host banner for e2e selectors. |
@@ -77,7 +78,7 @@ The warning/error defaults use explicit outline glyphs even in the legacy Materi
 - **Title without description**: in the default variant, the title occupies at least the 32px icon height and is vertically centered, including when an action is present. Tip titles keep the compact 20px line height.
 - **Uncontrolled close**: clicking `×` sets an internal `dismissed` signal and the banner removes itself from the DOM, in addition to emitting `sdClosed`. There is no `[open]` input to re-show it — recreate / re-render the component to bring it back.
 - **Line-clamp toggle**: when `lineClamp` is set, the body is clamped to N lines. Overflow is measured from the body element after render (and re-measured when `description` / `lineClamp` / expanded state change). The toggle appears once the body has overflowed and stays visible while expanded so the user can collapse again.
-- **ARIA role**: `type="tip"` uses `role="note"` for every color, without an implicit live region. For the default variant, `error` / `warning` render with `role="alert"` (assertive); other colors use `role="status"` (polite). Decorative icons (status icon + close `×`) are `aria-hidden`.
+- **ARIA role**: `type="tip"` uses `role="note"` for every color, without an implicit live region. For the default variant, `error` / `warning` render with `role="alert"` (assertive); other colors use `role="status"` (polite). `[live]="false"` turns the default variant into `role="note"` for every color: use it when the component that shows the banner announces the same text itself, as `sd-dispatch-board` does. Decorative icons (status icon + close `×`) are `aria-hidden`.
 - **Presentational only**: the component does not position itself. The consumer places it (e.g. sticky top of a page or form).
 
 ## Tip variant

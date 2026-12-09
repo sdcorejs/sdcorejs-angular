@@ -24,6 +24,9 @@ $colors: primary, secondary, info, success, warning, error;
   border-radius: var(--sd-panel-radius, 10px);
   background: var(--sd-surface);
   color: var(--sd-text);
+  // why: the cards inside use --sd-z-floating; without its own stacking context the panel would lift them above the
+  // page header and the drawers of the application.
+  isolation: isolate;
 }
 .sd-map-panel--compact {
   --sd-map-panel-option-height: 44px;
@@ -188,6 +191,9 @@ $colors: primary, secondary, info, success, warning, error;
 .sd-map-panel__slot {
   position: absolute;
   inset: 0;
+  // why: a map engine stacks its panes and controls with large z-indexes (Leaflet: 400 / 1000). z-index 0 keeps them
+  // all inside the slot, under the overlay, the layer card, the Fit button and the detail card.
+  z-index: 0;
 }
 .sd-map-panel__overlay {
   position: absolute;

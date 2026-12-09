@@ -50,7 +50,7 @@ export class DispatchPage {
 }
 ```
 
-Give the host a height: the scheduler fills it and the queue scrolls inside the same row. Without one the scheduler is at most about 640px tall and the queue follows it.
+Give the host a height: the scheduler fills it and the queue scrolls inside the same row. In `sd-page-list`, put `sdPageListMain` on the board instead: it takes the height left under the header, without CSS. The host is a flex column with `width: 100%`, so a sized box, a flex row or a grid cell needs no CSS on the board either. Without a height the scheduler is at most about 640px tall and the queue follows it.
 
 ## API
 
@@ -176,7 +176,7 @@ Only one assignment or return waits at a time. A new `option` or new `resources`
 | State | What shows |
 | --- | --- |
 | Default, hover, focus | Card on the surface; hover darkens the border; focus draws the focus ring around the card. |
-| Placing | Primary border, `aria-pressed="true"`, the placing band (`sd-inform` info, `role="status"`). |
+| Placing | Primary border, `aria-pressed="true"`, the placing band (`sd-inform` info, a plain note: the board's live region reads it). |
 | Locked (`job.locked`) | Dashed card with "Locked"; the name button is `aria-disabled` and cannot be picked; no menu. |
 | Loading | Queue: `sd-data-state` loading until the first page arrives. When the first page loads again (`reload()`, a new `keyword`), the jobs on screen stay with `aria-busy="true"` until the result arrives, as `sd-kanban`. Scheduler: its own progress. The two load independently. |
 | Waiting for `onAssign` | Dashed block on the target row (grid placement), a sync icon in the resource cell, the band "Assigning {job} to {resource}…". |
@@ -189,7 +189,7 @@ Only one assignment or return waits at a time. A new `option` or new `resources`
 
 - The board is a `region` named by `ariaLabel`. The queue is a `ul` named by its heading; each card is an `article` with a name button (`aria-pressed`) and the "⋯" button, as the cards of `sd-kanban`. There is no `listbox`: a card holds a button, which `listbox` options cannot (axe `nested-interactive`).
 - The "⋯" button is out of the Tab order (the queue stays one Tab stop); the name button carries `aria-keyshortcuts="Shift+F10"`.
-- One `role="status"` `aria-live="polite"` region reads: placing, cancelled, "Assigning…", "Assigned {job} to {resource}, {time}", failures, "Returned {job} to the queue" and queue load errors. The placing band and the error band are live regions of `sd-inform` too, so some screen readers read the sentence twice.
+- One `role="status"` `aria-live="polite"` region reads: placing, cancelled, "Assigning…", "Assigned {job} to {resource}, {time}", failures, "Returned {job} to the queue" and queue load errors. The placing, pending and error bands show the same sentences as `sd-inform` with `[live]="false"` (`role="note"`), so each sentence is read once.
 - A refusal is written in the resource cell ("Not accepted: {reason}"), not only shown by the not-allowed cursor. The load is always written as text next to the bar.
 - `prefers-reduced-motion` stops the transitions and the sync spin. `forced-colors` draws the cards with `CanvasText` and the placed card with `Highlight`.
 - Coarse pointers get a 44px "⋯" button. Under 900px the cards are 44px tall.
@@ -204,7 +204,7 @@ Only one assignment or return waits at a time. A new `option` or new `resources`
 | `--sd-status-warning-fg`, `--sd-status-error-fg`, `--sd-status-error-bg` | Near / over capacity, refusals and the inline load error. |
 | `--sd-primary`, `--sd-primary-light`, `--sd-border`, `--sd-border-strong`, `--sd-surface`, `--sd-focus-ring-color` | Cards, placing state and focus. |
 
-The scheduler keeps its own sizes: override `--sd-scheduler-resource-width`, `--sd-scheduler-hour-width` and the other `--sd-scheduler-*` variables on `sd-dispatch-board` or above it. The rows keep the scheduler's height (`max(48, 8 + 32 × lanes)` px); the resource cell shows the name, then the load or the refusal.
+The scheduler keeps its own sizes. `sd-scheduler` declares `--sd-scheduler-resource-width`, `--sd-scheduler-hour-width` and the other `--sd-scheduler-*` variables on its own host, so a value set on `sd-dispatch-board` or above it does not reach it: set them on the scheduler inside the board, e.g. `.dispatch sd-scheduler { --sd-scheduler-resource-width: 200px; }` in a global stylesheet. The rows keep the scheduler's height (`max(48, 8 + 32 × lanes)` px); the resource cell shows the name, then the load or the refusal.
 
 ## Layout
 
