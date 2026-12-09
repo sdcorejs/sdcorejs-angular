@@ -34,8 +34,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.14] - 2026-12-09
+
+Packages `19.3.14` · `20.3.14` · `21.3.14` · `22.3.14`, validated against `*.3.13`.
+
 > [!IMPORTANT]
 > **Before upgrading:** If your code reads `SdDataState.state()` directly, update it to handle the two new presentation states.
+
+**Highlights**
+
+- Inline editors open usable panels again on Angular 21 and 22: the options of `sd-select` and `sd-autocomplete` in `viewed: 'inline'`, and so the value chips of an `sd-table` query bar with the default inline editor, take hover and clicks.
+- New operations components: `sd-barcode`, `sd-dispatch-board`, `sd-map-panel`, `sd-print-sheet`, `sd-scan-input` and `sd-view-tabs`, plus the `offline` and `not-found` states of `sd-data-state`.
 
 ### Changed (BREAKING for consumers)
 
@@ -79,6 +88,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `<sd-view-tabs>` (`SdViewTabs`) in the new entry point `@sdcorejs/angular/components/view-tabs`: saved views with record counts above a list. Each tab is a named `SdQuery`; system views come from code, personal and shared views from a store (`SdViewTabStore`, `localStorage` by default).
   - Details: `[(selectedId)]`, `sdChange`, `sdSaved`, `sdRemoved`, `sdStoreError`; counts from a `counts` map or a `count(view, signal)` callback, with loading and error states; "Filters changed" with Save / Save as new…; save dialog with a unique name, optional sharing scope and default view; rename (`F2`) and delete with undo; overflow menu "More ({count})"; `appearance` and `density`. Named `SdViewTab*` to stay apart from `SdView`. Tokens `--sd-view-tabs-indicator`, `--sd-view-tabs-count-bg`, `--sd-view-tabs-count-active-bg`; i18n keys `core.component.view-tabs.*`.
+
+### Fixed
+
+#### Autocomplete
+
+- `viewed: 'inline'` on Angular 21 and 22: the options of the open panel take hover and clicks again, so a value can be picked with the mouse. Before, the pointer went through the panel to the page below.
+  - From Angular Material 21 the autocomplete panel is a popover inserted next to its input, inside the hidden editor of the inline control, and the rule that keeps that editor from taking the pointer also covered the panel. The panel (`.cdk-overlay-pane` and its content) and the overlay backdrop are now left out of that rule, so they keep the pointer events of Angular CDK. The hidden field still lets clicks through to the text face. Angular 19 and 20 render the panel in the body overlay container and were not affected.
+
+#### Select
+
+- `viewed: 'inline'` on Angular 21 and 22: the options of the open panel take hover and clicks again, so a value can be picked with the mouse, and a click outside the panel closes it. This also fixes the value chips of an `sd-table` in `filter.mode: 'query-bar'` with the default `queryBar.editor: 'inline'`, and of an inline `sd-query-bar`: their dropdown can be used again without the `editor: 'popover'` workaround.
+  - Before, the pointer went through the panel to the page below (a click on an option landed on the table cell or header under it), and the click-outside backdrop did not take the click either, so the panel stayed open. Same cause and fix as Autocomplete: the panel and its backdrop are left out of the hidden editor's `pointer-events: none` rule; the popover host and the positioning box keep CDK's `none`, as they are larger than the panel. The date, date-range, datetime and time pickers open in the body overlay container and were not affected.
 
 ## [3.13] - 2026-12-07
 
@@ -3766,7 +3787,8 @@ Packages `19.0.0` · `20.0.0` · `21.0.0`.
 
 ---
 
-[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.13...HEAD
+[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.14...HEAD
+[3.14]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.13...v3.14
 [3.13]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.12...v3.13
 [3.12]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.11...v3.12
 [3.11]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.10...v3.11

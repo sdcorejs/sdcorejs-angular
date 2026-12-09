@@ -825,6 +825,31 @@ describe('SdAutocomplete (viewed inline mode)', () => {
     expect(fixture.nativeElement.querySelector('.sd-inline-view sd-view')).not.toBeNull();
   });
 
+  it('the open panel takes the pointer, the hidden editor does not', async () => {
+    // why: from Angular Material 21 the panel is a popover inside `.sd-inline-editor`; the editor's
+    // pointer-events rule used to reach the options, so they could not be hovered or clicked.
+    fixture.componentRef.setInput('viewed', 'inline');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    (fixture.nativeElement.querySelector('.sd-inline-view') as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const trigger = comp.autocompleteTrigger();
+    expect(trigger?.panelOpen).withContext('panel open').toBeTrue();
+    const panel = trigger!.autocomplete.panel.nativeElement as HTMLElement;
+    const option = panel.querySelector('mat-option') as HTMLElement;
+    expect(option).withContext('option').not.toBeNull();
+    expect(getComputedStyle(panel).pointerEvents).not.toBe('none');
+    expect(getComputedStyle(option).pointerEvents).not.toBe('none');
+    // the hidden input stays out of the way of the text face
+    expect(getComputedStyle(fixture.nativeElement.querySelector('.sd-inline-editor input')).pointerEvents).toBe('none');
+
+    trigger!.closePanel();
+    fixture.detectChanges();
+  });
+
   it('inline clear-× gated by clearable', () => {
     // asserts: clearable inline autocomplete shows clear-×; [clearable]=false suppresses it
     fixture.componentRef.setInput('viewed', 'inline');

@@ -66,7 +66,14 @@
     opacity: 0;
     pointer-events: none;
 
-    ::ng-deep * {
+    // why: from Angular Material 21, mat-select and mat-autocomplete open their panel as a popover
+    // inserted next to the trigger, i.e. inside this editor (`.cdk-overlay-popover >
+    // .cdk-overlay-connected-position-bounding-box > .cdk-overlay-pane`, with the backdrop as the
+    // first child of the popover). The pane and its content, and the backdrop, keep the pointer
+    // events CDK/Material give them: otherwise hover and clicks on the options fall through to the
+    // page below and a click outside never reaches the backdrop that closes the panel. The popover
+    // host and the bounding box stay `none` (CDK's own value) because they are larger than the panel.
+    ::ng-deep *:not(.cdk-overlay-backdrop, .cdk-overlay-pane, .cdk-overlay-pane *) {
       pointer-events: none !important;
     }
   }
