@@ -34,41 +34,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-
-#### Inform
-
-- `<sd-inform>` takes `live` (boolean, default `true`). `[live]="false"` renders the default banner as `role="note"` instead of a `status` / `alert` live region, for a component that already announces the same sentence through its own live region. `sd-dispatch-board` uses it for its placing, pending and error bands.
-
-### Changed
-
-#### Dispatch Board
-
-- The host is a flex column with `width: 100%` and `height: 100%`, as `sd-table`: a sized box, a flex row, a grid cell or `sdPageListMain` in `sd-page-list` reaches the scheduler without CSS on the board. A board in a parent with a definite height now fills it; without one, the scheduler stays at most about 640px tall.
-
-#### Print Sheet
-
-- A label cell is a one-cell grid: the root element of the `sdPrintLabel` template fills its cell (or its page) without `height: 100%`. Further root elements follow at their own height.
-
-#### View Tabs
-
-- In the `[sdSubheader]` slot of `sd-page` / `sd-page-list`, the strip lines up with the header row: a 16px inset at the inline end, and at the start for pills and for the tools row of a narrow strip.
-
-### Fixed
-
-#### Dispatch Board
-
-- Screen readers read the placing, "Assigning…" and failure sentences once: the bands are `sd-inform` with `[live]="false"`, and only the board's own live region reads them.
-- Docs: the scheduler size variables (`--sd-scheduler-*`) are set on `sd-scheduler` inside the board; a value set on the board does not reach it.
-
-#### Map Panel
-
-- The panel is its own stacking context and the map slot has `z-index: 0`: the panes and controls of a map engine (Leaflet 400 / 1000) stay under the overlay, the layer card, Fit and the detail card, and those cards no longer rise above the page header or drawers.
-
-#### Scan Input
-
-- Logical properties for the floating label, the undo button and the history table, so they follow right-to-left pages.
-
 ## [3.14] - 2026-12-09
 
 Packages `19.3.14` · `20.3.14` · `21.3.14` · `22.3.14`, validated against `*.3.13`.
@@ -104,6 +69,10 @@ Packages `19.3.14` · `20.3.14` · `21.3.14` · `22.3.14`, validated against `*.
 - `<sd-dispatch-board>` (`SdDispatchBoard`) in the new entry point `@sdcorejs/angular/components/dispatch-board`: a queue of unassigned jobs beside `sd-scheduler`. Pick a job, then place it on a free slot of a resource row (mouse, touch or `Enter`), or choose a resource in "Assign to…". Each resource row shows its load as text and a bar.
   - Details: client `queue` or paged `option.queue.onLoad` with "Show {count} more" and keyword search; asynchronous `onAssign` with pending, accepted and rejected states (a rejected job goes back to the queue with Retry); locked jobs; capacity near / over / idle marks. The queue is one Tab stop (`↑` `↓` `Home` `End`), `Esc` cancels placing, and every step is announced. Tokens `--sd-dispatch-queue-bg`, `--sd-dispatch-capacity-track`, `--sd-dispatch-capacity-fill`; i18n keys `core.component.dispatch-board.*`. Dragging a job from the queue onto the scheduler is not supported yet.
 
+#### Inform
+
+- `<sd-inform>` takes `live` (boolean, default `true`). `[live]="false"` renders the default banner as `role="note"` instead of a `status` / `alert` live region, for a component that already announces the same sentence through its own live region. `sd-dispatch-board` uses it for its placing, pending and error bands.
+
 #### Map Panel
 
 - `<sd-map-panel>` (`SdMapPanel`) in the new entry point `@sdcorejs/angular/components/map-panel`: a list kept in sync with a map slot. Core UI draws the list, the layer legend, stale and no-position marks, the detail card and the states; the map is drawn by an adapter the application provides (`SD_MAP_PANEL_ADAPTER` or the `adapter` input). Core UI ships no map engine, makes no network request and has no API key setting.
@@ -124,12 +93,39 @@ Packages `19.3.14` · `20.3.14` · `21.3.14` · `22.3.14`, validated against `*.
 - `<sd-view-tabs>` (`SdViewTabs`) in the new entry point `@sdcorejs/angular/components/view-tabs`: saved views with record counts above a list. Each tab is a named `SdQuery`; system views come from code, personal and shared views from a store (`SdViewTabStore`, `localStorage` by default).
   - Details: `[(selectedId)]`, `sdChange`, `sdSaved`, `sdRemoved`, `sdStoreError`; counts from a `counts` map or a `count(view, signal)` callback, with loading and error states; "Filters changed" with Save / Save as new…; save dialog with a unique name, optional sharing scope and default view; rename (`F2`) and delete with undo; overflow menu "More ({count})"; `appearance` and `density`. Named `SdViewTab*` to stay apart from `SdView`. Tokens `--sd-view-tabs-indicator`, `--sd-view-tabs-count-bg`, `--sd-view-tabs-count-active-bg`; i18n keys `core.component.view-tabs.*`.
 
+### Changed
+
+#### Dispatch Board
+
+- The host is a flex column with `width: 100%` and `height: 100%`, as `sd-table`: a sized box, a flex row, a grid cell or `sdPageListMain` in `sd-page-list` reaches the scheduler without CSS on the board. A board in a parent with a definite height now fills it; without one, the scheduler stays at most about 640px tall.
+
+#### Print Sheet
+
+- A label cell is a one-cell grid: the root element of the `sdPrintLabel` template fills its cell (or its page) without `height: 100%`. Further root elements follow at their own height.
+
+#### View Tabs
+
+- In the `[sdSubheader]` slot of `sd-page` / `sd-page-list`, the strip lines up with the header row: a 16px inset at the inline end, and at the start for pills and for the tools row of a narrow strip.
+
 ### Fixed
 
 #### Autocomplete
 
 - `viewed: 'inline'` on Angular 21 and 22: the options of the open panel take hover and clicks again, so a value can be picked with the mouse. Before, the pointer went through the panel to the page below.
   - From Angular Material 21 the autocomplete panel is a popover inserted next to its input, inside the hidden editor of the inline control, and the rule that keeps that editor from taking the pointer also covered the panel. The panel (`.cdk-overlay-pane` and its content) and the overlay backdrop are now left out of that rule, so they keep the pointer events of Angular CDK. The hidden field still lets clicks through to the text face. Angular 19 and 20 render the panel in the body overlay container and were not affected.
+
+#### Dispatch Board
+
+- Screen readers read the placing, "Assigning…" and failure sentences once: the bands are `sd-inform` with `[live]="false"`, and only the board's own live region reads them.
+- Docs: the scheduler size variables (`--sd-scheduler-*`) are set on `sd-scheduler` inside the board; a value set on the board does not reach it.
+
+#### Map Panel
+
+- The panel is its own stacking context and the map slot has `z-index: 0`: the panes and controls of a map engine (Leaflet 400 / 1000) stay under the overlay, the layer card, Fit and the detail card, and those cards no longer rise above the page header or drawers.
+
+#### Scan Input
+
+- Logical properties for the floating label, the undo button and the history table, so they follow right-to-left pages.
 
 #### Select
 
