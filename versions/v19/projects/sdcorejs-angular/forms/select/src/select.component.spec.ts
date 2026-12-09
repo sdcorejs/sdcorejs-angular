@@ -896,6 +896,39 @@ describe('SdSelect (viewed inline mode)', () => {
     expect(comp.isViewed()).toBe(false);
   }));
 
+  it('the open panel and its backdrop take the pointer, the hidden editor does not', fakeAsync(() => {
+    // why: from Angular Material 21 the panel is a popover inside `.sd-inline-editor`; the editor's
+    // pointer-events rule used to reach the options, so they could not be hovered or clicked.
+    fixture.componentRef.setInput('viewed', 'inline');
+    fixture.componentRef.setInput('model', 'a');
+    fixture.detectChanges();
+    tick(600);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.sd-inline-view') as HTMLElement).click();
+    fixture.detectChanges();
+    tick(600);
+    fixture.detectChanges();
+
+    const trigger = fixture.nativeElement.querySelector('.sd-inline-editor mat-select') as HTMLElement;
+    const panel = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+    expect(panel).withContext('open panel').not.toBeNull();
+    const option = panel!.querySelector('mat-option') as HTMLElement;
+    expect(getComputedStyle(panel!).pointerEvents).not.toBe('none');
+    expect(getComputedStyle(option).pointerEvents).not.toBe('none');
+    const pane = panel!.closest('.cdk-overlay-pane') as HTMLElement;
+    const backdrop = (pane.closest('.cdk-overlay-popover') ?? pane.parentElement?.parentElement)?.querySelector(
+      ':scope > .cdk-overlay-backdrop'
+    ) as HTMLElement | null;
+    if (backdrop) expect(getComputedStyle(backdrop).pointerEvents).toBe('auto');
+    // the hidden field stays out of the way of the text face
+    expect(getComputedStyle(trigger).pointerEvents).toBe('none');
+
+    comp.selectRef()?.close();
+    fixture.detectChanges();
+    tick(600);
+  }));
+
   it('inline editor is bare (no inline clear-×) without passing [bare]', fakeAsync(() => {
     // asserts: inline implies bare → no accidental clear-× next to the trigger (the original chip bug)
     fixture.componentRef.setInput('viewed', 'inline');
