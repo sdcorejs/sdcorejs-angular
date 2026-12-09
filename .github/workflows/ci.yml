@@ -196,7 +196,8 @@ jobs:
   e2e:
     name: Showcase e2e (Playwright)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # why: about 520 specs on two workers now take about 50 minutes; at 30 the job was cancelled before it finished.
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
