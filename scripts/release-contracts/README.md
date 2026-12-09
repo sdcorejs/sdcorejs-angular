@@ -2,16 +2,39 @@
 
 ## Release 3.14
 
-The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/48315219251) came from `0c829ce3b91cb12f231b4476924cc5056bfa1805` using Node `24.22.1` and npm `11.5.1`. The first tag run stopped at the package comparison before publication. SHA-256, SHA-1, npm integrity and packed file inventories match the retained metadata. The same-major `*.3.13` baselines were packed from the npm registry. All 16 baseline fingerprints equal the candidate fingerprints of `3.13.json`, because the published 3.13 packages are that snapshot's candidates.
+The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/48328353729) came from `2c222017d1aa6f18f0de8a55ac58ed16731cf5ff` using Node `24.22.1` and npm `11.5.1`. This was the second tag run. The tag first pointed at `0c829ce3b`, and a snapshot was reviewed for that commit. Then #199 (operations component fixes and `live` on `sd-inform`) reached `main`, and the tag moved to include it. This snapshot replaces the first one. Both tag runs stopped at the package comparison before publication. SHA-256, SHA-1, npm integrity and packed file inventories match the retained metadata. The same-major `*.3.13` baselines were packed from the npm registry. All 16 baseline fingerprints equal the candidate fingerprints of `3.13.json`, because the published 3.13 packages are that snapshot's candidates.
 
 | Version | SHA-256 of first Linux tarball | Files added / removed | Declarations added / removed / changed | Authored sources added / changed |
 | --- | --- | --- | --- | --- |
-| 19.3.14 | `f438ed81a4cb351367acc935ebb2a257dd7d61736ea4f9352565cd4a1c36dfbd` | 51 / 0 | 39 / 0 / 9 | 45 / 8 |
-| 20.3.14 | `2246c6a5c41edb8229b2497dc035e0f2295839af6a4fe9589cdbc112b03b39cc` | 18 / 0 | 6 / 0 / 9 | 45 / 8 |
-| 21.3.14 | `fca25ab8b33761a6e200f259901e40e2442d81771de71762d2d3c8a38ce5108b` | 18 / 0 | 6 / 0 / 9 | 45 / 8 |
-| 22.3.14 | `882a48ca42c3bfb7f4c9502c8c489bcb8887625954852703418400bf4e0c0773` | 18 / 0 | 6 / 0 / 9 | 45 / 8 |
+| 19.3.14 | `00bbf6a92b03df08e377ec6272aee6fee1f1c98bcaa140eb41ff44e221d13952` | 125 / 74 | 39 / 0 / 10 | 45 / 9 |
+| 20.3.14 | `69290d0c12d9d6eb52e93443fe7937ba476cd456953cb168298271390913cf64` | 92 / 74 | 6 / 0 / 10 | 45 / 9 |
+| 21.3.14 | `a3eda01353f55d7be309477f21ab4dbf3cf5953053afdac9afcf4f7df7e4a8de` | 92 / 74 | 6 / 0 / 10 | 45 / 9 |
+| 22.3.14 | `68b823b2bf063bb134e81c1fdf4dfa58ae81264e8fbeabaec2f7b8c50d6dcb88` | 92 / 74 | 6 / 0 / 10 | 45 / 9 |
 
-Six secondary entry points are added: `./components/barcode`, `./components/dispatch-board`, `./components/map-panel`, `./components/print-sheet`, `./components/view-tabs` and `./forms/scan-input`. The export map gains exactly these six keys and keeps every existing key unchanged. On every line the added files are each entry point's FESM bundle and source map plus its declarations, which v19 emits per file (39 declaration files) and the other lines emit as one bundle per entry point. The changed declarations are the Data State component, the `./components` and `./forms` barrels, and the i18n dictionaries that gain the new components' messages. The changed authored sources are the Data State template and component, the five i18n dictionaries and `icon.model.ts`. The inline editor fix changes `assets/scss/core/_inline-edit.scss`, which is packed under the same path, so the file inventory does not change. Dependencies, peer ranges, engines and the ExcelJS alias `npm:exceljs-lts@4.5.6` match each published baseline. The [3.14 changelog](../../CHANGELOG.md#314---2026-12-09) documents the breaking change to the `SdDataState.state()` type and its migration.
+The release adds six secondary entry points:
+- `./components/barcode`
+- `./components/dispatch-board`
+- `./components/map-panel`
+- `./components/print-sheet`
+- `./components/view-tabs`
+- `./forms/scan-input`
+
+The export map gains exactly these six keys, and every existing key stays the same.
+
+Files added and removed:
+- On every line, each new entry point adds its FESM bundle, its source map and its declarations. v19 emits declarations per file, 39 in all. The other lines emit one declaration bundle per entry point.
+- The 74 removed files are hashed FESM chunks of `./modules/generic` and `./modules/pattern`, with their source maps. Each one is added back under a new content hash. The first tag run kept the 3.13 chunk names, so the new hashes come from code in #199 that those chunks bundle. No chunk is dropped.
+
+Declarations and sources:
+- The changed declarations are the Data State and Inform components, the `./components` and `./forms` barrels, and the i18n dictionaries that gain messages for the new components.
+- The changed authored sources are:
+  - the Data State template and component;
+  - the Inform component, which gains `live`;
+  - the five i18n dictionaries;
+  - `icon.model.ts`.
+- The inline editor fix and the operations style fixes change stylesheets that keep their packed paths, so they do not change the file inventory.
+
+Dependencies, peer ranges, engines and the ExcelJS alias `npm:exceljs-lts@4.5.6` match each published baseline. The [3.14 changelog](../../CHANGELOG.md#314---2026-12-09) documents the breaking change to the `SdDataState.state()` type and its migration.
 
 The strict consumer compile passed for all four tarballs on Linux at the reviewed source SHA with Node `24.22.1` and npm `11.5.1`.
 
