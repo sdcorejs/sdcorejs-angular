@@ -1,5 +1,20 @@
 # Reviewed release snapshots
 
+## Release 3.14
+
+The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/48315219251) came from `0c829ce3b91cb12f231b4476924cc5056bfa1805` using Node `24.22.1` and npm `11.5.1`. The first tag run stopped at the package comparison before publication. SHA-256, SHA-1, npm integrity and packed file inventories match the retained metadata. The same-major `*.3.13` baselines were packed from the npm registry. All 16 baseline fingerprints equal the candidate fingerprints of `3.13.json`, because the published 3.13 packages are that snapshot's candidates.
+
+| Version | SHA-256 of first Linux tarball | Files added / removed | Declarations added / removed / changed | Authored sources added / changed |
+| --- | --- | --- | --- | --- |
+| 19.3.14 | `f438ed81a4cb351367acc935ebb2a257dd7d61736ea4f9352565cd4a1c36dfbd` | 51 / 0 | 39 / 0 / 9 | 45 / 8 |
+| 20.3.14 | `2246c6a5c41edb8229b2497dc035e0f2295839af6a4fe9589cdbc112b03b39cc` | 18 / 0 | 6 / 0 / 9 | 45 / 8 |
+| 21.3.14 | `fca25ab8b33761a6e200f259901e40e2442d81771de71762d2d3c8a38ce5108b` | 18 / 0 | 6 / 0 / 9 | 45 / 8 |
+| 22.3.14 | `882a48ca42c3bfb7f4c9502c8c489bcb8887625954852703418400bf4e0c0773` | 18 / 0 | 6 / 0 / 9 | 45 / 8 |
+
+Six secondary entry points are added: `./components/barcode`, `./components/dispatch-board`, `./components/map-panel`, `./components/print-sheet`, `./components/view-tabs` and `./forms/scan-input`. The export map gains exactly these six keys and keeps every existing key unchanged. On every line the added files are each entry point's FESM bundle and source map plus its declarations, which v19 emits per file (39 declaration files) and the other lines emit as one bundle per entry point. The changed declarations are the Data State component, the `./components` and `./forms` barrels, and the i18n dictionaries that gain the new components' messages. The changed authored sources are the Data State template and component, the five i18n dictionaries and `icon.model.ts`. The inline editor fix changes `assets/scss/core/_inline-edit.scss`, which is packed under the same path, so the file inventory does not change. Dependencies, peer ranges, engines and the ExcelJS alias `npm:exceljs-lts@4.5.6` match each published baseline. The [3.14 changelog](../../CHANGELOG.md#314---2026-12-09) documents the breaking change to the `SdDataState.state()` type and its migration.
+
+The strict consumer compile passed for all four tarballs on Linux at the reviewed source SHA with Node `24.22.1` and npm `11.5.1`.
+
 ## Release 3.13
 
 The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/47789472488) came from `d5b55d9e5eb0f5fc4697a07e31370fc679f4e6e5` using Node `24.22.1` and npm `11.5.1`. The first tag run stopped at the package comparison before publication. SHA-256, SHA-1, npm integrity and packed file inventories match the retained metadata. The same-major `*.3.12` baselines were packed from the npm registry. All 16 baseline fingerprints equal the candidate fingerprints of `3.12.json`, because the published 3.12 packages are that snapshot's candidates.
