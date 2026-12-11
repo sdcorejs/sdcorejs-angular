@@ -15,7 +15,7 @@ const SECTIONS = {
 } as const;
 type Section = keyof typeof SECTIONS;
 const AUTO_IDS: Record<Section, string> = { orders: 'orders', counts: 'counts', offline: 'offline', pill: 'pill', many: 'many' };
-const STORAGE_KEY = 'sd-view-tabs:views:showcase-orders';
+const LEGACY_STORAGE_KEY = 'sd-view-tabs:views:showcase-orders';
 
 // why: Playwright loads the e2e files as CommonJS here, so __dirname instead of import.meta.url.
 const SHOTS = resolve(__dirname, '../../../.sdcorejs/handoff/issue-184');
@@ -40,7 +40,7 @@ const selectedTab = (root: Locator): Locator => root.getByRole('tab', { selected
 
 /** Opens one example and waits until it shows its tabs (each section is created when it scrolls into view). */
 async function open(page: Page, section: Section, theme: 'light' | 'dark' = 'light'): Promise<Locator> {
-  await page.goto(PAGE);
+  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
   if (theme === 'dark') await page.evaluate(() => document.documentElement.setAttribute('data-sd-theme', 'dark'));
   const box = preview(page, section);
   await box.scrollIntoViewIfNeeded();
@@ -63,6 +63,21 @@ async function pickColumnFilter(page: Page, field: 'status' | 'carrier', label: 
   await control.click();
   await page.getByRole('option', { name: label, exact: true }).click();
   await page.keyboard.press('Escape');
+}
+
+async function draftView(page: Page, carrier: string, name: string): Promise<Locator> {
+  await open(page, 'orders');
+  await pickColumnFilter(page, 'carrier', carrier);
+  await part(page, 'orders-save-as').locator('button').click();
+  const dialog = part(page, 'orders-dialog');
+  await dialog.getByRole('textbox').fill(name);
+  return dialog;
+}
+
+async function expectSavedViewAfterReload(page: Page, name: RegExp): Promise<void> {
+  await open(page, 'orders');
+  await part(page, 'orders-more').locator('button').click();
+  await expect(page.getByRole('menuitem', { name })).toHaveCount(1);
 }
 
 function logErrors(page: Page): void {
@@ -99,6 +114,7 @@ test.describe('sd-view-tabs', () => {
   });
 
   test('[VTB-E-02] Save as new adds the view; the failing store shows an alert in the dialog', async ({ page }) => {
+    test.setTimeout(120_000);
     const root = await open(page, 'orders');
     await pickColumnFilter(page, 'carrier', 'Bưu cục');
     await expect(part(page, 'orders-modified')).toBeVisible();
@@ -110,8 +126,7 @@ test.describe('sd-view-tabs', () => {
     await expect(dialog).toHaveCount(0);
     await expect(selectedTab(root)).toHaveAccessibleName(/^Chờ xử lý qua bưu cục/);
     await expect(part(page, 'orders-modified')).toHaveCount(0);
-    const stored = await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '[]'), STORAGE_KEY);
-    expect(stored.map((view: { label: string }) => view.label)).toEqual(['Chờ xử lý qua bưu cục']);
+    await expectSavedViewAfterReload(page, /^Chờ xử lý qua bưu cục,/);
 
     const offline = await open(page, 'offline');
     await expect(part(page, 'offline-load-error')).toContainText('Không tải được chế độ xem đã lưu.');
@@ -125,12 +140,97 @@ test.describe('sd-view-tabs', () => {
     await expect(preview(page, 'offline')).toContainText('sdStoreError · save · 503 Service Unavailable');
   });
 
+  test('[Core review] blocked browser storage keeps the draft and reports the failed save', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'indexedDB', {
+        get: () => {
+          throw new DOMException('Blocked storage', 'SecurityError');
+        },
+      });
+    });
+    const dialog = await draftView(page, 'Bưu cục', 'Đơn cần lưu');
+    await part(page, 'orders-dialog-submit').locator('button').click();
+
+    await expect(dialog.getByRole('alert')).toContainText('Không lưu được "Đơn cần lưu"');
+    await expect(dialog.getByRole('textbox')).toHaveValue('Đơn cần lưu');
+    await expect(part(page, 'orders').getByRole('tab', { selected: true, includeHidden: true })).toHaveAttribute('data-view-id', 'pending');
+  });
+
+  test('[Core review] an open draft rejects a name already saved in another tab', async ({ page, context }) => {
+    test.setTimeout(120_000);
+    const other = await context.newPage();
+    await other.setViewportSize({ width: 1440, height: 1000 });
+    const first = await draftView(page, 'Bưu cục', 'Đơn ca sáng');
+    const second = await draftView(other, 'Xe nội bộ', 'đơn ca sáng');
+
+    await part(page, 'orders-dialog-submit').locator('button').click();
+    await expect(first).toBeHidden();
+    await part(other, 'orders-dialog-submit').locator('button').click();
+    await expect(second.getByText('Tên "đơn ca sáng" đã có. Đổi tên rồi lưu lại.')).toBeVisible();
+    await expectSavedViewAfterReload(other, /^Đơn ca sáng,/);
+  });
+
+  test('only one of two simultaneous View Tabs saves with the same name succeeds', async ({ page, context }) => {
+    test.setTimeout(120_000);
+    // Reproduce lagging storage snapshots in both renderers. IndexedDB and all other browser storage use their real APIs.
+    await context.addInitScript(key => {
+      const getItem = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (name: string): string | null {
+        return name === key && this === window.localStorage ? null : getItem.call(this, name);
+      };
+    }, LEGACY_STORAGE_KEY);
+    const other = await context.newPage();
+    await other.setViewportSize({ width: 1440, height: 1000 });
+    const first = await draftView(page, 'Bưu cục', 'Đơn đồng thời');
+    const second = await draftView(other, 'Xe nội bộ', 'đơn đồng thời');
+
+    await Promise.all([
+      part(page, 'orders-dialog-submit').locator('button').click(),
+      part(other, 'orders-dialog-submit').locator('button').click(),
+    ]);
+
+    await expect.poll(async () => [await first.isVisible(), await second.isVisible()].filter(Boolean)).toHaveLength(1);
+    const firstRejected = await first.isVisible();
+    const rejected = firstRejected ? first : second;
+    const winner = firstRejected ? other : page;
+    const winningName = new RegExp(firstRejected ? '^đơn đồng thời,' : '^Đơn đồng thời,');
+    await expect(rejected.getByText(/Tên "đơn đồng thời" đã có\. Đổi tên rồi lưu lại\./i)).toBeVisible();
+    await expect(rejected.getByRole('textbox')).toHaveValue(firstRejected ? 'Đơn đồng thời' : 'đơn đồng thời');
+    await expect(selectedTab(part(winner, 'orders'))).toHaveAccessibleName(winningName);
+
+    await open(page, 'orders');
+    await part(page, 'orders-more').locator('button').click();
+    const persisted = page.getByRole('menuitem', { name: /^đơn đồng thời,/i });
+    await expect(persisted).toHaveCount(1);
+    await expect(persisted).toHaveAccessibleName(winningName);
+  });
+
+  test('[Core review] Tab saves a renamed view and continues to the next control', async ({ page }) => {
+    await page.addInitScript(key => {
+      localStorage.setItem(key, JSON.stringify([{ id: 'mine', label: 'Đơn gấp', query: { filters: [] }, scope: 'personal' }]));
+    }, LEGACY_STORAGE_KEY);
+    const root = await open(page, 'orders');
+    const more = part(page, 'orders-more').locator('button');
+    await more.click();
+    await page.getByRole('menuitem', { name: /^Đơn gấp/ }).click();
+    const mine = root.getByRole('tab', { name: /^Đơn gấp/ });
+    await expect(mine).toBeFocused();
+    await mine.press('F2');
+    const rename = part(page, 'orders-rename');
+    await rename.fill('Đơn gấp ca sáng');
+    await rename.press('Tab');
+
+    await expect(more).toBeFocused();
+    await expect(selectedTab(root)).toHaveAccessibleName(/^Đơn gấp ca sáng/);
+  });
+
   test('[VTB-E-03] keyboard only: open a hidden view from More, F2 renames, Delete removes, Undo restores', async ({ page }) => {
+    test.setTimeout(120_000);
     await page.addInitScript(key => {
       if (localStorage.getItem(key)) return;
       const query = { filters: [{ field: 'carrier', operator: 'EQUAL', data: 'internal' }] };
       localStorage.setItem(key, JSON.stringify([{ id: 'mine', label: 'Đơn gấp', query, scope: 'personal' }]));
-    }, STORAGE_KEY);
+    }, LEGACY_STORAGE_KEY);
     const root = await open(page, 'orders');
     await selectedTab(root).focus();
     await page.keyboard.press('Tab');
@@ -165,14 +265,12 @@ test.describe('sd-view-tabs', () => {
     await undo.focus();
     await page.keyboard.press('Enter');
     await expect(selectedTab(root)).toHaveAccessibleName(/^Đơn gấp ca sáng/);
-    const stored = await page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '[]'), STORAGE_KEY);
-    expect(stored.map((view: { label: string }) => view.label)).toEqual(['Đơn gấp ca sáng']);
-
     // A system view has neither rename nor delete.
     await root.getByRole('tab', { name: /^Đang giao/ }).click();
     await page.keyboard.press('F2');
     await expect(part(page, 'orders-rename')).toHaveCount(0);
     await expect(part(page, 'orders-actions')).toHaveCount(0);
+    await expectSavedViewAfterReload(page, /^Đơn gấp ca sáng,/);
   });
 
   test('[VTB-A-01] axe: no serious or critical violation at 1440 and 390, light and dark', async ({ page }) => {

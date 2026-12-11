@@ -327,9 +327,11 @@ export class SdScanInput {
     });
 
     effect(() => {
-      const cameraDisabled = this.isDisabled() || this.camera() === 'off';
-      if (!cameraDisabled) return;
+      const disabled = this.isDisabled();
+      const cameraOff = this.camera() === 'off';
+      if (!disabled && !cameraOff) return;
       untracked(() => {
+        if (disabled) this.#discardPendingScans();
         if (this.cameraOpen()) this.closeCamera();
         else ++this.#cameraRun;
       });
@@ -574,10 +576,20 @@ export class SdScanInput {
     let item: ScanItem | undefined = first;
     while (item && !this.#destroyed) {
       await this.#process(item);
+      if (this.isDisabled()) this.#discardPendingScans();
       this.#restoreFocus();
       item = this.#queue.take();
     }
     this.busy.set(false);
+  }
+
+  /** Waiting scans never reached validation and can be submitted again. */
+  #discardPendingScans(): void {
+    let item = this.#queue.take();
+    while (item) {
+      this.#log.forget(item.code, item.at.getTime());
+      item = this.#queue.take();
+    }
   }
 
   async #process(item: ScanItem): Promise<void> {

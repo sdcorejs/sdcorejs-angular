@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal, viewChild } from '@angular/core';
 import { SdButton } from '@sdcorejs/angular/components/button';
 import {
   SdDispatchBoard,
@@ -44,9 +44,8 @@ export class DispatchBoardPagedExampleComponent {
   /** The server's list of unassigned orders. */
   readonly #orders: Order[] = pagedOrders();
 
-  readonly option: SdDispatchOption<OrderDto, OrderDto, VehicleDto> = {
+  readonly #option: SdDispatchOption<OrderDto, OrderDto, VehicleDto> = {
     dataSource: { onLoad: () => this.trips() },
-    queue: { pageSize: 5, onLoad: args => this.#load(args) },
     assignable: fits,
     capacity: loadOf,
     onAssign: async (job, slot, signal) => {
@@ -67,6 +66,11 @@ export class DispatchBoardPagedExampleComponent {
     },
   };
 
+  readonly option = computed<SdDispatchOption<OrderDto, OrderDto, VehicleDto>>(() => {
+    const empty = this.empty();
+    return { ...this.#option, queue: { pageSize: 5, onLoad: args => this.#load(args, empty) } };
+  });
+
   failOnce(): void {
     this.failNext.set(true);
     this.board().reload();
@@ -74,21 +78,23 @@ export class DispatchBoardPagedExampleComponent {
 
   toggleEmpty(): void {
     this.empty.update(value => !value);
-    this.board().reload();
   }
 
   onLoadError(event: SdDispatchLoadError): void {
     this.lastError.set(`${event.source}: ${event.error instanceof Error ? event.error.message : String(event.error)}`);
   }
 
-  async #load({ cursor, pageSize, keyword, signal }: SdDispatchQueueLoadArgs): Promise<SdDispatchQueueLoadResult<OrderDto>> {
+  async #load(
+    { cursor, pageSize, keyword, signal }: SdDispatchQueueLoadArgs,
+    empty: boolean
+  ): Promise<SdDispatchQueueLoadResult<OrderDto>> {
     await delay(700, signal);
     if (this.failNext()) {
       this.failNext.set(false);
       throw new Error('Không kết nối được máy chủ');
     }
     const term = keyword.trim().toLocaleLowerCase('vi');
-    const all = this.empty()
+    const all = empty
       ? []
       : this.#orders.filter(job => !term || `${job.title} ${job.description ?? ''}`.toLocaleLowerCase('vi').includes(term));
     const from = cursor ? Number(cursor) : 0;

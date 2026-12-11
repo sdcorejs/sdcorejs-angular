@@ -34,6 +34,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+#### Dispatch Board
+
+- Changing the queue source cancels a pending search from the previous source.
+
+#### Map Panel
+
+- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.
+
+#### Scan Input
+
+- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.
+
+#### View Tabs
+
+- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.
+- Pressing Tab after renaming a view saves the name and moves focus to the next control.
+
 ## [3.14] - 2026-12-09
 
 Packages `19.3.14` · `20.3.14` · `21.3.14` · `22.3.14`, validated against `*.3.13`.
@@ -168,7 +187,7 @@ Packages `19.3.13` · `20.3.13` · `21.3.13` · `22.3.13`, validated against `*.
 - Sidebar V4: `SdLayoutMenuBadge` takes `color` (`Color`: `primary`, `secondary`, `info`, `success`, `warning`, `error`) and `type` (`SdLayoutMenuBadgeType`: `'solid' | 'round'`), with the names and values of `sd-badge`. The menu tree, the collapsed rail and the mobile bottom bar render them.
   - `type: 'round'` is a light pill, `--sd-<color>-light` with `--sd-<color>-dark` text. `solid`, the default, is `--sd-<color>` with `--sd-<color>-contrast` text. These are the pairs `sd-badge` uses; a solid `warning` pill still takes `--sd-sidebar-v4-attention`.
   - `color` defaults to `secondary` when only `type` is set. A badge without `color` and `type` stays a plain count.
-  - Every pill shows on the collapsed rail and the mobile bottom bar and is read out as "{count} pending", as warning and error badges were.
+  - The collapsed rail shows pills on top-level items. Child pills appear in the group's flyout. The mobile bottom bar shows pills on the destinations configured in `mobile.bottomBar`. Each visible pill is read out as "{count} pending".
   - On the active row a round pill has a 1px ring in its text colour, so it stays apart from the `--sd-primary-light` active background of the default preset.
 
   ```ts

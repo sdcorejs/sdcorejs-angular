@@ -370,6 +370,7 @@ export class SdDispatchBoard<J = unknown, E = unknown, R = unknown> {
     effect(() => {
       const option = this.option();
       untracked(() => {
+        clearTimeout(this.#keywordTimer);
         if (option.queue) this.#loader.load(option.queue, this.keyword() ?? '');
         else this.#loader.reset();
       });
@@ -430,7 +431,10 @@ export class SdDispatchBoard<J = unknown, E = unknown, R = unknown> {
   /** Loads the first page of the queue again (data source) and the scheduler. */
   reload(): void {
     const queue = this.option().queue;
-    if (queue) this.#loader.load(queue, this.keyword() ?? '');
+    if (queue) {
+      clearTimeout(this.#keywordTimer);
+      this.#loader.load(queue, this.keyword() ?? '');
+    }
     this.scheduler()?.reload();
   }
 

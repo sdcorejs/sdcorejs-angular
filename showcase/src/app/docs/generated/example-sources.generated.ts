@@ -6943,7 +6943,7 @@ export class DispatchBoardVehiclesExampleComponent {
 }`,
   },
   "components/dispatch-board/example-hang-cho-nap-theo-trang": {
-    typescript: `import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+    typescript: `import { ChangeDetectionStrategy, Component, computed, signal, viewChild } from '@angular/core';
 import { SdButton } from '@sdcorejs/angular/components/button';
 import {
   SdDispatchBoard,
@@ -6989,9 +6989,8 @@ export class DispatchBoardPagedExampleComponent {
   /** The server's list of unassigned orders. */
   readonly #orders: Order[] = pagedOrders();
 
-  readonly option: SdDispatchOption<OrderDto, OrderDto, VehicleDto> = {
+  readonly #option: SdDispatchOption<OrderDto, OrderDto, VehicleDto> = {
     dataSource: { onLoad: () => this.trips() },
-    queue: { pageSize: 5, onLoad: args => this.#load(args) },
     assignable: fits,
     capacity: loadOf,
     onAssign: async (job, slot, signal) => {
@@ -7012,6 +7011,11 @@ export class DispatchBoardPagedExampleComponent {
     },
   };
 
+  readonly option = computed<SdDispatchOption<OrderDto, OrderDto, VehicleDto>>(() => {
+    const empty = this.empty();
+    return { ...this.#option, queue: { pageSize: 5, onLoad: args => this.#load(args, empty) } };
+  });
+
   failOnce(): void {
     this.failNext.set(true);
     this.board().reload();
@@ -7019,21 +7023,23 @@ export class DispatchBoardPagedExampleComponent {
 
   toggleEmpty(): void {
     this.empty.update(value => !value);
-    this.board().reload();
   }
 
   onLoadError(event: SdDispatchLoadError): void {
     this.lastError.set(\`\${event.source}: \${event.error instanceof Error ? event.error.message : String(event.error)}\`);
   }
 
-  async #load({ cursor, pageSize, keyword, signal }: SdDispatchQueueLoadArgs): Promise<SdDispatchQueueLoadResult<OrderDto>> {
+  async #load(
+    { cursor, pageSize, keyword, signal }: SdDispatchQueueLoadArgs,
+    empty: boolean
+  ): Promise<SdDispatchQueueLoadResult<OrderDto>> {
     await delay(700, signal);
     if (this.failNext()) {
       this.failNext.set(false);
       throw new Error('Không kết nối được máy chủ');
     }
     const term = keyword.trim().toLocaleLowerCase('vi');
-    const all = this.empty()
+    const all = empty
       ? []
       : this.#orders.filter(job => !term || \`\${job.title} \${job.description ?? ''}\`.toLocaleLowerCase('vi').includes(term));
     const from = cursor ? Number(cursor) : 0;
@@ -27251,6 +27257,7 @@ export class ScanInputCameraExampleComponent {
             autoId="station"
             size="lg"
             label="Parcel code"
+            [disabled]="stationDisabled()"
             [validate]="checkParcel"
             [historySize]="8"
             undoable
@@ -27258,6 +27265,11 @@ export class ScanInputCameraExampleComponent {
             (sdScan)="onStationScan($event)"
             (sdUndo)="onStationUndo($event)" />
           <p class="demo-result">Received {{ received().length }} of {{ deliveryNote.length }}: {{ receivedText() }}</p>
+          <div class="demo-actions">
+            <button type="button" (click)="stationDisabled.set(!stationDisabled())">
+              {{ stationDisabled() ? 'Enable scanner' : 'Disable scanner' }}
+            </button>
+          </div>
         </demo-section>
       }
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-duplicates') {
@@ -27375,6 +27387,7 @@ export class ScanInputDemoComponent {
   readonly deliveryNote = DELIVERY_NOTE;
   readonly toolbarLast = signal<string | null>(null);
   readonly keepFocus = signal(false);
+  readonly stationDisabled = signal(false);
   readonly received = signal<readonly string[]>([]);
   readonly receivedText = computed(() => this.received().join(', ') || 'nothing yet');
   readonly warnScans = signal(0);
@@ -35083,7 +35096,7 @@ Bởi Nguyễn Văn A"></sd-badge>
   <sd-dispatch-board
     autoId="paged"
     [resources]="resources"
-    [option]="option"
+    [option]="option()"
     [(keyword)]="keyword"
     [(date)]="date"
     (sdLoadError)="onLoadError($event)" />
@@ -41225,6 +41238,7 @@ Bởi Nguyễn Văn A"></sd-badge>
         autoId="station"
         size="lg"
         label="Parcel code"
+        [disabled]="stationDisabled()"
         [validate]="checkParcel"
         [historySize]="8"
         undoable
@@ -41232,6 +41246,11 @@ Bởi Nguyễn Văn A"></sd-badge>
         (sdScan)="onStationScan($event)"
         (sdUndo)="onStationUndo($event)" />
       <p class="demo-result">Received {{ received().length }} of {{ deliveryNote.length }}: {{ receivedText() }}</p>
+      <div class="demo-actions">
+        <button type="button" (click)="stationDisabled.set(!stationDisabled())">
+          {{ stationDisabled() ? 'Enable scanner' : 'Disable scanner' }}
+        </button>
+      </div>
     </demo-section>`,
   },
   "forms/segmented/example-form-and-states": {

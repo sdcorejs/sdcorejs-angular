@@ -58,8 +58,84 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
     "unreleased": true,
     "packageVersions": [],
     "summaryMarkdown": "",
-    "markdown": "",
-    "sections": []
+    "markdown": "### Fixed\n\n#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
+    "sections": [
+      {
+        "key": "fixed",
+        "title": "Fixed",
+        "level": 3,
+        "anchor": "unreleased-fixed",
+        "markdown": "#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
+        "items": [],
+        "children": [
+          {
+            "key": "dispatch-board",
+            "title": "Dispatch Board",
+            "level": 4,
+            "anchor": "unreleased-fixed-dispatch-board",
+            "markdown": "- Changing the queue source cancels a pending search from the previous source.",
+            "items": [
+              {
+                "text": "Changing the queue source cancels a pending search from the previous source.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "map-panel",
+            "title": "Map Panel",
+            "level": 4,
+            "anchor": "unreleased-fixed-map-panel",
+            "markdown": "- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.",
+            "items": [
+              {
+                "text": "Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "scan-input",
+            "title": "Scan Input",
+            "level": 4,
+            "anchor": "unreleased-fixed-scan-input",
+            "markdown": "- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.",
+            "items": [
+              {
+                "text": "Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "view-tabs",
+            "title": "View Tabs",
+            "level": 4,
+            "anchor": "unreleased-fixed-view-tabs",
+            "markdown": "- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
+            "items": [
+              {
+                "text": "The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Pressing Tab after renaming a view saves the name and moves focus to the next control.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "release-3-14",
@@ -471,7 +547,7 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
       }
     ],
     "summaryMarkdown": "Packages `19.3.13` · `20.3.13` · `21.3.13` · `22.3.13`, validated against `*.3.12`.\n\n> [!IMPORTANT]\n> **Before upgrading**, replace `tone` on Sidebar V4 menu badges with `color`, including in menus your app builds from server data, and read `color` instead of `tone` where your code calls `resolveMenuTrailing` itself.\n\n**Highlights**\n\n- Sidebar V4 badges take the `color` and `type` of `sd-badge`, so a menu count can be a light pill (`type: 'round'`) in any theme colour, without app CSS.",
-    "markdown": "Packages `19.3.13` · `20.3.13` · `21.3.13` · `22.3.13`, validated against `*.3.12`.\n\n> [!IMPORTANT]\n> **Before upgrading**, replace `tone` on Sidebar V4 menu badges with `color`, including in menus your app builds from server data, and read `color` instead of `tone` where your code calls `resolveMenuTrailing` itself.\n\n**Highlights**\n\n- Sidebar V4 badges take the `color` and `type` of `sd-badge`, so a menu count can be a light pill (`type: 'round'`) in any theme colour, without app CSS.\n\n### Changed (BREAKING for consumers)\n\n#### Layout\n\n- `SdLayoutMenuBadge.tone` is removed; set `color` instead. `tone: 'warning'` and `tone: 'error'` become `color: 'warning'` and `color: 'error'`, which render the same solid pill, and `tone: 'neutral'` is dropped.\n  - TypeScript flags `tone` in typed menus. A `tone` left in untyped data, such as menus loaded as JSON, is ignored: that badge becomes a plain count, leaves the collapsed rail and the mobile bottom bar, and is no longer read out as \"{count} pending\".\n  ```diff\n  - badge: { value: 3, tone: 'warning' }\n  + badge: { value: 3, color: 'warning' }\n  - badge: { value: 12, tone: 'neutral' }\n  + badge: { value: 12 }\n  ```\n- `resolveMenuTrailing` returns `{ kind: 'badge', value, color, type }` for a pill badge, without `tone`. Only code that reads or builds an `SdLayoutMenuTrailing` itself changes.\n  ```diff\n  - if (trailing.kind === 'badge' && trailing.tone === 'error') { … }\n  + if (trailing.kind === 'badge' && trailing.color === 'error') { … }\n  ```\n\n### Added\n\n#### Layout\n\n- Sidebar V4: `SdLayoutMenuBadge` takes `color` (`Color`: `primary`, `secondary`, `info`, `success`, `warning`, `error`) and `type` (`SdLayoutMenuBadgeType`: `'solid' | 'round'`), with the names and values of `sd-badge`. The menu tree, the collapsed rail and the mobile bottom bar render them.\n  - `type: 'round'` is a light pill, `--sd-<color>-light` with `--sd-<color>-dark` text. `solid`, the default, is `--sd-<color>` with `--sd-<color>-contrast` text. These are the pairs `sd-badge` uses; a solid `warning` pill still takes `--sd-sidebar-v4-attention`.\n  - `color` defaults to `secondary` when only `type` is set. A badge without `color` and `type` stays a plain count.\n  - Every pill shows on the collapsed rail and the mobile bottom bar and is read out as \"{count} pending\", as warning and error badges were.\n  - On the active row a round pill has a 1px ring in its text colour, so it stays apart from the `--sd-primary-light` active background of the default preset.\n\n  ```ts\n  badge: { value: 3, color: 'primary', type: 'round' }\n  ```\n\n### Fixed\n\n#### Layout\n\n- Sidebar V4: badge numbers are vertically centred in the menu row badge (20px), the collapsed rail badge and the mobile bottom-bar badge (16px). Before, the badge centred the font's line box, so in Roboto 500 the digits sat about 0.9px above the middle of a 20px badge and 0.6px in a 16px badge.\n  - Each badge trims its line to the cap height and the baseline (`text-box: trim-both cap alphabetic`) and centres that box (`align-content: center`), so the digits are centred whatever the font's ascent and descent. Browsers without `text-box` centre the line box as before.\n  - The badges are block containers (`display: inline-block`) instead of inline flex containers. Size, colours and tokens are unchanged.",
+    "markdown": "Packages `19.3.13` · `20.3.13` · `21.3.13` · `22.3.13`, validated against `*.3.12`.\n\n> [!IMPORTANT]\n> **Before upgrading**, replace `tone` on Sidebar V4 menu badges with `color`, including in menus your app builds from server data, and read `color` instead of `tone` where your code calls `resolveMenuTrailing` itself.\n\n**Highlights**\n\n- Sidebar V4 badges take the `color` and `type` of `sd-badge`, so a menu count can be a light pill (`type: 'round'`) in any theme colour, without app CSS.\n\n### Changed (BREAKING for consumers)\n\n#### Layout\n\n- `SdLayoutMenuBadge.tone` is removed; set `color` instead. `tone: 'warning'` and `tone: 'error'` become `color: 'warning'` and `color: 'error'`, which render the same solid pill, and `tone: 'neutral'` is dropped.\n  - TypeScript flags `tone` in typed menus. A `tone` left in untyped data, such as menus loaded as JSON, is ignored: that badge becomes a plain count, leaves the collapsed rail and the mobile bottom bar, and is no longer read out as \"{count} pending\".\n  ```diff\n  - badge: { value: 3, tone: 'warning' }\n  + badge: { value: 3, color: 'warning' }\n  - badge: { value: 12, tone: 'neutral' }\n  + badge: { value: 12 }\n  ```\n- `resolveMenuTrailing` returns `{ kind: 'badge', value, color, type }` for a pill badge, without `tone`. Only code that reads or builds an `SdLayoutMenuTrailing` itself changes.\n  ```diff\n  - if (trailing.kind === 'badge' && trailing.tone === 'error') { … }\n  + if (trailing.kind === 'badge' && trailing.color === 'error') { … }\n  ```\n\n### Added\n\n#### Layout\n\n- Sidebar V4: `SdLayoutMenuBadge` takes `color` (`Color`: `primary`, `secondary`, `info`, `success`, `warning`, `error`) and `type` (`SdLayoutMenuBadgeType`: `'solid' | 'round'`), with the names and values of `sd-badge`. The menu tree, the collapsed rail and the mobile bottom bar render them.\n  - `type: 'round'` is a light pill, `--sd-<color>-light` with `--sd-<color>-dark` text. `solid`, the default, is `--sd-<color>` with `--sd-<color>-contrast` text. These are the pairs `sd-badge` uses; a solid `warning` pill still takes `--sd-sidebar-v4-attention`.\n  - `color` defaults to `secondary` when only `type` is set. A badge without `color` and `type` stays a plain count.\n  - The collapsed rail shows pills on top-level items. Child pills appear in the group's flyout. The mobile bottom bar shows pills on the destinations configured in `mobile.bottomBar`. Each visible pill is read out as \"{count} pending\".\n  - On the active row a round pill has a 1px ring in its text colour, so it stays apart from the `--sd-primary-light` active background of the default preset.\n\n  ```ts\n  badge: { value: 3, color: 'primary', type: 'round' }\n  ```\n\n### Fixed\n\n#### Layout\n\n- Sidebar V4: badge numbers are vertically centred in the menu row badge (20px), the collapsed rail badge and the mobile bottom-bar badge (16px). Before, the badge centred the font's line box, so in Roboto 500 the digits sat about 0.9px above the middle of a 20px badge and 0.6px in a 16px badge.\n  - Each badge trims its line to the cap height and the baseline (`text-box: trim-both cap alphabetic`) and centres that box (`align-content: center`), so the digits are centred whatever the font's ascent and descent. Browsers without `text-box` centre the line box as before.\n  - The badges are block containers (`display: inline-block`) instead of inline flex containers. Size, colours and tokens are unchanged.",
     "sections": [
       {
         "key": "changed",
@@ -514,7 +590,7 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
         "title": "Added",
         "level": 3,
         "anchor": "release-3-13-added",
-        "markdown": "#### Layout\n\n- Sidebar V4: `SdLayoutMenuBadge` takes `color` (`Color`: `primary`, `secondary`, `info`, `success`, `warning`, `error`) and `type` (`SdLayoutMenuBadgeType`: `'solid' | 'round'`), with the names and values of `sd-badge`. The menu tree, the collapsed rail and the mobile bottom bar render them.\n  - `type: 'round'` is a light pill, `--sd-<color>-light` with `--sd-<color>-dark` text. `solid`, the default, is `--sd-<color>` with `--sd-<color>-contrast` text. These are the pairs `sd-badge` uses; a solid `warning` pill still takes `--sd-sidebar-v4-attention`.\n  - `color` defaults to `secondary` when only `type` is set. A badge without `color` and `type` stays a plain count.\n  - Every pill shows on the collapsed rail and the mobile bottom bar and is read out as \"{count} pending\", as warning and error badges were.\n  - On the active row a round pill has a 1px ring in its text colour, so it stays apart from the `--sd-primary-light` active background of the default preset.\n\n  ```ts\n  badge: { value: 3, color: 'primary', type: 'round' }\n  ```",
+        "markdown": "#### Layout\n\n- Sidebar V4: `SdLayoutMenuBadge` takes `color` (`Color`: `primary`, `secondary`, `info`, `success`, `warning`, `error`) and `type` (`SdLayoutMenuBadgeType`: `'solid' | 'round'`), with the names and values of `sd-badge`. The menu tree, the collapsed rail and the mobile bottom bar render them.\n  - `type: 'round'` is a light pill, `--sd-<color>-light` with `--sd-<color>-dark` text. `solid`, the default, is `--sd-<color>` with `--sd-<color>-contrast` text. These are the pairs `sd-badge` uses; a solid `warning` pill still takes `--sd-sidebar-v4-attention`.\n  - `color` defaults to `secondary` when only `type` is set. A badge without `color` and `type` stays a plain count.\n  - The collapsed rail shows pills on top-level items. Child pills appear in the group's flyout. The mobile bottom bar shows pills on the destinations configured in `mobile.bottomBar`. Each visible pill is read out as \"{count} pending\".\n  - On the active row a round pill has a 1px ring in its text colour, so it stays apart from the `--sd-primary-light` active background of the default preset.\n\n  ```ts\n  badge: { value: 3, color: 'primary', type: 'round' }\n  ```",
         "items": [],
         "children": [
           {
@@ -522,7 +598,7 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
             "title": "Layout",
             "level": 4,
             "anchor": "release-3-13-added-layout",
-            "markdown": "- Sidebar V4: `SdLayoutMenuBadge` takes `color` (`Color`: `primary`, `secondary`, `info`, `success`, `warning`, `error`) and `type` (`SdLayoutMenuBadgeType`: `'solid' | 'round'`), with the names and values of `sd-badge`. The menu tree, the collapsed rail and the mobile bottom bar render them.\n  - `type: 'round'` is a light pill, `--sd-<color>-light` with `--sd-<color>-dark` text. `solid`, the default, is `--sd-<color>` with `--sd-<color>-contrast` text. These are the pairs `sd-badge` uses; a solid `warning` pill still takes `--sd-sidebar-v4-attention`.\n  - `color` defaults to `secondary` when only `type` is set. A badge without `color` and `type` stays a plain count.\n  - Every pill shows on the collapsed rail and the mobile bottom bar and is read out as \"{count} pending\", as warning and error badges were.\n  - On the active row a round pill has a 1px ring in its text colour, so it stays apart from the `--sd-primary-light` active background of the default preset.\n\n  ```ts\n  badge: { value: 3, color: 'primary', type: 'round' }\n  ```",
+            "markdown": "- Sidebar V4: `SdLayoutMenuBadge` takes `color` (`Color`: `primary`, `secondary`, `info`, `success`, `warning`, `error`) and `type` (`SdLayoutMenuBadgeType`: `'solid' | 'round'`), with the names and values of `sd-badge`. The menu tree, the collapsed rail and the mobile bottom bar render them.\n  - `type: 'round'` is a light pill, `--sd-<color>-light` with `--sd-<color>-dark` text. `solid`, the default, is `--sd-<color>` with `--sd-<color>-contrast` text. These are the pairs `sd-badge` uses; a solid `warning` pill still takes `--sd-sidebar-v4-attention`.\n  - `color` defaults to `secondary` when only `type` is set. A badge without `color` and `type` stays a plain count.\n  - The collapsed rail shows pills on top-level items. Child pills appear in the group's flyout. The mobile bottom bar shows pills on the destinations configured in `mobile.bottomBar`. Each visible pill is read out as \"{count} pending\".\n  - On the active row a round pill has a 1px ring in its text colour, so it stays apart from the `--sd-primary-light` active background of the default preset.\n\n  ```ts\n  badge: { value: 3, color: 'primary', type: 'round' }\n  ```",
             "items": [
               {
                 "text": "Sidebar V4: `SdLayoutMenuBadge` takes `color` (`Color`: `primary`, `secondary`, `info`, `success`, `warning`, `error`) and `type` (`SdLayoutMenuBadgeType`: `'solid' | 'round'`), with the names and values of `sd-badge`. The menu tree, the collapsed rail and the mobile bottom bar render them.",
@@ -539,7 +615,7 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
                     "children": []
                   },
                   {
-                    "text": "Every pill shows on the collapsed rail and the mobile bottom bar and is read out as \"{count} pending\", as warning and error badges were.",
+                    "text": "The collapsed rail shows pills on top-level items. Child pills appear in the group's flyout. The mobile bottom bar shows pills on the destinations configured in `mobile.bottomBar`. Each visible pill is read out as \"{count} pending\".",
                     "ordered": false,
                     "children": []
                   },

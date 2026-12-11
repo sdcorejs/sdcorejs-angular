@@ -2962,7 +2962,7 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     pageKey: "components/view-tabs",
     sectionId: "example-hang-doi-don-hang",
     title: "Hàng đợi đơn hàng",
-    description: "Mở một tab thì bảng đổi dòng. Sửa bộ lọc cột Trạng thái hoặc Đơn vị giao thì hiện Đã sửa bộ lọc; Lưu thành mới… thêm chế độ xem riêng vào localStorage của trình duyệt. Trên tab riêng: F2 đổi tên, Delete xoá rồi Hoàn tác.",
+    description: "Mở một tab thì bảng đổi dòng. Sửa bộ lọc cột Trạng thái hoặc Đơn vị giao thì hiện Đã sửa bộ lọc; Lưu thành mới… thêm chế độ xem riêng vào bộ nhớ của trình duyệt. Trên tab riêng: F2 đổi tên, Delete xoá rồi Hoàn tác.",
   },
   {
     sourceKey: "components/view-tabs/example-so-dem-tai-va-loi",

@@ -584,7 +584,7 @@ export class SdViewTabs<T = unknown> {
     event.stopPropagation();
     if (event.key === 'Enter') {
       event.preventDefault();
-      void this.commitRename();
+      void this.commitRename(true);
     } else if (event.key === 'Escape') {
       event.preventDefault();
       const state = this.renaming();
@@ -593,14 +593,14 @@ export class SdViewTabs<T = unknown> {
     }
   }
 
-  protected async commitRename(): Promise<void> {
+  protected async commitRename(restoreFocus = false): Promise<void> {
     const state = this.renaming();
     if (!state) return;
     const view = this.#byId().get(state.id);
     const name = this.renameValue().trim();
     if (!view || !name || name === view.label) {
       this.renaming.set(null);
-      this.#focusTab(state.id);
+      if (restoreFocus) this.#focusTab(state.id);
       return;
     }
     const lower = name.toLocaleLowerCase();
@@ -610,7 +610,7 @@ export class SdViewTabs<T = unknown> {
       return;
     }
     this.renaming.set(null);
-    this.#focusTab(state.id);
+    if (restoreFocus) this.#focusTab(state.id);
     const scope = this.#storeScope();
     const saved = await this.#persist({ ...view, label: name });
     if (this.#isCurrentScope(scope) && !saved) this.#notify.error(this.#i18n.t('core.component.view-tabs.save-error', { name }));

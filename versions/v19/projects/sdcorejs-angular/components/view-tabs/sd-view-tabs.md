@@ -10,7 +10,7 @@
 
 A strip of saved views above a list: "Chờ xử lý (18) · Đang giao (6) · Hoàn tất (41)". Each tab is a view — a named
 `SdQuery` — with the number of records it selects. System views come from code; the user's personal and shared views
-come from a store (`SdViewTabStore`), `localStorage` by default. When the table no longer matches the open view, the
+come from a store (`SdViewTabStore`), IndexedDB by default. When the table no longer matches the open view, the
 strip says "Đã sửa bộ lọc" and offers to save.
 
 The component never filters. Opening a view emits `sdChange`; the application applies `view.query` to its table with
@@ -154,10 +154,15 @@ Other exported types: `SdViewTabScope`, `SdViewTabCount`, `SdViewTabCountFn`, `S
 `default` view, then the first enabled view. While the store is still listing, the strip waits instead of opening a
 system view it would have to leave a moment later.
 
-**`sdLocalViewStore`.** Views of each key live in `localStorage` under `sd-view-tabs:views:<key>`, in this browser only.
-Broken JSON reads as an empty list. On a server render (no `window`), or when the browser blocks storage, it never touches
-`localStorage`: `list` is empty and `save` keeps nothing. Saving a view with `default: true` clears `default` on the
-other views of the key. A full storage rejects `save`, shown as a failed save.
+**`sdLocalViewStore`.** The default store keeps each key in IndexedDB. A single transaction reads the latest views, checks
+for a taken name (trimmed, any case), and commits the write. If two tabs save the same name for the same key, one save
+commits and the other receives `SdViewTabStoreError('name-taken')`. Saving a view with `default: true` clears `default`
+on the other views of that key.
+
+Existing views under `sd-view-tabs:views:<key>` in `localStorage` are visible before the first write and are carried into
+IndexedDB by that write. Call `store.list(key)` to read persisted views. When IndexedDB is unavailable, browser writes
+reject. During server rendering, `list` returns an empty list. An explicit `storage` adapter still reads and writes
+its own data and needs to coordinate writes if it is shared across tabs.
 
 **A store of your own.** Validate and authorise on the server; reject a duplicate name with
 `new SdViewTabStoreError('name-taken')`. The component checks names in use before calling `save` (trimmed, any case),
@@ -212,7 +217,7 @@ watches the strip; a hidden copy of the tabs is measured in one read pass per fr
 | `←` `→` | tablist | Move focus to the previous / next tab, wrapping at the ends; reversed in a right-to-left page. The view does not change (manual activation). |
 | `Home` `End` | tablist | First / last tab. |
 | `Enter` `Space` | tab | Open the view: `aria-selected="true"`, `selectedId`, `sdChange` once. Nothing on the open tab or a disabled one. |
-| `F2` | personal tab | Rename in place: `Enter` saves, `Esc` cancels, leaving the field saves. Nothing on system and shared views. |
+| `F2` | personal tab | Rename in place. `Enter` saves and returns focus to the tab, `Esc` cancels, and leaving the field saves while keeping focus on its destination. |
 | `Delete` | personal tab | Asks (`SdConfirmService`), deletes, then a toast offers "Hoàn tác". Nothing on system and shared views. |
 | `↑` `↓` `Home` `End` `Esc` | "Thêm (n)" / "⋯" menu | Action Popover keys; `Esc` returns focus to the button. |
 

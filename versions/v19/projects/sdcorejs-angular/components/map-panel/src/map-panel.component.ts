@@ -408,13 +408,21 @@ export class SdMapPanel<T = unknown> {
     this.#mount(adapter);
   }
 
-  /** Hides the detail card; the item stays selected. Focus inside the card goes back to the option. */
+  /** Hides the detail card and returns focus to the visible list or view switch. */
   protected closeDetail(): void {
     const card = this.#host.nativeElement.querySelector('.sd-map-panel__detail');
     const document = this.#host.nativeElement.ownerDocument;
     const focusInside = !!card && card.contains(document.activeElement);
     this.#detailClosed.set(true);
-    if (focusInside) afterNextRender(() => this.#focusOption(this.selectedId() ?? this.activeId()), { injector: this.#injector });
+    if (!focusInside) return;
+    afterNextRender(
+      () => {
+        if (document.activeElement !== document.body) return;
+        if (this.listShown() && (this.#focusOption(this.selectedId()) || this.#focusOption(this.activeId()))) return;
+        this.#host.nativeElement.querySelector<HTMLElement>('.sd-map-panel__switch [role="radio"][aria-checked="true"]')?.focus();
+      },
+      { injector: this.#injector }
+    );
   }
 
   protected select(item: SdMapPanelItem<T>): void {
@@ -698,12 +706,14 @@ export class SdMapPanel<T = unknown> {
     return false;
   }
 
-  #focusOption(id: string | null): void {
-    if (id === null) return;
+  #focusOption(id: string | null): boolean {
+    if (id === null) return false;
     const token = this.token(id);
-    Array.from(this.#host.nativeElement.querySelectorAll<HTMLElement>('[data-map-panel-option]'))
-      .find(option => option.getAttribute('data-map-panel-option') === token)
-      ?.focus();
+    const option = Array.from(this.#host.nativeElement.querySelectorAll<HTMLElement>('[data-map-panel-option]')).find(
+      element => element.getAttribute('data-map-panel-option') === token
+    );
+    option?.focus();
+    return !!option;
   }
 
   #optionId(target: EventTarget | null): string | null {

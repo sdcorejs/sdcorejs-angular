@@ -136,6 +136,7 @@ export class ScanInputCameraExampleComponent {
             autoId="station"
             size="lg"
             label="Parcel code"
+            [disabled]="stationDisabled()"
             [validate]="checkParcel"
             [historySize]="8"
             undoable
@@ -143,6 +144,11 @@ export class ScanInputCameraExampleComponent {
             (sdScan)="onStationScan($event)"
             (sdUndo)="onStationUndo($event)" />
           <p class="demo-result">Received {{ received().length }} of {{ deliveryNote.length }}: {{ receivedText() }}</p>
+          <div class="demo-actions">
+            <button type="button" (click)="stationDisabled.set(!stationDisabled())">
+              {{ stationDisabled() ? 'Enable scanner' : 'Disable scanner' }}
+            </button>
+          </div>
         </demo-section>
       }
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-duplicates') {
@@ -260,6 +266,7 @@ export class ScanInputDemoComponent {
   readonly deliveryNote = DELIVERY_NOTE;
   readonly toolbarLast = signal<string | null>(null);
   readonly keepFocus = signal(false);
+  readonly stationDisabled = signal(false);
   readonly received = signal<readonly string[]>([]);
   readonly receivedText = computed(() => this.received().join(', ') || 'nothing yet');
   readonly warnScans = signal(0);

@@ -142,6 +142,34 @@ test.describe('sd-scan-input', () => {
     await expect(station.root.locator('.sd-scan-input')).not.toHaveAttribute('aria-busy', 'true');
   });
 
+  test('[Core review] disabling the scanner drops pending codes and permits a rescan', async ({ page }) => {
+    const preview = await section(page, 'receiving-station');
+    const station = control(preview, 'station');
+    const start = new Date();
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(start.getTime() + 1000));
+    await station.field.focus();
+    await scan(page, 'PKG-24001');
+    await scan(page, 'PKG-24002');
+    await page.clock.runFor(100);
+    await expect(station.feedback).toHaveAttribute('data-state', 'validating');
+
+    await preview.getByRole('button', { name: 'Disable scanner' }).dispatchEvent('click');
+    await page.clock.runFor(1000);
+    await expect(station.field).toBeDisabled();
+    await expect(station.field).toHaveAttribute('data-value', 'PKG-24001');
+    await expect(station.rows).toHaveCount(1);
+    await expect(preview.getByText('Received 1 of 6')).toBeVisible();
+
+    await preview.getByRole('button', { name: 'Enable scanner' }).dispatchEvent('click');
+    await page.clock.runFor(50);
+    await station.field.focus();
+    await scan(page, 'PKG-24002');
+    await page.clock.runFor(500);
+    await expect(station.field).toHaveAttribute('data-value', 'PKG-24002');
+    await expect(preview.getByText('Received 2 of 6')).toBeVisible();
+  });
+
   test('[SCN-E-03] a rejected code is announced in the alert region with the code', async ({ page }) => {
     const station = control(await section(page, 'receiving-station'), 'station');
     await station.field.focus();

@@ -276,6 +276,22 @@ test.describe('sd-dispatch-board · showcase', () => {
     await expect(page.getByText('keyword: "Đơn 2003"')).toBeVisible();
   });
 
+  test('[Core review] switching the queue source discards a pending search of the old queue', async ({ page }) => {
+    const root = await open(page, 'paged');
+    await expect(root.locator('[data-job-id]')).toHaveCount(5);
+    await page.clock.install({ time: NOW });
+    await page.clock.pauseAt(new Date(NOW.getTime() + 1000));
+
+    await root.locator('.sd-dispatch-board__search input').fill('Đơn 2003');
+    await page.clock.runFor(100);
+    await expect(page.getByText('keyword: "Đơn 2003"')).toBeVisible();
+    await button(page, 'dispatch-paged-empty').dispatchEvent('click');
+    await page.clock.runFor(1100);
+
+    await expect(root.locator('[data-dispatch-queue-state="no-results"]')).toBeVisible();
+    await expect(root.locator('[data-job-id]')).toHaveCount(0);
+  });
+
   test('[DSP-E-05] 150 vehicles × 200 jobs: pick → placing band, and long tasks while placing', async ({ page }) => {
     test.setTimeout(120_000);
     const root = await open(page, 'vehicles');

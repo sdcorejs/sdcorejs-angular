@@ -176,7 +176,7 @@ Stale: "Old position · updated {ago}", `{ago}` from `Intl.RelativeTimeFormat` i
 | --- | --- |
 | `↑` `↓` `Home` `End` | Move in the list (roving tabindex, one tab stop, no wrap); the marker is highlighted |
 | `Enter` / `Space` | Select, pan to the marker, open the detail card; the focus stays in the list |
-| `Esc` | First closes the detail card (the item stays selected), then clears the selection (`selectedId = null`). In the card: closes it and puts the focus back on the option |
+| `Esc` | First closes the detail card (the item stays selected), then clears the selection (`selectedId = null`). From within the card, closing returns focus to the visible list option or the active view switch on a narrow screen. |
 | `Tab` | Toolbar → list → "Layers" card → "Fit to view" → detail card. Markers do not need to take the focus |
 
 ## Accessibility

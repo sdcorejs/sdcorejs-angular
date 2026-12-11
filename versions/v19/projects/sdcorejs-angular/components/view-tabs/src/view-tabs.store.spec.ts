@@ -53,24 +53,47 @@ describe('sd-view-tabs stores', () => {
   });
 
   describe('sdLocalViewStore', () => {
-    it('[VTB-U-23] saves, lists and removes under sd-view-tabs:views:<key>', async () => {
+    it('[VTB-U-23] saves, lists and removes views across IndexedDB transactions', async () => {
+      const key = `${KEY}-indexed-db`;
       const store = sdLocalViewStore();
-      await store.save(KEY, view('a', 'Đơn gấp'));
-      await store.save(KEY, view('b', 'Kho Bắc', { default: true }));
-      expect(JSON.parse(localStorage.getItem(VIEWS_KEY)!).map((item: SdViewTab) => item.id)).toEqual(['a', 'b']);
-      expect((await store.list(KEY)).map(item => item.label)).toEqual(['Đơn gấp', 'Kho Bắc']);
+      await store.save(key, view('a', 'Đơn gấp'));
+      await store.save(key, view('b', 'Kho Bắc', { default: true }));
+      expect((await sdLocalViewStore().list(key)).map(item => item.label)).toEqual(['Đơn gấp', 'Kho Bắc']);
 
       // Replacing keeps the place; a new default clears the old one.
-      await store.save(KEY, view('a', 'Đơn gấp hôm nay', { default: true }));
-      const listed = await store.list(KEY);
+      await store.save(key, view('a', 'Đơn gấp hôm nay', { default: true }));
+      const listed = await store.list(key);
       expect(listed.map(item => [item.id, item.label, !!item.default])).toEqual([
         ['a', 'Đơn gấp hôm nay', true],
         ['b', 'Kho Bắc', false],
       ]);
 
-      await store.remove(KEY, 'a');
-      expect((await store.list(KEY)).map(item => item.id)).toEqual(['b']);
+      await store.remove(key, 'a');
+      expect((await store.list(key)).map(item => item.id)).toEqual(['b']);
       expect(await store.list('another-key')).toEqual([]);
+    });
+
+    it('imports legacy data on the first write and keeps a migrated empty list after deleting the last view', async () => {
+      const due = new Date('2026-11-01T00:00:00.000Z');
+      const legacy = view('old', 'Kho Bắc', { query: { filters: [{ field: 'due', operator: 'GREATER_OR_EQUAL', data: due }] } });
+      const store = sdLocalViewStore();
+      const key = `${KEY}-migration`;
+      const legacyKey = `${VIEWS_KEY}-migration`;
+      localStorage.setItem(legacyKey, JSON.stringify([legacy]));
+      try {
+        expect(await store.list(key)).toEqual([legacy]);
+        await expectAsync(store.save(key, view('duplicate', ' kho bắc '))).toBeRejectedWith(
+          jasmine.objectContaining({ code: 'name-taken' })
+        );
+        await store.save(key, view('new', 'Kho Nam'));
+        expect((await sdLocalViewStore().list(key))[0]).toEqual(legacy);
+        await store.remove(key, 'old');
+        await store.remove(key, 'new');
+        expect(await sdLocalViewStore().list(key)).toEqual([]);
+        expect(localStorage.getItem(legacyKey)).toBe(JSON.stringify([legacy]));
+      } finally {
+        localStorage.removeItem(legacyKey);
+      }
     });
 
     it('[VTB-U-23] does not touch localStorage without a browser storage (server render)', async () => {
@@ -78,9 +101,8 @@ describe('sd-view-tabs stores', () => {
       const setItem = spyOn(localStorage, 'setItem').and.callThrough();
       const store = sdLocalViewStore({ storage: () => null });
       expect(await store.list(KEY)).toEqual([]);
-      const saved = await store.save(KEY, view('a', 'Đơn gấp'));
-      expect(saved.label).toBe('Đơn gấp');
-      await store.remove(KEY, 'a');
+      await expectAsync(store.save(KEY, view('a', 'Đơn gấp'))).toBeRejectedWith(jasmine.objectContaining({ code: 'unknown' }));
+      await expectAsync(store.remove(KEY, 'a')).toBeRejectedWith(jasmine.objectContaining({ code: 'unknown' }));
       expect(getItem).not.toHaveBeenCalled();
       expect(setItem).not.toHaveBeenCalled();
     });

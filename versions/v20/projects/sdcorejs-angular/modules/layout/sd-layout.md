@@ -367,7 +367,7 @@ badge: { value: 12 }                                 // plain count
 - `color` is any `Color` of `@sdcorejs/utils/models`: `primary`, `secondary`, `info`, `success`, `warning` or `error`. It defaults to `secondary` when only `type` is set; an unknown value is ignored.
 - These are the pairs `sd-badge` uses, and every preset and dark mode keeps them at 4.5:1. A solid `warning` pill takes `--sd-sidebar-v4-attention` (the warning colour by default), as before.
 - On the active row a `round` pill gets a 1px ring in its own text colour, because the default preset paints the active row `--sd-primary-light`.
-- Every pill counts as work waiting for the user: it shows on the collapsed rail and the mobile bottom bar, and is read out as "{count} pending". Pick `color` for meaning, not for visibility.
+- Each pill represents work waiting for the user and is read out as "{count} pending". The collapsed rail shows pills on top-level items, and its flyouts show child pills. The mobile bottom bar shows pills on the destinations configured in `mobile.bottomBar`.
 - `tone` was removed in 3.13: use `color: 'warning'` or `color: 'error'` for `tone: 'warning'` or `tone: 'error'`, and drop `tone: 'neutral'`. A `tone` left in untyped menu data, such as menus loaded as JSON, is ignored, so that badge becomes a plain count.
 
 ### Groups that start closed: `defaultCollapsed` (V4)

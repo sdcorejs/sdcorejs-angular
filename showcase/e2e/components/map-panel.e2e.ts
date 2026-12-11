@@ -239,6 +239,24 @@ for (const theme of THEMES) {
   });
 }
 
+test('[Core review] Escape returns focus to the visible Map switch on mobile', async ({ page }) => {
+  await load(page, 390, 'light');
+  const root = await panel(page, 'fleet', 'fleet');
+  const map = root.getByRole('radio', { name: 'Bản đồ' });
+  await map.click();
+  await expect(root).toHaveAttribute('data-map-status', 'ready');
+  await marker(root, 'xe-01').click();
+  const detail = root.locator('.sd-map-panel__detail');
+  await detail.getByRole('button', { name: 'Đóng' }).focus();
+  await page.keyboard.press('Escape');
+
+  await expect(detail).toBeHidden();
+  await expect(map).toBeFocused();
+  await marker(root, 'xe-01').click();
+  await detail.getByRole('button', { name: 'Đóng' }).click();
+  await expect(map).toBeFocused();
+});
+
 test('[MP-E-03] measures the render of 500 items', async ({ page }) => {
   await load(page, 1440, 'light');
   const root = await panel(page, 'large', 'large');

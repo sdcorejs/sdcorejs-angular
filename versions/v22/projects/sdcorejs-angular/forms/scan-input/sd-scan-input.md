@@ -52,7 +52,7 @@ readonly checkParcel = async (code: string, ctx: SdScanContext): Promise<SdScanR
 | `placeholder` | `string \| null \| undefined` | "Scan or type a code, then press Enter" (localized) | |
 | `helperText` | `string \| null \| undefined` | `undefined` | Line under the field, linked with `aria-describedby`; a validation error replaces it. |
 | `required` | `boolean` | `false` | `Validators.required` on the value (the last accepted code). |
-| `disabled` | `boolean` | `false` | No keys, chip, camera or Undo; the form control is disabled. |
+| `disabled` | `boolean` | `false` | Disables the form control, keyboard input, chip, camera and Undo. A scan already being validated completes. Scans still waiting in the queue are discarded and can be submitted again. |
 | `viewed` | `boolean \| 'inline'` | `false` | Shows the value as read-only text (`<sd-view>`), like `sd-input` `[viewed]`. `'inline'` shows the same text: a scan field has no inline editor. |
 | `hideInlineError` | `boolean` | `false` | Error icon with tooltip instead of the error line; the message stays in a screen-reader-only element. |
 | `model` | `string \| null` (model) | `null` | Code of the last accepted scan, `[(model)]`. The field empties after every send. |

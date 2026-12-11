@@ -34,8 +34,8 @@ export interface SdViewTabShareScope {
 }
 
 /**
- * Persistence of the user's views (personal and shared). Write your own for a backend; `sdLocalViewStore()` keeps them
- * in `localStorage`.
+ * Persistence of the user's views (personal and shared). Write your own for a backend. `sdLocalViewStore()` keeps them
+ * in the browser with IndexedDB.
  */
 export interface SdViewTabStore<T = unknown> {
   /** Views of `key`, in display order. */

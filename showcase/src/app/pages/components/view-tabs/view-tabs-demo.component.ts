@@ -34,7 +34,7 @@ import { ViewTabsStoreErrorExampleComponent } from './examples/view-tabs-store-e
           { name: 'store', value: 'sdLocalViewStore (mặc định)' },
           { name: 'maxVisible', value: '5' },
         ]"
-        note="Mở một tab thì bảng đổi dòng. Sửa bộ lọc cột Trạng thái hoặc Đơn vị giao thì hiện Đã sửa bộ lọc; Lưu thành mới… thêm chế độ xem riêng vào localStorage của trình duyệt. Trên tab riêng: F2 đổi tên, Delete xoá rồi Hoàn tác.">
+        note="Mở một tab thì bảng đổi dòng. Sửa bộ lọc cột Trạng thái hoặc Đơn vị giao thì hiện Đã sửa bộ lọc; Lưu thành mới… thêm chế độ xem riêng vào bộ nhớ của trình duyệt. Trên tab riêng: F2 đổi tên, Delete xoá rồi Hoàn tác.">
         <app-view-tabs-orders-example></app-view-tabs-orders-example>
       </demo-section>
     }

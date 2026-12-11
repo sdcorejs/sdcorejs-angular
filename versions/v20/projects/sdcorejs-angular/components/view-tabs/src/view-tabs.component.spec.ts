@@ -215,6 +215,17 @@ describe('SdViewTabs', () => {
   it('uses sdLocalViewStore when no store is given', async () => {
     localStorage.setItem(`sd-view-tabs:views:${KEY}`, JSON.stringify([personal('mine', 'Đơn gấp')]));
     const t = await createViewTabs(host => host.storeKey.set(KEY));
+    t.fixture.autoDetectChanges();
+    // The initial selection is emitted after the native IndexedDB read finishes.
+    if (!t.host.changes.length) {
+      await new Promise<void>(resolve => {
+        const opened = t.host.tabs().sdChange.subscribe(() => {
+          opened.unsubscribe();
+          resolve();
+        });
+      });
+    }
+    await t.stable();
     expect(t.ids()).toEqual(['pending', 'shipping', 'done', 'mine']);
   });
 
