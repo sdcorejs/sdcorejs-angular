@@ -44,6 +44,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.
 
+#### Preview PDF
+
+- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.
+
 #### Scan Input
 
 - Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.

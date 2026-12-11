@@ -366,12 +366,12 @@ describe('SdPreviewPdf', () => {
       expect(comp.numPages()).toBe(0);
     });
 
-    it('renders empty title from i18n', () => {
+    it('renders empty title from i18n', async () => {
       // why: ngôn ngữ là state TOÀN CỤC (I18nService + localStorage). Một spec khác gọi
       // `setLanguage(...)` mà không khôi phục sẽ làm spec này đỏ tuỳ theo thứ tự chạy — Jasmine
       // random hoá thứ tự, nên nó xanh khi chạy riêng và đỏ trong full suite. Ghim ngôn ngữ trước
       // khi render thay vì tin vào giá trị mặc định.
-      TestBed.inject(I18nService).setLanguage('vi');
+      await TestBed.inject(I18nService).setLanguage('vi', { reload: false });
       fixture.detectChanges();
       const title = fixture.nativeElement.querySelector('.sd-preview-pdf-status__title');
       expect(title?.textContent).toContain('Không có');
@@ -435,6 +435,41 @@ describe('SdPreviewPdf', () => {
 
     it('exposes numPages from meta', () => {
       expect(comp.numPages()).toBe(3);
+    });
+
+    it('keeps the toolbar anchored while a zoomed page scrolls in both directions', async () => {
+      const host: HTMLElement = fixture.nativeElement;
+      host.style.width = '460px';
+      host.style.height = '380px';
+      comp.setZoom(1.58);
+      await flush(fixture);
+
+      const stage = host.querySelector<HTMLElement>('.sd-preview-pdf-stage')!;
+      const toolbar = host.querySelector<HTMLElement>('[role="toolbar"]')!;
+      // The PDF test double uses fixed page dimensions. Give this page horizontal overflow as well.
+      stage.querySelector<HTMLElement>('.sd-preview-pdf-page-wrap')!.style.minWidth = '1100px';
+      const before = toolbar.getBoundingClientRect();
+      stage.scrollTop = 160;
+      stage.scrollLeft = 60;
+
+      expect(stage.scrollTop).toBeGreaterThan(0);
+      expect(stage.scrollLeft).toBeGreaterThan(0);
+      const after = toolbar.getBoundingClientRect();
+      expect(after.bottom).toBeCloseTo(before.bottom, 0);
+      expect(after.left).toBeCloseTo(before.left, 0);
+    });
+
+    it('scrolls the zoomed document while the pointer remains over a toolbar button', async () => {
+      const host: HTMLElement = fixture.nativeElement;
+      host.style.height = '380px';
+      comp.setZoom(1.58);
+      await flush(fixture);
+      const stage = host.querySelector<HTMLElement>('.sd-preview-pdf-stage')!;
+      const button = host.querySelector<HTMLButtonElement>('[role="toolbar"] button:not([disabled])')!;
+      const wheel = new WheelEvent('wheel', { deltaY: 80, bubbles: true, cancelable: true });
+      button.dispatchEvent(wheel);
+      expect(stage.scrollTop).toBeGreaterThan(0);
+      expect(wheel.defaultPrevented).toBeTrue();
     });
 
     it('renders the page canvas', () => {
