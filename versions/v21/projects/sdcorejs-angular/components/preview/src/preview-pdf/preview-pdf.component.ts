@@ -1302,6 +1302,22 @@ export class SdPreviewPdf {
     input.value = String(this.#activePage());
   }
 
+  protected onToolbarWheel(event: WheelEvent): void {
+    if (event.ctrlKey || event.metaKey) {
+      this.onWheel(event);
+      return;
+    }
+
+    const stage = this.stageEl()?.nativeElement;
+    if (!stage || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const before = stage.scrollTop;
+    let unit = 1;
+    if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) unit = Number.parseFloat(getComputedStyle(stage).lineHeight) || 16;
+    if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) unit = stage.clientHeight;
+    stage.scrollTop += event.deltaY * unit;
+    if (stage.scrollTop !== before) event.preventDefault();
+  }
+
   onWheel(event: WheelEvent): void {
     // Ctrl/Cmd + wheel = zoom (mirrors PDF readers + most image viewers).
     // Plain wheel = let browser scroll the stage (especially when zoomed in).

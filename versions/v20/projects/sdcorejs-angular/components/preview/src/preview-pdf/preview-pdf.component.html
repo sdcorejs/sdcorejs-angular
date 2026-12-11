@@ -380,98 +380,100 @@
     }
 
     <!-- STAGE ............................................................... -->
-    <div class="sd-preview-pdf-stage" #stageRef (wheel)="onWheel($event)" (scroll)="onStageScroll()">
-      @switch (_stage) {
-        @case ('empty') {
-          <div class="sd-preview-pdf-status">
-            <div class="sd-preview-pdf-status__tile sd-preview-pdf-status__tile--muted">
-              <sd-icon fontIcon="picture_as_pdf"></sd-icon>
-            </div>
-            <div class="sd-preview-pdf-status__title">
-              {{ 'core.component.preview-pdf.empty.title' | sdTranslate }}
-            </div>
-            <div class="sd-preview-pdf-status__hint">
-              {{ 'core.component.preview-pdf.empty.subtitle' | sdTranslate }}
-            </div>
-          </div>
-        }
-        @case ('loading') {
-          @let _loadPercent = loadPercent();
-          <div class="sd-preview-pdf-status">
-            <div
-              class="sd-preview-pdf-spinner"
-              role="progressbar"
-              [attr.aria-label]="'core.component.preview-pdf.loading' | sdTranslate"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              [attr.aria-valuenow]="_loadPercent"></div>
-            <div class="sd-preview-pdf-status__title">
-              {{ 'core.component.preview-pdf.loading' | sdTranslate }}
-              @if (_loadPercent > 0) {
-                <span class="sd-preview-pdf-progress-pct">&nbsp;{{ _loadPercent }}%</span>
-              }
-            </div>
-            <div class="sd-preview-pdf-progress">
-              <div class="sd-preview-pdf-progress__fill" [style.width.%]="_loadPercent"></div>
-            </div>
-          </div>
-        }
-        @case ('error') {
-          @if (loadError$(); as err) {
-            <div class="sd-preview-pdf-status" role="alert" aria-live="assertive">
-              <div class="sd-preview-pdf-status__tile sd-preview-pdf-status__tile--danger">
-                <sd-icon fontIcon="error"></sd-icon>
+    <div class="sd-preview-pdf-viewport">
+      <div class="sd-preview-pdf-stage" #stageRef (wheel)="onWheel($event)" (scroll)="onStageScroll()">
+        @switch (_stage) {
+          @case ('empty') {
+            <div class="sd-preview-pdf-status">
+              <div class="sd-preview-pdf-status__tile sd-preview-pdf-status__tile--muted">
+                <sd-icon fontIcon="picture_as_pdf"></sd-icon>
               </div>
               <div class="sd-preview-pdf-status__title">
-                {{ 'core.component.preview-pdf.error.' + err.reason + '.title' | sdTranslate }}
+                {{ 'core.component.preview-pdf.empty.title' | sdTranslate }}
               </div>
               <div class="sd-preview-pdf-status__hint">
-                {{ 'core.component.preview-pdf.error.' + err.reason + '.body' | sdTranslate }}
+                {{ 'core.component.preview-pdf.empty.subtitle' | sdTranslate }}
               </div>
-              <div class="sd-preview-pdf-status__actions">
-                <button type="button" class="sd-preview-pdf-btn-primary" (click)="retryLoad()" [attr.data-autoId]="autoIdRetry()">
-                  <sd-icon fontIcon="refresh"></sd-icon>
-                  <span>{{ 'core.component.preview-pdf.error.retry' | sdTranslate }}</span>
-                </button>
-                @if (canDownload()) {
-                  <button type="button" class="sd-preview-pdf-btn-secondary" (click)="downloadFile()">
-                    <sd-icon fontIcon="download"></sd-icon>
-                    <span>{{ 'core.component.preview-pdf.error.download-raw' | sdTranslate }}</span>
-                  </button>
+            </div>
+          }
+          @case ('loading') {
+            @let _loadPercent = loadPercent();
+            <div class="sd-preview-pdf-status">
+              <div
+                class="sd-preview-pdf-spinner"
+                role="progressbar"
+                [attr.aria-label]="'core.component.preview-pdf.loading' | sdTranslate"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="_loadPercent"></div>
+              <div class="sd-preview-pdf-status__title">
+                {{ 'core.component.preview-pdf.loading' | sdTranslate }}
+                @if (_loadPercent > 0) {
+                  <span class="sd-preview-pdf-progress-pct">&nbsp;{{ _loadPercent }}%</span>
                 }
               </div>
+              <div class="sd-preview-pdf-progress">
+                <div class="sd-preview-pdf-progress__fill" [style.width.%]="_loadPercent"></div>
+              </div>
             </div>
           }
-        }
-        @default {
-          @if (scrollModeCurrent() === 'continuous') {
-            <div class="sd-preview-pdf-continuous-content">
-              <div class="sd-preview-pdf-continuous-spacer" [style.height.px]="continuousTopSpacer()"></div>
-              @for (pageNumber of continuousPages(); track pageNumber) {
-                <div class="sd-preview-pdf-continuous-slot" [style.min-height.px]="continuousPageHeights()[pageNumber]">
-                  <canvas
-                    #continuousCanvas
-                    class="sd-preview-pdf-continuous-page"
-                    role="img"
-                    [attr.data-page]="pageNumber"
-                    [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: pageNumber, total: _numPages }">
-                  </canvas>
+          @case ('error') {
+            @if (loadError$(); as err) {
+              <div class="sd-preview-pdf-status" role="alert" aria-live="assertive">
+                <div class="sd-preview-pdf-status__tile sd-preview-pdf-status__tile--danger">
+                  <sd-icon fontIcon="error"></sd-icon>
                 </div>
-              }
-              <div class="sd-preview-pdf-continuous-spacer" [style.height.px]="continuousBottomSpacer()"></div>
-            </div>
-          } @else {
-            <div class="sd-preview-pdf-page-wrap">
-              <canvas
-                #pageCanvas
-                class="sd-preview-pdf-page"
-                role="img"
-                [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: _activePage, total: _numPages }">
-              </canvas>
-            </div>
+                <div class="sd-preview-pdf-status__title">
+                  {{ 'core.component.preview-pdf.error.' + err.reason + '.title' | sdTranslate }}
+                </div>
+                <div class="sd-preview-pdf-status__hint">
+                  {{ 'core.component.preview-pdf.error.' + err.reason + '.body' | sdTranslate }}
+                </div>
+                <div class="sd-preview-pdf-status__actions">
+                  <button type="button" class="sd-preview-pdf-btn-primary" (click)="retryLoad()" [attr.data-autoId]="autoIdRetry()">
+                    <sd-icon fontIcon="refresh"></sd-icon>
+                    <span>{{ 'core.component.preview-pdf.error.retry' | sdTranslate }}</span>
+                  </button>
+                  @if (canDownload()) {
+                    <button type="button" class="sd-preview-pdf-btn-secondary" (click)="downloadFile()">
+                      <sd-icon fontIcon="download"></sd-icon>
+                      <span>{{ 'core.component.preview-pdf.error.download-raw' | sdTranslate }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          }
+          @default {
+            @if (scrollModeCurrent() === 'continuous') {
+              <div class="sd-preview-pdf-continuous-content">
+                <div class="sd-preview-pdf-continuous-spacer" [style.height.px]="continuousTopSpacer()"></div>
+                @for (pageNumber of continuousPages(); track pageNumber) {
+                  <div class="sd-preview-pdf-continuous-slot" [style.min-height.px]="continuousPageHeights()[pageNumber]">
+                    <canvas
+                      #continuousCanvas
+                      class="sd-preview-pdf-continuous-page"
+                      role="img"
+                      [attr.data-page]="pageNumber"
+                      [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: pageNumber, total: _numPages }">
+                    </canvas>
+                  </div>
+                }
+                <div class="sd-preview-pdf-continuous-spacer" [style.height.px]="continuousBottomSpacer()"></div>
+              </div>
+            } @else {
+              <div class="sd-preview-pdf-page-wrap">
+                <canvas
+                  #pageCanvas
+                  class="sd-preview-pdf-page"
+                  role="img"
+                  [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: _activePage, total: _numPages }">
+                </canvas>
+              </div>
+            }
           }
         }
-      }
+      </div>
 
       <!-- FLOATING TOOLBAR ........................................ -->
       @if (showToolbar() && _stage === 'ready') {
@@ -479,7 +481,7 @@
         @let _canNext = canNext();
         @let _zoomMode = zoomMode();
         @let _scrollModeCurrent = scrollModeCurrent();
-        <div class="sd-preview-pdf-toolbar" role="toolbar">
+        <div class="sd-preview-pdf-toolbar" role="toolbar" (wheel)="onToolbarWheel($event)">
           <button
             type="button"
             class="sd-preview-pdf-toolbar__btn"

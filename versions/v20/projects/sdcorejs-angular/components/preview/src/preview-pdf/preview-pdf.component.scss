@@ -628,6 +628,14 @@
 // =============================================================================
 // Stage
 // =============================================================================
+.sd-preview-pdf-viewport {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
 .sd-preview-pdf-stage {
   position: relative;
   flex: 1 1 auto;
