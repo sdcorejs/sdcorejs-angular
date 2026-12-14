@@ -34,6 +34,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed (BREAKING for consumers)
+
+#### Preview PDF
+
+- `sd-preview-pdf` defaults to fit width and continuous scrolling. Below 560px the sidebar opens over the page on demand. To retain the previous zoom and reading mode, set both inputs explicitly.
+
+```diff
+-<sd-preview-pdf [source]="file" />
++<sd-preview-pdf [source]="file" initialZoom="page-fit" scrollMode="page" />
+```
+
 ### Fixed
 
 #### Dispatch Board
@@ -46,6 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Preview PDF
 
+- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable. Toolbar actions use localized icon tooltips and wrap without horizontal scrolling.
 - The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.
 
 #### Scan Input

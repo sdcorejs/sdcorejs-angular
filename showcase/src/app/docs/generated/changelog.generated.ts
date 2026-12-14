@@ -58,14 +58,39 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
     "unreleased": true,
     "packageVersions": [],
     "summaryMarkdown": "",
-    "markdown": "### Fixed\n\n#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Preview PDF\n\n- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
+    "markdown": "### Changed (BREAKING for consumers)\n\n#### Preview PDF\n\n- `sd-preview-pdf` defaults to fit width and continuous scrolling. Below 560px the sidebar opens over the page on demand. To retain the previous zoom and reading mode, set both inputs explicitly.\n\n```diff\n-<sd-preview-pdf [source]=\"file\" />\n+<sd-preview-pdf [source]=\"file\" initialZoom=\"page-fit\" scrollMode=\"page\" />\n```\n\n### Fixed\n\n#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Preview PDF\n\n- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable. Toolbar actions use localized icon tooltips and wrap without horizontal scrolling.\n- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
     "sections": [
+      {
+        "key": "changed",
+        "title": "Changed (BREAKING for consumers)",
+        "level": 3,
+        "anchor": "unreleased-changed-breaking-for-consumers",
+        "markdown": "#### Preview PDF\n\n- `sd-preview-pdf` defaults to fit width and continuous scrolling. Below 560px the sidebar opens over the page on demand. To retain the previous zoom and reading mode, set both inputs explicitly.\n\n```diff\n-<sd-preview-pdf [source]=\"file\" />\n+<sd-preview-pdf [source]=\"file\" initialZoom=\"page-fit\" scrollMode=\"page\" />\n```",
+        "items": [],
+        "children": [
+          {
+            "key": "preview-pdf",
+            "title": "Preview PDF",
+            "level": 4,
+            "anchor": "unreleased-changed-breaking-for-consumers-preview-pdf",
+            "markdown": "- `sd-preview-pdf` defaults to fit width and continuous scrolling. Below 560px the sidebar opens over the page on demand. To retain the previous zoom and reading mode, set both inputs explicitly.\n\n```diff\n-<sd-preview-pdf [source]=\"file\" />\n+<sd-preview-pdf [source]=\"file\" initialZoom=\"page-fit\" scrollMode=\"page\" />\n```",
+            "items": [
+              {
+                "text": "`sd-preview-pdf` defaults to fit width and continuous scrolling. Below 560px the sidebar opens over the page on demand. To retain the previous zoom and reading mode, set both inputs explicitly.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
       {
         "key": "fixed",
         "title": "Fixed",
         "level": 3,
         "anchor": "unreleased-fixed",
-        "markdown": "#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Preview PDF\n\n- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
+        "markdown": "#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Preview PDF\n\n- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable. Toolbar actions use localized icon tooltips and wrap without horizontal scrolling.\n- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
         "items": [],
         "children": [
           {
@@ -103,8 +128,13 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
             "title": "Preview PDF",
             "level": 4,
             "anchor": "unreleased-fixed-preview-pdf",
-            "markdown": "- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.",
+            "markdown": "- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable. Toolbar actions use localized icon tooltips and wrap without horizontal scrolling.\n- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.",
             "items": [
+              {
+                "text": "The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable. Toolbar actions use localized icon tooltips and wrap without horizontal scrolling.",
+                "ordered": false,
+                "children": []
+              },
               {
                 "text": "The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.",
                 "ordered": false,

@@ -42,6 +42,7 @@
   --sd-pdf-search-hi: rgba(250, 204, 21, 0.55);
   --sd-pdf-search-hi-active: rgba(249, 115, 22, 0.85);
 
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -97,7 +98,9 @@
 // Shell — outer column (header / body)
 // =============================================================================
 .sd-preview-pdf-shell {
-  position: relative;
+  // Virtual spacers must not expand an auto-height parent to the size of the document.
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -360,6 +363,7 @@
 // Body — flex row (sidebar + stage)
 // =============================================================================
 .sd-preview-pdf-body {
+  container-type: inline-size;
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
@@ -628,6 +632,15 @@
 // =============================================================================
 // Stage
 // =============================================================================
+@container (max-width: 559px) {
+  .sd-preview-pdf-sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    max-width: 100%;
+  }
+}
+
 .sd-preview-pdf-viewport {
   position: relative;
   display: flex;
@@ -654,9 +667,11 @@
     12px -12px,
     -12px 0;
   overflow: auto;
+  // Keep the width stable while estimated page heights settle (e.g. landscape PDFs).
+  scrollbar-gutter: stable;
   padding: 32px 24px 96px;
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   align-items: flex-start;
 }
 
@@ -669,6 +684,7 @@
 }
 
 .sd-preview-pdf-page-wrap {
+  flex: none;
   display: inline-block;
   // Search overlay positions itself absolutely against the page wrapper.
   position: relative;
@@ -680,11 +696,14 @@
   border-radius: var(--sd-radius-2, 2px);
   // Lighter / heavier shadow per theme — see :host token defaults.
   box-shadow: var(--sd-pdf-page-shadow);
-  max-width: 100%;
 }
 
 .sd-preview-pdf-continuous-content {
-  width: 100%;
+  flex: none;
+  width: max-content;
+  min-width: 100%;
+  margin-inline: auto;
+  overflow-anchor: none;
   min-height: 100%;
 }
 
@@ -704,7 +723,7 @@
 
 .sd-preview-pdf-continuous-page {
   display: block;
-  max-width: 100%;
+  flex: none;
   background: var(--sd-pdf-page-bg);
   border-radius: var(--sd-radius-2, 2px);
   box-shadow: var(--sd-pdf-page-shadow);
@@ -720,7 +739,12 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 2px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
   padding: 5px 6px;
   background: var(--sd-pdf-toolbar-bg);
   backdrop-filter: blur(14px);
@@ -729,8 +753,13 @@
   border-radius: var(--sd-radius-10, 10px);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
   z-index: 4;
-  max-width: calc(100% - 32px);
-  overflow-x: auto;
+
+  &__group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+  }
 
   &__btn {
     display: inline-flex;
@@ -757,15 +786,6 @@
       height: 18px;
     }
 
-    span {
-      font-size: var(--sd-font-size-13, 13px);
-      font-weight: var(--sd-font-weight-medium, 500);
-    }
-
-    &--with-label {
-      padding: 0 10px;
-    }
-
     &--active {
       background: var(--sd-pdf-primary-soft);
       color: var(--sd-pdf-primary);
@@ -776,7 +796,7 @@
     }
 
     &:focus-visible {
-      outline: var(--sd-focus-ring-width, 2px) solid var(--sd-pdf-accent, var(--sd-focus-ring-color, var(--sd-primary)));
+      outline: var(--sd-focus-ring-width, 2px) solid var(--sd-pdf-accent, var(--sd-focus-ring-color, var(--sd-primary, var(--sd-pdf-fg))));
       outline-offset: 2px;
     }
 
@@ -818,6 +838,7 @@
   }
 
   &__zoom {
+    box-sizing: border-box;
     min-width: 56px;
     text-align: center;
     color: var(--sd-pdf-fg);
@@ -827,14 +848,6 @@
     background: rgba(255, 255, 255, 0.08);
     border-radius: var(--sd-radius-4, 4px);
     padding: 2px 8px;
-  }
-
-  &__divider {
-    width: 1px;
-    height: 20px;
-    background: var(--sd-pdf-divider);
-    margin: 0 4px;
-    flex-shrink: 0;
   }
 }
 

@@ -6,12 +6,14 @@ import {
   ElementRef,
   HostListener,
   afterNextRender,
+  afterRenderEffect,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
   viewChildren,
 } from '@angular/core';
@@ -283,10 +285,10 @@ export class SdPreviewPdf {
   readonly source = input<PdfSource | null>(null);
   readonly title = input<string | undefined>(undefined);
   readonly startPage = input(1);
-  readonly initialZoom = input<PdfZoomMode>('page-fit');
+  readonly initialZoom = input<PdfZoomMode>('page-width');
   readonly sidebar = input<PdfSidebarMode>('thumbnails');
   readonly sidebarOpen = input(true);
-  readonly scrollMode = input<PdfScrollMode>('page');
+  readonly scrollMode = input<PdfScrollMode>('continuous');
   readonly showToolbar = input(true);
   readonly downloadable = input(true);
   readonly password = input<string | undefined>(undefined);
@@ -317,11 +319,12 @@ export class SdPreviewPdf {
   readonly #meta = signal<PdfMeta | null>(null);
   readonly #activePage = signal(1);
   readonly #zoom = signal(1);
-  readonly #zoomMode = signal<PdfZoomMode>('page-fit');
+  readonly #zoomMode = signal<PdfZoomMode>('page-width');
   readonly #rotation = signal(0);
   readonly #sidebarOpenInternal = signal(true);
+  #compactLayout = false;
   readonly #sidebarModeInternal = signal<PdfSidebarMode>('thumbnails');
-  readonly #scrollModeInternal = signal<PdfScrollMode>('page');
+  readonly #scrollModeInternal = signal<PdfScrollMode>('continuous');
   readonly #loadProgress = signal({ loaded: 0, total: 0 });
   readonly #loadError = signal<PdfErrorEvent | null>(null);
   readonly #isFullscreen = signal(false);
@@ -382,6 +385,9 @@ export class SdPreviewPdf {
   #activeThumbnailSlots = 0;
   readonly #continuousTasks = new Map<number, SdPdfRenderTask>();
   readonly #continuousReservations = new Map<number, { readonly generation: number }>();
+  readonly #renderedGeneration = new WeakMap<HTMLCanvasElement, number>();
+  readonly #pendingScrollTop = signal<number | null>(null);
+  #appliedScrollTop: number | null = null;
   #continuousFrame: number | null = null;
   #layoutGeneration = 0;
   #pageHeights: number[] = [];
@@ -589,15 +595,41 @@ export class SdPreviewPdf {
       this.#scheduleContinuousRenders(refs.map(ref => ref.nativeElement));
     });
 
+    afterRenderEffect(() => {
+      // The browser clamps scrollTop until the virtual spacers reflect the new zoom or page.
+      const offset = this.#pendingScrollTop();
+      const stage = this.stageEl()?.nativeElement;
+      if (offset !== null && stage && this.continuousCanvases().length) {
+        stage.scrollTop = offset;
+        this.#appliedScrollTop = stage.scrollTop;
+        this.#pendingScrollTop.set(null);
+      }
+    });
+
+    afterRenderEffect(() => {
+      const canvas = this.pageCanvasRef();
+      if (canvas) untracked(() => void this.#renderActivePage());
+    });
+
     effect(onCleanup => {
       const stage = this.stageEl()?.nativeElement;
       if (!stage) return;
+      // A fit can remove a scrollbar, changing the observed box again.
+      let resizeFrame: number | null = null;
       const cleanup = this.#browser.observeResize(stage, () => {
-        if (this.#destroyed || this.#stage() !== 'ready') return;
-        if (this.#scrollModeInternal() === 'continuous') this.#invalidateContinuousLayout();
-        else void this.#renderActivePage();
+        if (resizeFrame !== null) return;
+        resizeFrame = this.#browser.scheduleFrame(() => {
+          resizeFrame = null;
+          if (this.#destroyed || this.#stage() !== 'ready') return;
+          this.#syncSidebarLayout();
+          if (this.#scrollModeInternal() === 'continuous') this.#invalidateContinuousLayout();
+          else if (this.#zoomMode() === 'page-width' || this.#zoomMode() === 'page-fit') void this.#renderActivePage();
+        });
       });
-      onCleanup(cleanup);
+      onCleanup(() => {
+        cleanup();
+        this.#browser.cancelFrame(resizeFrame);
+      });
     });
 
     // Re-apply highlights when the rendered page changes OR when the search
@@ -697,6 +729,14 @@ export class SdPreviewPdf {
     this.#rotation.update(r => (((r + delta) % 360) + 360) % 360);
     if (this.#scrollModeInternal() === 'continuous') this.#invalidateContinuousLayout();
     else void this.#renderActivePage();
+  }
+
+  #syncSidebarLayout(): void {
+    const width = this.#hostEl.nativeElement.clientWidth;
+    const compact = width < 560;
+    if (!width || this.#compactLayout === compact) return;
+    this.#compactLayout = compact;
+    this.#sidebarOpenInternal.set(!compact && this.sidebarOpen());
   }
 
   toggleSidebar(): void {
@@ -1566,6 +1606,7 @@ export class SdPreviewPdf {
     this.#setOutline(outline);
     this.#activePage.set(Math.max(1, Math.min(this.startPage(), pdfDoc.numPages)));
     this.#ensureThumbnailPageVisible(this.#activePage());
+    this.#syncSidebarLayout();
     this.#stage.set('ready');
     this.#zoom.set(1);
     this.#rotation.set(0);
@@ -1579,8 +1620,6 @@ export class SdPreviewPdf {
 
     if (this.#scrollModeInternal() === 'continuous') {
       this.#positionContinuousPage(this.#activePage());
-    } else {
-      await this.#renderActivePage();
     }
   }
 
@@ -1650,11 +1689,10 @@ export class SdPreviewPdf {
     if (mode === 'page-actual') return 1;
     const stage = this.stageEl()?.nativeElement;
     if (!stage) return 1;
-    const stageRect = stage.getBoundingClientRect();
-    // 32px horizontal + 96px bottom padding lives in the SCSS — subtract it so
-    // the page fits without overlapping the floating toolbar.
-    const availW = Math.max(80, stageRect.width - 48);
-    const availH = Math.max(80, stageRect.height - 120);
+    // The client box excludes classic scrollbars but still includes the stage padding.
+    const style = getComputedStyle(stage);
+    const availW = Math.max(1, stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    const availH = Math.max(1, stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
     if (mode === 'page-width') {
       return availW / baseViewport.width;
     }
@@ -1694,7 +1732,10 @@ export class SdPreviewPdf {
   }
 
   onStageScroll(): void {
-    if (this.#scrollModeInternal() === 'continuous') this.#updateContinuousWindow(true);
+    const top = this.stageEl()?.nativeElement.scrollTop;
+    if (top === undefined || this.#pendingScrollTop() !== null || this.#appliedScrollTop === top) return;
+    this.#appliedScrollTop = null;
+    this.#updateContinuousWindow(true);
   }
 
   #cancelLoadingTask(): void {
@@ -2023,7 +2064,8 @@ export class SdPreviewPdf {
     this.#continuousPages.set([]);
     this.#continuousTopSpacer.set(0);
     this.#continuousBottomSpacer.set(0);
-    void this.#renderActivePage();
+    const stage = this.stageEl()?.nativeElement;
+    if (stage) stage.scrollTop = 0;
   }
 
   #estimatedContinuousHeight(): number {
@@ -2048,8 +2090,9 @@ export class SdPreviewPdf {
     const pageCount = this.#pageHeights.length;
     if (!stage || pageCount === 0 || this.#scrollModeInternal() !== 'continuous') return;
     const viewportHeight = Math.max(1, stage.clientHeight || stage.getBoundingClientRect().height || 1);
-    const firstVisible = this.#continuousPageIndexAt(stage.scrollTop);
-    const lastVisible = this.#continuousPageIndexAt(stage.scrollTop + viewportHeight - 1);
+    const top = this.#pendingScrollTop() ?? stage.scrollTop;
+    const firstVisible = this.#continuousPageIndexAt(top);
+    const lastVisible = this.#continuousPageIndexAt(top + viewportHeight - 1);
     const first = Math.max(0, firstVisible - 1);
     const last = Math.min(pageCount - 1, lastVisible + 1);
     const pages = Array.from({ length: last - first + 1 }, (_, index) => first + index + 1);
@@ -2066,29 +2109,39 @@ export class SdPreviewPdf {
     }
 
     if (!updateActivePage) return;
-    const midpointPage = this.#continuousPageIndexAt(stage.scrollTop + viewportHeight / 2) + 1;
+    let midpointPage = this.#continuousPageIndexAt(top + viewportHeight / 2) + 1;
+    if (top <= 0) midpointPage = 1;
+    else if (stage.scrollHeight > viewportHeight && top + viewportHeight >= stage.scrollHeight - 1) midpointPage = pageCount;
     if (midpointPage === this.#activePage()) return;
     this.#activePage.set(midpointPage);
     if (!this.#destroyed) this.pageChange.emit(midpointPage);
   }
 
   #positionContinuousPage(pageNumber: number): void {
-    const stage = this.stageEl()?.nativeElement;
-    if (stage) stage.scrollTop = this.#heightIndex.offsetAt(pageNumber - 1);
-    this.#updateContinuousWindow(false);
+    this.#setContinuousOffset(this.#heightIndex.offsetAt(pageNumber - 1));
     this.#rescheduleContinuousRenders();
   }
 
-  #invalidateContinuousLayout(): void {
+  #setContinuousOffset(offset: number): void {
     const stage = this.stageEl()?.nativeElement;
-    const anchorIndex = stage ? this.#continuousPageIndexAt(stage.scrollTop) : 0;
+    if (stage) {
+      stage.scrollTop = offset;
+      this.#appliedScrollTop = stage.scrollTop;
+      this.#pendingScrollTop.set(Math.abs(stage.scrollTop - offset) > 1 ? offset : null);
+    }
+    this.#updateContinuousWindow(false);
+  }
+
+  #invalidateContinuousLayout(): void {
+    if (!this.#pageHeights.length) return;
+    const top = this.#pendingScrollTop() ?? this.stageEl()?.nativeElement.scrollTop ?? 0;
+    const anchorIndex = this.#continuousPageIndexAt(top);
     const oldHeight = this.#pageHeights[anchorIndex] || 1;
     const oldOffset = this.#heightIndex.offsetAt(anchorIndex);
-    const anchorRatio = stage ? Math.max(0, Math.min(1, (stage.scrollTop - oldOffset) / oldHeight)) : 0;
+    const anchorRatio = Math.max(0, Math.min(1, (top - oldOffset) / oldHeight));
     this.#cancelContinuousRenders();
     this.#resetContinuousLayout(this.numPages());
-    if (stage) stage.scrollTop = this.#heightIndex.offsetAt(anchorIndex) + this.#pageHeights[anchorIndex] * anchorRatio;
-    this.#updateContinuousWindow(false);
+    this.#setContinuousOffset(this.#heightIndex.offsetAt(anchorIndex) + this.#pageHeights[anchorIndex] * anchorRatio);
     this.#rescheduleContinuousRenders();
   }
 
@@ -2117,6 +2170,7 @@ export class SdPreviewPdf {
     const generation = this.#layoutGeneration;
     if (
       !doc ||
+      this.#renderedGeneration.get(canvas) === generation ||
       !Number.isInteger(pageNumber) ||
       pageNumber < 1 ||
       this.#continuousTasks.has(pageNumber) ||
@@ -2149,6 +2203,7 @@ export class SdPreviewPdf {
         if (this.#continuousTasks.get(pageNumber) === task) this.#continuousTasks.delete(pageNumber);
       }
       if (!this.#isCurrentContinuousPage(doc, generation, pageNumber)) return;
+      this.#renderedGeneration.set(canvas, generation);
       this.#updateContinuousMeasurement(pageNumber, logicalViewport.height);
       this.#zoom.set(scale);
       this.zoomChange.emit(scale);
@@ -2167,17 +2222,18 @@ export class SdPreviewPdf {
   #updateContinuousMeasurement(pageNumber: number, height: number): void {
     const index = pageNumber - 1;
     if (!Number.isFinite(height) || height <= 0 || Math.abs((this.#pageHeights[index] ?? 0) - height) < 0.5) return;
-    const stage = this.stageEl()?.nativeElement;
-    const anchorIndex = stage ? this.#continuousPageIndexAt(stage.scrollTop) : 0;
-    const anchorDelta = stage ? stage.scrollTop - this.#heightIndex.offsetAt(anchorIndex) : 0;
+    const top = this.#pendingScrollTop() ?? this.stageEl()?.nativeElement.scrollTop ?? 0;
+    const anchorIndex = this.#continuousPageIndexAt(top);
+    const anchorDelta = top - this.#heightIndex.offsetAt(anchorIndex);
     this.#pageHeights[index] = height;
     this.#heightIndex.updateHeight(index, height);
     this.#continuousHeightVersion.update(version => version + 1);
-    if (stage) stage.scrollTop = this.#heightIndex.offsetAt(anchorIndex) + anchorDelta;
-    this.#updateContinuousWindow(false);
+    this.#setContinuousOffset(this.#heightIndex.offsetAt(anchorIndex) + anchorDelta);
   }
 
   #cancelContinuousRenders(): void {
+    this.#appliedScrollTop = null;
+    this.#pendingScrollTop.set(null);
     this.#layoutGeneration++;
     if (this.#continuousFrame !== null) {
       this.#browser.cancelFrame(this.#continuousFrame);
