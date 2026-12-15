@@ -533,6 +533,8 @@ export const EN_MESSAGES = {
   'core.component.preview-pdf.scroll-continuous': 'Continuous scroll',
   'core.component.preview-pdf.print': 'Print',
   'core.component.preview-pdf.download': 'Download',
+  'core.component.preview-pdf.open-new-tab': 'Open in new tab',
+  'core.component.preview-pdf.more': 'More options',
   'core.component.preview-pdf.fullscreen': 'Fullscreen',
   'core.component.preview-pdf.toggle-sidebar': 'Toggle sidebar',
   'core.component.preview-pdf.page-of': 'page {current} / {total}',

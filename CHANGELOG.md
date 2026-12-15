@@ -38,12 +38,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Preview PDF
 
-- `sd-preview-pdf` defaults to fit width and continuous scrolling. Below 560px the sidebar opens over the page on demand. To retain the previous zoom and reading mode, set both inputs explicitly.
+- `sd-preview-pdf` defaults to fit width and continuous scrolling. The sidebar starts open only from 960px; below 560px it opens over the page. To retain the previous zoom and reading mode, set both inputs explicitly.
 
 ```diff
 -<sd-preview-pdf [source]="file" />
 +<sd-preview-pdf [source]="file" initialZoom="page-fit" scrollMode="page" />
 ```
+
+- The floating toolbar and the header of `sd-preview-pdf` are now one toolbar on top. Tests that use its auto IDs need an update: `first`, `last` and `scroll-mode` are in the **More options** menu (`more`), `prev` and `next` exist only with `scrollMode="page"`, and one button carries `fit-page` or `fit-width`, whichever it will apply. `showToolbar` now hides the page, zoom and view controls, not the toolbar. `downloadable="false"` also hides open in new tab.
+
+### Added
+
+#### Preview PDF
+
+- Text in a PDF can be selected and copied, in both reading modes.
+- New action and method `openInNewTab()` opens the file in a browser tab, separate from download.
+  - Details: auto IDs `open-new-tab` and `more`, i18n keys `core.component.preview-pdf.open-new-tab` and `core.component.preview-pdf.more`, optional adapter members `openInNewTab` and `devicePixelRatio`.
 
 ### Fixed
 
@@ -57,7 +67,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Preview PDF
 
-- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable. Toolbar actions use localized icon tooltips and wrap without horizontal scrolling.
+- Download saves the file. A URL on another origin no longer opens in a new tab once the document has loaded.
+- Search highlights sit on the matching words instead of along the edge of the page, and the current result is scrolled into view. Words that the file splits into pieces or across lines are found.
+- `Ctrl+F` puts the cursor in the find field. `Ctrl+R` and `Ctrl` with `+`, `-` or `0` stay with the browser.
+- Pages are sharp on high-density screens.
+- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable.
 - The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.
 
 #### Scan Input

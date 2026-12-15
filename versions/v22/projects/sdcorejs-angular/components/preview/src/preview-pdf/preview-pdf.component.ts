@@ -5,6 +5,8 @@ import {
   DestroyRef,
   ElementRef,
   HostListener,
+  Injector,
+  NgZone,
   afterNextRender,
   afterRenderEffect,
   computed,
@@ -46,8 +48,21 @@ import {
   SdPdfRawOutlineItem,
   SdPdfReference,
   SdPdfRenderTask,
+  SdPdfTextLayer,
   SdPdfViewport,
 } from './preview-pdf.pdfjs';
+import {
+  PDF_HIGHLIGHT_LAYER_CLASS,
+  PDF_TEXT_LAYER_CLASS,
+  PdfTextMap,
+  closePdfTextLayer,
+  drawPdfMatch,
+  findPdfMatches,
+  keepPdfSelectionSteady,
+  mapPdfText,
+  measurePdfMatch,
+  selectedPdfPages,
+} from './preview-pdf.text-layer';
 import { sdIsSafeResourceUrl } from '@sdcorejs/angular/utilities/extensions';
 
 export { SD_PDFJS_LIB } from './preview-pdf.pdfjs';
@@ -144,6 +159,32 @@ class PdfHeightIndex {
   }
 }
 
+/** `wide` from 960px, `medium` from 560px, `narrow` below. Measured on the viewer, not on the window. */
+type PdfLayout = 'wide' | 'medium' | 'narrow';
+
+interface PdfAction {
+  /** Suffix of the action's autoId. */
+  readonly id: string;
+  /** Identity in the bar. Differs from `id` when one button switches between two actions. */
+  readonly slot?: string;
+  readonly icon: string;
+  readonly label: string;
+  readonly shortcut?: string;
+  readonly disabled?: boolean;
+  readonly pressed?: boolean;
+  /** Keep the menu open after the action, for actions that are used several times in a row. */
+  readonly repeatable?: boolean;
+  readonly run: () => void;
+}
+
+interface PdfPageText {
+  readonly doc: SdPdfDocumentProxy;
+  readonly pageNumber: number;
+  readonly layer: SdPdfTextLayer;
+  readonly map: PdfTextMap;
+  ready: boolean;
+}
+
 type PdfSidebarTabMode = Exclude<PdfSidebarMode, 'none'>;
 
 @Component({
@@ -186,12 +227,18 @@ export class SdPreviewPdf {
   private static readonly MAX_CONCURRENT_THUMBNAIL_WORK = 4;
   static readonly MAX_CANVAS_DIMENSION = 8192;
   static readonly MAX_CANVAS_PIXELS = 16_777_216;
+  // Selected pages stay mounted so a selection survives scrolling. The cap bounds canvas memory.
+  private static readonly MAX_SELECTED_PAGES = 10;
+  // Time for a new tab to finish reading its object URL after the document is replaced or destroyed.
+  private static readonly TAB_URL_GRACE_MS = 60_000;
 
   // ==========================================
   // DI
   // ==========================================
   readonly #hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly #destroyRef = inject(DestroyRef);
+  readonly #zone = inject(NgZone);
+  readonly #injector = inject(Injector);
   readonly #pdfjs = inject(SD_PDFJS_LIB);
   readonly #browser = inject(SD_PDF_BROWSER_ADAPTER);
   readonly #printAdapter = inject(SD_PDF_PRINT_ADAPTER);
@@ -207,6 +254,8 @@ export class SdPreviewPdf {
   protected readonly pageCanvasRef = viewChild<ElementRef<HTMLCanvasElement>>('pageCanvas');
   protected readonly stageEl = viewChild<ElementRef<HTMLElement>>('stageRef');
   protected readonly pageInputRef = viewChild<ElementRef<HTMLInputElement>>('pageInput');
+  protected readonly menuTriggerRef = viewChild<ElementRef<HTMLButtonElement>>('menuTrigger');
+  protected readonly menuRef = viewChild<ElementRef<HTMLElement>>('menu');
   protected readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   protected readonly sidebarContentRef = viewChild<ElementRef<HTMLElement>>('sidebarContent');
   protected readonly outlineItemRefs = viewChildren<ElementRef<HTMLElement>>('outlineItem');
@@ -247,7 +296,9 @@ export class SdPreviewPdf {
   readonly autoIdSearchToggle = computed(() => this.#childAutoId('search'));
   readonly autoIdPrint = computed(() => this.#childAutoId('print'));
   readonly autoIdDownload = computed(() => this.#childAutoId('download'));
+  readonly autoIdOpenNewTab = computed(() => this.#childAutoId('open-new-tab'));
   readonly autoIdFullscreen = computed(() => this.#childAutoId('fullscreen'));
+  readonly autoIdMore = computed(() => this.#childAutoId('more'));
   readonly autoIdSidebarToggle = computed(() => this.#childAutoId('sidebar-toggle'));
   // Sidebar tabs
   readonly autoIdTabThumbnails = computed(() => this.#childAutoId('tab-thumbnails'));
@@ -256,6 +307,8 @@ export class SdPreviewPdf {
   readonly sidebarPanelId = computed(() => this.#childAutoId('sidebar-panel') ?? `${this.#instanceId}-sidebar-panel`);
   readonly sidebarRegionId = computed(() => this.#childAutoId('sidebar') ?? `${this.#instanceId}-sidebar`);
   readonly searchBarId = computed(() => this.#childAutoId('searchbar') ?? `${this.#instanceId}-searchbar`);
+  protected readonly menuId = computed(() => this.#childAutoId('menu') ?? `${this.#instanceId}-menu`);
+  protected readonly autoIdAction = (action: PdfAction): string | undefined => this.#childAutoId(action.id);
   readonly tabThumbnailsId = computed(() => this.#childAutoId('tab-thumbnails') ?? `${this.#instanceId}-tab-thumbnails`);
   readonly tabOutlineId = computed(() => this.#childAutoId('tab-outline') ?? `${this.#instanceId}-tab-outline`);
   readonly tabSearchId = computed(() => this.#childAutoId('tab-search') ?? `${this.#instanceId}-tab-search`);
@@ -322,7 +375,8 @@ export class SdPreviewPdf {
   readonly #zoomMode = signal<PdfZoomMode>('page-width');
   readonly #rotation = signal(0);
   readonly #sidebarOpenInternal = signal(true);
-  #compactLayout = false;
+  readonly #layout = signal<PdfLayout>('wide');
+  readonly #menuOpen = signal(false);
   readonly #sidebarModeInternal = signal<PdfSidebarMode>('thumbnails');
   readonly #scrollModeInternal = signal<PdfScrollMode>('continuous');
   readonly #loadProgress = signal({ loaded: 0, total: 0 });
@@ -359,6 +413,9 @@ export class SdPreviewPdf {
   readonly #searchTerm = signal('');
   readonly #searchResults = signal<PdfSearchResult[]>([]);
   readonly #searchTruncated = signal(false);
+  readonly #searchPending = signal(false);
+  // The expression that produced `#searchResults`. The term can already be newer while a search runs.
+  #resultExpression: RegExp | null = null;
   // -1 sentinel means "no result focused yet" (e.g. right after clearSearch
   // or before the first searchNext). Highlight rendering uses this to skip
   // the `--active` class altogether.
@@ -377,6 +434,10 @@ export class SdPreviewPdf {
   // for the component's lifetime; we just rebind to the latest canvas refs
   // when the sidebar tab switches.
   #thumbObserverCleanup: (() => void) | null = null;
+  readonly #pageTexts = new WeakMap<HTMLElement, PdfPageText>();
+  readonly #highlightVersion = signal(0);
+  // Keep the active hit in view until the user moves on: pages around it can still change height.
+  #followActiveHit = false;
   // Pages currently being rendered as thumbs — guards against double work
   // when a thumb scrolls in/out/in rapidly.
   readonly #thumbnailWork = new Map<number, PdfThumbnailWork>();
@@ -397,6 +458,9 @@ export class SdPreviewPdf {
   // for download fallback when caller passed a non-URL source.
   // Track ALL blob URLs we created so we can revoke on source change + destroy.
   readonly #ownedBlobUrls = new Set<string>();
+  #tabUrl: string | null = null;
+  // Name the server gave the file, if any. Only used for downloads.
+  #servedFilename: string | null = null;
 
   // Race guards mirror preview-image's #loadToken pattern.
   #loadToken = 0;
@@ -472,6 +536,13 @@ export class SdPreviewPdf {
     }
     return this.#browser.canDownloadBlob;
   });
+  /** Opening a tab gives access to the file itself, so it follows `downloadable`. */
+  readonly canOpenInNewTab = computed(() => {
+    const source = this.source();
+    if (!this.downloadable() || !source || !this.#browser.isBrowser || !this.#browser.openInNewTab) return false;
+    if (this.#requiresLoadedDocumentBytes(source)) return this.#browser.canDownloadBlob && this.#pdfDoc() !== null;
+    return this.#sourceUrl(source) !== null || this.#browser.canDownloadBlob;
+  });
   readonly canFullscreen = computed(() => this.#browser.canFullscreen);
   readonly canPrint = computed(() => this.#printAdapter.isSupported && this.#stage() === 'ready' && this.#pdfDoc() !== null);
   readonly pageList = computed(() => {
@@ -492,6 +563,103 @@ export class SdPreviewPdf {
     return Math.max(0, this.numPages() - renderedEnd) * SdPreviewPdf.THUMBNAIL_ITEM_HEIGHT;
   });
 
+  // ==========================================
+  // TOOLBAR — one list per place, so a control moves between the bar and the menu without a second copy.
+  // ==========================================
+  protected readonly layout = this.#layout.asReadonly();
+  protected readonly menuOpen = this.#menuOpen.asReadonly();
+  readonly #fitAction = computed<PdfAction>(() =>
+    this.#zoomMode() === 'page-width'
+      ? { id: 'fit-page', slot: 'fit', icon: 'fit_screen', label: 'fit-page', shortcut: '0', run: () => this.setZoom('page-fit') }
+      : { id: 'fit-width', slot: 'fit', icon: 'swap_horiz', label: 'fit-width', run: () => this.setZoom('page-width') }
+  );
+  readonly #viewActions = computed<readonly PdfAction[]>(() =>
+    this.showToolbar()
+      ? [this.#fitAction(), { id: 'rotate', icon: 'rotate_right', label: 'rotate', shortcut: 'R', run: () => this.rotate('right') }]
+      : []
+  );
+  protected readonly zoomActions = computed<readonly [PdfAction, PdfAction]>(() => [
+    {
+      id: 'zoom-out',
+      icon: 'remove',
+      label: 'zoom-out',
+      shortcut: '-',
+      repeatable: true,
+      disabled: this.#zoom() <= SdPreviewPdf.MIN_ZOOM,
+      run: () => this.zoomOut(),
+    },
+    {
+      id: 'zoom-in',
+      icon: 'add',
+      label: 'zoom-in',
+      shortcut: '+',
+      repeatable: true,
+      disabled: this.#zoom() >= SdPreviewPdf.MAX_ZOOM,
+      run: () => this.zoomIn(),
+    },
+  ]);
+  /** Single-page mode has no scrolling between pages, so it needs the two page buttons. */
+  protected readonly pageActions = computed<readonly PdfAction[]>(() =>
+    this.#scrollModeInternal() === 'page'
+      ? [
+          { id: 'prev', icon: 'chevron_left', label: 'prev-page', shortcut: '←', disabled: !this.canPrev(), run: () => this.prevPage() },
+          { id: 'next', icon: 'chevron_right', label: 'next-page', shortcut: '→', disabled: !this.canNext(), run: () => this.nextPage() },
+        ]
+      : []
+  );
+  readonly #printAction = computed<readonly PdfAction[]>(() =>
+    this.canPrint() ? [{ id: 'print', icon: 'print', label: 'print', shortcut: 'Ctrl+P', run: () => this.printFile() }] : []
+  );
+  readonly #fullscreenAction = computed<readonly PdfAction[]>(() =>
+    this.canFullscreen()
+      ? [
+          {
+            id: 'fullscreen',
+            icon: this.#isFullscreen() ? 'fullscreen_exit' : 'fullscreen',
+            label: 'fullscreen',
+            shortcut: 'F',
+            pressed: this.#isFullscreen(),
+            run: () => this.toggleFullscreen(),
+          },
+        ]
+      : []
+  );
+  readonly #saveActions = computed<readonly PdfAction[]>(() => [
+    ...(this.canOpenInNewTab()
+      ? [{ id: 'open-new-tab', icon: 'open_in_new', label: 'open-new-tab', run: () => void this.openInNewTab() }]
+      : []),
+    ...(this.canDownload() ? [{ id: 'download', icon: 'download', label: 'download', run: () => this.downloadFile() }] : []),
+  ]);
+  // On a narrow viewer the page buttons and the file actions do not fit side by side.
+  readonly #saveActionsInMenu = computed(() => this.#layout() === 'narrow' && this.showToolbar() && this.#scrollModeInternal() === 'page');
+  protected readonly viewBarActions = computed(() => (this.#layout() === 'wide' ? this.#viewActions() : []));
+  protected readonly fileBarActions = computed<readonly PdfAction[]>(() => {
+    if (this.#layout() === 'wide') return [...this.#printAction(), ...this.#saveActions(), ...this.#fullscreenAction()];
+    return this.#saveActionsInMenu() ? [] : this.#saveActions();
+  });
+  protected readonly menuActions = computed<readonly PdfAction[]>(() => {
+    const layout = this.#layout();
+    const actions: PdfAction[] = [];
+    if (layout === 'narrow' && this.showToolbar()) actions.push(...this.zoomActions());
+    if (layout !== 'wide') actions.push(...this.#viewActions());
+    if (this.showToolbar()) {
+      const paged = this.#scrollModeInternal() === 'page';
+      actions.push(
+        {
+          id: 'scroll-mode',
+          icon: paged ? 'view_day' : 'description',
+          label: paged ? 'scroll-continuous' : 'scroll-page',
+          run: () => this.setScrollMode(paged ? 'continuous' : 'page'),
+        },
+        { id: 'first', icon: 'first_page', label: 'first-page', shortcut: 'Home', disabled: !this.canPrev(), run: () => this.firstPage() },
+        { id: 'last', icon: 'last_page', label: 'last-page', shortcut: 'End', disabled: !this.canNext(), run: () => this.lastPage() }
+      );
+    }
+    if (this.#saveActionsInMenu()) actions.push(...this.#saveActions());
+    if (layout !== 'wide') actions.push(...this.#printAction(), ...this.#fullscreenAction());
+    return actions;
+  });
+
   // Search readonly accessors for the template + tests. Read-only by design;
   // mutations go through `search()` / `searchNext()` etc.
   readonly searchBarOpen = this.#searchBarOpen.asReadonly();
@@ -502,14 +670,16 @@ export class SdPreviewPdf {
   readonly searchWholeWord = this.#searchWholeWord.asReadonly();
   readonly searchTotal = computed(() => this.#searchResults().length);
   readonly searchTruncated = this.#searchTruncated.asReadonly();
+  /** A search is running and the current results may belong to the previous term. */
+  readonly searchPending = this.#searchPending.asReadonly();
+  protected readonly searchMissed = computed(() => !!this.#searchTerm() && !this.#searchPending() && this.#searchResults().length === 0);
   // 1-based "X of N" indicator for the search bar counter. Reads 0 when
   // there are no results so the template can hide / dim the counter.
   readonly searchCurrent = computed(() => {
     const idx = this.#searchActiveIndex();
     return idx < 0 ? 0 : idx + 1;
   });
-  // Currently-active hit (or null when nothing is focused) — drives the
-  // in-page `<mark class="--active">` highlight + auto-scroll effect below.
+  // Currently-active hit (or null when nothing is focused).
   readonly searchActiveResult = computed<PdfSearchResult | null>(() => {
     const idx = this.#searchActiveIndex();
     const results = this.#searchResults();
@@ -621,7 +791,7 @@ export class SdPreviewPdf {
         resizeFrame = this.#browser.scheduleFrame(() => {
           resizeFrame = null;
           if (this.#destroyed || this.#stage() !== 'ready') return;
-          this.#syncSidebarLayout();
+          this.#syncLayout();
           if (this.#scrollModeInternal() === 'continuous') this.#invalidateContinuousLayout();
           else if (this.#zoomMode() === 'page-width' || this.#zoomMode() === 'page-fit') void this.#renderActivePage();
         });
@@ -632,19 +802,20 @@ export class SdPreviewPdf {
       });
     });
 
-    // Re-apply highlights when the rendered page changes OR when the search
-    // term / active hit changes. WHY a separate effect: text-layer overlay
-    // doesn't exist in this commit, so we hook the page canvas wrapper and
-    // sprinkle `<mark>` siblings via DOM. Effect re-runs are cheap; the
-    // helper is a no-op when there's nothing to highlight.
-    effect(() => {
-      // Track these signals so the effect re-fires:
-      this.#searchTerm();
+    // Runs after the pending scroll offset above is applied, so the hit is measured in its final layout.
+    afterRenderEffect(() => {
+      this.#searchResults();
       this.#searchActiveIndex();
-      this.activePage();
-      // Defer to a microtask so the canvas render finished writing — keeps
-      // us out of the page render's await chain.
-      queueMicrotask(() => this.#applyHighlightsForActivePage());
+      this.#highlightVersion();
+      this.#continuousHeightVersion();
+      if (this.#pendingScrollTop() !== null) return;
+      untracked(() => this.#drawHighlights());
+    });
+
+    effect(onCleanup => {
+      const stage = this.stageEl()?.nativeElement;
+      if (!stage || !this.#browser.isBrowser) return;
+      onCleanup(this.#zone.runOutsideAngular(() => keepPdfSelectionSteady(stage)));
     });
 
     // Cleanup on destroy.
@@ -662,6 +833,7 @@ export class SdPreviewPdf {
       this.#cancelPrint();
       this.#destroyDoc();
       this.#revokeAllBlobs();
+      this.#releaseTabUrl();
       this.#thumbObserverCleanup?.();
       this.#thumbObserverCleanup = null;
       this.#thumbnailCacheLru.clear();
@@ -677,18 +849,24 @@ export class SdPreviewPdf {
   goToPage(page: number): void {
     const n = this.numPages();
     if (n <= 0) return;
+    this.#followActiveHit = false;
     const target = Math.max(1, Math.min(page, n));
-    const changed = target !== this.#activePage();
-    if (changed) {
-      this.#activePage.set(target);
-      this.pageChange.emit(target);
-    }
-    this.#ensureThumbnailPageVisible(target);
+    const changed = this.#setActivePage(target);
     if (this.#scrollModeInternal() === 'continuous') {
       this.#positionContinuousPage(target);
     } else if (changed) {
       void this.#renderActivePage();
     }
+  }
+
+  #setActivePage(page: number): boolean {
+    const changed = page !== this.#activePage();
+    if (changed) {
+      this.#activePage.set(page);
+      this.pageChange.emit(page);
+    }
+    this.#ensureThumbnailPageVisible(page);
+    return changed;
   }
 
   nextPage(): void {
@@ -731,12 +909,16 @@ export class SdPreviewPdf {
     else void this.#renderActivePage();
   }
 
-  #syncSidebarLayout(): void {
+  #syncLayout(): void {
     const width = this.#hostEl.nativeElement.clientWidth;
-    const compact = width < 560;
-    if (!width || this.#compactLayout === compact) return;
-    this.#compactLayout = compact;
-    this.#sidebarOpenInternal.set(!compact && this.sidebarOpen());
+    if (!width) return;
+    const previous = this.#layout();
+    const next: PdfLayout = width < 560 ? 'narrow' : width < 960 ? 'medium' : 'wide';
+    if (next === previous) return;
+    this.#layout.set(next);
+    this.#menuOpen.set(false);
+    if (next === 'wide') this.#sidebarOpenInternal.set(this.sidebarOpen());
+    else if (previous === 'wide' || next === 'narrow') this.#sidebarOpenInternal.set(false);
   }
 
   toggleSidebar(): void {
@@ -744,15 +926,17 @@ export class SdPreviewPdf {
   }
 
   setSidebarMode(mode: PdfSidebarMode): void {
-    this.#sidebarModeInternal.set(mode);
-    if (mode !== 'none' && !this.#sidebarOpenInternal()) {
-      this.#sidebarOpenInternal.set(true);
-    }
+    this.#showSidebarMode(mode);
     // Selecting the 'search' tab implicitly opens the search bar so the user
     // can start typing right away — matches Acrobat's flyout behaviour.
     if (mode === 'search') {
       this.openSearch();
     }
+  }
+
+  #showSidebarMode(mode: PdfSidebarMode): void {
+    this.#sidebarModeInternal.set(mode);
+    if (mode !== 'none') this.#sidebarOpenInternal.set(true);
   }
 
   onSidebarTabKeyDown(event: KeyboardEvent, currentMode: PdfSidebarTabMode): void {
@@ -778,7 +962,9 @@ export class SdPreviewPdf {
     event.preventDefault();
     event.stopPropagation();
     const target = modes[targetIndex];
-    this.setSidebarMode(target);
+    // Open the find panel without moving focus into it: arrow keys move between the tabs.
+    this.#showSidebarMode(target);
+    if (target === 'search') this.#searchBarOpen.set(true);
     queueMicrotask(() => {
       const tab = this.sidebarTabRefs().find(ref => ref.nativeElement.dataset['sidebarMode'] === target);
       tab?.nativeElement.focus();
@@ -804,53 +990,57 @@ export class SdPreviewPdf {
     void this.downloadFileAsync();
   }
 
+  /**
+   * Save the file. The bytes of the loaded document are used whenever they exist: browsers ignore the
+   * `download` attribute for a URL on another origin and would show the file instead of saving it.
+   */
   async downloadFileAsync(): Promise<boolean> {
     const generation = ++this.#downloadGeneration;
     if (!this.canDownload() || this.#destroyed) return false;
     const src = this.source();
     if (!src) return false;
-    const filename = this.#filename();
+    // why: URL nguồn do consumer truyền (string hoặc `{ url }`) — chặn scheme nguy hiểm trước khi tải.
+    const sourceUrl = this.#sourceUrl(src);
+    if (sourceUrl !== null && !sdIsSafeResourceUrl(sourceUrl)) return false;
     const doc = this.#pdfDoc();
+    const filename = this.#downloadName();
 
-    let href: string | null = null;
-    let temporaryHref: string | null = null;
-    if (this.#requiresLoadedDocumentBytes(src)) {
-      if (!doc) return false;
-      let data: Uint8Array;
-      try {
-        data = new Uint8Array(await doc.getData());
-      } catch {
-        return false;
-      }
+    let blob = this.#sourceBlob(src);
+    if (!blob && doc && this.#browser.canDownloadBlob) {
+      blob = await this.#documentBlob(doc);
       if (!this.#isCurrentDownload(generation, src, doc)) return false;
-      const blob = this.#browser.createPdfBlob(data);
-      href = blob ? this.#browser.createObjectUrl(blob) : null;
-      temporaryHref = this.#trackTemporaryDownloadUrl(href);
-    } else if (typeof src === 'string') {
-      href = src;
-    } else if (this.#browser.isFile(src) || this.#browser.isBlob(src)) {
-      href = this.#browser.createObjectUrl(src);
-      temporaryHref = this.#trackTemporaryDownloadUrl(href);
-    } else if (src && typeof src === 'object' && 'url' in src && typeof src.url === 'string') {
-      href = src.url;
-    } else if (src instanceof ArrayBuffer || src instanceof Uint8Array || (src && typeof src === 'object' && 'data' in src)) {
-      const raw = src instanceof ArrayBuffer || src instanceof Uint8Array ? src : src.data;
-      const data = raw instanceof Uint8Array ? new Uint8Array(raw) : new Uint8Array(raw.slice(0));
-      const blob = this.#browser.createPdfBlob(data);
-      href = blob ? this.#browser.createObjectUrl(blob) : null;
-      temporaryHref = this.#trackTemporaryDownloadUrl(href);
     }
-
-    // why: URL nguồn do consumer truyền (string hoặc `{ url }`) — chặn scheme nguy hiểm trước khi tới
-    // anchor tải xuống. Object URL do chính component tạo (`blob:`) luôn qua.
-    if (!href || !sdIsSafeResourceUrl(href) || !this.#isCurrentDownload(generation, src, doc)) {
-      if (temporaryHref) this.#scheduleTemporaryDownloadUrlRelease(temporaryHref);
-      return false;
-    }
+    const temporaryHref = blob ? this.#trackTemporaryDownloadUrl(this.#browser.createObjectUrl(blob)) : null;
+    const href = temporaryHref ?? (this.#requiresLoadedDocumentBytes(src) ? null : sourceUrl);
+    if (!href) return false;
     const downloaded = this.#browser.download(href, filename);
     if (temporaryHref) this.#scheduleTemporaryDownloadUrlRelease(temporaryHref);
     if (downloaded && !this.#destroyed) this.download.emit({ filename });
     return downloaded;
+  }
+
+  /** Open the file in a new browser tab. Call it from a click handler, otherwise the browser may block the tab. */
+  openInNewTab(): boolean {
+    const src = this.source();
+    if (!src || !this.canOpenInNewTab() || this.#destroyed) return false;
+    const open = (url: string | Promise<string | null>): boolean => this.#browser.openInNewTab?.(url) ?? false;
+    if (this.#tabUrl) return open(this.#tabUrl);
+    const sourceUrl = this.#sourceUrl(src);
+    if (sourceUrl !== null && !sdIsSafeResourceUrl(sourceUrl)) return false;
+    if (sourceUrl !== null && !this.#requiresLoadedDocumentBytes(src)) return open(sourceUrl);
+    const blob = this.#sourceBlob(src);
+    if (blob) {
+      this.#tabUrl = this.#browser.createObjectUrl(blob);
+      return this.#tabUrl !== null && open(this.#tabUrl);
+    }
+    const doc = this.#pdfDoc();
+    if (!doc) return false;
+    return open(
+      this.#documentBlob(doc).then(loaded => {
+        if (!loaded || this.#destroyed || this.#pdfDoc() !== doc) return null;
+        return (this.#tabUrl ??= this.#browser.createObjectUrl(loaded));
+      })
+    );
   }
 
   toggleFullscreen(): void {
@@ -982,16 +1172,12 @@ export class SdPreviewPdf {
    *
    * Options:
    * - `caseSensitive`: default off; matches independent of capitalisation.
-   * - `wholeWord`: default off; requires Unicode word-boundary on both sides
-   *   so `cat` does NOT match `category` (uses `/\b...\b/u` so Vietnamese
-   *   diacritic-bearing letters still participate as word characters).
+   * - `wholeWord`: default off; requires a Unicode word boundary on both sides
+   *   so `cat` does NOT match `category`.
    *
-   * Implementation: iterate every page once (cached), build a flat plain-text
-   * string per page (joining textItem.str), and slice ~30 chars of context
-   * around each match. We deliberately use plain JS regex rather than
-   * pdf.js's `pdfFindController` — it's <40 lines, fully testable, and
-   * sidesteps the find-controller's dependency on a real text layer (which
-   * we don't render).
+   * The whole document is searched from its text content, so pages that are not
+   * rendered yet are included. Mounted pages repeat the same expression on the
+   * same text to place the highlights.
    */
   async search(term: string, options?: { caseSensitive?: boolean; wholeWord?: boolean }): Promise<number> {
     const token = ++this.#searchToken;
@@ -1005,32 +1191,15 @@ export class SdPreviewPdf {
     this.#searchTerm.set(cleanTerm);
     this.#searchTruncated.set(false);
 
-    if (!cleanTerm) {
-      this.#cancelQueuedSearch();
-      this.#searchResults.set([]);
-      this.#searchActiveIndex.set(-1);
-      this.#emitSearchChange();
-      return 0;
-    }
-
     const doc = this.#pdfDoc();
-    if (!doc) {
-      this.#cancelQueuedSearch();
-      this.#searchResults.set([]);
-      this.#searchActiveIndex.set(-1);
-      this.#emitSearchChange();
-      return 0;
-    }
-
     const re = this.#buildSearchRegex(cleanTerm, this.#searchCaseSensitive(), this.#searchWholeWord());
-    if (!re) {
-      this.#cancelQueuedSearch();
-      this.#searchResults.set([]);
-      this.#searchActiveIndex.set(-1);
+    if (!doc || !re) {
+      this.#resetSearchResults();
       this.#emitSearchChange();
       return 0;
     }
 
+    this.#searchPending.set(true);
     return new Promise<number>(resolve => {
       this.#enqueueSearchRequest({ token, doc, expression: re, resolve });
     });
@@ -1047,35 +1216,28 @@ export class SdPreviewPdf {
       if (token !== this.#searchToken) return 0; // newer search superseded us
       const text = await this.#getPageText(doc, p, token, textScan);
       if (token !== this.#searchToken) return 0;
-      // re is /g — must be re-created or `lastIndex` reset between pages.
-      expression.lastIndex = 0;
-      let m: RegExpExecArray | null;
-      while ((m = expression.exec(text)) !== null) {
-        const start = m.index;
-        const matched = m[0];
-        const end = start + matched.length;
-        const before = text.slice(Math.max(0, start - 30), start);
-        const after = text.slice(end, end + 30);
+      // One match more than the cap tells whether the list is cut short.
+      for (const { start, end } of findPdfMatches(text, expression, SdPreviewPdf.MAX_SEARCH_RESULTS - results.length + 1)) {
         if (results.length >= SdPreviewPdf.MAX_SEARCH_RESULTS) {
           this.#searchTruncated.set(true);
           break pageLoop;
         }
-        results.push({ page: p, before, term: matched, after });
-        // Defensive: zero-length match would loop forever.
-        if (matched.length === 0) expression.lastIndex++;
+        results.push({
+          page: p,
+          before: text.slice(Math.max(0, start - 30), start),
+          term: text.slice(start, end),
+          after: text.slice(end, end + 30),
+        });
       }
     }
 
     if (token !== this.#searchToken) return 0;
     this.#commitPageTextScan(textScan);
+    this.#resultExpression = expression;
     this.#searchResults.set(results);
-    // Activate the first result so the user sees something immediately;
-    // tests can assert this via `searchActiveIndex()`. Skip when empty.
-    this.#searchActiveIndex.set(results.length > 0 ? 0 : -1);
-    if (results.length > 0) {
-      // Auto-jump to the first hit's page.
-      this.goToPage(results[0].page);
-    }
+    this.#searchPending.set(false);
+    if (results.length > 0) this.#showHit(0);
+    else this.#searchActiveIndex.set(-1);
     this.#emitSearchChange();
     return results.length;
   }
@@ -1098,6 +1260,7 @@ export class SdPreviewPdf {
         resultCount = await this.#executeSearchRequest(request);
       } catch {
         resultCount = 0;
+        if (request.token === this.#searchToken) this.#searchPending.set(false);
       }
       request.resolve(resultCount);
       request = this.#queuedSearchRequest;
@@ -1112,54 +1275,70 @@ export class SdPreviewPdf {
   }
 
   searchNext(): void {
-    const results = this.#searchResults();
-    if (results.length === 0) return;
-    const next = (this.#searchActiveIndex() + 1) % results.length;
-    this.#searchActiveIndex.set(next);
-    this.goToPage(results[next].page);
+    const total = this.#searchResults().length;
+    if (total === 0) return;
+    this.#showHit((this.#searchActiveIndex() + 1) % total);
     this.#emitSearchChange();
   }
 
   searchPrev(): void {
-    const results = this.#searchResults();
-    if (results.length === 0) return;
-    const cur = this.#searchActiveIndex();
-    const prev = cur <= 0 ? results.length - 1 : cur - 1;
-    this.#searchActiveIndex.set(prev);
-    this.goToPage(results[prev].page);
+    const total = this.#searchResults().length;
+    if (total === 0) return;
+    const current = this.#searchActiveIndex();
+    this.#showHit(current <= 0 ? total - 1 : current - 1);
     this.#emitSearchChange();
   }
 
   activateSearchResult(index: number): void {
-    const result = this.#searchResults()[index];
-    if (!result) return;
-    this.#searchActiveIndex.set(index);
-    this.goToPage(result.page);
+    if (!this.#searchResults()[index]) return;
+    this.#showHit(index);
     this.#emitSearchChange();
+  }
+
+  /** Make a hit active and bring it into view, without jumping to the top of a page that already shows it. */
+  #showHit(index: number): void {
+    const { page } = this.#searchResults()[index];
+    this.#searchActiveIndex.set(index);
+    if (this.#scrollModeInternal() === 'continuous' && this.#mountedPageText(page)) this.#setActivePage(page);
+    else this.goToPage(page);
+    this.#followActiveHit = true;
+    this.#highlightVersion.update(version => version + 1);
+  }
+
+  #resetSearchResults(): void {
+    this.#cancelQueuedSearch();
+    this.#searchPending.set(false);
+    this.#resultExpression = null;
+    this.#searchResults.set([]);
+    this.#searchActiveIndex.set(-1);
+    this.#searchTruncated.set(false);
+    this.#followActiveHit = false;
   }
 
   clearSearch(): void {
     this.#searchToken++;
-    this.#cancelQueuedSearch();
     this.#searchTerm.set('');
-    this.#searchResults.set([]);
-    this.#searchActiveIndex.set(-1);
-    this.#searchTruncated.set(false);
+    this.#resetSearchResults();
     this.#emitSearchChange();
   }
 
   /** Open the search bar and focus its input. Idempotent. */
   openSearch(): void {
     this.#searchBarOpen.set(true);
-    // Defer focus a tick so the *ngIf-rendered input exists in the DOM.
-    queueMicrotask(() => {
-      this.searchInputRef()?.nativeElement?.focus();
-      this.searchInputRef()?.nativeElement?.select();
-    });
+    const focus = (): void => {
+      this.searchInputRef()?.nativeElement.focus({ preventScroll: true });
+      this.searchInputRef()?.nativeElement.select();
+    };
+    if (this.searchInputRef()) focus();
+    else afterNextRender(focus, { injector: this.#injector });
   }
 
   /** Close the search bar AND clear results (mirrors Acrobat behaviour). */
   closeSearch(): void {
+    // The focused control is about to disappear. Keep focus in the viewer so its shortcuts still work.
+    if (this.searchInputRef()?.nativeElement.parentElement?.matches(':focus-within')) {
+      this.#hostEl.nativeElement.focus({ preventScroll: true });
+    }
     this.#searchBarOpen.set(false);
     this.clearSearch();
   }
@@ -1217,8 +1396,6 @@ export class SdPreviewPdf {
       if (event.key === 'Escape') {
         event.preventDefault();
         this.closeSearch();
-        // Re-focus the host so subsequent shortcuts work without a click.
-        this.#hostEl.nativeElement.focus();
         return;
       }
       if (event.key === 'Enter') {
@@ -1264,6 +1441,9 @@ export class SdPreviewPdf {
       }
       return;
     }
+
+    // Leave browser shortcuts alone: Ctrl+R reloads, Ctrl with + - 0 zooms the window, Alt+Left goes back.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
 
     switch (event.key) {
       case 'ArrowLeft':
@@ -1342,6 +1522,71 @@ export class SdPreviewPdf {
     input.value = String(this.#activePage());
   }
 
+  protected toggleMenu(): void {
+    this.#menuOpen.update(open => !open);
+    if (!this.#menuOpen()) return;
+    afterNextRender(() => this.#menuItems()[0]?.focus(), { injector: this.#injector });
+  }
+
+  protected runMenuAction(action: PdfAction): void {
+    action.run();
+    if (action.repeatable) return;
+    this.#closeMenu();
+  }
+
+  protected onMenuFocusOut(event: FocusEvent): void {
+    const container = event.currentTarget as HTMLElement;
+    if (!container.contains(event.relatedTarget as Node | null)) this.#menuOpen.set(false);
+  }
+
+  protected onMenuKeyDown(event: KeyboardEvent): void {
+    if (!this.#menuOpen() || event.ctrlKey || event.metaKey || event.altKey) return;
+    const items = this.#menuItems();
+    const index = items.indexOf(event.target as HTMLButtonElement);
+    let target: number;
+    switch (event.key) {
+      case 'ArrowDown':
+        target = (index + 1) % items.length;
+        break;
+      case 'ArrowUp':
+        target = index <= 0 ? items.length - 1 : index - 1;
+        break;
+      case 'Home':
+        target = 0;
+        break;
+      case 'End':
+        target = items.length - 1;
+        break;
+      case 'Escape':
+        event.preventDefault();
+        event.stopPropagation();
+        this.#closeMenu();
+        return;
+      case 'Tab':
+        this.#menuOpen.set(false);
+        return;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    items[target]?.focus();
+  }
+
+  #menuItems(): HTMLButtonElement[] {
+    return Array.from(this.menuRef()?.nativeElement.querySelectorAll<HTMLButtonElement>('button:not([disabled])') ?? []);
+  }
+
+  #closeMenu(): void {
+    this.#menuOpen.set(false);
+    this.menuTriggerRef()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  /** The user took over scrolling, so stop holding the active hit in view. */
+  protected onStagePointerDown(): void {
+    this.#followActiveHit = false;
+  }
+
   protected onToolbarWheel(event: WheelEvent): void {
     if (event.ctrlKey || event.metaKey) {
       this.onWheel(event);
@@ -1359,6 +1604,7 @@ export class SdPreviewPdf {
   }
 
   onWheel(event: WheelEvent): void {
+    this.#followActiveHit = false;
     // Ctrl/Cmd + wheel = zoom (mirrors PDF readers + most image viewers).
     // Plain wheel = let browser scroll the stage (especially when zoomed in).
     if (event.ctrlKey || event.metaKey) {
@@ -1513,6 +1759,8 @@ export class SdPreviewPdf {
     await this.#destroyDoc();
     if (!this.#isActiveLoad(token)) return;
     this.#revokeAllBlobs();
+    this.#releaseTabUrl();
+    this.#servedFilename = null;
     this.#thumbnailCacheLru.clear();
     this.#thumbCache.set({});
     this.#setOutline([]);
@@ -1520,9 +1768,7 @@ export class SdPreviewPdf {
     // Reset search state — results are per-document, but keep the term so a
     // newly-loaded source with the same term gets re-indexed automatically
     // on the next user keystroke. Active index resets unconditionally.
-    this.#searchResults.set([]);
-    this.#searchActiveIndex.set(-1);
-    this.#searchTruncated.set(false);
+    this.#resetSearchResults();
     this.#loadError.set(null);
     this.#loadProgress.set({ loaded: 0, total: 0 });
 
@@ -1581,6 +1827,7 @@ export class SdPreviewPdf {
     try {
       const m = await pdfDoc.getMetadata();
       const info = m?.info ?? {};
+      if (this.#isActiveLoad(token)) this.#servedFilename = m?.contentDispositionFilename ?? null;
       meta = {
         title: info.Title,
         author: info.Author,
@@ -1606,7 +1853,7 @@ export class SdPreviewPdf {
     this.#setOutline(outline);
     this.#activePage.set(Math.max(1, Math.min(this.startPage(), pdfDoc.numPages)));
     this.#ensureThumbnailPageVisible(this.#activePage());
-    this.#syncSidebarLayout();
+    this.#syncLayout();
     this.#stage.set('ready');
     this.#zoom.set(1);
     this.#rotation.set(0);
@@ -1661,24 +1908,23 @@ export class SdPreviewPdf {
     canvas.height = Math.floor(renderViewport.height);
     canvas.style.width = `${logicalViewport.width}px`;
     canvas.style.height = `${logicalViewport.height}px`;
+    this.#scaleTextLayer(canvas, pageNum, scale);
 
     this.#cancelRender();
     const renderTask = page.render({ canvasContext: ctx, viewport: renderViewport });
     this.#currentRenderTask = renderTask;
-    let completed = false;
+    const isCurrent = (): boolean => token === this.#renderToken && !this.#destroyed && this.#pdfDoc() === pdfDoc;
     try {
       await renderTask.promise;
-      completed = token === this.#renderToken && !this.#destroyed && this.#pdfDoc() === pdfDoc;
+      if (!isCurrent()) return;
+      this.zoomChange.emit(scale);
+      await this.#renderTextLayer(pdfDoc, page, pageNum, canvas, logicalViewport, isCurrent);
     } catch {
-      completed = false;
+      return;
     } finally {
-      if (this.#currentRenderTask === renderTask) {
-        this.#currentRenderTask = null;
-      }
+      if (this.#currentRenderTask === renderTask) this.#currentRenderTask = null;
       page.cleanup();
     }
-
-    if (completed) this.zoomChange.emit(scale);
   }
 
   #resolveScale(baseViewport: SdPdfViewport): number {
@@ -1703,20 +1949,21 @@ export class SdPreviewPdf {
   #canvasViewports(
     page: SdPdfPageProxy,
     scale: number,
-    rotation?: number
+    rotation?: number,
+    pixelRatio = this.#browser.devicePixelRatio ?? 1
   ): { logicalViewport: SdPdfViewport; renderViewport: SdPdfViewport } {
     const logicalViewport = page.getViewport({ scale, rotation });
     const width = Math.max(1, logicalViewport.width);
     const height = Math.max(1, logicalViewport.height);
     const factor = Math.min(
-      1,
+      pixelRatio,
       SdPreviewPdf.MAX_CANVAS_DIMENSION / width,
       SdPreviewPdf.MAX_CANVAS_DIMENSION / height,
       Math.sqrt(SdPreviewPdf.MAX_CANVAS_PIXELS / (width * height))
     );
     return {
       logicalViewport,
-      renderViewport: factor < 1 ? page.getViewport({ scale: scale * factor, rotation }) : logicalViewport,
+      renderViewport: factor !== 1 ? page.getViewport({ scale: scale * factor, rotation }) : logicalViewport,
     };
   }
 
@@ -1841,9 +2088,13 @@ export class SdPreviewPdf {
   }
 
   #guessName(url: string): string {
-    const path = url.split('?')[0];
+    const path = url.split(/[?#]/)[0];
     const last = path.substring(path.lastIndexOf('/') + 1);
-    return last || 'document.pdf';
+    try {
+      return decodeURIComponent(last) || 'document.pdf';
+    } catch {
+      return last;
+    }
   }
 
   /** Map any thrown value into a {reason} we can render. */
@@ -1882,6 +2133,45 @@ export class SdPreviewPdf {
     this.#ownedBlobUrls.clear();
   }
 
+  /** URLs such as `/files/42/download` carry no file name, so prefer the server's name, then the title. */
+  #downloadName(): string {
+    const isPdfName = (name: string | null | undefined): boolean => !!name && /\.pdf$/i.test(name);
+    const guessed = this.#filename();
+    const name = this.#servedFilename ?? (isPdfName(guessed) ? guessed : this.title()?.trim() || guessed);
+    return isPdfName(name) ? name : `${name}.pdf`;
+  }
+
+  #sourceUrl(source: PdfSource): string | null {
+    if (typeof source === 'string') return source;
+    return 'url' in source && typeof source.url === 'string' ? source.url : null;
+  }
+
+  /** The caller's own file or bytes as a PDF blob, or `null` for a URL source. */
+  #sourceBlob(source: PdfSource): Blob | null {
+    if (typeof source === 'string') return null;
+    if (this.#browser.isFile(source) || this.#browser.isBlob(source)) {
+      return source.type === 'application/pdf' ? source : source.slice(0, source.size, 'application/pdf');
+    }
+    const raw = source instanceof ArrayBuffer || source instanceof Uint8Array ? source : 'data' in source ? source.data : null;
+    return raw ? this.#browser.createPdfBlob(raw instanceof Uint8Array ? new Uint8Array(raw) : new Uint8Array(raw.slice(0))) : null;
+  }
+
+  async #documentBlob(doc: SdPdfDocumentProxy): Promise<Blob | null> {
+    try {
+      return this.#browser.createPdfBlob(new Uint8Array(await doc.getData()));
+    } catch {
+      return null;
+    }
+  }
+
+  /** One object URL per document serves every tab. It outlives the document long enough for a tab to load it. */
+  #releaseTabUrl(): void {
+    const url = this.#tabUrl;
+    this.#tabUrl = null;
+    if (!url) return;
+    this.#zone.runOutsideAngular(() => setTimeout(() => this.#browser.revokeObjectUrl(url), SdPreviewPdf.TAB_URL_GRACE_MS));
+  }
+
   #requiresLoadedDocumentBytes(source: PdfSource): boolean {
     if (typeof source === 'string') return !!this.httpHeaders();
     if (!('url' in source) || typeof source.url !== 'string') return false;
@@ -1906,15 +2196,12 @@ export class SdPreviewPdf {
   // ==========================================
 
   /**
-   * Build the search regex. We escape every metachar so the term is matched
-   * literally (so `foo.bar` doesn't treat `.` as "any char"). Unicode flag
-   * `u` makes `\b` understand Vietnamese diacritic-bearing letters as word
-   * characters — without it `\b` would split `đ` at the d, breaking
-   * whole-word matches on Vietnamese terms.
+   * The term is matched literally. Whole-word uses explicit Unicode classes because `\b` treats
+   * letters such as `đ` as a boundary. Any run of spaces in the term also matches a line break.
    */
   #buildSearchRegex(term: string, caseSensitive: boolean, wholeWord: boolean): RegExp | null {
     if (!term) return null;
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
     const flags = (caseSensitive ? 'g' : 'gi') + 'u';
     const wordCharacter = '[\\p{L}\\p{M}\\p{N}\\p{Pc}]';
     const pattern = wholeWord ? '(?<!' + wordCharacter + ')' + escaped + '(?!' + wordCharacter + ')' : escaped;
@@ -1945,14 +2232,7 @@ export class SdPreviewPdf {
     }
     let text = '';
     try {
-      const content = await page.getTextContent();
-      const items = content && typeof content === 'object' && 'items' in content && Array.isArray(content.items) ? content.items : [];
-      const parts: string[] = [];
-      for (const it of items) {
-        if (it && typeof it === 'object' && 'str' in it && typeof it.str === 'string') parts.push(it.str);
-      }
-      // Space-join so multi-word matches across textItem boundaries work.
-      text = parts.join(' ').normalize('NFC');
+      text = mapPdfText(await page.getTextContent()).text;
     } catch {
       text = '';
     } finally {
@@ -2003,52 +2283,125 @@ export class SdPreviewPdf {
     });
   }
 
-  /**
-   * Paint highlight marks over the current page's canvas wrapper. WHY DOM
-   * append (not text layer): rendering the proper pdf.js text layer is a
-   * larger change — out-of-scope here. Instead we drop floating `<mark>`
-   * pills near the top of the page; they're a visual cue that the page
-   * contains a hit + which one is active, even when we can't place them
-   * pixel-accurately. The result-list cards still drive precise navigation.
-   *
-   * Tradeoff documented in sd-preview.md.
-   */
-  #applyHighlightsForActivePage(): void {
-    const wrap = this.#hostEl.nativeElement.querySelector('.sd-preview-pdf-page-wrap');
-    if (!wrap) return;
-    // Clear prior overlay.
-    const prior = wrap.querySelector('.sd-pdf-search-overlay');
-    if (prior) prior.remove();
+  // ==========================================
+  // TEXT LAYER + HIGHLIGHTS
+  // ==========================================
 
-    const term = this.#searchTerm();
-    const results = this.#searchResults();
-    const activeIdx = this.#searchActiveIndex();
-    const activePage = this.activePage();
-    if (!term || results.length === 0) return;
+  #textLayerOf(canvas: HTMLCanvasElement): HTMLElement | null {
+    return canvas.parentElement?.querySelector<HTMLElement>(`.${PDF_TEXT_LAYER_CLASS}`) ?? null;
+  }
 
-    const pageHits = results.map((r, i) => ({ r, i })).filter(({ r }) => r.page === activePage);
-    if (pageHits.length === 0) return;
-
-    const overlay = this.#browser.createElement('div');
-    if (!overlay) return;
-    overlay.className = 'sd-pdf-search-overlay';
-    for (const { r, i } of pageHits) {
-      const m = this.#browser.createElement('mark');
-      if (!m) continue;
-      m.className = i === activeIdx ? 'sd-pdf-search-hi sd-pdf-search-hi--active' : 'sd-pdf-search-hi';
-      m.textContent = r.term;
-      overlay.appendChild(m);
+  #mountedPageText(pageNumber: number): PdfPageText | null {
+    for (const canvas of this.continuousCanvases()) {
+      const container = this.#textLayerOf(canvas.nativeElement);
+      const text = container ? this.#pageTexts.get(container) : undefined;
+      if (text?.ready && text.pageNumber === pageNumber && text.doc === this.#pdfDoc()) return text;
     }
-    wrap.appendChild(overlay);
+    return null;
+  }
 
-    // Scroll the active mark into view if it lives on this page.
-    if (activeIdx >= 0 && results[activeIdx]?.page === activePage) {
-      const activeMark = overlay.querySelector('.sd-pdf-search-hi--active') as HTMLElement | null;
-      try {
-        activeMark?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      } catch {
-        // older Safari throws on smooth — fall back silently
-      }
+  /** Scale the text with its canvas at once. Text of another page is removed before the new page is drawn. */
+  #scaleTextLayer(canvas: HTMLCanvasElement, pageNumber: number, scale: number): void {
+    const container = this.#textLayerOf(canvas);
+    if (!container) return;
+    container.style.setProperty('--scale-factor', `${scale}`);
+    const current = this.#pageTexts.get(container);
+    if (!current || (current.doc === this.#pdfDoc() && current.pageNumber === pageNumber)) return;
+    current.layer.cancel();
+    this.#pageTexts.delete(container);
+    container.replaceChildren();
+    this.#highlightLayerOf(container)?.replaceChildren();
+  }
+
+  async #renderTextLayer(
+    doc: SdPdfDocumentProxy,
+    page: SdPdfPageProxy,
+    pageNumber: number,
+    canvas: HTMLCanvasElement,
+    viewport: SdPdfViewport,
+    isCurrent: () => boolean
+  ): Promise<void> {
+    const TextLayer = this.#pdfjs.TextLayer;
+    const container = this.#textLayerOf(canvas);
+    if (!TextLayer || !container) return;
+    const current = this.#pageTexts.get(container);
+    if (current?.ready) {
+      // Same page at another zoom or rotation: keep the elements, and with them the user's selection.
+      current.layer.update({ viewport });
+      this.#highlightVersion.update(version => version + 1);
+      return;
+    }
+    let text: PdfPageText | null = null;
+    try {
+      const content = await page.getTextContent();
+      if (!isCurrent() || !content || typeof content !== 'object') return;
+      current?.layer.cancel();
+      container.replaceChildren();
+      const layer = new TextLayer({ textContentSource: content, container, viewport });
+      text = { doc, pageNumber, layer, map: mapPdfText(content), ready: false };
+      this.#pageTexts.set(container, text);
+      await layer.render();
+      if (this.#pageTexts.get(container) !== text) return;
+      closePdfTextLayer(container);
+      text.ready = true;
+      this.#highlightVersion.update(version => version + 1);
+    } catch {
+      // A page without readable text stays a plain image.
+      if (text && this.#pageTexts.get(container) === text) this.#pageTexts.delete(container);
+    }
+  }
+
+  #highlightLayerOf(container: HTMLElement): HTMLElement | null {
+    return container.parentElement?.querySelector<HTMLElement>(`.${PDF_HIGHLIGHT_LAYER_CLASS}`) ?? null;
+  }
+
+  #drawHighlights(): void {
+    const stage = this.stageEl()?.nativeElement;
+    if (!stage) return;
+    const results = this.#searchResults();
+    const expression = this.#resultExpression;
+    const activeIndex = this.#searchActiveIndex();
+    let activeMark: HTMLElement | null = null;
+    for (const container of Array.from(stage.querySelectorAll<HTMLElement>(`.${PDF_TEXT_LAYER_CLASS}`))) {
+      const layer = this.#highlightLayerOf(container);
+      if (!layer) continue;
+      if (layer.childElementCount) layer.replaceChildren();
+      const text = this.#pageTexts.get(container);
+      if (!text?.ready || !expression || results.length === 0) continue;
+      // The page gives the same matches in the same order, so its nth match is its nth result.
+      const firstIndex = results.findIndex(result => result.page === text.pageNumber);
+      if (firstIndex < 0) continue;
+      const count = results.filter(result => result.page === text.pageNumber).length;
+      findPdfMatches(text.map.text, expression, count).forEach((match, index) => {
+        const active = firstIndex + index === activeIndex;
+        const mark = drawPdfMatch(layer, measurePdfMatch(text.map, match, text.layer.textDivs), active);
+        if (active) activeMark = mark;
+      });
+    }
+    if (activeMark && this.#followActiveHit && this.#isLaidOutUpTo(activeMark)) this.#scrollToMark(stage, activeMark);
+  }
+
+  /** After a resize or zoom, pages change size one by one. A hit has no final position until the pages above it did. */
+  #isLaidOutUpTo(mark: HTMLElement): boolean {
+    return this.continuousCanvases()
+      .map(ref => ref.nativeElement)
+      .filter(canvas => !(mark.compareDocumentPosition(canvas) & Node.DOCUMENT_POSITION_FOLLOWING))
+      .every(canvas => this.#renderedGeneration.get(canvas) === this.#layoutGeneration);
+  }
+
+  #scrollToMark(stage: HTMLElement, mark: HTMLElement): void {
+    const view = stage.getBoundingClientRect();
+    const box = mark.getBoundingClientRect();
+    // The find panel covers the top of the stage.
+    const coveredTop = this.#searchBarOpen() ? 64 : 16;
+    if (box.top < view.top + coveredTop || box.bottom > view.top + stage.clientHeight - 16) {
+      const centred = stage.scrollTop + box.top - view.top - (stage.clientHeight - box.height) / 2;
+      const top = Math.max(0, Math.min(centred, stage.scrollHeight - stage.clientHeight));
+      if (this.#scrollModeInternal() === 'continuous') this.#setContinuousOffset(top);
+      else stage.scrollTop = top;
+    }
+    if (box.left < view.left || box.right > view.left + stage.clientWidth) {
+      stage.scrollLeft += box.left - view.left - (stage.clientWidth - box.width) / 2;
     }
   }
 
@@ -2093,8 +2446,14 @@ export class SdPreviewPdf {
     const top = this.#pendingScrollTop() ?? stage.scrollTop;
     const firstVisible = this.#continuousPageIndexAt(top);
     const lastVisible = this.#continuousPageIndexAt(top + viewportHeight - 1);
-    const first = Math.max(0, firstVisible - 1);
-    const last = Math.min(pageCount - 1, lastVisible + 1);
+    let first = Math.max(0, firstVisible - 1);
+    let last = Math.min(pageCount - 1, lastVisible + 1);
+    const selected = selectedPdfPages(stage);
+    if (selected) {
+      const from = Math.min(first, selected.first - 1);
+      const to = Math.max(last, selected.last - 1);
+      if (to - from < SdPreviewPdf.MAX_SELECTED_PAGES && to < pageCount) [first, last] = [from, to];
+    }
     const pages = Array.from({ length: last - first + 1 }, (_, index) => first + index + 1);
     this.#continuousPages.set(pages);
     this.#continuousTopSpacer.set(this.#heightIndex.offsetAt(first));
@@ -2193,6 +2552,7 @@ export class SdPreviewPdf {
       canvas.height = Math.floor(renderViewport.height);
       canvas.style.width = `${logicalViewport.width}px`;
       canvas.style.height = `${logicalViewport.height}px`;
+      this.#scaleTextLayer(canvas, pageNumber, scale);
       const task = page.render({ canvasContext: context, viewport: renderViewport });
       this.#continuousTasks.set(pageNumber, task);
       try {
@@ -2207,6 +2567,9 @@ export class SdPreviewPdf {
       this.#updateContinuousMeasurement(pageNumber, logicalViewport.height);
       this.#zoom.set(scale);
       this.zoomChange.emit(scale);
+      await this.#renderTextLayer(doc, page, pageNumber, canvas, logicalViewport, () =>
+        this.#isCurrentContinuousPage(doc, generation, pageNumber)
+      );
     } finally {
       if (this.#continuousReservations.get(pageNumber) === reservation) this.#continuousReservations.delete(pageNumber);
       page?.cleanup();
@@ -2335,7 +2698,7 @@ export class SdPreviewPdf {
       if (!this.#isThumbnailWorkActive(pageNum, work, doc)) return;
       const baseViewport = page.getViewport({ scale: 1 });
       const scale = 140 / Math.max(1, baseViewport.width);
-      const { logicalViewport, renderViewport } = this.#canvasViewports(page, scale);
+      const { logicalViewport, renderViewport } = this.#canvasViewports(page, scale, undefined, 1);
       canvas.width = Math.floor(renderViewport.width);
       canvas.height = Math.floor(renderViewport.height);
       canvas.style.width = `${logicalViewport.width}px`;
