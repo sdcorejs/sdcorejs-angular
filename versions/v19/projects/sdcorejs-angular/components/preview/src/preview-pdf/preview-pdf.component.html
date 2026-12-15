@@ -6,6 +6,7 @@
 <div class="sd-preview-pdf-shell" role="region">
   @let _stage = stage();
   @let _numPages = numPages();
+  @let _scrollModeCurrent = scrollModeCurrent();
   @let _activePage = activePage();
   @let _isSidebarOpen = isSidebarOpen();
   @let _searchBarOpen = searchBarOpen();
@@ -445,7 +446,7 @@
             }
           }
           @default {
-            @if (scrollModeCurrent() === 'continuous') {
+            @if (_scrollModeCurrent === 'continuous') {
               <div class="sd-preview-pdf-continuous-content">
                 <div class="sd-preview-pdf-continuous-spacer" [style.height.px]="continuousTopSpacer()"></div>
                 @for (pageNumber of continuousPages(); track pageNumber) {
@@ -480,130 +481,127 @@
         @let _canPrev = canPrev();
         @let _canNext = canNext();
         @let _zoomMode = zoomMode();
-        @let _scrollModeCurrent = scrollModeCurrent();
+        @let _switchModeLabel = (_scrollModeCurrent === 'page' ? 'core.component.preview-pdf.scroll-continuous' : 'core.component.preview-pdf.scroll-page') | sdTranslate;
         <div class="sd-preview-pdf-toolbar" role="toolbar" (wheel)="onToolbarWheel($event)">
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [disabled]="!_canPrev"
-            [attr.aria-label]="'core.component.preview-pdf.first-page' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.first-page' | sdTranslate"
-            [attr.data-autoId]="autoIdFirst()"
-            (click)="firstPage()">
-            <sd-icon fontIcon="first_page"></sd-icon>
-          </button>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [disabled]="!_canPrev"
-            [attr.aria-label]="'core.component.preview-pdf.prev-page' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.prev-page' | sdTranslate"
-            [attr.data-autoId]="autoIdPrev()"
-            (click)="prevPage()">
-            <sd-icon fontIcon="chevron_left"></sd-icon>
-          </button>
-          <span class="sd-preview-pdf-toolbar__page">
-            <input
-              type="text"
-              inputmode="numeric"
-              class="sd-preview-pdf-toolbar__page-input"
-              [value]="_activePage"
-              #pageInput
-              (keydown.enter)="onPageInputEnter($event)"
-              (blur)="onPageInputBlur($event)"
-              [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: _activePage, total: _numPages }"
-              [attr.data-autoId]="autoIdPageInput()" />
-            <span class="sd-preview-pdf-toolbar__page-total">/ {{ _numPages }}</span>
-          </span>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [disabled]="!_canNext"
-            [attr.aria-label]="'core.component.preview-pdf.next-page' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.next-page' | sdTranslate"
-            [attr.data-autoId]="autoIdNext()"
-            (click)="nextPage()">
-            <sd-icon fontIcon="chevron_right"></sd-icon>
-          </button>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [disabled]="!_canNext"
-            [attr.aria-label]="'core.component.preview-pdf.last-page' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.last-page' | sdTranslate"
-            [attr.data-autoId]="autoIdLast()"
-            (click)="lastPage()">
-            <sd-icon fontIcon="last_page"></sd-icon>
-          </button>
-
-          <span class="sd-preview-pdf-toolbar__divider"></span>
-
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [attr.aria-label]="'core.component.preview-pdf.zoom-out' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.zoom-out' | sdTranslate"
-            [attr.data-autoId]="autoIdZoomOut()"
-            (click)="zoomOut()">
-            <sd-icon fontIcon="remove"></sd-icon>
-          </button>
-          <span class="sd-preview-pdf-toolbar__zoom" aria-live="polite" [attr.data-autoId]="autoIdZoomReadout()">{{ zoomPercent() }}%</span>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [attr.aria-label]="'core.component.preview-pdf.zoom-in' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.zoom-in' | sdTranslate"
-            [attr.data-autoId]="autoIdZoomIn()"
-            (click)="zoomIn()">
-            <sd-icon fontIcon="add"></sd-icon>
-          </button>
-
-          <span class="sd-preview-pdf-toolbar__divider"></span>
-
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn sd-preview-pdf-toolbar__btn--with-label"
-            [class.sd-preview-pdf-toolbar__btn--active]="_zoomMode === 'page-fit'"
-            [attr.data-autoId]="autoIdFitPage()"
-            (click)="setZoom('page-fit')">
-            <sd-icon fontIcon="fit_screen"></sd-icon>
-            <span>{{ 'core.component.preview-pdf.fit-page' | sdTranslate }}</span>
-          </button>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn sd-preview-pdf-toolbar__btn--with-label"
-            [class.sd-preview-pdf-toolbar__btn--active]="_zoomMode === 'page-width'"
-            [attr.data-autoId]="autoIdFitWidth()"
-            (click)="setZoom('page-width')">
-            <sd-icon fontIcon="swap_horiz"></sd-icon>
-            <span>{{ 'core.component.preview-pdf.fit-width' | sdTranslate }}</span>
-          </button>
-
-          <span class="sd-preview-pdf-toolbar__divider"></span>
-
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [attr.aria-label]="'core.component.preview-pdf.rotate' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.rotate' | sdTranslate"
-            [attr.data-autoId]="autoIdRotate()"
-            (click)="rotate('right')">
-            <sd-icon fontIcon="rotate_right"></sd-icon>
-          </button>
-
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn sd-preview-pdf-toolbar__btn--with-label"
-            [attr.data-autoId]="autoIdScrollMode()"
-            (click)="setScrollMode(_scrollModeCurrent === 'page' ? 'continuous' : 'page')">
-            <sd-icon [fontIcon]="_scrollModeCurrent === 'page' ? 'description' : 'view_day'"></sd-icon>
-            <span>
-              {{
-                (_scrollModeCurrent === 'page' ? 'core.component.preview-pdf.scroll-page' : 'core.component.preview-pdf.scroll-continuous')
-                  | sdTranslate
-              }}
+          <div class="sd-preview-pdf-toolbar__group">
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [disabled]="!_canPrev"
+              [attr.aria-label]="'core.component.preview-pdf.first-page' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.first-page' | sdTranslate"
+              [attr.data-autoId]="autoIdFirst()"
+              (click)="firstPage()">
+              <sd-icon fontIcon="first_page"></sd-icon>
+            </button>
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [disabled]="!_canPrev"
+              [attr.aria-label]="'core.component.preview-pdf.prev-page' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.prev-page' | sdTranslate"
+              [attr.data-autoId]="autoIdPrev()"
+              (click)="prevPage()">
+              <sd-icon fontIcon="chevron_left"></sd-icon>
+            </button>
+            <span class="sd-preview-pdf-toolbar__page">
+              <input
+                type="text"
+                inputmode="numeric"
+                class="sd-preview-pdf-toolbar__page-input"
+                [value]="_activePage"
+                #pageInput
+                (keydown.enter)="onPageInputEnter($event)"
+                (blur)="onPageInputBlur($event)"
+                [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: _activePage, total: _numPages }"
+                [attr.data-autoId]="autoIdPageInput()" />
+              <span class="sd-preview-pdf-toolbar__page-total">/ {{ _numPages }}</span>
             </span>
-          </button>
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [disabled]="!_canNext"
+              [attr.aria-label]="'core.component.preview-pdf.next-page' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.next-page' | sdTranslate"
+              [attr.data-autoId]="autoIdNext()"
+              (click)="nextPage()">
+              <sd-icon fontIcon="chevron_right"></sd-icon>
+            </button>
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [disabled]="!_canNext"
+              [attr.aria-label]="'core.component.preview-pdf.last-page' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.last-page' | sdTranslate"
+              [attr.data-autoId]="autoIdLast()"
+              (click)="lastPage()">
+              <sd-icon fontIcon="last_page"></sd-icon>
+            </button>
+          </div>
+          <div class="sd-preview-pdf-toolbar__group">
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [attr.aria-label]="'core.component.preview-pdf.zoom-out' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.zoom-out' | sdTranslate"
+              [attr.data-autoId]="autoIdZoomOut()"
+              (click)="zoomOut()">
+              <sd-icon fontIcon="remove"></sd-icon>
+            </button>
+            <span class="sd-preview-pdf-toolbar__zoom" aria-live="polite" [attr.data-autoId]="autoIdZoomReadout()">{{ zoomPercent() }}%</span>
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [attr.aria-label]="'core.component.preview-pdf.zoom-in' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.zoom-in' | sdTranslate"
+              [attr.data-autoId]="autoIdZoomIn()"
+              (click)="zoomIn()">
+              <sd-icon fontIcon="add"></sd-icon>
+            </button>
+          </div>
+          <div class="sd-preview-pdf-toolbar__group">
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [class.sd-preview-pdf-toolbar__btn--active]="_zoomMode === 'page-fit'"
+              [attr.aria-pressed]="_zoomMode === 'page-fit'"
+              [attr.aria-label]="'core.component.preview-pdf.fit-page' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.fit-page' | sdTranslate"
+              [attr.data-autoId]="autoIdFitPage()"
+              (click)="setZoom('page-fit')">
+              <sd-icon fontIcon="fit_screen"></sd-icon>
+            </button>
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [class.sd-preview-pdf-toolbar__btn--active]="_zoomMode === 'page-width'"
+              [attr.aria-pressed]="_zoomMode === 'page-width'"
+              [attr.aria-label]="'core.component.preview-pdf.fit-width' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.fit-width' | sdTranslate"
+              [attr.data-autoId]="autoIdFitWidth()"
+              (click)="setZoom('page-width')">
+              <sd-icon fontIcon="swap_horiz"></sd-icon>
+            </button>
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [attr.aria-label]="'core.component.preview-pdf.rotate' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.rotate' | sdTranslate"
+              [attr.data-autoId]="autoIdRotate()"
+              (click)="rotate('right')">
+              <sd-icon fontIcon="rotate_right"></sd-icon>
+            </button>
+
+            <button
+              type="button"
+              class="sd-preview-pdf-toolbar__btn"
+              [attr.aria-label]="_switchModeLabel"
+              [attr.title]="_switchModeLabel"
+              [attr.data-autoId]="autoIdScrollMode()"
+              (click)="setScrollMode(_scrollModeCurrent === 'page' ? 'continuous' : 'page')">
+              <sd-icon [fontIcon]="_scrollModeCurrent === 'page' ? 'view_day' : 'description'"></sd-icon>
+            </button>
+          </div>
         </div>
       }
     </div>
