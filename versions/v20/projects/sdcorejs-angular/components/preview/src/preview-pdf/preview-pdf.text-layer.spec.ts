@@ -140,6 +140,22 @@ describe('SdPreviewPdf text layer', () => {
     fixture.destroy();
   });
 
+  it('keeps the PDF.js measurement canvas out of the host layout without hiding the page', async () => {
+    const hostCanvas = document.createElement('canvas');
+    document.body.append(hostCanvas);
+    try {
+      await open(makePdf([['Selectable text']]));
+      const helpers = document.querySelectorAll('body > canvas.hiddenCanvasElement');
+      expect(helpers.length).toBeGreaterThan(0);
+      helpers.forEach(canvas => expect(canvas.getClientRects().length).toBe(0));
+      expect(hostCanvas.getClientRects().length).toBeGreaterThan(0);
+      expect(stage().querySelector('canvas')!.getBoundingClientRect().height).toBeGreaterThan(0);
+      expect(textRuns()[0].textContent).toBe('Selectable text');
+    } finally {
+      hostCanvas.remove();
+    }
+  });
+
   for (const mode of ['continuous', 'page'] as const) {
     it(`lets the user select and copy text in ${mode} mode`, async () => {
       await open(makePdf([['First line of the page', 'Second line']]), { scrollMode: mode });

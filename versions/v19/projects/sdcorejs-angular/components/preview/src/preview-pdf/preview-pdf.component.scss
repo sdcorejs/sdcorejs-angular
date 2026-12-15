@@ -459,6 +459,12 @@
   user-select: text;
 }
 
+// PDF.js appends its font measurement canvas to body, outside the viewer.
+// Even at 0 × 0 an inline canvas creates a line below a full-height app.
+::ng-deep body:has(.sd-preview-pdf-host) > canvas.hiddenCanvasElement {
+  display: none;
+}
+
 // PDF.js and the highlighter create these elements at runtime, so they carry no encapsulation attribute.
 :host ::ng-deep {
   .sd-pdf-search-hi {

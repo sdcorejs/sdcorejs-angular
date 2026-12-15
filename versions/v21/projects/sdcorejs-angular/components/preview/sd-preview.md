@@ -390,6 +390,7 @@ The host has `tabindex="0"` and auto-focuses on first render so keyboard works i
 
 ## Text selection and search highlights
 
+- PDF.js measures fonts with a helper canvas under `document.body`. While a viewer is present, the component hides that helper so a full-height page keeps its original height. The host app can keep its normal scrolling behavior.
 - PDF.js places the page text, transparent, over each rendered page. Users select and copy it with the mouse, double click and `Ctrl/Cmd + C`, in both reading modes, also after zooming and rotating.
 - Search highlights sit on the words themselves. The current result has a stronger colour and an outline. A term also matches across a line break, and a word that the file stores in several pieces still matches.
 - Pages are rendered only near the visible part, so a selection can span up to 10 pages.
