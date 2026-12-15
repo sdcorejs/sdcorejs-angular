@@ -534,6 +534,8 @@ export const ZH_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.preview-pdf.scroll-continuous': '连续滚动',
   'core.component.preview-pdf.print': '打印',
   'core.component.preview-pdf.download': '下载',
+  'core.component.preview-pdf.open-new-tab': '在新标签页中打开',
+  'core.component.preview-pdf.more': '更多选项',
   'core.component.preview-pdf.fullscreen': '全屏',
   'core.component.preview-pdf.toggle-sidebar': '切换侧边栏',
   'core.component.preview-pdf.page-of': '第 {current} / {total} 页',

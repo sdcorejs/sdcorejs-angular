@@ -534,6 +534,8 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.preview-pdf.scroll-continuous': 'Cuộn liên tục',
   'core.component.preview-pdf.print': 'In',
   'core.component.preview-pdf.download': 'Tải xuống',
+  'core.component.preview-pdf.open-new-tab': 'Mở trong tab mới',
+  'core.component.preview-pdf.more': 'Thêm tùy chọn',
   'core.component.preview-pdf.fullscreen': 'Toàn màn hình',
   'core.component.preview-pdf.toggle-sidebar': 'Hiện/ẩn thanh bên',
   'core.component.preview-pdf.page-of': 'trang {current} / {total}',
