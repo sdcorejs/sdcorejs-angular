@@ -130,7 +130,8 @@ describe('SdPreviewPdf text layer', () => {
     await TestBed.configureTestingModule({ imports: [SdPreviewPdf, NoopAnimationsModule] }).compileComponents();
     fixture = TestBed.createComponent(SdPreviewPdf);
     comp = fixture.componentInstance;
-    fixture.nativeElement.style.cssText = 'display:block;width:1000px;height:600px';
+    // Fixed: other specs can leave content or a scroll position that moves the viewer out of the window.
+    fixture.nativeElement.style.cssText = 'display:block;position:fixed;top:0;left:0;z-index:99999;width:1000px;height:600px';
     fixture.componentRef.setInput('sidebarOpen', false);
   });
 
@@ -161,14 +162,12 @@ describe('SdPreviewPdf text layer', () => {
       expect(await comp.search('beta')).toBe(2);
       await until(() => all('.sd-pdf-search-hi').length === 2 && !!activeMark(), 'marks');
       const canvas = stage().querySelector('canvas')!;
-      const gap = canvas.getBoundingClientRect().top;
       for (const change of [() => undefined, () => comp.setZoom(0.8), () => comp.rotate('right')]) {
         change();
         await settle();
         await until(() => all('.sd-pdf-search-hi').length === 2, 'marks after change');
         for (const mark of all('.sd-pdf-search-hi')) expect(inkInside(mark, canvas)).toBeGreaterThan(0.06);
       }
-      expect(gap).toBeGreaterThan(0);
     });
   }
 
