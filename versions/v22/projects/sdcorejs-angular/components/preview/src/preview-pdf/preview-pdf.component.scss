@@ -924,11 +924,18 @@
     }
 
     &--danger {
-      background: var(--sd-pdf-danger-soft);
-      border-color: var(--sd-pdf-danger-border);
+      width: 52px;
+      height: 52px;
+      margin-bottom: 6px;
+      background: color-mix(in srgb, var(--sd-pdf-danger-fg) 12%, transparent);
+      border: 0;
+      border-radius: 50%;
 
       sd-icon {
-        color: var(--sd-pdf-danger);
+        color: var(--sd-pdf-danger-fg);
+        font-size: 26px;
+        width: 26px;
+        height: 26px;
       }
     }
   }
@@ -947,8 +954,65 @@
 
   &__actions {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
     gap: 8px;
-    margin-top: 4px;
+    margin-top: 8px;
+  }
+}
+
+// Keep the error actions in reach even in a compact document drawer.
+.sd-preview-pdf-stage--message {
+  padding: 12px;
+  scrollbar-gutter: auto;
+
+  .sd-preview-pdf-status {
+    width: 100%;
+    max-width: 380px;
+    min-width: 0;
+    box-sizing: border-box;
+    gap: 8px;
+    padding: 12px;
+    overflow-wrap: anywhere;
+
+    &__title {
+      font-size: var(--sd-font-size-18, 18px);
+      font-weight: var(--sd-font-weight-semibold, 600);
+      line-height: 1.3;
+    }
+
+    &__hint {
+      max-width: 36ch;
+      text-wrap: balance;
+      font-size: var(--sd-font-size-14, 14px);
+    }
+  }
+
+  .sd-preview-pdf-progress {
+    max-width: 100%;
+  }
+
+  .sd-preview-pdf-btn-primary {
+    color: var(--sd-pdf-toolbar-bg);
+    background: var(--sd-pdf-primary-fg);
+    padding-inline: 20px;
+  }
+
+  button {
+    min-height: 40px;
+    height: auto;
+    max-width: 100%;
+    padding-block: 8px;
+    font-size: var(--sd-font-size-14, 14px);
+    font-weight: var(--sd-font-weight-semibold, 600);
+    gap: 8px;
+    white-space: normal;
+
+    &:focus-visible {
+      outline: 2px solid var(--sd-pdf-primary-fg);
+      outline-offset: 3px;
+    }
   }
 }
 

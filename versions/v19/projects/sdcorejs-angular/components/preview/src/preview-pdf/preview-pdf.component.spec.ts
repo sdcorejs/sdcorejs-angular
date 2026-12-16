@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { Subject, of, throwError } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { I18nService } from '@sdcorejs/angular/i18n';
@@ -1288,6 +1290,284 @@ describe('SdPreviewPdf', () => {
   // ==========================================================================
   // Error states
   // ==========================================================================
+  describe('renewable PDF sources', () => {
+    const first = 'https://files.test/first.pdf';
+    const fresh = 'https://files.test/new.pdf';
+
+    async function bind(value: unknown): Promise<void> {
+      fixture.componentRef.setInput('source', value);
+      await flush(fixture);
+    }
+
+    it('tracks a source signal and stops tracking it when replaced', async () => {
+      const current = signal<string | null>(null);
+      await bind(current);
+      expect(comp.stage()).toBe('empty');
+      current.set(first);
+      await flush(fixture);
+      expect(lib.lastSpec()).toEqual({ url: first });
+      current.set(fresh);
+      await flush(fixture);
+      expect(lib.lastSpec()).toEqual({ url: fresh });
+      await bind(null);
+      current.set(first);
+      await flush(fixture);
+      expect(comp.stage()).toBe('empty');
+      expect(lib.callCount()).toBe(2);
+    });
+
+    it('calls the promise provider again on a 403 and only announces the recovered PDF', async () => {
+      const errors: unknown[] = [];
+      comp.loadError.subscribe(e => errors.push(e));
+      let calls = 0;
+      await bind(async () => (++calls === 1 ? first : fresh));
+      expect(lib.lastSpec()).toEqual({ url: first });
+      lib.rejectNext(Object.assign(new Error('expired'), { name: 'ResponseException', status: 403 }));
+      await flush(fixture);
+      expect(lib.lastSpec()).toEqual({ url: fresh });
+      lib.resolveNext(makeFakeDoc(2));
+      await flush(fixture);
+      expect(comp.stage()).toBe('ready');
+      expect(calls).toBe(2);
+      expect(errors).toEqual([]);
+    });
+
+    it('makes at most two automatic renewals and manual retry asks for a new link', async () => {
+      const urls = [first, first, first, fresh];
+      const errors: unknown[] = [];
+      comp.loadError.subscribe(e => errors.push(e));
+      const provider = jasmine.createSpy('provider').and.callFake(() => urls.shift());
+      await bind(provider);
+      for (let i = 0; i < 3; i++) {
+        lib.rejectNext(new UnexpectedResponseException('403 ' + first + '?secret=private'));
+        await flush(fixture);
+      }
+      expect(provider).toHaveBeenCalledTimes(3);
+      expect(comp.stage()).toBe('error');
+      expect(errors.length).toBe(1);
+      expect(JSON.stringify(errors)).not.toContain('secret');
+      const alert = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
+      expect(alert.querySelectorAll('button').length).toBe(1);
+      alert.querySelector('button')!.click();
+      comp.retryLoad();
+      await flush(fixture);
+      expect(provider).toHaveBeenCalledTimes(4);
+      expect(lib.lastSpec()).toEqual({ url: fresh });
+      lib.resolveNext(makeFakeDoc(1));
+      await flush(fixture);
+      expect(comp.stage()).toBe('ready');
+    });
+
+    it('takes one observable emission, renews on failure and unsubscribes from replaced sources', async () => {
+      const links = new Subject<string>();
+      let calls = 0;
+      await bind(() => (++calls === 1 ? of(first, fresh) : links));
+      expect(lib.lastSpec()).toEqual({ url: first });
+      lib.rejectNext(new UnexpectedResponseException('403'));
+      await flush(fixture);
+      expect(links.observed).toBeTrue();
+      expect(fixture.nativeElement.querySelector('[role="status"]')).not.toBeNull();
+      await bind(fresh);
+      expect(links.observed).toBeFalse();
+      links.next(first);
+      expect(lib.lastSpec()).toEqual({ url: fresh });
+    });
+
+    it('cancels the provider subscription when the viewer is destroyed', async () => {
+      const links = new Subject<string>();
+      await bind(() => links);
+      expect(links.observed).toBeTrue();
+      fixture.destroy();
+      expect(links.observed).toBeFalse();
+    });
+
+    it('ignores a previous promise even if it resolves after selecting another document', async () => {
+      let resolve!: (url: string) => void;
+      const pending = new Promise<string>(done => (resolve = done));
+      await bind(() => pending);
+      await bind(fresh);
+      resolve(first);
+      await flush(fixture);
+      expect(lib.callCount()).toBe(1);
+      expect(lib.lastSpec()).toEqual({ url: fresh });
+    });
+
+    it('recovers provider errors and preserves a refreshed descriptor', async () => {
+      let calls = 0;
+      const descriptor = { url: fresh, httpHeaders: { 'X-Document': 'sample' }, withCredentials: true };
+      await bind(() => {
+        if (++calls === 1) throw new Error('temporary');
+        if (calls === 2) return throwError(() => new Error('offline'));
+        return of(descriptor);
+      });
+      expect(calls).toBe(3);
+      expect(lib.lastSpec()).toEqual(descriptor);
+    });
+
+    it('rejects arrays without selecting a file or retrying', async () => {
+      const provider = jasmine.createSpy('provider').and.returnValue([first, fresh]);
+      await bind(provider);
+      expect(provider).toHaveBeenCalledTimes(1);
+      expect(comp.loadError$()?.reason).toBe('invalid');
+      await bind([first]);
+      expect(comp.loadError$()?.reason).toBe('invalid');
+      expect(lib.callCount()).toBe(0);
+    });
+
+    it('does not renew a password-protected or invalid PDF', async () => {
+      for (const err of [new PasswordException('locked'), new InvalidPDFException('broken')]) {
+        const provider = jasmine.createSpy('provider').and.returnValue(first);
+        await bind(provider);
+        lib.rejectNext(err);
+        await flush(fixture);
+        expect(provider).toHaveBeenCalledTimes(1);
+        expect(comp.stage()).toBe('error');
+      }
+    });
+
+    function useContinuousView(): void {
+      fixture.componentRef.setInput('scrollMode', 'continuous');
+      fixture.componentRef.setInput('sidebarOpen', false);
+      fixture.componentRef.setInput('initialZoom', 1);
+      fixture.nativeElement.style.cssText = 'display:block;width:850px;height:500px';
+    }
+
+    async function renderWindow(): Promise<void> {
+      await flush(fixture);
+      for (let frame = 0; frame < 3; frame++) {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        fixture.detectChanges();
+      }
+      await flush(fixture);
+    }
+
+    it('does not renew a stable binding during change detection or after the retry limit', async () => {
+      const provider = jasmine.createSpy('provider').and.returnValue(first);
+      await bind(provider);
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        await bind(provider);
+        expect(provider).toHaveBeenCalledTimes(attempt);
+        lib.rejectNext(new UnexpectedResponseException('403'));
+        await flush(fixture);
+      }
+      await bind(provider);
+      expect(provider).toHaveBeenCalledTimes(3);
+      expect(comp.stage()).toBe('error');
+    });
+
+    it('keeps one retry limit when different pages fail after a sibling has rendered', async () => {
+      useContinuousView();
+      const provider = jasmine.createSpy('provider').and.returnValue(first);
+      await bind(provider);
+      for (const failedPage of [2, 1, 2]) {
+        const doc = makeFakeDoc(2);
+        const read = doc.getPage;
+        let reject!: (reason: Error) => void;
+        const pending = new Promise<never>((_, fail) => (reject = fail));
+        spyOn(doc, 'getPage').and.callFake(page => (page === failedPage ? pending : read(page)));
+        lib.resolveNext(doc);
+        await renderWindow();
+        const otherPage = failedPage === 1 ? 2 : 1;
+        expect(doc._pageRecords.get(otherPage)?.rendered).toBeGreaterThan(0);
+        reject(new UnexpectedResponseException('403'));
+        await flush(fixture);
+      }
+      expect(provider).toHaveBeenCalledTimes(3);
+      expect(comp.stage()).toBe('error');
+    });
+
+    it('can renew a later expiry after the whole window has loaded successfully', async () => {
+      useContinuousView();
+      const provider = jasmine.createSpy('provider').and.returnValue(first);
+      await bind(provider);
+      for (let attempt = 0; attempt < 2; attempt++) {
+        lib.rejectNext(new UnexpectedResponseException('403'));
+        await flush(fixture);
+      }
+      const doc = makeFakeDoc(2);
+      lib.resolveNext(doc);
+      await renderWindow();
+      expect(comp.stage()).toBe('ready');
+      expect(provider).toHaveBeenCalledTimes(3);
+      spyOn(doc, 'getPage').and.rejectWith(new UnexpectedResponseException('403'));
+      comp.setZoom(1.5);
+      await renderWindow();
+      expect(provider).toHaveBeenCalledTimes(4);
+    });
+
+    it('bounds retries across simultaneous range failures in continuous mode', async () => {
+      useContinuousView();
+      const provider = jasmine.createSpy('provider').and.returnValue(first);
+      const errors: unknown[] = [];
+      comp.loadError.subscribe(error => errors.push(error));
+      await bind(provider);
+
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const doc = makeFakeDoc(4);
+        spyOn(doc, 'getPage').and.rejectWith(new UnexpectedResponseException('403'));
+        lib.resolveNext(doc);
+        await renderWindow();
+        expect(provider).toHaveBeenCalledTimes(Math.min(attempt + 1, 3));
+      }
+      expect(errors.length).toBe(1);
+      expect(comp.stage()).toBe('error');
+    });
+
+    it('rejects asynchronous arrays and ignores stale promise failures', async () => {
+      await bind(async () => [first]);
+      expect(comp.loadError$()?.reason).toBe('invalid');
+      await bind(() => of([first]));
+      expect(comp.loadError$()?.reason).toBe('invalid');
+      let reject!: (err: Error) => void;
+      const pending = new Promise<string>((_, fail) => (reject = fail));
+      await bind(() => pending);
+      await bind(fresh);
+      reject(new Error('expired'));
+      lib.resolveNext(makeFakeDoc(2));
+      await flush(fixture);
+      expect(lib.callCount()).toBe(1);
+      expect(comp.stage()).toBe('ready');
+    });
+
+    it('releases an observable after its first valid source and opens the resolved URL', async () => {
+      const links = new Subject<string>();
+      await bind(() => links);
+      links.next(fresh);
+      expect(links.observed).toBeFalse();
+      links.next(first);
+      await flush(fixture);
+      expect(lib.lastSpec()).toEqual({ url: fresh });
+      expect(lib.callCount()).toBe(1);
+      lib.resolveNext(makeFakeDoc(1));
+      await flush(fixture);
+      expect(comp.openInNewTab()).toBeTrue();
+      expect(browser.openedTabs).toEqual([fresh]);
+    });
+
+    it('recovers page access after expiry without resetting page, rotation or zoom', async () => {
+      fixture.componentRef.setInput('scrollMode', 'page');
+      fixture.componentRef.setInput('sidebarOpen', false);
+      let calls = 0;
+      await bind(() => (++calls === 1 ? first : fresh));
+      const doc = makeFakeDoc(4);
+      lib.resolveNext(doc);
+      await flush(fixture);
+      comp.setZoom(1.5);
+      comp.rotate('right');
+      await flush(fixture);
+      spyOn(doc, 'getPage').and.rejectWith(new UnexpectedResponseException('403'));
+      comp.goToPage(3);
+      await flush(fixture);
+      expect(calls).toBe(2);
+      lib.resolveNext(makeFakeDoc(4));
+      await flush(fixture);
+      expect(comp.stage()).toBe('ready');
+      expect(comp.activePage()).toBe(3);
+      expect(comp.rotation()).toBe(90);
+      expect(comp.zoomMode()).toBe(1.5);
+    });
+  });
+
   describe('error states', () => {
     async function triggerError(err: unknown): Promise<{ reason: string }> {
       const errors: { reason: string }[] = [];
@@ -1988,12 +2268,96 @@ describe('SdPreviewPdf', () => {
           pageTexts: {
             1: 'The quick brown Foo jumps over the lazy foo dog',
             2: 'A cat sat on the category mat with a dog',
-            3: 'Hợp đồng thanh toán đặt cọc bằng đồng việt nam',
+            3: 'Hợp đồng thanh toán đặt cọc bằng đồng việt nam của chủ đầu tư',
           },
         })
       );
       await flush(fixture);
       searchEvents.length = 0;
+    });
+
+    async function openSearchInput(): Promise<HTMLInputElement> {
+      comp.openSearch();
+      await flush(fixture);
+      return fixture.nativeElement.querySelector('.sd-preview-pdf-searchbar__input');
+    }
+
+    function typeValue(input: HTMLInputElement, value: string, isComposing = false): void {
+      input.value = value;
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing }));
+      fixture.detectChanges();
+    }
+
+    it('keeps the word boundary when a Vietnamese keyboard replaces d with đ', async () => {
+      const input = await openSearchInput();
+      typeValue(input, 'chủ d');
+      // A keyboard can delete the previous letter before inserting its replacement.
+      typeValue(input, 'chủ ');
+      expect(input.value).toBe('chủ ');
+      expect(input.selectionStart).toBe(4);
+      typeValue(input, input.value + 'đ');
+      expect(input.value).toBe('chủ đ');
+      typeValue(input, input.value + 'ầu tư');
+      await flush(fixture);
+      expect(input.value).toBe('chủ đầu tư');
+      expect(comp.searchTerm()).toBe('chủ đầu tư');
+      expect(comp.searchTotal()).toBe(1);
+      expect(comp.searchResults()[0]?.page).toBe(3);
+    });
+
+    it('leaves the composing text and confirmation keys to the input method', async () => {
+      const input = await openSearchInput();
+      typeValue(input, 'chủ ');
+      await flush(fixture);
+      searchEvents.length = 0;
+      input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+      typeValue(input, 'chủ d', true);
+      await flush(fixture);
+      expect(input.value).toBe('chủ d');
+      expect(searchEvents).toEqual([]);
+      for (const key of ['Enter', 'Escape']) {
+        const event = new KeyboardEvent('keydown', { key, isComposing: true, bubbles: true, cancelable: true });
+        input.dispatchEvent(event);
+        expect(event.defaultPrevented).toBeFalse();
+      }
+      input.value = 'chủ đầu tư';
+      input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'đầu tư' }));
+      await flush(fixture);
+      expect(input.isConnected).toBeTrue();
+      expect(comp.searchTerm()).toBe('chủ đầu tư');
+      expect(searchEvents.length).toBe(1);
+      // Some browsers also deliver the same committed value as a final input event.
+      typeValue(input, 'chủ đầu tư');
+      await flush(fixture);
+      expect(searchEvents.length).toBe(1);
+      expect(comp.searchTotal()).toBe(1);
+    });
+
+    it('preserves typed spaces and combining marks while matching a normalized query', async () => {
+      const input = await openSearchInput();
+      const typed = '  chủ đầu tư  '.normalize('NFD');
+      typeValue(input, typed);
+      await flush(fixture);
+      expect(input.value).toBe(typed);
+      expect(comp.searchTerm()).toBe('chủ đầu tư');
+      expect(comp.searchTotal()).toBe(1);
+      expect(searchEvents[searchEvents.length - 1].term).toBe('chủ đầu tư');
+      comp.toggleSearchWholeWord();
+      comp.toggleSearchCaseSensitive();
+      await flush(fixture);
+      expect(input.value).toBe(typed);
+      expect(comp.searchTotal()).toBe(1);
+      typeValue(input, '   ');
+      await flush(fixture);
+      expect(input.value).toBe('   ');
+      expect(comp.searchTerm()).toBe('');
+      expect(comp.searchTotal()).toBe(0);
+      comp.clearSearch();
+      fixture.detectChanges();
+      expect(input.value).toBe('');
+      await comp.search('Foo');
+      fixture.detectChanges();
+      expect(input.value).toBe('Foo');
     });
 
     it('search("foo") finds 2 matches across pages and emits searchChange', async () => {

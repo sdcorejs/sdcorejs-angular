@@ -1,3 +1,6 @@
+import type { Signal } from '@angular/core';
+import type { Observable } from 'rxjs';
+
 /**
  * Source descriptor accepted by SdPreviewPdf's `source` signal input.
  *
@@ -13,6 +16,12 @@ export type PdfSource =
   | Uint8Array
   | { url: string; httpHeaders?: Record<string, string>; withCredentials?: boolean }
   | { data: ArrayBuffer | Uint8Array };
+
+/** Return one document per request. A fresh call can obtain a new signed URL. */
+export type PdfSourceResolver = () => PdfSource | Promise<PdfSource> | Observable<PdfSource>;
+
+/** Signals publish replacements. Only resolvers are invoked to renew failed loads. */
+export type PdfSourceInput = PdfSource | Signal<PdfSource | null | undefined> | PdfSourceResolver;
 
 /**
  * Zoom expressed either as a raw scale number (1 = 100%) OR a symbolic mode
@@ -58,7 +67,7 @@ export interface PdfLoadEvent {
   meta: PdfMeta;
 }
 
-/** Fired whenever a load attempt rejects. */
+/** Fired on terminal load failure, after any automatic renewal attempts. */
 export interface PdfErrorEvent {
   reason: PdfErrorReason;
   message?: string;

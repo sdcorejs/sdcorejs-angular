@@ -13,6 +13,7 @@ import {
   effect,
   inject,
   input,
+  isSignal,
   output,
   signal,
   untracked,
@@ -20,6 +21,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Subject, firstValueFrom, isObservable, takeUntil } from 'rxjs';
 import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import {
   PdfErrorEvent,
@@ -32,6 +34,8 @@ import {
   PdfSearchState,
   PdfSidebarMode,
   PdfSource,
+  PdfSourceInput,
+  PdfSourceResolver,
   PdfStage,
   PdfZoomMode,
   PreviewTheme,
@@ -335,7 +339,7 @@ export class SdPreviewPdf {
   readonly autoIdThumb = (i: number): string | undefined => this.#childAutoId(`thumb-${i}`);
   readonly autoIdResult = (i: number): string | undefined => this.#childAutoId(`result-${i}`);
 
-  readonly source = input<PdfSource | null>(null);
+  readonly source = input<PdfSourceInput | null>(null);
   readonly title = input<string | undefined>(undefined);
   readonly startPage = input(1);
   readonly initialZoom = input<PdfZoomMode>('page-width');
@@ -381,6 +385,22 @@ export class SdPreviewPdf {
   readonly #scrollModeInternal = signal<PdfScrollMode>('continuous');
   readonly #loadProgress = signal({ loaded: 0, total: 0 });
   readonly #loadError = signal<PdfErrorEvent | null>(null);
+  // Read signals reactively, but run resolvers only when a document is actually requested.
+  readonly #boundSource = computed(() => {
+    const source = this.source();
+    return isSignal(source) ? source() : source;
+  });
+  readonly #providedSource = signal<PdfSource | null>(null);
+  readonly #resolvedSource = computed(() => {
+    const source = this.#boundSource();
+    return typeof source === 'function' ? this.#providedSource() : (source ?? null);
+  });
+  readonly #cancelSource = new Subject<void>();
+  protected readonly allowRawDownload = computed(() => typeof this.#boundSource() !== 'function' && !Array.isArray(this.#boundSource()));
+  protected readonly retryAttempt = signal(0);
+  protected readonly maxRetries = 2;
+  #resumePage: number | null = null;
+
   readonly #isFullscreen = signal(false);
   readonly #filename = signal('document.pdf');
   readonly #fileSize = signal(0);
@@ -410,7 +430,8 @@ export class SdPreviewPdf {
   // term — mirrors Acrobat / Chrome's "Find in page" behaviour.
   readonly #searchCaseSensitive = signal(false);
   readonly #searchWholeWord = signal(false);
-  readonly #searchTerm = signal('');
+  // Keep the editor text intact while the keyboard replaces a letter after a space.
+  protected readonly searchInputValue = signal('');
   readonly #searchResults = signal<PdfSearchResult[]>([]);
   readonly #searchTruncated = signal(false);
   readonly #searchPending = signal(false);
@@ -526,7 +547,7 @@ export class SdPreviewPdf {
   });
   readonly isSidebarOpen = computed(() => this.#sidebarOpenInternal() && this.#sidebarModeInternal() !== 'none');
   readonly canDownload = computed(() => {
-    const source = this.source();
+    const source = this.#resolvedSource();
     if (!this.downloadable() || !source) return false;
     if (this.#requiresLoadedDocumentBytes(source)) {
       return this.#browser.canDownloadBlob && this.#stage() === 'ready' && this.#pdfDoc() !== null;
@@ -538,7 +559,7 @@ export class SdPreviewPdf {
   });
   /** Opening a tab gives access to the file itself, so it follows `downloadable`. */
   readonly canOpenInNewTab = computed(() => {
-    const source = this.source();
+    const source = this.#resolvedSource();
     if (!this.downloadable() || !source || !this.#browser.isBrowser || !this.#browser.openInNewTab) return false;
     if (this.#requiresLoadedDocumentBytes(source)) return this.#browser.canDownloadBlob && this.#pdfDoc() !== null;
     return this.#sourceUrl(source) !== null || this.#browser.canDownloadBlob;
@@ -663,7 +684,7 @@ export class SdPreviewPdf {
   // Search readonly accessors for the template + tests. Read-only by design;
   // mutations go through `search()` / `searchNext()` etc.
   readonly searchBarOpen = this.#searchBarOpen.asReadonly();
-  readonly searchTerm = this.#searchTerm.asReadonly();
+  readonly searchTerm = computed(() => this.searchInputValue().trim().normalize('NFC'));
   readonly searchResults = this.#searchResults.asReadonly();
   readonly searchActiveIndex = this.#searchActiveIndex.asReadonly();
   readonly searchCaseSensitive = this.#searchCaseSensitive.asReadonly();
@@ -672,7 +693,7 @@ export class SdPreviewPdf {
   readonly searchTruncated = this.#searchTruncated.asReadonly();
   /** A search is running and the current results may belong to the previous term. */
   readonly searchPending = this.#searchPending.asReadonly();
-  protected readonly searchMissed = computed(() => !!this.#searchTerm() && !this.#searchPending() && this.#searchResults().length === 0);
+  protected readonly searchMissed = computed(() => !!this.searchTerm() && !this.#searchPending() && this.#searchResults().length === 0);
   // 1-based "X of N" indicator for the search bar counter. Reads 0 when
   // there are no results so the template can hide / dim the counter.
   readonly searchCurrent = computed(() => {
@@ -688,7 +709,7 @@ export class SdPreviewPdf {
   // Snapshot of the full search state — handed to consumer via
   // `getSearchState()` for parity with `searchChange` event shape.
   readonly searchState = computed<PdfSearchState>(() => ({
-    term: this.#searchTerm(),
+    term: this.searchTerm(),
     caseSensitive: this.#searchCaseSensitive(),
     wholeWord: this.#searchWholeWord(),
     results: this.#searchResults(),
@@ -728,16 +749,13 @@ export class SdPreviewPdf {
       if (!this.#destroyed) this.#isFullscreen.set(active);
     });
 
-    // React to source changes — destroy previous doc, load new one.
-    // WHY untracked-via-queueMicrotask: `effect()` tracks every signal READ
-    // sync-ly inside the callback. `#loadDocument` reads internal signals
-    // (#pdfDoc via #destroyDoc, plus #zoom on the cleanup path). Letting the
-    // effect track those would re-fire whenever we updated them inside the
-    // load flow → infinite loop. Reading only `source()` here and deferring
-    // the actual load to a microtask scopes the tracking to ONLY `source()`.
     effect(() => {
-      const src = this.source();
-      queueMicrotask(() => this.#loadDocument(src));
+      const input = this.#boundSource();
+      untracked(() => {
+        this.retryAttempt.set(0);
+        this.#resumePage = null;
+        void this.#loadDocument(input);
+      });
     });
 
     // Auto-focus host after first render so keyboard works immediately.
@@ -821,6 +839,8 @@ export class SdPreviewPdf {
     // Cleanup on destroy.
     this.#destroyRef.onDestroy(() => {
       this.#destroyed = true;
+      this.#cancelSource.next();
+      this.#cancelSource.complete();
       this.#loadToken++;
       this.#searchToken++;
       this.#cancelQueuedSearch();
@@ -997,7 +1017,7 @@ export class SdPreviewPdf {
   async downloadFileAsync(): Promise<boolean> {
     const generation = ++this.#downloadGeneration;
     if (!this.canDownload() || this.#destroyed) return false;
-    const src = this.source();
+    const src = this.#resolvedSource();
     if (!src) return false;
     // why: URL nguồn do consumer truyền (string hoặc `{ url }`) — chặn scheme nguy hiểm trước khi tải.
     const sourceUrl = this.#sourceUrl(src);
@@ -1021,7 +1041,7 @@ export class SdPreviewPdf {
 
   /** Open the file in a new browser tab. Call it from a click handler, otherwise the browser may block the tab. */
   openInNewTab(): boolean {
-    const src = this.source();
+    const src = this.#resolvedSource();
     if (!src || !this.canOpenInNewTab() || this.#destroyed) return false;
     const open = (url: string | Promise<string | null>): boolean => this.#browser.openInNewTab?.(url) ?? false;
     if (this.#tabUrl) return open(this.#tabUrl);
@@ -1053,9 +1073,11 @@ export class SdPreviewPdf {
     this.close.emit();
   }
 
-  /** Retry the active load attempt (called from the error state retry button). */
+  /** Request a fresh source on a manual retry, even after exhausting automatic retries. */
   retryLoad(): void {
-    this.#loadDocument(this.source());
+    if (this.#destroyed || this.#stage() === 'loading') return;
+    this.retryAttempt.set(0);
+    void this.#loadDocument(this.#boundSource());
   }
 
   printFile(): void {
@@ -1181,18 +1203,17 @@ export class SdPreviewPdf {
    */
   async search(term: string, options?: { caseSensitive?: boolean; wholeWord?: boolean }): Promise<number> {
     const token = ++this.#searchToken;
-    const cleanTerm = (term ?? '').trim().normalize('NFC');
+    this.searchInputValue.set(term ?? '');
     if (options?.caseSensitive !== undefined) {
       this.#searchCaseSensitive.set(options.caseSensitive);
     }
     if (options?.wholeWord !== undefined) {
       this.#searchWholeWord.set(options.wholeWord);
     }
-    this.#searchTerm.set(cleanTerm);
     this.#searchTruncated.set(false);
 
     const doc = this.#pdfDoc();
-    const re = this.#buildSearchRegex(cleanTerm, this.#searchCaseSensitive(), this.#searchWholeWord());
+    const re = this.#buildSearchRegex(this.searchTerm(), this.#searchCaseSensitive(), this.#searchWholeWord());
     if (!doc || !re) {
       this.#resetSearchResults();
       this.#emitSearchChange();
@@ -1317,7 +1338,7 @@ export class SdPreviewPdf {
 
   clearSearch(): void {
     this.#searchToken++;
-    this.#searchTerm.set('');
+    this.searchInputValue.set('');
     this.#resetSearchResults();
     this.#emitSearchChange();
   }
@@ -1346,23 +1367,24 @@ export class SdPreviewPdf {
   toggleSearchCaseSensitive(): void {
     this.#searchCaseSensitive.update(v => !v);
     // Re-run with the persisted term so the result set reflects the new flag.
-    if (this.#searchTerm()) {
-      void this.search(this.#searchTerm());
+    if (this.searchTerm()) {
+      void this.search(this.searchInputValue());
     }
   }
 
   toggleSearchWholeWord(): void {
     this.#searchWholeWord.update(v => !v);
-    if (this.#searchTerm()) {
-      void this.search(this.#searchTerm());
+    if (this.searchTerm()) {
+      void this.search(this.searchInputValue());
     }
   }
 
-  /** Live binding from the search bar's `(input)` event. */
+  /** A committed IME edit can fire both compositionend and input. Search it once. */
   onSearchInput(event: Event): void {
+    if ('isComposing' in event && event.isComposing) return;
     const target = event.target;
     if (!target || typeof target !== 'object' || !('value' in target) || typeof target.value !== 'string') return;
-    void this.search(target.value);
+    if (target.value !== this.searchInputValue()) void this.search(target.value);
   }
 
   // ==========================================
@@ -1372,6 +1394,7 @@ export class SdPreviewPdf {
   onKeyDown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
     const isSearchInput = !!target && target === this.searchInputRef()?.nativeElement;
+    if (isSearchInput && event.isComposing) return;
     const isOtherEditable =
       !!target && !isSearchInput && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
 
@@ -1746,8 +1769,49 @@ export class SdPreviewPdf {
     return value && /^(?:https?:\/\/|mailto:)/i.test(value) ? value : undefined;
   }
 
-  async #loadDocument(src: PdfSource | null | undefined): Promise<void> {
+  #loadFailed(error: unknown, resolving = false): void {
+    const source = this.#boundSource();
+    const provider = typeof source === 'function';
+    const reason = this.#classifyError(error);
+    const transient = reason === 'network' || (resolving && reason === 'unknown');
+    if (provider && transient && this.retryAttempt() < this.maxRetries) {
+      this.retryAttempt.update(count => count + 1);
+      void this.#loadDocument(source);
+      return;
+    }
+    // PDF.js and provider errors can contain an entire signed URL.
+    this.#emitError(transient ? 'network' : reason, provider ? undefined : this.#errorMessage(error));
+  }
+
+  #pageFailed(error: unknown): void {
+    if (this.#stage() !== 'ready' || this.#destroyed) return;
+    if (this.#classifyError(error) !== 'network') return;
+    this.#resumePage = this.#activePage();
+    this.#loadFailed(error);
+  }
+
+  #finishRecovery(): void {
+    if (!this.retryAttempt() && this.#resumePage === null) return;
+    if (this.#scrollModeInternal() === 'continuous') {
+      // Different pages can fail on successive links. Wait for the whole current window.
+      const pages = this.#continuousPages();
+      const canvases = this.continuousCanvases();
+      if (!pages.length || canvases.length !== pages.length) return;
+      const complete = canvases.every(
+        ({ nativeElement: canvas }, index) =>
+          Number(canvas.dataset['page']) === pages[index] && this.#renderedGeneration.get(canvas) === this.#layoutGeneration
+      );
+      if (!complete) return;
+    }
+    this.retryAttempt.set(0);
+    this.#resumePage = null;
+  }
+
+  async #loadDocument(input: PdfSource | PdfSourceResolver | null | undefined): Promise<void> {
     const token = ++this.#loadToken;
+    this.#cancelSource.next();
+    this.#providedSource.set(null);
+    if (input && this.#browser.isBrowser) this.#stage.set('loading');
     this.#searchToken++;
     this.#cancelQueuedSearch();
     this.#downloadGeneration++;
@@ -1772,7 +1836,7 @@ export class SdPreviewPdf {
     this.#loadError.set(null);
     this.#loadProgress.set({ loaded: 0, total: 0 });
 
-    if (!src || !this.#browser.isBrowser) {
+    if (!input || !this.#browser.isBrowser) {
       this.#stage.set('empty');
       this.#pdfDoc.set(null);
       this.#meta.set(null);
@@ -1780,14 +1844,30 @@ export class SdPreviewPdf {
       return;
     }
 
-    this.#stage.set('loading');
+    let src: PdfSource;
+    if (typeof input === 'function') {
+      try {
+        const result = input();
+        src = isObservable(result) ? await firstValueFrom(result.pipe(takeUntil(this.#cancelSource))) : await result;
+      } catch (error) {
+        if (token === this.#loadToken) this.#loadFailed(error, true);
+        return;
+      }
+      if (token !== this.#loadToken) return;
+    } else {
+      src = input;
+    }
+    if (Array.isArray(src) || !src || (typeof src === 'string' && !src.trim())) {
+      this.#emitError('invalid');
+      return;
+    }
 
     let spec: SdPdfDocumentSpec;
     try {
       spec = await this.#normalizeSource(src);
     } catch (err) {
       if (!this.#isActiveLoad(token)) return;
-      this.#emitError(this.#classifyError(err), this.#errorMessage(err));
+      this.#loadFailed(err);
       return;
     }
     if (!this.#isActiveLoad(token)) return;
@@ -1804,7 +1884,7 @@ export class SdPreviewPdf {
         this.#loadProgress.set({ loaded: p.loaded ?? 0, total: p.total ?? 0 });
       };
     } catch (err) {
-      if (this.#isActiveLoad(token)) this.#emitError(this.#classifyError(err), this.#errorMessage(err));
+      if (this.#isActiveLoad(token)) this.#loadFailed(err);
       return;
     }
 
@@ -1814,7 +1894,7 @@ export class SdPreviewPdf {
     } catch (err) {
       if (this.#currentLoadingTask === task) this.#currentLoadingTask = null;
       if (!this.#isActiveLoad(token)) return;
-      this.#emitError(this.#classifyError(err), this.#errorMessage(err));
+      this.#loadFailed(err);
       return;
     }
     if (this.#currentLoadingTask === task) this.#currentLoadingTask = null;
@@ -1848,16 +1928,19 @@ export class SdPreviewPdf {
       return;
     }
 
+    if (typeof input === 'function') this.#providedSource.set(src);
     this.#pdfDoc.set(pdfDoc);
     this.#meta.set(meta);
     this.#setOutline(outline);
-    this.#activePage.set(Math.max(1, Math.min(this.startPage(), pdfDoc.numPages)));
+    this.#activePage.set(Math.max(1, Math.min(this.#resumePage ?? this.startPage(), pdfDoc.numPages)));
     this.#ensureThumbnailPageVisible(this.#activePage());
     this.#syncLayout();
     this.#stage.set('ready');
-    this.#zoom.set(1);
-    this.#rotation.set(0);
-    this.#zoomMode.set(this.initialZoom());
+    if (this.#resumePage === null) {
+      this.#zoom.set(1);
+      this.#rotation.set(0);
+      this.#zoomMode.set(this.initialZoom());
+    }
     this.#resetContinuousLayout(pdfDoc.numPages);
 
     if (!this.#destroyed) {
@@ -1878,7 +1961,8 @@ export class SdPreviewPdf {
     let page: SdPdfPageProxy;
     try {
       page = await pdfDoc.getPage(pageNum);
-    } catch {
+    } catch (error) {
+      if (token === this.#renderToken && this.#pdfDoc() === pdfDoc) this.#pageFailed(error);
       return;
     }
     if (token !== this.#renderToken || this.#destroyed || this.#pdfDoc() !== pdfDoc) {
@@ -1917,10 +2001,11 @@ export class SdPreviewPdf {
     try {
       await renderTask.promise;
       if (!isCurrent()) return;
+      this.#finishRecovery();
       this.zoomChange.emit(scale);
       await this.#renderTextLayer(pdfDoc, page, pageNum, canvas, logicalViewport, isCurrent);
-    } catch {
-      return;
+    } catch (error) {
+      if (isCurrent()) this.#pageFailed(error);
     } finally {
       if (this.#currentRenderTask === renderTask) this.#currentRenderTask = null;
       page.cleanup();
@@ -2012,7 +2097,7 @@ export class SdPreviewPdf {
   }
 
   #isCurrentDownload(generation: number, source: PdfSource | null, doc: SdPdfDocumentProxy | null): boolean {
-    return !this.#destroyed && generation === this.#downloadGeneration && this.source() === source && this.#pdfDoc() === doc;
+    return !this.#destroyed && generation === this.#downloadGeneration && this.#resolvedSource() === source && this.#pdfDoc() === doc;
   }
 
   async #destroyDocument(doc: SdPdfDocumentProxy): Promise<void> {
@@ -2105,17 +2190,19 @@ export class SdPreviewPdf {
     const name = (err as { name?: string }).name;
     if (name === 'PasswordException') return 'password';
     if (name === 'InvalidPDFException') return 'invalid';
+    const status = (err as { status?: number }).status;
+    if (name === 'ResponseException' || (typeof status === 'number' && (status === 0 || status >= 400))) return 'network';
     if (name === 'MissingPDFException' || name === 'UnexpectedResponseException') {
       return 'network';
     }
-    if (err instanceof Error && /network|fetch|cors/i.test(err.message)) {
+    if (err instanceof Error && /network|fetch|cors|unexpected server response/i.test(err.message)) {
       return 'network';
     }
     return 'unknown';
   }
 
   #errorMessage(err: unknown): string | undefined {
-    if (err instanceof Error) return err.message;
+    if (err instanceof Error && !err.message.includes('?')) return err.message;
     return undefined;
   }
 
@@ -2276,7 +2363,7 @@ export class SdPreviewPdf {
 
   #emitSearchChange(): void {
     this.searchChange.emit({
-      term: this.#searchTerm(),
+      term: this.searchTerm(),
       total: this.#searchResults().length,
       current: this.#searchActiveIndex() + 1, // 1-based; 0 when no active
       truncated: this.#searchTruncated(),
@@ -2557,19 +2644,20 @@ export class SdPreviewPdf {
       this.#continuousTasks.set(pageNumber, task);
       try {
         await task.promise;
-      } catch {
-        return;
       } finally {
         if (this.#continuousTasks.get(pageNumber) === task) this.#continuousTasks.delete(pageNumber);
       }
       if (!this.#isCurrentContinuousPage(doc, generation, pageNumber)) return;
       this.#renderedGeneration.set(canvas, generation);
       this.#updateContinuousMeasurement(pageNumber, logicalViewport.height);
+      this.#finishRecovery();
       this.#zoom.set(scale);
       this.zoomChange.emit(scale);
       await this.#renderTextLayer(doc, page, pageNumber, canvas, logicalViewport, () =>
         this.#isCurrentContinuousPage(doc, generation, pageNumber)
       );
+    } catch (error) {
+      if (this.#isCurrentContinuousPage(doc, generation, pageNumber)) this.#pageFailed(error);
     } finally {
       if (this.#continuousReservations.get(pageNumber) === reservation) this.#continuousReservations.delete(pageNumber);
       page?.cleanup();

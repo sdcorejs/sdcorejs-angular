@@ -67,6 +67,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Preview PDF
 
+- `sd-preview-pdf` accepts a single-source signal or a sync, promise or observable provider. Signed links can renew twice automatically. A compact error view lets readers request a fresh link manually.
+- PDF search preserves spaces between words when a Vietnamese keyboard replaces a letter, including when typing `chủ đầu tư`.
 - Download saves the file. A URL on another origin no longer opens in a new tab once the document has loaded.
 - Search highlights sit on the matching words instead of along the edge of the page, and the current result is scrolled into view. Words that the file splits into pieces or across lines are found.
 - `Ctrl+F` puts the cursor in the find field. `Ctrl+R` and `Ctrl` with `+`, `-` or `0` stay with the browser.

@@ -362,7 +362,9 @@
 
     <!-- STAGE ............................................................... -->
     <div class="sd-preview-pdf-viewport">
-      <div class="sd-preview-pdf-stage" #stageRef (wheel)="onWheel($event)" (pointerdown)="onStagePointerDown()" (scroll)="onStageScroll()">
+      <div class="sd-preview-pdf-stage"
+        [class.sd-preview-pdf-stage--message]="_stage === 'error' || _stage === 'loading'"
+        #stageRef (wheel)="onWheel($event)" (pointerdown)="onStagePointerDown()" (scroll)="onStageScroll()">
         @switch (_stage) {
           @case ('empty') {
             <div class="sd-preview-pdf-status">
@@ -379,7 +381,7 @@
           }
           @case ('loading') {
             @let _loadPercent = loadPercent();
-            <div class="sd-preview-pdf-status">
+            <div class="sd-preview-pdf-status" role="status" aria-live="polite">
               <div
                 class="sd-preview-pdf-spinner"
                 role="progressbar"
@@ -388,7 +390,11 @@
                 aria-valuemax="100"
                 [attr.aria-valuenow]="_loadPercent"></div>
               <div class="sd-preview-pdf-status__title">
-                {{ 'core.component.preview-pdf.loading' | sdTranslate }}
+                @if (retryAttempt()) {
+                  {{ 'core.component.preview-pdf.retrying' | sdTranslate: { current: retryAttempt(), total: maxRetries } }}
+                } @else {
+                  {{ 'core.component.preview-pdf.loading' | sdTranslate }}
+                }
                 @if (_loadPercent > 0) {
                   <span class="sd-preview-pdf-progress-pct">&nbsp;{{ _loadPercent }}%</span>
                 }
@@ -400,22 +406,27 @@
           }
           @case ('error') {
             @if (loadError$(); as err) {
+              @let exhausted = err.reason === 'network' && retryAttempt() === maxRetries;
               <div class="sd-preview-pdf-status" role="alert" aria-live="assertive">
-                <div class="sd-preview-pdf-status__tile sd-preview-pdf-status__tile--danger">
-                  <sd-icon fontIcon="error"></sd-icon>
+                <div class="sd-preview-pdf-status__tile sd-preview-pdf-status__tile--danger" aria-hidden="true">
+                  <sd-icon [fontIcon]="err.reason === 'network' ? 'cloud_off' : 'error'"></sd-icon>
                 </div>
                 <div class="sd-preview-pdf-status__title">
-                  {{ 'core.component.preview-pdf.error.' + err.reason + '.title' | sdTranslate }}
+                  {{ (exhausted ? 'core.component.preview-pdf.renewal.title' : 'core.component.preview-pdf.error.' + err.reason + '.title') | sdTranslate }}
                 </div>
                 <div class="sd-preview-pdf-status__hint">
-                  {{ 'core.component.preview-pdf.error.' + err.reason + '.body' | sdTranslate }}
+                  @if (exhausted) {
+                    {{ 'core.component.preview-pdf.renewal.body' | sdTranslate: { total: maxRetries } }}
+                  } @else {
+                    {{ ('core.component.preview-pdf.error.' + err.reason + '.body') | sdTranslate }}
+                  }
                 </div>
                 <div class="sd-preview-pdf-status__actions">
                   <button type="button" class="sd-preview-pdf-btn-primary" (click)="retryLoad()" [attr.data-autoId]="autoIdRetry()">
                     <sd-icon fontIcon="refresh"></sd-icon>
                     <span>{{ 'core.component.preview-pdf.error.retry' | sdTranslate }}</span>
                   </button>
-                  @if (canDownload()) {
+                  @if (err.reason !== 'network' && canDownload() && allowRawDownload()) {
                     <button type="button" class="sd-preview-pdf-btn-secondary" (click)="downloadFile()">
                       <sd-icon fontIcon="download"></sd-icon>
                       <span>{{ 'core.component.preview-pdf.error.download-raw' | sdTranslate }}</span>
@@ -478,9 +489,10 @@
               class="sd-preview-pdf-searchbar__input"
               [attr.aria-label]="'core.component.preview-pdf.search-placeholder' | sdTranslate"
               [attr.placeholder]="'core.component.preview-pdf.search-placeholder' | sdTranslate"
-              [value]="_searchTerm"
+              [value]="searchInputValue()"
               [attr.data-autoId]="autoIdSearchInput()"
-              (input)="onSearchInput($event)" />
+              (input)="onSearchInput($event)"
+              (compositionend)="onSearchInput($event)" />
             <span
               class="sd-preview-pdf-searchbar__counter"
               [class.sd-preview-pdf-searchbar__counter--missed]="searchMissed()"
