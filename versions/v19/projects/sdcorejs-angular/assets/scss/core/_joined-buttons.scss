@@ -1,0 +1,40 @@
+/// Vài `sd-button` chỉ có icon (`type="light" color="primary"`) ghép thành một khối: Bỏ lọc, Tìm kiếm và nút mở menu ở
+/// hàng lọc của `sd-table` và ở `sd-query-bar`. Gọi trên class đặt ở thẻ `sd-button`.
+
+@mixin block {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+/// Nút có nút khác liền trước: cạnh trái vuông góc, khe 1px phía trước tô thành vạch ngăn.
+@mixin after {
+  box-shadow: -1px 0 0 color-mix(in srgb, var(--sd-primary, #005cbb) 18%, var(--sd-primary-light, #dbe8f6));
+
+  ::ng-deep button.c-button {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+}
+
+/// Nút có nút khác liền sau: cạnh phải vuông góc.
+@mixin before {
+  ::ng-deep button.c-button {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+
+/// Nút mở menu đi kèm nút Tìm kiếm thì hẹp hơn nút đó.
+@mixin more {
+  ::ng-deep button.c-button.c-sm.c-square {
+    width: 24px !important;
+  }
+}
+
+/// Menu đang mở: nút đậm hơn một chút.
+@mixin open {
+  ::ng-deep button.c-button.mat-mdc-unelevated-button.mat-primary[aria-expanded='true']:not([disabled]) {
+    background-color: color-mix(in srgb, var(--sd-primary, #005cbb) 10%, var(--sd-primary-light, #dbe8f6));
+  }
+}

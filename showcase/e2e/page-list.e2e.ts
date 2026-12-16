@@ -101,6 +101,8 @@ function expectSamePlace(layout: Layout, base: Layout, label: string): void {
 }
 
 const quickSearch = (page: Page) => page.locator('sd-page-list sd-table-quick-search input').last();
+/** Shown fields of the external filter row: three of the six filters of the screen start `hidden`. */
+const externalFields = (page: Page) => page.locator('sd-page-list external-filter.sd-external-filter-row .sd-external-filter-field');
 const rowCode = (page: Page, index: number) => page.locator('sd-page-list sd-table tr.c-row').nth(index).locator('a').first();
 
 for (const viewport of VIEWPORTS) {
@@ -202,14 +204,6 @@ for (const viewport of VIEWPORTS) {
           expectFits(layout, label);
           expect.soft(layout.dataHeight, `${label}: data area shrinks`).toBeLessThan(plain.dataHeight);
         }
-
-        await open(page, { quickSearch: false, externalFilter: true });
-        const open_ = await measure(page);
-        await page.locator('sd-page-list external-filter .sd-section-collapse-toggle').click();
-        await settle(page);
-        const collapsed = await measure(page);
-        expectFits(collapsed, 'external filter collapsed');
-        expect.soft(collapsed.dataHeight, 'collapsing the external filter gives the data area room').toBeGreaterThan(open_.dataHeight);
       });
     }
   });
@@ -219,17 +213,19 @@ test.describe('E1-5 at 1440×650', () => {
   test.use({ viewport: { width: 1440, height: 650 } });
   const crowded = { tabs: true, score: true, externalFilter: true, quickSearch: false };
 
-  test('compact folds the score card and the external filter so the page still fits', async ({ page }) => {
+  test('compact folds the score card so the page still fits with the external filter row in full', async ({ page }) => {
     await open(page, crowded);
     await expect(page.locator('[data-autoid="components-card-group-order-summary"]')).toHaveClass(/sd-card-grid--sm/);
     expect(Math.round((await page.locator('[data-autoid="components-card-group-order-summary"]').boundingBox())!.height)).toBe(32);
-    await expect(page.locator('sd-page-list external-filter .sd-external-filter-body')).toHaveCount(0);
+    await expect(externalFields(page)).toHaveCount(3);
     expectFits(await measure(page), 'compact');
   });
 
-  test('without autoCompact the data area keeps header + 5 rows and the body scrolls to the footer', async ({ page }) => {
+  test('without autoCompact the data area keeps header + 5 rows and the body scrolls to the footer (560px high)', async ({ page }) => {
+    // why: with the one-line filter row the full screen still fits at 650px; take more height so the minimum applies.
+    await page.setViewportSize({ width: 1440, height: 560 });
     await open(page, { ...crowded, autoCompact: false });
-    await expect(page.locator('sd-page-list external-filter .sd-external-filter-body')).toHaveCount(1);
+    await expect(externalFields(page)).toHaveCount(3);
     const layout = await measure(page);
     expect(layout.dataHeight).toBeGreaterThanOrEqual(layout.headHeight + 5 * ROW - 1);
     expect(layout.scrollHeight).toBeGreaterThan(layout.clientHeight);

@@ -719,7 +719,7 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/query-bar/example-che-do-popover': {
     title: 'Popover mode',
     description:
-      'The + button opens the field list; clicking a chip opens a popover to edit its operator and value, and the value is written when it closes (Esc, a click outside, Tab out). The bookmark button saves the current filter, applies a saved one and deletes with Undo.',
+      'The + button opens the field list; clicking a chip opens a popover to edit its operator and value, and the value is written when it closes (Esc, a click outside, Tab out). After editing a chip, press Search; the button shows a red dot while a change is not applied. The ▾ button next to it opens a menu: Clear filters, the saved filters (pick one to apply it, delete with Undo) and Save current filter.',
   },
   'components/query-builder/example-bat-dau-trong-dung-tu-dau': {
     title: 'Start empty (build from scratch)',
@@ -896,7 +896,7 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/table/example-dong-mo-rong': { title: 'Expandable rows' },
   'components/table/example-external-filters': {
     description:
-      'Compact filters with spacing from the section edge. Enter the conditions then press Search; the clear and settings buttons sit in the header. The table has slightly rounded outer corners and still scrolls with a sticky header.',
+      'The filter is one row inside the table card; fields are 220px wide and wrap. With applyOn search, enter the conditions then press Search or Enter; the button shows a red dot while values are not applied. savedFilters adds a menu beside Search: Clear filters, the saved filters and Save current filters; they are stored in this browser, and picking one applies it at once. Without savedFilters a Clear button sits before Search, shown only while something is filtered. Position is hidden at first; turn it on in the table settings, Filters tab. The table has slightly rounded outer corners and still scrolls with a sticky header.',
   },
   'components/table/example-filter-onchange': {
     description:
@@ -936,7 +936,7 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/table/example-loc-bang-query-bar': {
     title: 'Filtering with the query bar',
     description:
-      'Quick search, external filters and column filters share one chip bar; chips are edited right on the bar (the inline editor is the default), and Editor popover switches to popovers. The warehouse, priority, status and created-date filters are pinned; other fields are under +. The funnel icon beside a column title opens the chip of that column. Settings › Filters lets users pick the filter panel or the filter bar and which filters show or are pinned; the choice is stored by key, and Restore defaults clears it. Switch the layout to compare pagingReq: the same edits send the same payload. Values are cached and survive a reload. On mobile the table keeps the default layout.',
+      'Quick search, external filters and column filters share one chip bar; chips are edited right on the bar (the inline editor is the default), and Editor popover switches to popovers. The warehouse, priority, status and created-date filters are pinned; the sales channel and note filters are hidden, so they sit under + with the columns. applyOn search keeps changes as a draft until Search is pressed. The funnel icon beside a column title opens the chip of that column. Settings › Filters lets users pick the filter panel or the filter bar and which filters show or are pinned; the choice is stored by key, and Restore defaults clears it. Switch the layout to compare pagingReq: the same edits send the same payload. Values are cached and survive a reload. On mobile the table keeps the default layout.',
   },
   'components/table/example-mobile-chon-du-lieu': {
     title: 'Mobile data selection',

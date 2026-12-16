@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-// E2E of the two sd-table menus that moved from mat-menu to the sd-button Action Popover (handoff
-// design-tree-selection, tree-selection.md §13 and §15): the settings menu of the external filters on a desktop
-// table, and the operator menu of the phone filter sheet, with the callbacks that run once on Áp dụng.
+// E2E of two sd-table filter menus: the menu of the external filter row on a desktop table (Clear, the saved filters,
+// Save), and the operator menu of the phone filter sheet (handoff design-tree-selection, tree-selection.md §15), with
+// the callbacks that run once on Áp dụng.
 
 const PAGE = '/v/latest/components/table/examples';
 
@@ -19,46 +19,108 @@ async function open(page: Page, section: string): Promise<Locator> {
 
 const popover = (page: Page): Locator => page.locator('.cdk-overlay-container .sd-action-popover');
 
-test.describe('sd-table external filter settings (MM-01)', () => {
+test.describe('sd-table external filter row (MM-01)', () => {
   const T = 'components-table-external-filters';
+  const STORAGE = 'sd-table:savedFilters:showcase-external-filters';
 
-  test('the settings menu is an Action Popover of toggles: the mouse, Space and Enter keep it open, Escape closes it', async ({ page }) => {
+  const parts = (page: Page, root: Locator) => {
+    const button = (name: string) => root.locator(`[data-autoid="components-button-${T}-external-${name}"]`);
+    const menu = page.getByRole('menu', { name: 'Tuỳ chọn lọc' });
+    return {
+      search: button('submit'),
+      options: button('options'),
+      name: root.locator('.sd-external-filter-field input').first(),
+      names: root.locator('tbody tr td:first-child'),
+      menu,
+      clear: menu.locator(`[data-autoid="${T}-external-clear"]`),
+      saved: menu.locator(`[data-autoid="${T}-external-saved-filter-0"]`),
+      remove: menu.locator(`[data-autoid="${T}-external-saved-filter-0-delete"]`),
+      save: menu.locator(`[data-autoid="${T}-external-saved-filters-save"]`),
+    };
+  };
+
+  test('saves the typed filter, clears, and picks it again: one block with Search, red only on the bin', async ({ page }) => {
     const root = await open(page, 'example-external-filters');
-    const salary = root.locator(`.sd-external-filter-body [data-autoid*="${T}-external-salary"]`).first();
-    await expect(salary).toBeVisible();
+    const { search, options, name, menu, clear, saved, remove, save } = parts(page, root);
 
-    const trigger = root.locator(`[data-autoid="components-button-${T}-external-setting"]`);
-    await trigger.click();
-    const menu = popover(page);
+    // One block: same height, 1px apart, and the menu button is the narrow one.
+    const [left, right] = [(await search.boundingBox())!, (await options.boundingBox())!];
+    expect(Math.round(right.x - (left.x + left.width))).toBe(1);
+    expect([left.width, left.height, right.width, right.height].map(Math.round)).toEqual([32, 32, 24, 32]);
+
+    await options.click();
     await expect(menu).toBeVisible();
-    await expect(menu.locator('.sd-action-label')).toHaveText(['Họ và tên', 'Phòng ban', 'Lương', 'Ngày vào làm']);
+    await expect(clear).toBeDisabled();
+    await expect(save).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
 
-    const entry = menu.locator(`[data-autoid="${T}-external-setting-salary"]`);
-    await expect(entry).toHaveRole('menuitemcheckbox');
-    // The check box is aria-hidden: the entry is named by its label only.
-    await expect(entry).toHaveAccessibleName('Lương');
-    await expect(entry).toHaveAttribute('aria-checked', 'true');
+    // Typed and not applied yet: it can already be saved.
+    const total = await root.locator('tbody tr').count();
+    await name.fill('Nguyễn');
+    await options.click();
+    await save.click();
+    await expect(menu).toBeHidden();
+    const dialog = page.locator('mat-dialog-container');
+    await dialog.locator('textarea').fill('Họ Nguyễn');
+    await dialog.locator('[data-confirm-accept] button').click();
+    await expect(dialog).toBeHidden();
+    expect(await page.evaluate(key => localStorage.getItem(key), STORAGE)).toContain('Nguyễn');
 
-    await entry.click();
-    await expect(salary).toBeHidden();
-    await expect(entry).toHaveAttribute('aria-checked', 'false');
-    await expect(menu).toBeVisible();
+    await options.click();
+    await expect(saved).toContainText('Họ Nguyễn');
+    await saved.hover();
+    const color = (target: Locator) => target.evaluate(node => getComputedStyle(node).color);
+    const red = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--sd-error)';
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    });
+    expect(await color(remove)).toBe(red);
+    expect(await color(clear)).not.toBe(red);
 
-    // R2 N3: the keyboard toggles without closing the menu, and focus stays on the entry.
-    await entry.focus();
-    await page.keyboard.press('Space');
-    await expect(salary).toBeVisible();
-    await expect(entry).toHaveAttribute('aria-checked', 'true');
-    await expect(entry).toBeFocused();
+    await clear.click();
+    await expect(menu).toBeHidden();
+    await expect(name).toHaveValue('');
+    await expect(root.locator('tbody tr')).toHaveCount(total);
+
+    await options.click();
+    await saved.click();
+    await expect(name).toHaveValue('Nguyễn');
+    await expect(root.locator('tbody tr')).not.toHaveCount(total);
+  });
+
+  test('the keyboard opens the menu, walks it, deletes a saved filter and closes it', async ({ page }) => {
+    await page.addInitScript(
+      ([key, value]) => localStorage.setItem(key, value),
+      [STORAGE, JSON.stringify([{ id: 'a', name: 'Họ Trần', value: JSON.stringify({ e: { name: 'Trần' } }) }])]
+    );
+    const root = await open(page, 'example-external-filters');
+    const { options, name, menu, clear, saved, remove, save } = parts(page, root);
+    await name.fill('Lê');
+
+    await options.focus();
     await page.keyboard.press('Enter');
-    await expect(salary).toBeHidden();
+    await expect(options).toHaveAttribute('aria-expanded', 'true');
+    await expect(clear).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(saved).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(remove).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('End');
+    await expect(save).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Delete');
+    await expect(saved).toHaveCount(0);
     await expect(menu).toBeVisible();
-    await page.keyboard.press('Enter');
-    await expect(salary).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
-    await expect(trigger).toBeFocused();
+    await expect(options).toBeFocused();
+    await expect(options).toHaveAttribute('aria-expanded', 'false');
   });
 });
 

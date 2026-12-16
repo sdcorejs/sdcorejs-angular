@@ -24,14 +24,18 @@ export interface ISdTableConfiguration {
     /** Ẩn bộ lọc dưới cột, nếu không cấu hình thì giá trị mặc định là false */
     hideInlineFilter?: SdTableOptionFilter['hideInlineFilter'];
 
-    /** Số lượng external filter mỗi dòng, mặc định là 6 */
+    /**
+     * Số lượng external filter mỗi dòng.
+     * @deprecated Không còn tác dụng: external filter là một hàng ô rộng cố định, tự xuống dòng. Sẽ bị bỏ ở một release
+     * BREAKING sau.
+     */
     externalFilterPerRow?: SdTableOptionFilter['externalFilterPerRow'];
 
-    /**  Kích hoạt chế độ lọc thủ công, hiển thị nút áp dụng, mặc định là false */
-    manualFilter?: SdTableOptionFilter['manualFilter'];
-
-    /** Ẩn toolbar (xóa bộ lọc, thiết lập) của external filter, khi có ít external filter user không cần chức năng này, mặc định là false */
-    hideExternalFilterToolbar?: SdTableOptionFilter['hideExternalFilterToolbar'];
+    /**
+     * Khi nào giá trị lọc được áp dụng cho mọi bảng (external filter và `sd-query-bar` của mode `'query-bar'`);
+     * `option.filter.applyOn` thắng. Mặc định là `'commit'`.
+     */
+    applyOn?: SdTableOptionFilter['applyOn'];
 
     /** Giao diện lọc mặc định cho mọi bảng; `option.filter.mode` thắng. Mặc định là `'default'`. */
     mode?: SdTableOptionFilter['mode'];

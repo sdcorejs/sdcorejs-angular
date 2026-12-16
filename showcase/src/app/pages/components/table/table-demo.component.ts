@@ -232,8 +232,8 @@ const TASKS: Task[] = [
 
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-external-filters') {
       <demo-section heading="External filters"
-        [props]="[{ name: 'filter.externalFilters', value: 'string / values / number / daterange' }, { name: 'filter.manualFilter', value: 'true' }]"
-        note="Bộ lọc gọn, có khoảng đệm với mép section. Nhập điều kiện rồi nhấn Tìm kiếm; nút xóa và thiết lập nằm trên header. Bảng bo nhẹ ở các góc ngoài, vẫn cuộn và giữ header cố định.">
+        [props]="[{ name: 'filter.externalFilters', value: 'string / values / number / daterange' }, { name: 'filter.applyOn', value: 'search' }, { name: 'filter.savedFilters', value: '{ key }' }, { name: 'externalFilters[].hidden', value: 'true' }, { name: 'config.visible', value: 'true' }]"
+        note="Bộ lọc là một hàng trong card bảng, ô rộng 220px, tự xuống dòng. applyOn search: nhập điều kiện rồi nhấn Tìm kiếm hoặc Enter; nút có chấm đỏ khi còn giá trị chưa áp dụng. savedFilters thêm menu cạnh nút Tìm kiếm: Bỏ lọc, các bộ lọc đã lưu và Lưu bộ lọc hiện tại; bộ lọc lưu trên trình duyệt này, chọn một bộ lọc là áp dụng ngay. Không đặt savedFilters thì nút Bỏ lọc nằm trước nút Tìm kiếm, chỉ hiện khi đang lọc. Chức vụ đặt hidden nên ban đầu ẩn; bật lại ở Thiết lập › Bộ lọc. Bảng bo nhẹ ở các góc ngoài, vẫn cuộn và giữ header cố định.">
         <sd-table autoId="external-filters" [option]="externalFilterOption" />
       </demo-section>
       }
@@ -241,8 +241,8 @@ const TASKS: Task[] = [
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-loc-bang-query-bar') {
       <demo-section heading="Lọc bằng query bar"
         data-example-typescript="./examples/table-query-bar.example.ts" data-example-template="./examples/table-query-bar.example.html" data-example-style="./examples/table-pattern-example.scss"
-        [props]="[{ name: 'filter.mode', value: 'query-bar' },{ name: 'filter.queryBar.editor', value: 'inline (mặc định) / popover' }, { name: 'filter.manualFilter', value: 'true' }, { name: 'config.visible', value: 'true' }]"
-        note="Quick search, external filter và filter dưới cột gộp vào một thanh chip; chip sửa ngay trên thanh (editor mặc định inline), nút Editor popover đổi sang popover. Kho xuất, Ưu tiên, Trạng thái và Ngày tạo ghim sẵn; các field khác ở nút +. Icon phễu cạnh tiêu đề cột mở chip của cột đó. Thiết lập › Bộ lọc cho người dùng chọn Khung hay Thanh bộ lọc và bộ lọc nào hiện / ghim; lựa chọn được lưu theo key, Khôi phục mặc định xoá nó. Đổi kiểu lọc để so pagingReq: cùng thao tác cho ra cùng payload. Giá trị được cache, tải lại trang vẫn còn. Trên mobile bảng giữ giao diện mặc định.">
+        [props]="[{ name: 'filter.mode', value: 'query-bar' },{ name: 'filter.queryBar.editor', value: 'inline (mặc định) / popover' }, { name: 'filter.applyOn', value: 'commit (mặc định) / search' }, { name: 'externalFilters[].hidden', value: 'true' }, { name: 'config.visible', value: 'true' }]"
+        note="Quick search, external filter và filter dưới cột gộp vào một thanh chip; chip sửa ngay trên thanh (editor mặc định inline), nút Editor popover đổi sang popover. Kho xuất, Ưu tiên, Trạng thái và Ngày tạo ghim sẵn; Kênh bán và Ghi chú đặt hidden nên nằm ở nút + cùng các cột. applyOn search giữ thay đổi làm nháp đến khi nhấn Tìm kiếm. Icon phễu cạnh tiêu đề cột mở chip của cột đó. Thiết lập › Bộ lọc cho người dùng chọn Khung hay Thanh bộ lọc và bộ lọc nào hiện / ghim; lựa chọn được lưu theo key, Khôi phục mặc định xoá nó. Đổi kiểu lọc để so pagingReq: cùng thao tác cho ra cùng payload. Giá trị được cache, tải lại trang vẫn còn. Trên mobile bảng giữ giao diện mặc định.">
         <app-table-query-bar-example />
       </demo-section>
       }
@@ -845,12 +845,14 @@ export class TableDemoComponent {
     type: 'server',
     items: async ({ rawExternalFilter, pageNumber, pageSize }) => {
       // Mock API: consumer xử lý external filters từ request của table.
-      const { name, department, salary, joinDate } = rawExternalFilter;
+      const { name, department, salary, joinDate, position } = rawExternalFilter;
       const term = String(name ?? '').trim().toLocaleLowerCase();
+      const role = String(position ?? '').trim().toLocaleLowerCase();
       const from = joinDate?.from ? new Date(joinDate.from).setHours(0, 0, 0, 0) : undefined;
       const to = joinDate?.to ? new Date(joinDate.to).setHours(23, 59, 59, 999) : undefined;
       const rows = EMPLOYEES.filter(row =>
         (!term || row.name.toLocaleLowerCase().includes(term)) &&
+        (!role || row.position.toLocaleLowerCase().includes(role)) &&
         (!department || row.department === department) &&
         (salary === undefined || salary === null || salary === '' || row.salary === Number(salary)) &&
         (from === undefined || row.joinDate.getTime() >= from) &&
@@ -859,17 +861,19 @@ export class TableDemoComponent {
       return { items: rows.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize), total: rows.length };
     },
     filter: {
-      hideInlineFilter: true, manualFilter: true, externalFilterPerRow: 4,
+      hideInlineFilter: true, applyOn: 'search', savedFilters: { key: 'showcase-external-filters' },
       externalFilters: [
-        { field: 'name', title: 'Họ và tên', type: 'string', defaultShowing: true },
-        { field: 'department', title: 'Phòng ban', type: 'values', defaultShowing: true,
+        { field: 'name', title: 'Họ và tên', type: 'string' },
+        { field: 'department', title: 'Phòng ban', type: 'values',
           option: { valueField: 'value', displayField: 'display', items: [
             { value: 'TECH', display: 'Công nghệ' }, { value: 'SALES', display: 'Kinh doanh' },
             { value: 'HR', display: 'Nhân sự' }, { value: 'FINANCE', display: 'Tài chính' },
             { value: 'MARKETING', display: 'Marketing' },
           ] } },
-        { field: 'salary', title: 'Lương', type: 'number', defaultShowing: true },
-        { field: 'joinDate', title: 'Ngày vào làm', type: 'daterange', defaultShowing: true },
+        { field: 'salary', title: 'Lương', type: 'number' },
+        { field: 'joinDate', title: 'Ngày vào làm', type: 'daterange' },
+        // Ban đầu ẩn; người dùng bật lại ở Thiết lập › Bộ lọc (config.visible).
+        { field: 'position', title: 'Chức vụ', type: 'string', hidden: true },
       ],
     },
     columns: [
@@ -879,6 +883,7 @@ export class TableDemoComponent {
       { field: 'salary', title: 'Lương', type: 'number', width: '180px' },
       { field: 'joinDate', title: 'Ngày vào làm', type: 'date', width: '180px' },
     ],
+    config: { visible: true },
     reload: { visible: true }, style: { maxHeight: '240px' },
   };
 

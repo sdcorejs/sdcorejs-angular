@@ -30,16 +30,18 @@ Pick via `[mode]`:
 - **`'popover'`** (default) — compact chips. Click a chip → opens the chip popover (`<sd-query-chip-popover>`, a dialog panel) for operator + value. Staged edits commit when the popover closes (no per-chip "Apply" button). The **+** button opens the field picker. One global Search action.
 - **`'inline'`** — GitLab-style token builder. Each filter's operator + value controls render directly on the bar. Edits write `filters` live; one Search button (or Enter in the search input) fires `(apply)`. Conditions are added from the **Add condition** box at the end of the chips instead of a **+** button (see [Add condition](#add-condition-inline-mode)).
 
-`canSearch()` gates the Search action — true when there's at least one filter OR a non-blank search string, and no `required` field is empty.
+`canSearch()` gates the Search action: it is `false` only while a `required` field is empty. Search stays usable on an emptied bar, so removing the last chip can be applied.
 
 ### When edits apply (`option.applyOn`)
 
 | `applyOn` | Fires `(apply)` | Search button |
 |---|---|---|
-| `'search'` (default) | Search button, Enter in the search box, a saved filter. Chip edits stay a draft. | shown |
-| `'commit'` | Also: a popover that closes with a changed operator or value, an inline chip commit that changes it, a completed inline build chip with a value, removing a chip that had a value, the built-in clear button when it empties a chip that had a value. A popover that closes unchanged, or removing an empty chip, does not apply. | hidden |
+| `'search'` (default) | Search button, Enter in the search box, a saved filter, Clear when it empties a chip that had a value. Chip edits stay a draft. | shown |
+| `'commit'` | Also: a popover that closes with a changed operator or value, an inline chip commit that changes it, a completed inline build chip with a value, removing a chip that had a value. A popover that closes unchanged, or removing an empty chip, does not apply. | hidden |
 
-With `'commit'`, an added (unpinned) chip whose popover closes empty is dropped; it applies only when the chip had a value before. A chip change applies the search text applied last: the text still being typed is applied by Enter, like the quick search of sd-table. The clear button applies once after `clearAll()`, the same way; with `onClearAll` the bar applies nothing and the host reloads itself (`sd-table` does). `clearAll()` called from code never applies. Enter in the search box applies, also with an unchanged term, unless a `required` field is empty (like the disabled Search button).
+With `'commit'`, an added (unpinned) chip whose popover closes empty is dropped; it applies only when the chip had a value before. A chip change applies the search text applied last: the text still being typed is applied by Enter, like the quick search of sd-table. Clear applies once after `clearAll()`, the same way, with both values of `applyOn`; with `'search'` it waits for Search while a `required` field is empty. With `onClearAll` the bar applies nothing and the host reloads itself (`sd-table` does). `clearAll()` called from code never applies. Enter in the search box applies, also with an unchanged term, unless a `required` field is empty (like the disabled Search button).
+
+**Changes not applied yet.** With `'search'`, the Search button shows a red dot (“Có thay đổi chưa áp dụng” for screen readers) while the chips with a value, the AND/OR logic or the search text differ from what was applied last, and loses it when the change is undone. Empty chips, the order of the chips and the order of `IN` values do not count. A value the host writes (`filters`, `logic`, `search`, or the same members of `option`) counts as applied, field by field; `pending()` holds the same state.
 
 ## Models
 
@@ -154,10 +156,10 @@ New usage should bind only `[option]`, like `sd-table`. Put `autoId`, `fields`, 
 | `mode` | `'popover' \| 'inline'` | `'popover'` | Editing UX (see Modes). |
 | `density` | `'compact' \| 'comfortable'` | `'compact'` | Chip / control height. |
 | `showSearch` | `boolean` | `false` | Render the free-text search input on the left. |
-| `showSavedFilters` | `boolean` | `false` | Render the saved-filters button and panel. Disabled unless `savedFiltersKey` is set. |
+| `showSavedFilters` | `boolean` | `false` | Render the menu with Clear and the saved filters. There is no button without `savedFiltersKey`. |
 | `savedFiltersKey` | `string \| undefined` | `undefined` | Namespace for `localStorage` persistence (`sd-query-bar:savedFilters:<key>`). |
 | `showLogicToggle` | `boolean` | `false` | Render AND/OR segmented toggle (only when ≥2 filters). |
-| `showClearAll` | `boolean` | `true` | Show the clear-all button when ≥1 filter. Its label counts the chips **with a value** that clear would empty — required chips keep their value, so they do not count ("Xóa tất cả (N)"); with none, or with `clearDisabled`, it reads "Xóa tất cả". With the built-in `clearAll()` the button is disabled while that count is 0. |
+| `showClearAll` | `boolean` | `true` | Offer Clear (“Bỏ lọc”): the ✕ button, or the first item of the menu when there are saved filters. ✕ shows, and the item is enabled, only while there is something to clear. With the built-in `clearAll()` that is a chip with a value, except `required` ones, which keep it. |
 | `showOperatorOnChip` | `boolean \| 'auto'` | `false` | Render the operator icon on the chip face (else hidden — operator only visible in popover). `'auto'`: only on chips whose field offers more than one operator, or whose operator is not `SD_QUERY_DEFAULT_OPERATOR_BY_TYPE[type]`. |
 
 All `boolean` inputs go through `booleanAttribute` (bare attribute = true). All other inputs accept `null | undefined` and transform to the canonical shape.
@@ -168,8 +170,8 @@ Options without a split input (set them in `[option]`):
 |---|---|---|---|
 | `applyOn` | `'search' \| 'commit'` | `'search'` | See [When edits apply](#when-edits-apply-optionapplyon). |
 | `appearance` | `'default' \| 'flush'` | `'default'` | `'flush'` drops the bar's border, radius, shadow and background (padding `8px 12px`) to sit inside a host card. |
-| `onClearAll` | `() => void` | `undefined` | Replaces the built-in `clearAll()` on the clear button. The host should keep required values like `clearAll()` does (`sd-table` does). The bar emits no `(apply)` after it, also with `applyOn: 'commit'`. |
-| `clearDisabled` | `boolean` | `false` | Disables the clear button. |
+| `onClearAll` | `() => void` | `undefined` | Replaces the built-in `clearAll()` on the clear button. The host should keep required values like `clearAll()` does (`sd-table` does) and reload itself: the bar emits no `(apply)` after it. The chips the host writes next, also later, for example after a confirm dialog, count as applied. A host that writes no new `filters` array leaves the dot on Search as it is. |
+| `clearDisabled` | `boolean` | `undefined` | There is nothing to clear: hides ✕, or disables the menu item. With `onClearAll` it decides alone, so `false` offers Clear on a bar without chips; left out, any chip does. |
 | `searchPlaceholder` | `string` | i18n | Overrides `core.component.query-bar.search-placeholder`, and is the `aria-label` of the search input (else `core.component.query-bar.search`). |
 | `invalidHintId` | `string` | `undefined` | Id set as `aria-describedby` on empty required chips. |
 
@@ -192,7 +194,14 @@ Content projection: `<ng-content select="[sdQueryBarEnd]">` renders after the ac
 - Popover mode renders compact chips; chip click opens the chip popover for operator/value. All three panels (field picker, chip popover, saved filters) share the frame of the `sd-button` Action Popover.
 - Inline mode renders GitLab-style tokens where operator/value controls sit directly in the chip row, followed by the borderless **Add condition** box.
 - Active chips show field label, value summary, optional operator glyph (read-only, with its name as tooltip), and a remove `×` button named after the field (`core.component.query-bar.remove-filter`, "Xoá bộ lọc Trạng thái").
-- Saved filters appear as bookmark controls near the Search action when enabled.
+- Clear, Search and the menu are one block of icon buttons (`sd-button`, light primary), as high as the chips and the same as in the external filter row of `sd-table`:
+
+  | | `applyOn: 'search'` | `applyOn: 'commit'` |
+  |---|---|---|
+  | no saved filters | ✕ (`close`), then Search (`search`) | ✕ |
+  | saved filters | Search, then the menu (`keyboard_arrow_down`) | the menu (`bookmark_border`) |
+
+  ✕ keeps its place while it is hidden, so the chips do not move when it shows. After a click it hides itself and focus goes to Search, else to the first control of the bar.
 - AND/OR toggle appears only when enabled and there are at least two filters.
 
 ## Public API
@@ -207,9 +216,10 @@ Content projection: `<ng-content select="[sdQueryBarEnd]">` renders after the ac
 | `changeFilterField(index, field)` | Swap the field of an existing chip (resets operator + value to new defaults). |
 | `updateFilter(index, patch)` | Replace chip at index. |
 | `removeFilter(index)` | Drop chip at index. No-op for a pinned or required chip. With `applyOn: 'commit'`, applies when the chip had a value. |
-| `clearAll()` | Required chips stay as they are (operator and value), pinned chips stay with no value, the rest go. Never emits `(apply)`; with `applyOn: 'commit'` the clear button applies after it. |
+| `clearAll()` | Required chips stay as they are (operator and value), pinned chips stay with no value, the rest go. Never emits `(apply)`; the clear button applies after it. |
 | `openField(key, returnFocusTo?)` | Open the editor of a field from outside the bar (e.g. a table header icon). Popover mode opens the chip's popover, adding the chip first; called again while that popover is open, it closes it. Inline mode focuses the chip or starts building one. `returnFocusTo` gets focus when the popover closes. |
 | `invalidFields()` | Signal — required fields without a value. |
+| `pending()` | Signal — the bar holds changes that were not applied yet (the dot on Search). |
 | `onInlineCommit(index, data)` / `onInlineRange(index, range)` | Template handlers of completed inline chips: `updateFilterData` / `setFilterRange` plus the `applyOn: 'commit'` check. |
 | `setLogic(value)` | Toggle AND ↔ OR. |
 | `setSearch(value)` | Update free-text search. |
@@ -242,9 +252,11 @@ Both are consumer contracts, and both follow from the id being keyed on object i
 | Child selector | File (under `src/`) | Responsibility |
 |---|---|---|
 | `ɵSdQueryPanelDirective` / `ɵSdQueryPanelTriggerDirective` / `ɵSdQueryPanelGroup` | `components/panel/query-panel.ts` | Internal CDK Overlay frame of the three panels — see [Panels](#panels). |
-| `<sd-query-saved-filters-menu>` | `saved-filters-menu.component.*` | Saved-filters button + menu panel + `localStorage` persistence (`saved-filters-storage.ts`: reader, `Date` reviver). |
+| `ɵSdQueryPanelButtonDirective` | `components/panel/query-panel-button.directive.ts` | Internal: an `sd-button` that opens a menu panel, here and in the external filter row of `sd-table`. |
+| `<sd-query-saved-filters-menu>` | `saved-filters-menu.component.*` | The menu button, and what a saved query holds. |
+| `<sd-saved-filters-panel>` | `saved-filters-panel.component.*` | Menu panel + `localStorage` persistence (`saved-filters-storage.ts`: reader, `Date` reviver). Internal (`ɵSdSavedFiltersPanel`), shared with the external filter row of `sd-table`. Both put a Clear item above the list (`lead`). |
 | `<sd-query-field-picker>` | `field-picker.component.*` | "Add filter" listbox panel (`[usedKeys]` render disabled with a check). Popover mode: optional find box; inline mode: driven by the Add condition box (`setQuery`, `move`, `pickActive`). |
-| `<sd-query-actions-bar>` | `actions-bar.component.*` | Right-pinned toolbar — divider, AND/OR toggle, clear-all, saved-filters button (its panel holds "Lưu bộ lọc hiện tại"), Search trigger. |
+| `<sd-query-actions-bar>` | `actions-bar.component.*` | Right-pinned toolbar — divider, AND/OR toggle, then the block of Clear, Search and the menu button. Joined corners and colours: `assets/scss/core/_joined-buttons.scss`, shared with `sd-table`. |
 | `<sd-query-popover-chip>` | `popover-chip.component.*` | Popover-mode chip face — `div[role=button]` trigger + nested `<sd-operator>` (button-in-button is invalid HTML); the × remove is a `<button>` beside the trigger in `.c-chip-shell`, drawn over the end of the pill. Triggers the `[panel]` of `<sd-query-chip-popover>`. |
 | `<sd-query-chip-popover>` | `chip-popover.component.*` | Popover-mode editor (a dialog panel). Owns operator + value staging signals, async option loading, range mutators, multi toggle. Emits `(commit)` whenever the panel closes → parent splices. `seed(filter, field, index)` reseeds before each open, before the panel renders. |
 | `<sd-query-inline-value-chip>` | `inline-value-chip.component.*` | Seamless string / number chip — the pill IS the input. Numbers are grouped with the thousands separator of `I18nService.locale()` (vi `25.000.000`, en `25,000,000`) and parsed back with the same separator, BETWEEN dual input, Enter commits / Esc reverts. Used by both completed and build chips. |
@@ -262,7 +274,7 @@ Both are consumer contracts, and both follow from the id being keyed on object i
 | Inline chip in edit mode broken | `inline-chip.component.*` (focusout, picker open) |
 | Build flow broken | `build-chip.component.*` + parent `beginBuild` / `pickBuildOperator` |
 | Seamless string/number input | `inline-value-chip.component.*` |
-| Saved-filters menu | `saved-filters-menu.component.*` |
+| Saved-filters menu | `saved-filters-panel.component.*` (the list), `saved-filters-menu.component.*` (the button) |
 | AND/OR / Search / Clear | `actions-bar.component.*` |
 | Field picker | `field-picker.component.*` |
 | A panel opens in the wrong place, closes too early or loses focus | `components/panel/query-panel.ts` |
@@ -289,18 +301,20 @@ The field picker (listbox), the chip popover (dialog) and saved filters (menu) o
 
 ## Saved filters (`[savedFiltersKey]` + `[showSavedFilters]`)
 
-When both are set, the toolbar shows the saved-filters button (`bookmark_border`, `aria-haspopup="menu"`) before Search. Its panel holds:
+When both are set, the toolbar shows a menu button (`aria-haspopup="menu"`) after Search, or alone with `applyOn: 'commit'`. Its panel holds:
 
-- A heading (`saved-filters.heading`), one row per `SdSavedFilter` stored in `localStorage` under `sd-query-bar:savedFilters:<key>` — an **apply** button (`filter_alt` + name, `role="menuitem"`) and, beside it, a **delete** button (`delete`, `aria-label` = `saved-filters.delete` with `{name}`) — a divider, and **"Lưu bộ lọc hiện tại"** (`bookmark_add`).
+- **“Bỏ lọc”** (`cleaning_services`) and a divider, unless `showClearAll` is `false`. It is disabled while there is nothing to clear. The button and the menu are then named “Tuỳ chọn lọc” instead of “Bộ lọc đã lưu”.
+- A heading (`saved-filters.heading`), one row per `SdSavedFilter` stored in `localStorage` under `sd-query-bar:savedFilters:<key>` — an **apply** button (`filter_alt` + name, `role="menuitem"`) and, beside it, a **delete** button (`delete` in `--sd-error`, `aria-label` = `saved-filters.delete` with `{name}`) — a divider, and **"Lưu bộ lọc hiện tại"** (`bookmark_add`).
 - The delete button is hidden until its row is hovered or has focus, always shown (40px) on a coarse pointer.
-- **Keyboard:** ↑ ↓ Home End move over the apply buttons and "Lưu bộ lọc hiện tại"; → or Tab reach the delete button of the row, ← or Shift+Tab come back; Delete on an apply button deletes. After a delete, focus moves to the next row, else to "Lưu bộ lọc hiện tại".
+- **Keyboard:** ↑ ↓ Home End move over “Bỏ lọc”, the apply buttons and "Lưu bộ lọc hiện tại"; → or Tab reach the delete button of the row, ← or Shift+Tab come back; Delete on an apply button deletes. After a delete, focus moves to the next row, else to "Lưu bộ lọc hiện tại".
 - **Apply** closes the panel and calls `onApplyFilter(saved)`.
 - **Delete** asks nothing: the list is written at once and an `info` toast (`saved-filters.deleted`, the name, action `saved-filters.undo`) offers Undo, which puts the filter back at its old index (clamped to the current length).
 - **Save** is disabled while no chip has a value (required chips count) and the search box is empty (`canSaveFilter()`). **Naming a saved filter uses `SdConfirmService.withInput`**, not `window.prompt`: `promptSave()` is `async` and resolves after the dialog settles (it returns without saving when the dialog is cancelled or the name is blank). The bar does not change after a save.
 - **States:** empty (`saved-filters.empty`); unreadable storage — broken JSON or not an array — shows `saved-filters.read-error` with an `error` icon, and saving replaces the broken list; entries without `id`, `name` or `query` are dropped one by one. A failing write (quota, blocked storage) on save, delete or Undo puts the previous list back and shows an `error` toast (`saved-filters.write-error`), never the exception text.
 - Dates come back as `Date`: strings in `Date#toJSON` form are revived when the list is read.
+- Bars or browser tabs with the same key use one list. Save, delete and Undo work on the list stored at that moment; a bar shows what another one saved when it is created again or its key changes.
 
-Without a key the button stays disabled. `<sd-query-saved-filters-menu>` owns persistence — the host only reacts to `(applyFilter)`.
+Without a key there is no button. `<sd-saved-filters-panel>` owns persistence — the host only reacts to `(applyFilter)`.
 
 ## Required fields
 
@@ -452,7 +466,7 @@ npx ng test sdcorejs-angular --watch=false --browsers=ChromeHeadless \
 - ❌ Using query-bar for a single simple filter — one form control is lighter.
 - ❌ Passing `SdQuery.filters` into `sd-table.filter.externalFilters` — those are different contracts. For a table's own filters use `filter.mode: 'query-bar'`.
 - ❌ Recreating `fields` inline in the template — keep field config stable so chips/pickers do not churn.
-- ❌ Enabling saved filters without `savedFiltersKey` — the UI cannot persist anything without a namespace.
+- ❌ Enabling saved filters without `savedFiltersKey` — nothing shows, since there is nowhere to keep them.
 - ❌ Using `mode="inline"` for very complex fields if the row becomes crowded — prefer `popover` mode or `<sd-query-builder>`.
 
 ## Related
@@ -469,7 +483,7 @@ npx ng test sdcorejs-angular --watch=false --browsers=ChromeHeadless \
 - **Inline value chip** (`<sd-query-inline-value-chip>`): the pill shell is `role="group"` labelled with the field name. Its click-to-focus affordance is mirrored on Enter through the same handler, which already skips events originating from the inner `<input>` or from the remove `×` button.
 - **Required chips** carry `aria-invalid="true"` while empty and point `aria-describedby` at `option.invalidHintId`, so the host's explanation is read with the chip.
 - **`openField(key, returnFocusTo)`** returns focus to `returnFocusTo` when the popover closes — the chip it opened may be dropped on close (`applyOn: 'commit'`), and the user started from the host control.
-- **Clear and Search buttons** are icon-only; the `aria-label` and the tooltip of each carry the same text (`clear-all` / `clear`, `search`), so neither is read as its icon ligature.
+- **Clear, Search and menu buttons** are icon-only; the `aria-label` and the tooltip of each carry the same text (`clear-all`, `search`, `options`), so none is read as its icon ligature. The dot on Search is the button's `aria-describedby` (`pending`).
 - **Remove buttons** (×) of the popover, inline and inline value chips are native `<button>`s named `core.component.query-bar.remove-filter` with the field label (`{label}`): "Xoá bộ lọc Trạng thái", "Remove Trạng thái filter". In popover mode the × sits beside the chip trigger (`div[role=button]`), not inside it, so no button is nested in another; Tab goes from the chip to its ×.
 - **Field picker:** the type label of each field (11px) uses `--sd-query-bar-text-secondary`, which keeps 4.5:1 on the panel in light and dark.
 
@@ -484,14 +498,15 @@ as `computed()` signals (not the `sdTranslate` pipe) because the pipe is pure an
 | Free-text search placeholder                | `core.component.query-bar.search-placeholder`   | `searchPlaceholder()`     |
 | Add-filter tooltip, no fields configured    | `core.component.query-bar.no-fields`            | `noFieldsLabel()`         |
 | Add-filter tooltip, normal state            | `core.component.query-bar.add-filter`           | `addFilterLabel()`        |
-| Clear-all tooltip + `aria-label` (interpolates `{count}`) | `core.component.query-bar.clear-all` | `clearAllLabel()` (actions bar) |
-| Clear-all label with no count (disabled, or nothing has a value) | `core.component.query-bar.clear` | `clearAllLabel()` (actions bar) |
+| Clear tooltip + `aria-label`, or menu item  | `core.component.query-bar.clear-all`            | `clearLabel()` (actions bar) |
+| Clear on the phone filter of `sd-table`     | `core.component.query-bar.clear`                | `sd-table` |
 | Empty pinned chip                           | `core.component.query-bar.all`                  | `allLabel()` |
 | Empty required chip                         | `core.component.query-bar.placeholder.select-value` | `selectValueLabel()` |
 | Open-ended range on a chip (`{value}`)      | `core.component.query-bar.range.from` / `.range.to` | `chipValueText()` |
 | Field-picker find box                       | `core.component.query-bar.find-field`           | field picker `findLabel()` |
 | Required hint rendered by a host (`{label}`) | `core.component.query-bar.required`            | host (e.g. `sd-table`) |
 | Search trigger tooltip + `aria-label`       | `core.component.query-bar.search`               | `searchLabel()` (actions bar)   |
+| Dot on Search (`aria-describedby`)          | `core.component.query-bar.pending`              | `pendingLabel()` (actions bar)  |
 | Chip remove button `aria-label` (`{label}`) | `core.component.query-bar.remove-filter`        | `removeLabel()` (popover, inline and inline value chips) |
 | AND/OR group `aria-label`                   | `core.component.query-bar.logic-operator`       | `logicGroupLabel()` (actions bar) |
 | Boolean chip value, default true / false    | `core.component.query-bar.boolean.true` / `.false` | `chipValueText()`, plus the build chip and inline chip toggle buttons (same keys, so one field never shows two languages) |
@@ -500,7 +515,7 @@ as `computed()` signals (not the `sdTranslate` pipe) because the pipe is pure an
 | Popover: value placeholders (select / text)  | `core.component.query-bar.placeholder.select-value` / `.enter-value` | chip popover `selectValuePlaceholder()` / `enterValuePlaceholder()` |
 | Popover: lazy-values loading text           | `core.component.query-bar.loading-values`       | chip popover `loadingValuesLabel()` |
 | Field picker empty state                    | `core.component.query-bar.field-empty`          | field picker `emptyLabel()` |
-| Saved filters: tooltip / disabled tooltip   | `core.component.query-bar.saved-filters.tooltip` / `.tooltip-disabled` | saved-filters menu |
+| Menu button, with / without Clear in the menu | `core.component.query-bar.options` / `core.component.query-bar.saved-filters.tooltip` | `menuLabel()` (saved-filters menu) |
 | Saved filters: delete (`{name}`) / empty / save | `core.component.query-bar.saved-filters.delete` / `.empty` / `.save` | saved-filters menu |
 | Saved filters: heading                      | `core.component.query-bar.saved-filters.heading` | saved-filters menu |
 | Saved filters: delete toast title / Undo    | `core.component.query-bar.saved-filters.deleted` / `.undo` | saved-filters menu `remove()` |

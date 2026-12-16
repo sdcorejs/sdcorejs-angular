@@ -254,7 +254,6 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
             title: 'Tenant',
             type: 'string',
             required: true,
-            defaultShowing: true,
             default: valid ? undefined : 'Previous tenant',
           },
         ],
@@ -559,7 +558,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
 
   it('blocks a required external filter until it has a valid applied value', fakeAsync(() => {
     prepare();
-    option.filter = { externalFilters: [{ field: 'tenantId', title: 'Tenant', type: 'string', required: true, defaultShowing: true }] };
+    option.filter = { externalFilters: [{ field: 'tenantId', title: 'Tenant', type: 'string', required: true }] };
     start();
     tick(1000);
     expect(loader).not.toHaveBeenCalled();
@@ -573,7 +572,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
 
   it('keeps manual drafts and notReload commits silent, then submits and resets normally', fakeAsync(() => {
     prepare();
-    option.filter = { manualFilter: true, externalFilters: [{ field: 'region', title: 'Region', type: 'string', default: 'Default' }] };
+    option.filter = { applyOn: 'search', externalFilters: [{ field: 'region', title: 'Region', type: 'string', default: 'Default' }] };
     initial();
     const external = table.externalFilter()!;
     table.columnFilter!['name'] = 'Inline draft';

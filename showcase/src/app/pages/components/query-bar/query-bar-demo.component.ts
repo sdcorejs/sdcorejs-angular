@@ -28,7 +28,7 @@ interface Employee {
       <demo-section
         heading="Chế độ popover"
         [props]="[{ name: 'mode', value: 'popover' }, { name: 'savedFiltersKey', value: 'showcase.query-bar.popover' }]"
-        note="Nút + mở danh sách field; bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Nút bookmark: lưu bộ lọc hiện tại, chọn để áp, xoá có Hoàn tác.">
+        note="Nút + mở danh sách field; bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Sửa chip xong thì nhấn Tìm kiếm; nút có chấm đỏ khi còn thay đổi chưa áp dụng. Nút ▾ cạnh đó mở menu: Bỏ lọc, bộ lọc đã lưu (chọn để áp, xoá có Hoàn tác), Lưu bộ lọc hiện tại.">
         <div class="bar-box">
           <sd-query-bar
             autoId="query-bar-popover"
@@ -52,7 +52,7 @@ interface Employee {
       <demo-section
         heading="Chế độ inline"
         [props]="[{ name: 'mode', value: 'inline' }, { name: 'required', value: 'Phòng ban' }]"
-        note="Bấm vào thanh hoặc gõ vào ô Thêm điều kiện để chọn field (gõ “kh”, Enter); Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Xoá lọc giữ nguyên. Chip values bấm vào giá trị để sửa inline (sd-select [viewed]='inline').">
+        note="Bấm vào thanh hoặc gõ vào ô Thêm điều kiện để chọn field (gõ “kh”, Enter); Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Bỏ lọc giữ nguyên. Chip values bấm vào giá trị để sửa inline (sd-select [viewed]='inline').">
         <div class="bar-box">
           <sd-query-bar
             autoId="query-bar-inline"

@@ -86,6 +86,8 @@ const canonical = (value: unknown): unknown => {
   return value;
 };
 
+export { canonical as canonicalTableQueryValue, isFilterValue as isTableQueryValue };
+
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 
 /** Phần của `current` khác `defaults`; giá trị rỗng ghi `null`. */

@@ -159,7 +159,8 @@ export interface SdQueryBarOption<T = unknown> {
   onApply?: (query: SdQuery<T>) => void;
   /**
    * When chip edits fire `apply`.
-   * - `'search'` (default): edits stay a draft until the Search button or Enter in the search box.
+   * - `'search'` (default): edits stay a draft until the Search button or Enter in the search box. Clear and a saved
+   *   filter apply at once here too.
    * - `'commit'`: a popover that closes with a changed operator or value, an inline commit, removing
    *   a chip that had a value, and Enter in the search box apply at once; the Search button is hidden.
    *   An added chip that closes empty is dropped without applying.
@@ -171,9 +172,12 @@ export interface SdQueryBarOption<T = unknown> {
    * @defaultValue 'default'
    */
   appearance?: 'default' | 'flush';
-  /** Replaces the built-in clear-all (which empties every chip and keeps pinned ones). */
+  /**
+   * Replaces the built-in Clear, which empties every chip but required ones, keeps pinned chips on the bar and applies.
+   * The host resets its values and reloads itself: no `apply` follows.
+   */
   onClearAll?: () => void;
-  /** Disables the clear-all button, for a host that knows nothing differs from its defaults. */
+  /** There is nothing to clear: hides ✕, or disables the menu item. For a host that knows nothing differs from its defaults. */
   clearDisabled?: boolean;
   /** Placeholder of the free-text search box; overrides `core.component.query-bar.search-placeholder`. */
   searchPlaceholder?: string;

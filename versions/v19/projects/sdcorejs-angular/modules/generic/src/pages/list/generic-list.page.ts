@@ -214,7 +214,7 @@ export class GenericListPage implements SdGenericListHost {
       key: `sd-generic.${schema.module}.${schema.entity}`,
       rowKey: sdGenericPrimaryKey(schema),
       columns: sdGenericTableColumns(schema, deps, target ? row => this.#open(row, schema, target) : undefined),
-      filter: { externalFilters: sdGenericExternalFilters(schema, deps), hideExternalFilterToolbar: true },
+      filter: { externalFilters: sdGenericExternalFilters(schema, deps) },
       paginate: { pageSize: sdGenericPageSize(schema) },
       ...(schema.list?.export && !this.#permission.hides(schema.module, schema.entity, 'export')
         ? { export: { visible: 'EXCEL' as const, fileName: `${schema.module}-${schema.entity}` } }

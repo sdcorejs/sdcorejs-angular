@@ -1,5 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdConfirmService } from '@sdcorejs/angular/services/confirm';
@@ -7,10 +8,13 @@ import { SdNotifyService } from '@sdcorejs/angular/services/notify';
 
 import { SdQuery, SdSavedFilter } from '../../query-bar.model';
 import { SdQuerySavedFiltersMenu } from './saved-filters-menu.component';
+import { ɵSdSavedFiltersPanel } from './saved-filters-panel.component';
 
 describe('SdQuerySavedFiltersMenu', () => {
   let fixture: ComponentFixture<SdQuerySavedFiltersMenu>;
-  let component: SdQuerySavedFiltersMenu;
+  let menuComponent: SdQuerySavedFiltersMenu;
+  // Danh sách, lưu, xoá, phím nằm ở component dùng chung bên trong.
+  let component: ɵSdSavedFiltersPanel<SdSavedFilter>;
   // why: promptSave dùng SdConfirmService.withInput — stub service để spec không mở Material dialog thật
   // (withInput reject 'CANCEL' khi user huỷ). Toast cũng là stub: chỉ kiểm tham số gửi đi.
   let withInputSpy: jasmine.Spy;
@@ -23,7 +27,7 @@ describe('SdQuerySavedFiltersMenu', () => {
   const stored = (): SdSavedFilter[] => JSON.parse(localStorage.getItem(STORAGE)!);
 
   const overlay = (): HTMLElement => TestBed.inject(OverlayContainer).getContainerElement();
-  const trigger = (): HTMLButtonElement => fixture.nativeElement.querySelector('.c-saved-filters');
+  const trigger = (): HTMLButtonElement => fixture.nativeElement.querySelector('.c-saved-filters button');
   const menu = (): HTMLElement | null => overlay().querySelector<HTMLElement>('.c-saved-filters-menu');
   const rows = (): HTMLElement[] => Array.from(menu()!.querySelectorAll<HTMLElement>('.c-sf-row'));
   const applyButtons = (): HTMLButtonElement[] => Array.from(menu()!.querySelectorAll<HTMLButtonElement>('.c-sf-apply'));
@@ -57,7 +61,8 @@ describe('SdQuerySavedFiltersMenu', () => {
     }).compileComponents();
     i18n = TestBed.inject(I18nService);
     fixture = TestBed.createComponent(SdQuerySavedFiltersMenu);
-    component = fixture.componentInstance;
+    menuComponent = fixture.componentInstance;
+    component = fixture.debugElement.query(By.directive(ɵSdSavedFiltersPanel)).componentInstance;
   });
 
   afterEach(() => {
@@ -72,10 +77,11 @@ describe('SdQuerySavedFiltersMenu', () => {
       expect(component.savedFilters()).toEqual([filter('a')]);
     });
 
-    it('renders a disabled trigger and an empty list when no key is passed', () => {
+    it('has an empty list and no saving when no key is passed', () => {
       mount({});
-      expect(trigger().disabled).toBeTrue();
       expect(component.savedFilters()).toEqual([]);
+      open();
+      expect(saveButton().disabled).toBeTrue();
     });
 
     it('promptSave appends a filter, persists it and uses the current [query]', async () => {
@@ -116,7 +122,8 @@ describe('SdQuerySavedFiltersMenu', () => {
       fixture.destroy();
 
       fixture = TestBed.createComponent(SdQuerySavedFiltersMenu);
-      component = fixture.componentInstance;
+      menuComponent = fixture.componentInstance;
+      component = fixture.debugElement.query(By.directive(ɵSdSavedFiltersPanel)).componentInstance;
       mount();
       const data = (component.savedFilters()[0].query.filters[0] as unknown as { data: unknown }).data;
       expect(data instanceof Date).toBeTrue();
@@ -194,6 +201,18 @@ describe('SdQuerySavedFiltersMenu', () => {
       expect(getComputedStyle(line).fontSize).toBe('13px');
     });
 
+    it('with a lead item the button and the menu are named after the options, and the item emits (clear)', () => {
+      const cleared = jasmine.createSpy('clear');
+      menuComponent.clear.subscribe(cleared);
+      fixture.componentRef.setInput('lead', { label: 'Bỏ lọc', icon: 'cleaning_services' });
+      mount();
+      expect(trigger().getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.options'));
+      open();
+      expect(menu()!.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.options'));
+      menu()!.querySelector<HTMLButtonElement>('.c-sf-clear')!.click();
+      expect(cleared).toHaveBeenCalledTimes(1);
+    });
+
     it('trigger is a menu button named by the tooltip key', () => {
       mount();
       expect(trigger().getAttribute('aria-haspopup')).toBe('menu');
@@ -207,7 +226,7 @@ describe('SdQuerySavedFiltersMenu', () => {
       seed(filter('a'));
       mount();
       const spy = jasmine.createSpy('apply');
-      component.apply.subscribe(spy);
+      menuComponent.apply.subscribe(spy);
       open();
       applyButtons()[0].click();
       fixture.detectChanges();
@@ -240,6 +259,9 @@ describe('SdQuerySavedFiltersMenu', () => {
       applyButtons()[0].focus();
       fixture.detectChanges();
       expect(getComputedStyle(deleteButtons()[0]).opacity).toBe('1');
+      // Thùng rác đỏ ngay khi hiện ra, không chờ rê chuột lên chính nó.
+      menu()!.style.setProperty('--sd-error', 'rgb(1, 2, 3)');
+      expect(getComputedStyle(deleteButtons()[0]).color).toBe('rgb(1, 2, 3)');
     });
 
     it('QB-S-02 always shows a 40px delete button on a coarse pointer', () => {
@@ -507,7 +529,7 @@ describe('SdQuerySavedFiltersMenu', () => {
       seed(filter('a'), filter('b'));
       mount({ key: 'test', autoId: 'orders' });
       open();
-      expect(trigger().getAttribute('data-autoid')).toBe('orders-saved-filters');
+      expect(trigger().closest('sd-button')!.getAttribute('data-autoid')).toBe('orders-saved-filters');
       expect(menu()!.getAttribute('data-autoid')).toBe('orders-panel-saved-filters');
       expect(applyButtons().map(b => b.getAttribute('data-autoid'))).toEqual(['orders-saved-filter-0', 'orders-saved-filter-1']);
       expect(deleteButtons().map(b => b.getAttribute('data-autoid'))).toEqual([

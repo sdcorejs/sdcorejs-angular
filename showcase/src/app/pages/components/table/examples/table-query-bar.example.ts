@@ -82,7 +82,8 @@ const ORDERS: Order[] = Array.from({ length: 36 }, (_, index) => ({
 export class TableQueryBarExampleComponent {
   /** Chip editor of the bar; sd-table defaults to `'inline'`. */
   readonly editor = signal<'inline' | 'popover'>('inline');
-  readonly manualFilter = signal(false);
+  /** `'search'` keeps chip edits as a draft until the Search button; sd-table defaults to `'commit'`. */
+  readonly applyOn = signal<'commit' | 'search'>('commit');
   /** Last `pagingReq` sent by the table — the same edit must give the same payload in both modes. */
   readonly pagingReq = signal<PagingReq | undefined>(undefined);
 
@@ -107,7 +108,7 @@ export class TableQueryBarExampleComponent {
       mode: 'query-bar',
       // Bộ lọc đã lưu của thanh (nút bookmark), lưu trên trình duyệt theo key riêng của bảng.
       queryBar: { editor: this.editor(), savedFilters: { key: 'showcase-table-query-bar' } },
-      manualFilter: this.manualFilter(),
+      applyOn: this.applyOn(),
       key: 'showcase-table-query-bar',
       cacheable: true,
       quickSearch: {
@@ -135,14 +136,15 @@ export class TableQueryBarExampleComponent {
           field: 'status',
           title: 'Trạng thái',
           type: 'values',
-          defaultShowing: true,
           option: { items: STATUSES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
         },
-        { field: 'createdAt', title: 'Ngày tạo', type: 'daterange', defaultShowing: true, default: { from: day(0), to: day(30) } },
+        { field: 'createdAt', title: 'Ngày tạo', type: 'daterange', default: { from: day(0), to: day(30) } },
         {
           field: 'channel',
           title: 'Kênh bán',
           type: 'lazy-values',
+          // Không ghim: chip nằm ở nút + (ở Khung bộ lọc thì ô ban đầu ẩn).
+          hidden: true,
           option: {
             valueField: 'id',
             displayField: 'name',
@@ -152,7 +154,7 @@ export class TableQueryBarExampleComponent {
                 : CHANNELS.filter(item => item.name.toLowerCase().includes((searchText ?? '').toLowerCase())),
           },
         },
-        { field: 'note', title: 'Ghi chú', type: 'string' },
+        { field: 'note', title: 'Ghi chú', type: 'string', hidden: true },
       ],
     },
     columns: [

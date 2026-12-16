@@ -49,21 +49,23 @@ describe('SdQueryActionsBar', () => {
     expect(changes).toEqual([]);
   });
 
-  it('clear button emits (clear) and only renders when filtersCount > 0', () => {
+  it('the clear button is hidden until clearable, keeps its place, and emits (clear)', () => {
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.c-clear-all')).toBeNull();
-    fixture.componentRef.setInput('filtersCount', 1);
+    const button = fixture.nativeElement.querySelector('.c-clear-all button') as HTMLButtonElement;
+    expect(getComputedStyle(button).visibility).toBe('hidden');
+    expect(button.getBoundingClientRect().width).toBeGreaterThan(0);
+    fixture.componentRef.setInput('clearable', true);
     fixture.detectChanges();
-    const btn = fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement;
+    expect(getComputedStyle(button).visibility).toBe('visible');
     const spy = jasmine.createSpy('clear');
     component.clear.subscribe(spy);
-    btn.click();
-    expect(spy).toHaveBeenCalled();
+    button.click();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('search button is disabled until canSearch=true and emits on click', () => {
     fixture.detectChanges();
-    const btn = fixture.nativeElement.querySelector('.c-search-trigger') as HTMLButtonElement;
+    const btn = fixture.nativeElement.querySelector('.c-search-trigger button') as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
     fixture.componentRef.setInput('canSearch', true);
     fixture.detectChanges();
@@ -74,22 +76,27 @@ describe('SdQueryActionsBar', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('savedFilters dropdown only renders when showSavedFilters=true', () => {
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('sd-query-saved-filters-menu')).toBeNull();
+  it('shows the saved-filters menu right after Search, only with showSavedFilters and a key', () => {
+    const menu = () => fixture.nativeElement.querySelector('sd-query-saved-filters-menu') as HTMLElement | null;
     fixture.componentRef.setInput('showSavedFilters', true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('sd-query-saved-filters-menu')).not.toBeNull();
+    expect(menu()).withContext('no key: nowhere to keep them').toBeNull();
+    fixture.componentRef.setInput('savedFiltersKey', 'demo');
+    fixture.detectChanges();
+    expect(menu()!.previousElementSibling!.classList).toContain('c-search-trigger');
+    expect(fixture.nativeElement.querySelector('.c-clear-all')).withContext('Clear is in the menu').toBeNull();
   });
 
-  // why: saved-filters dropdown phải nằm SÁT NGAY TRƯỚC nút search — gom cụm
-  // "filter + submit" về 1 vùng phải. Spec assert DOM order trong .c-query-bar__actions.
-  it('places <sd-query-saved-filters-menu> immediately before .c-search-trigger', () => {
-    fixture.componentRef.setInput('showSavedFilters', true);
+  it('hides the divider when the toolbar shows nothing', () => {
+    const visibility = () => getComputedStyle(fixture.nativeElement.querySelector('.c-bar-divider')).visibility;
     fixture.detectChanges();
-    const search = fixture.nativeElement.querySelector('.c-search-trigger') as HTMLElement;
-    const prev = search.previousElementSibling as HTMLElement;
-    expect(prev?.tagName.toLowerCase()).toBe('sd-query-saved-filters-menu');
+    expect(visibility()).toBe('visible');
+    fixture.componentRef.setInput('showSearchButton', false);
+    fixture.detectChanges();
+    expect(visibility()).toBe('hidden');
+    fixture.componentRef.setInput('clearable', true);
+    fixture.detectChanges();
+    expect(visibility()).toBe('visible');
   });
 
   // why: standalone save-filter button đã bị xóa — footer "Lưu bộ lọc hiện tại"
@@ -113,13 +120,10 @@ describe('SdQueryActionsBar', () => {
       i18n.setLanguage('vi', { reload: false });
     });
 
-    it('interpolates the filter count into the clear-all tooltip instead of concatenating it', () => {
-      fixture.componentRef.setInput('filtersCount', 3);
-      fixture.detectChanges();
-      expect(component.clearAllLabel()).toBe('Xóa tất cả (3)');
-
+    it('names Clear and the pending dot in the chosen language', () => {
+      expect([component.clearLabel(), component.pendingLabel()]).toEqual(['Bỏ lọc', 'Có thay đổi chưa áp dụng']);
       i18n.setLanguage('en', { reload: false });
-      expect(component.clearAllLabel()).toBe('Clear all (3)');
+      expect([component.clearLabel(), component.pendingLabel()]).toEqual(['Clear filters', 'Unapplied changes']);
     });
 
     it('translates the logic-group aria-label and the search tooltip', () => {
@@ -134,7 +138,7 @@ describe('SdQueryActionsBar', () => {
     // axe trên showcase (PR #143): nút Tìm kiếm chỉ có icon và tooltip, nên tên đọc ra là chữ ligature "search".
     it('QB-B-10 names the icon-only search button with the search label, not its icon ligature', () => {
       fixture.detectChanges();
-      const button = fixture.nativeElement.querySelector('.c-search-trigger') as HTMLButtonElement;
+      const button = fixture.nativeElement.querySelector('.c-search-trigger button') as HTMLButtonElement;
       expect(button.getAttribute('aria-label')).toBe('Tìm kiếm');
 
       i18n.setLanguage('en', { reload: false });
@@ -153,31 +157,10 @@ describe('SdQueryActionsBar', () => {
   describe('host options (table query bar)', () => {
     beforeEach(() => TestBed.inject(I18nService).setLanguage('vi', { reload: false }));
 
-    it('labels the clear button with clearCount when given', () => {
-      fixture.componentRef.setInput('filtersCount', 3);
-      fixture.componentRef.setInput('clearCount', 1);
-      fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.c-clear-all').getAttribute('aria-label')).toBe('Xóa tất cả (1)');
-    });
-
-    it('drops the count when nothing has a value or the button is disabled', () => {
-      fixture.componentRef.setInput('filtersCount', 2);
-      fixture.componentRef.setInput('clearCount', 0);
-      fixture.detectChanges();
-      expect(component.clearAllLabel()).toBe('Xóa tất cả');
-
-      fixture.componentRef.setInput('clearCount', 2);
-      fixture.componentRef.setInput('clearDisabled', true);
-      fixture.detectChanges();
-      const button = fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement;
-      expect(button.disabled).toBe(true);
-      expect(component.clearAllLabel()).toBe('Xóa tất cả');
-    });
-
     it('hides the search button when showSearchButton is false', () => {
       fixture.componentRef.setInput('showSearchButton', false);
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.c-search-trigger')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.c-search-trigger button')).toBeNull();
     });
   });
 });

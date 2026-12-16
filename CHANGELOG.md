@@ -34,6 +34,102 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+> [!IMPORTANT]
+> **Before upgrading:** Replace `filter.manualFilter` with `filter.applyOn`, remove `filter.hideExternalFilterToolbar`, set `hidden: true` on external filters that must start hidden, and set `config.visible: true` on tables whose users turn those filters on themselves; custom i18n catalogs must drop `core.component.query-bar.saved-filters.tooltip-disabled` and take `{count}` out of `core.component.query-bar.clear-all`.
+
+**Highlights**
+
+- The external filter of `sd-table` is a row inside the table card and shares one row with quick search.
+- Users can save the filters of a table and pick them again from that row (`filter.savedFilters`).
+- Clear, Search and saved filters of `sd-query-bar` are the same block of buttons as in that row.
+
+### Changed (BREAKING for consumers)
+
+#### Query Bar
+
+- The i18n key `core.component.query-bar.saved-filters.tooltip-disabled` is removed from the five locales: without `savedFiltersKey` there is no saved-filters button, instead of a disabled one.
+- `core.component.query-bar.clear-all` no longer gets `{count}`: a custom catalog that still has it shows the text `{count}`.
+
+#### Table
+
+- `filter.applyOn: 'commit' | 'search'` (default `'commit'`) replaces `filter.manualFilter`, also in `SD_TABLE_CONFIGURATION.filter`. `manualFilter: true` becomes `applyOn: 'search'`.
+- `filter.hideExternalFilterToolbar` is removed, with the Customize button it controlled: drop the line. The Clear button needs no option; it shows while there is something to clear. Users turn external filters on and off in the settings modal, tab **Bộ lọc**, which needs `config.visible: true`.
+
+  ```diff
+  + config: { visible: true },
+    filter: {
+  -   manualFilter: true,
+  -   hideExternalFilterToolbar: false,
+  +   applyOn: 'search',
+      externalFilters: [/* … */],
+    }
+  ```
+
+- External filters are shown by default. `hidden: true`, which had no effect on them before, hides one at first; users can turn it on again, unlike `columns[].hidden`, which removes the column. `required` filters are always shown.
+  - Tables that left out `defaultShowing` now show those fields, and `filter.mode: 'query-bar'` also pins them unless `queryBar.pinned` is set.
+  - Stored visibility is upgraded once: fields a user had hidden come back once, fields a user had turned on stay on. Keep the `defaultShowing: true` lines for this upgrade: in a table that also had fields without it, removing them can reset the stored choices, filter kind included, because the old entry is found through the declared values.
+
+  ```diff
+    externalFilters: [
+      { field: 'status', title: 'Status', type: 'string', defaultShowing: true },
+  -   { field: 'note', title: 'Note', type: 'string' },
+  +   { field: 'note', title: 'Note', type: 'string', hidden: true },
+    ]
+  ```
+
+### Added
+
+#### Query Bar
+
+- With `applyOn: 'search'`, the Search button shows a red dot while chips, AND/OR or the search text are not applied; `pending()` holds the same state. A value written by the host counts as applied. New i18n key `core.component.query-bar.pending` in the five locales.
+
+#### Table
+
+- `filter.savedFilters: { key }`: the external filter row gets a menu with Clear, the saved filters and “Save current filters”. A saved filter holds the external filters, quick search and column filters with their operators, in this browser only (`sd-table:savedFilters:<key>`). Picking one reads the data once, also with `applyOn: 'search'`. It is read from the table option only, and is separate from `queryBar.savedFilters`. New i18n key `core.component.table.filter-options` in the five locales.
+- `filter.applyOn`, also in `SD_TABLE_CONFIGURATION.filter`.
+- With `applyOn: 'search'`, the Search button shows a red dot while typed values are not applied. New i18n key `core.component.table.filter-pending` in the five locales.
+
+### Changed
+
+#### Page List
+
+- The external filter of the main table no longer folds on a short viewport.
+
+#### Pattern
+
+- The display settings of `/pattern/order` choose `filter.applyOn` instead of switching manual filtering, collapse and fields per row. Stored settings and `?cfg=` links with `manualFilter` still work. The external filter shows three fields and keeps three `hidden`; users turn those on in the table settings.
+- Decision E6 allows quick search and the external filter on one screen, since they share one row; each field still has one place to filter. The warning in the display settings is gone.
+
+#### Query Bar
+
+- Clear applies at once with the default `applyOn: 'search'` too. Before, it removed the chips and locked Search, so the list stayed filtered. A host that applied by itself after Clear can drop that code; `onClearAll` and `clearAll()` from code still apply nothing.
+- Clear, Search and saved filters are one block of `sd-button`s, the same as in the external filter row of `sd-table`, also in `filter.mode: 'query-bar'`.
+  - Without saved filters: ✕ then Search. ✕ shows only while there is something to clear. With saved filters: Search then a menu whose first item is Clear; with `applyOn: 'commit'`, the menu button alone.
+  - Clear reads “Bỏ lọc” / “Clear filters” without the number of chips. New i18n key `core.component.query-bar.options` in the five locales.
+  - For tests: `.c-clear-all`, `.c-search-trigger`, `.c-saved-filters` and `data-autoid="<autoId>-saved-filters"` are on the `sd-button`, with the real `button` inside it. `<autoId>-clear` and `<autoId>-submit` are new.
+- Search is locked only while a `required` field is empty. Before, it was also locked on an empty bar, so removing the last chip could not be applied; `canSearch()` follows.
+- With `onClearAll`, `clearDisabled: false` offers Clear on a bar without chips.
+- The delete button of a saved filter is red.
+
+#### Table
+
+- The external filter is a row inside the table card, under `[sdTableTop]`, without a title or collapse. Fields are 220px wide and stack at a container width of 550px or less. With quick search, both share one row and one search landmark.
+  - Clear and Search are one block of icon buttons at the end of the row. Clear shows only while a filter differs from its default; before, it was always there. There is no row while no field is shown and neither Search nor the saved filters are on.
+  - For tests: `…-external-clear`, `…-external-submit` and the fields keep their `data-autoid`; `…-external-setting` and its entries are gone, `…-external-options` is the new menu button. Use `.sd-external-filter-field` and `.sd-external-filter-actions` instead of `.sd-external-filter-body` and the collapse toggle.
+- With `applyOn: 'search'`, a quick-search change applies the pending external values in the same read. Leaving a column filter field keeps them pending.
+- The dot on the footer settings button is red instead of primary.
+
+### Deprecated
+
+#### Page List
+
+- `SdPageList.externalFilterCollapsed` has no effect and is always `false`.
+
+#### Table
+
+- `filter.collapsible`, `filter.externalFilterCollapsed`, `filter.externalFilterPerRow` (also in `SD_TABLE_CONFIGURATION.filter`), `SdTableLayout.externalFilterCollapsed` (now optional) and `defaultShowing` of `sdTableFilterDef` have no effect.
+- `defaultShowing` of an external filter; use `hidden`. `true` has no effect, an explicit `false` still hides the field, and `hidden` wins over it.
+
 ### Fixed
 
 #### Dispatch Board
@@ -47,6 +143,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Preview PDF
 
 - The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.
+
+#### Query Bar
+
+- In `sd-table` with `filter.mode: 'query-bar'` and `applyOn: 'search'`, edits that were not applied yet can be cleared. A `required` value changed but not applied no longer goes back to the old one on Clear.
+- Clear also drops a chip that is still being built. Before, `sd-table` kept the old chips on the bar until that chip was closed.
+- In `sd-table`, a pinned column whose `operator.list` has no `default` no longer calls `operatorChange` when another chip applies.
+- Saving, deleting and Undo of a saved filter keep the filters another browser tab or page has saved under the same key in the meantime.
 
 #### Scan Input
 

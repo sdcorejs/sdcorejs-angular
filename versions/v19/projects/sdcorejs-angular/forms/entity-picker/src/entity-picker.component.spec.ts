@@ -54,6 +54,11 @@ describe('SdEntityPicker', () => {
     expect(component.displayText()).toBe('Grace');
   });
 
+  it('sets nothing about the buttons of the filter row: no search button and no saved filters', () => {
+    fixture.detectChanges();
+    expect(component.tableOption().filter).toEqual({ hideInlineFilter: true });
+  });
+
   it('applies stable-key single and multiple selection without retaining stale page objects', () => {
     fixture.componentRef.setInput('multiple', true);
     fixture.componentRef.setInput('model', [1]);

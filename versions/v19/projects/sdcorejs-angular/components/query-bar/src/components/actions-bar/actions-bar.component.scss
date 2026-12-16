@@ -1,11 +1,11 @@
+@use '../../../../../assets/scss/core/joined-buttons' as joined;
+
 // Local tokens (in sync with query-bar.component.scss).
 $qb-primary:        var(--sd-primary);
 $qb-text-secondary: var(--sd-query-bar-text-secondary, #5f6368);
-$qb-border:         var(--sd-query-bar-border, #d6d8db);
 $qb-border-soft:    var(--sd-query-bar-border-soft, #e2e4e7);
 $qb-bg:             var(--sd-query-bar-bg, #ffffff);
 $qb-bg-soft:        var(--sd-query-bar-bg-soft, #f5f6f7);
-$qb-danger:         var(--sd-query-bar-danger, #dc2626);
 $qb-radius-input:   6px;
 
 // why: host is `display: contents` so the divider + actions row sit as direct flex
@@ -18,6 +18,8 @@ $qb-radius-input:   6px;
   width: 1px;
   min-height: 28px;
   background: $qb-border-soft;
+
+  &--hidden { visibility: hidden; }
 }
 
 .c-query-bar__actions {
@@ -60,27 +62,14 @@ $qb-radius-input:   6px;
   }
 }
 
-// Compact square icon button in the toolbar — clear-all + search-trigger share the look.
-.c-clear-all,
-.c-search-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid $qb-border;
-  border-radius: $qb-radius-input;
-  background: $qb-bg;
-  color: $qb-text-secondary;
-  cursor: pointer;
-  padding: 0;
+// Clear, Search and the menu button, as high as the chips.
+.c-query-bar__block {
+  @include joined.block;
 
-  :host-context(.c-density-compact) & { width: 28px; height: 28px; }
-  :host-context(.c-density-comfortable) & { width: 32px; height: 32px; }
-
-  sd-icon { font-size: var(--sd-font-size-18, 18px); width: 18px; height: 18px; }
-
-  &:hover:not([disabled]) { border-color: $qb-primary; color: $qb-primary; }
-  &[disabled] { opacity: 0.5; cursor: not-allowed; }
+  :host-context(.c-density-compact) & { --sd-control-height-sm: 28px; }
+  :host-context(.c-density-comfortable) & { --sd-control-height-sm: 32px; }
 }
 
-// Clear-all hover → danger tint (overrides the generic primary above).
-.c-clear-all:hover { border-color: $qb-danger; color: $qb-danger; }
+.c-joined-start { @include joined.after; }
+.c-joined-end { @include joined.before; }
+.c-clear-all--hidden { visibility: hidden; }
