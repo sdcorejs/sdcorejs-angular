@@ -11,6 +11,7 @@ import { Filter, Operator } from '@sdcorejs/utils/models';
 import { SdTableColumnAnyRow } from '../../models/table-column.model';
 import { leafColumns } from '../column-leaf.util';
 import { isDefaultControlFilter, isNoDataColumnOperator } from './table-filter-operator.util';
+import { isEmptyTableFilterValue } from './table-filter-value.util';
 import type { SdTableExternalFilter, SdTableOptionFilterQueryBar, TableFilterValue } from './table-filter.model';
 import type { SdTableOptionQuickSearch, SdTableQuickSearchFilter } from './table-quick-search.model';
 
@@ -505,6 +506,8 @@ const operatorOf = (
 ): Operator | undefined => {
   const operator = chip?.operator as Operator | undefined;
   if (isNoData(operator)) return operator;
+  // why: chip trống mà cột chưa lưu toán tử thì toán tử dự phòng là của thanh, không phải người dùng chọn.
+  if (chip && current === undefined && operator === source.operator && isEmptyTableFilterValue(rawOf(source, chip))) return undefined;
   if (chip && source.operatorMode === 'chip') return operator;
   // why: không còn chip, hoặc toán tử của chip suy từ dạng giá trị (IN / BETWEEN): chỉ rời khỏi NULL / NOT_NULL mới
   // đổi columnOperator, về toán tử mặc định của cột.
@@ -563,7 +566,7 @@ export const sdTableActiveQueryKeys = (value: TableFilterValue, ctx: SdTableQuer
 };
 
 /**
- * Folds a change of the applied state into a bar that holds unapplied edits (manualFilter, or a chip edited while the
+ * Folds a change of the applied state into a bar that holds unapplied edits (applyOn 'search', or a chip edited while the
  * state changed). A key whose applied chip did not change between `before` and `after` keeps its draft — edited,
  * added or removed by the user. A key that changed takes the applied chip: the outside change wins for that field.
  * New applied chips go after the draft ones.

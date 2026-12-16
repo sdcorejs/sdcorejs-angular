@@ -1,20 +1,16 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { SdButton } from '@sdcorejs/angular/components/button';
 import { I18nService } from '@sdcorejs/angular/i18n';
 
 import { SdQuery, SdQueryLogic, SdSavedFilter } from '../../query-bar.model';
 import { SdQuerySavedFiltersMenu } from '../saved-filters-menu/saved-filters-menu.component';
-import { SdIcon } from '@sdcorejs/angular/modules/icon';
+import type { ɵSdSavedFiltersLead } from '../saved-filters-menu/saved-filters-panel.component';
 
 /**
- * Right-pinned toolbar for `sd-query-bar`: AND/OR connector toggle, clear-all,
- * saved-filters dropdown (with footer "Lưu bộ lọc hiện tại"), and the deferred
- * Search trigger. Owns no business logic — just routes user intent back via
- * outputs (`(logic)` model, `(clear)`, `(search)`, `(applyFilter)`).
- *
- * The "save current query" action lives INSIDE the saved-filters panel
- * footer (one zone for both apply + save). The dropdown trigger sits
- * immediately before Search so the user sees one filter-cluster on the right.
+ * Right-pinned toolbar for `sd-query-bar`: the AND/OR connector toggle, then one block of buttons that looks and behaves
+ * like the one in the filter row of `sd-table` — Clear, Search and the menu of saved filters. With saved filters, Clear is
+ * the first item of that menu. Owns no business logic: it routes user intent back via outputs (`(logic)` model,
+ * `(clear)`, `(search)`, `(applyFilter)`).
  */
 @Component({
   selector: 'sd-query-actions-bar',
@@ -22,7 +18,7 @@ import { SdIcon } from '@sdcorejs/angular/modules/icon';
   styleUrl: './actions-bar.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdIcon, MatTooltipModule, SdQuerySavedFiltersMenu],
+  imports: [SdButton, SdQuerySavedFiltersMenu],
 })
 export class SdQueryActionsBar {
   readonly #i18n = inject(I18nService);
@@ -32,41 +28,54 @@ export class SdQueryActionsBar {
   readonly logic = model<SdQueryLogic>('AND');
   readonly filtersCount = input(0);
 
-  // Saved filters —
+  // Saved filters — no menu without a key: there is nowhere to keep them.
   readonly showSavedFilters = input(false, { transform: booleanAttribute });
   readonly savedFiltersKey = input<string | undefined>(undefined);
   readonly query = input<SdQuery>({ filters: [], logic: 'AND' });
   /** `false` disables "Save current filter" (nothing to save). */
   readonly canSaveFilter = input(true);
-  /** Prefix of `data-autoid` for the saved-filters controls. */
-  readonly autoId = input<string | undefined>(undefined);
   readonly applyFilter = output<SdSavedFilter>();
 
-  // Clear-all —
+  // Clear —
   readonly showClearAll = input(true, { transform: booleanAttribute });
-  /** Number in the clear-all label; falls back to `filtersCount`. `0` drops the number. */
-  readonly clearCount = input<number | undefined>(undefined);
-  readonly clearDisabled = input(false);
+  /** There is something to clear. Otherwise the button is hidden and the menu item is disabled. */
+  readonly clearable = input(false);
   readonly clear = output<void>();
 
   // Search trigger —
   readonly canSearch = input(false);
   /** `false` hides the button (bar `applyOn: 'commit'`). */
   readonly showSearchButton = input(true);
+  /** The bar has changes that are not applied yet: a dot on Search. */
+  readonly pending = input(false);
   readonly search = output<void>();
 
+  /** Prefix of `data-autoid`. */
+  readonly autoId = input<string | undefined>(undefined);
+
+  readonly logicVisible = computed(() => this.showLogicToggle() && this.filtersCount() >= 2);
+  readonly savedFilters = computed(() => this.showSavedFilters() && !!this.savedFiltersKey());
+  readonly clearVisible = computed(() => this.showClearAll() && !this.savedFilters() && this.clearable());
+  /** Nothing to show means no divider either. */
+  readonly hasControls = computed(() => this.logicVisible() || this.savedFilters() || this.showSearchButton() || this.clearVisible());
+  readonly clearLead = computed<ɵSdSavedFiltersLead | undefined>(() =>
+    this.showClearAll()
+      ? { label: this.clearLabel(), icon: 'cleaning_services', disabled: !this.clearable(), autoId: this.autoIdOf('clear') }
+      : undefined
+  );
+
   // Nhãn i18n —
-  // why: bọc trong `computed()` chứ không dùng pipe `translate` (pure pipe không chạy lại khi
-  // `I18nService.setLanguage()` đổi catalog), và `clear-all` còn phải nội suy `{count}` nên
-  // ghép chuỗi trong template sẽ khoá cứng trật tự từ của tiếng Việt.
+  // why: bọc trong `computed()` chứ không dùng pipe `translate`: pure pipe không chạy lại khi
+  // `I18nService.setLanguage()` đổi catalog.
   readonly logicGroupLabel = computed(() => this.#i18n.t('core.component.query-bar.logic-operator'));
-  readonly clearAllLabel = computed(() => {
-    const count = this.clearCount() ?? this.filtersCount();
-    // why: nút tắt (không có gì khác mặc định) hoặc không chip nào có giá trị thì "(0)" chỉ gây nhiễu.
-    if (this.clearDisabled() || count === 0) return this.#i18n.t('core.component.query-bar.clear');
-    return this.#i18n.t('core.component.query-bar.clear-all', { count });
-  });
+  readonly clearLabel = computed(() => this.#i18n.t('core.component.query-bar.clear-all'));
   readonly searchLabel = computed(() => this.#i18n.t('core.component.query-bar.search'));
+  readonly pendingLabel = computed(() => this.#i18n.t('core.component.query-bar.pending'));
+
+  autoIdOf(role: string): string | null {
+    const base = this.autoId();
+    return base ? `${base}-${role}` : null;
+  }
 
   setLogic(value: SdQueryLogic): void {
     if (this.logic() === value) return;

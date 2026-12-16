@@ -123,8 +123,6 @@ export const sdGenericExternalFilters = (schema: SdGenericSchema, deps: SdGeneri
     const base = {
       field: property.key,
       title: property.label,
-      // why: a configured filter is shown right away; the list hides the toolbar that would let users pick it.
-      defaultShowing: true,
       ...(config.required ? { required: true } : {}),
       ...(config.operator ? { defaultOperator: config.operator } : {}),
       ...(config.default !== undefined ? { default: config.default } : {}),

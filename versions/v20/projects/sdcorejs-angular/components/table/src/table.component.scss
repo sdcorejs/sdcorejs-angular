@@ -726,11 +726,18 @@
 }
 
 :host .sd-table-surface--quick-search > .c-container:not(.sd-table-mobile),
+:host .sd-table-surface--external-filter > .c-container:not(.sd-table-mobile),
 :host .sd-table-surface--query-bar > .c-container:not(.sd-table-mobile) {
   > .c-table {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
   }
+}
+
+// Hàng lọc đứng riêng là phần trên cùng của card nên mang góc bo của card; nền đặc của nó che góc bo của .sd-table-surface.
+:host .sd-table-surface > external-filter {
+  border-top-left-radius: var(--sd-radius-6, 6px);
+  border-top-right-radius: var(--sd-radius-6, 6px);
 }
 
 // Query bar (filter.mode 'query-bar'): thanh flush nằm liền trong card bảng, nền trắng cố định như quick search; viền

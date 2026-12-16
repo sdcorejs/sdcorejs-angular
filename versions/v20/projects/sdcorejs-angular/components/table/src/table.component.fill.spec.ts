@@ -13,10 +13,9 @@ interface Row {
 
 const rows = (count: number): Row[] => Array.from({ length: count }, (_, index) => ({ id: index + 1, name: `Đơn ${index + 1}` }));
 
-// why: sd-page-list cung cấp layout này; test giả lập bằng một object dùng chung để đổi target và compact.
+// why: sd-page-list cung cấp layout này; test giả lập bằng một object dùng chung để đổi target.
 const layout = {
   fillTarget: signal<Element | null>(null),
-  externalFilterCollapsed: signal(false),
 };
 
 @Component({
@@ -53,7 +52,6 @@ describe('SdTable fill mode', () => {
 
   beforeEach(() => {
     layout.fillTarget.set(null);
-    layout.externalFilterCollapsed.set(false);
     TestBed.configureTestingModule({
       imports: [FillHost, NoopAnimationsModule],
       providers: [
@@ -136,57 +134,15 @@ describe('SdTable fill mode', () => {
     expect(table().getBoundingClientRect().height).toBeGreaterThan(100);
   }));
 
-  describe('external filter', () => {
-    const withFilters = (extra: object = {}) =>
-      render({
-        filter: { externalFilters: [{ field: 'note', title: 'Ghi chú', type: 'string' }], ...extra },
-      } as Partial<SdTableOption<Row>>);
-    const body = () => table().querySelector('external-filter .sd-external-filter-body');
+  it('does not squeeze the external filter row when the space is too small', fakeAsync(() => {
+    const many = Array.from({ length: 6 }, (_, index) => ({ field: `f${index}`, title: `Lọc ${index}`, type: 'string' as const }));
+    render({ items: () => rows(30), filter: { externalFilters: many } });
+    const natural = rect('external-filter').height;
+    fixture.componentInstance.height.set(250);
+    layout.fillTarget.set(table());
+    settle();
 
-    it('starts collapsed when the layout asks for it and the table is the target', fakeAsync(() => {
-      layout.externalFilterCollapsed.set(true);
-      withFilters();
-      expect(body()).not.toBeNull();
-
-      layout.fillTarget.set(table());
-      settle();
-      expect(body()).toBeNull();
-    }));
-
-    it('keeps a filter the user opened until compact changes again', fakeAsync(() => {
-      layout.externalFilterCollapsed.set(true);
-      withFilters();
-      layout.fillTarget.set(table());
-      settle();
-
-      (table().querySelector('external-filter .sd-section-collapse-toggle') as HTMLElement).click();
-      settle();
-      expect(body()).withContext('opened by the user').not.toBeNull();
-
-      layout.externalFilterCollapsed.set(false);
-      settle();
-      expect(body()).withContext('compact off').not.toBeNull();
-      layout.externalFilterCollapsed.set(true);
-      settle();
-      expect(body()).withContext('compact on again').toBeNull();
-    }));
-
-    it('follows filter.externalFilterCollapsed before the layout', fakeAsync(() => {
-      layout.externalFilterCollapsed.set(true);
-      withFilters({ externalFilterCollapsed: false });
-      layout.fillTarget.set(table());
-      settle();
-      expect(body()).not.toBeNull();
-    }));
-
-    it('honours filter.externalFilterCollapsed outside sd-page-list', fakeAsync(() => {
-      withFilters({ externalFilterCollapsed: true });
-      expect(body()).toBeNull();
-    }));
-
-    it('never collapses a filter that cannot be expanded again', fakeAsync(() => {
-      withFilters({ externalFilterCollapsed: true, collapsible: false });
-      expect(body()).not.toBeNull();
-    }));
-  });
+    expect(rect('external-filter').height).toBe(natural);
+    expect(rect('.c-table').height).toBeGreaterThanOrEqual(rect('thead').height + 5 * 36);
+  }));
 });

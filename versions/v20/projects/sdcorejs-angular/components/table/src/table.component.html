@@ -49,18 +49,6 @@
      trước khi screen reader kịp đọc và không báo được "đã tải xong". -->
 <span class="sd-table-live" role="status" aria-live="polite" aria-atomic="true">{{ liveMessage() }}</span>
 @if (_configuration) {
-  @if (
-    !_queryBarMode && !_mobileCards && !_tableOption.filter?.disabled && !!_tableOption.filter?.externalFilters?.length && filterRegister
-  ) {
-    <external-filter
-      class="mb-16"
-      [autoId]="_autoId"
-      [filterRegister]="filterRegister"
-      [filter]="_tableOption.filter!"
-      [externalFilters]="_tableOption.filter?.externalFilters!"
-      [collapsedByDefault]="externalFilterCollapsedByDefault()">
-    </external-filter>
-  }
   @let groupedItems = _items | sdTree: _tableOption.tree : treeRevision() | sdGroup: _tableOption : groupExpandState : groupHost;
   @let renderItems = groupedItems | sdAggregateRows: _aggregate : _tableOption : aggregateRenderHost;
 
@@ -82,6 +70,7 @@
       [columnFilter]="columnFilter!"
       [cacheValues]="cacheValues"
       [column]="column"
+      [syncRevision]="columnFilterRevision()"
       (filterChange)="onFilterChange()"
       (filterCommit)="onFilterCommit()">
     </column-filter>
@@ -188,9 +177,11 @@
 
   <ng-content select="[sdTableTop]"></ng-content>
   @let _queryBarOption = queryBarOption();
+  @let _externalFilterRow = externalFilterRow();
   <div
     class="sd-table-surface"
     [class.sd-table-surface--quick-search]="!!_quickSearch && !_queryBarMode"
+    [class.sd-table-surface--external-filter]="!!_externalFilterRow"
     [class.sd-table-surface--query-bar]="_queryBarMode && !!_queryBarOption">
     @if (_queryBarMode) {
       <!-- why: thanh nằm trên .c-container, ngoài lớp loading (làm mờ .c-table) — luôn bấm được khi đang tải. -->
@@ -209,14 +200,31 @@
           }
         </sd-query-bar>
       }
-    } @else if (_quickSearch && !_mobileCards) {
-      <sd-table-quick-search
-        [option]="_quickSearch"
-        [value]="quickSearchValue()"
-        [autoId]="_autoId"
-        [rightTemplate]="sdQuickSearchRightDef()?.templateRef"
-        [requiredHintId]="requiredHintId"
-        (valueChange)="onQuickSearchChange($event)" />
+    } @else if (!_mobileCards) {
+      <!-- why: có quick search thì external filter gộp vào hàng đó: component vẫn giữ form, giá trị và trạng thái nhưng host
+           ẩn, quick search chèn hai template của nó. Không có quick search thì host của nó là hàng lọc. -->
+      @if (!_tableOption.filter?.disabled && !!_tableOption.filter?.externalFilters?.length && filterRegister) {
+        <external-filter
+          [autoId]="_autoId"
+          [filterRegister]="filterRegister"
+          [filter]="_tableOption.filter!"
+          [externalFilters]="_tableOption.filter?.externalFilters!"
+          [row]="filterRow"
+          [embedded]="!!_quickSearch">
+        </external-filter>
+      }
+      @if (_quickSearch) {
+        <sd-table-quick-search
+          [option]="_quickSearch"
+          [value]="quickSearchValue()"
+          [autoId]="_autoId"
+          [startTemplate]="_externalFilterRow?.fieldsTemplate()"
+          [actionsTemplate]="_externalFilterRow?.actionsTemplate()"
+          [actionsVisible]="!!_externalFilterRow && (_externalFilterRow.hasActions() || _externalFilterRow.clearVisible())"
+          [rightTemplate]="sdQuickSearchRightDef()?.templateRef"
+          [requiredHintId]="requiredHintId"
+          (valueChange)="onQuickSearchChange($event)" />
+      }
     }
     @if (_mobileCards) {
       @let _tools = mobileToolsActions();
@@ -959,13 +967,12 @@
                 [title]="'core.component.table.setup-short' | sdTranslate"
                 prefixIcon="settings"
                 [indicator]="!_isMobile && hasCustomSetup()"
-                indicatorColor="primary"
                 [indicatorLabel]="'core.component.table.config.customized' | sdTranslate"
                 (click)="_configComponent.open()"
                 type="text">
               </sd-button>
             }
-            <!-- Mobile: nút Filter mở mobile-filter drawer (inline filter ẩn trên mobile) -->
+            <!-- Mobile: nút Filter mở bottom sheet của mobile-filter (inline filter ẩn trên mobile) -->
             @if (_isMobile) {
               @if (!_tableOption.filter?.disabled && _mobileFilter) {
                 <sd-button

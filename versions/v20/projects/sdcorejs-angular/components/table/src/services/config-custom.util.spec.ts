@@ -1,6 +1,6 @@
 import { ConfiguredColumn, ConfiguredTable } from '../models/table-option-config.model';
 import { SdTableOption } from '../models/table-option.model';
-import { defaultConfiguredTable, sdTableHasCustomSetup, sdTableSameColumnSetup } from './config-custom.util';
+import { defaultConfiguredTable, sdTableExternalShown, sdTableHasCustomSetup, sdTableSameColumnSetup } from './config-custom.util';
 
 const option = (columns: unknown[], filter?: unknown): SdTableOption =>
   ({ type: 'local', key: 'custom-setup', items: () => [], columns, filter }) as unknown as SdTableOption;
@@ -112,8 +112,8 @@ describe('table custom setup', () => {
       expect(has(stored(), renamedInCode)).toBe(false);
     });
 
-    it('is true when the inline external filters differ from defaultShowing', () => {
-      const filter = { externalFilters: [{ field: 'status', defaultShowing: true }, { field: 'note' }] };
+    it('is true when the inline external filters differ from their default', () => {
+      const filter = { externalFilters: [{ field: 'status' }, { field: 'note', hidden: true }] };
       expect(has(stored(), COLUMNS, { status: true, note: false }, filter)).toBe(false);
       expect(has(stored(), COLUMNS, { status: true }, filter))
         .withContext('missing means hidden')
@@ -125,8 +125,22 @@ describe('table custom setup', () => {
         .toBe(false);
     });
 
+    it('shows an external filter by default; hidden hides it and wins over defaultShowing', () => {
+      expect(sdTableExternalShown({})).toBeTrue();
+      expect(sdTableExternalShown({ defaultShowing: true })).toBeTrue();
+      expect(sdTableExternalShown({ defaultShowing: false })).toBeFalse();
+      expect(sdTableExternalShown({ hidden: true })).toBeFalse();
+      expect(sdTableExternalShown({ hidden: true, defaultShowing: true })).toBeFalse();
+      expect(sdTableExternalShown({ hidden: false, defaultShowing: false })).toBeTrue();
+    });
+
+    it('always shows a required external filter: hidden, it would block the read with no place to fill it in', () => {
+      expect(sdTableExternalShown({ required: true, hidden: true })).toBeTrue();
+      expect(sdTableExternalShown({ required: true, defaultShowing: false })).toBeTrue();
+    });
+
     it('ignores inline external filters when filtering is off', () => {
-      const filter = { disabled: true, externalFilters: [{ field: 'status', defaultShowing: true }] };
+      const filter = { disabled: true, externalFilters: [{ field: 'status' }] };
       expect(has(stored(), COLUMNS, { status: false }, filter)).toBe(false);
     });
 

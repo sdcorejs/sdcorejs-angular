@@ -1,0 +1,24 @@
+// Quy tắc bố cục chung của hàng lọc: hàng external filter đứng riêng và phần external filter được chèn vào hàng
+// quick search. Viết theo class trên phần tử, không dựa vào :host, để vẫn áp dụng khi template được render
+// trong component khác. Container là phần tử có `container-type: inline-size` gần nhất (host của hàng).
+$field-width: 220px;
+$stack-max-width: 550px;
+
+// Ô filter rộng cố định, tự xuống dòng khi hết chỗ.
+@mixin field {
+  flex: 0 0 $field-width;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+// Hàng hẹp: ô xếp dọc, rộng 100%.
+@mixin stacked-field {
+  flex: 1 1 100%;
+}
+
+@mixin stacked {
+  @container (max-width: #{$stack-max-width}) {
+    @content;
+  }
+}

@@ -234,7 +234,7 @@ protected readonly counts = signal<OrderCounts | null>(null);
 - MUST hiện mã dạng chữ khi thiếu quyền xem chi tiết; chuẩn bị cờ quyền trong TS (`hasPermission` sau khi guard đã nạp quyền), không gọi service quyền trong template.
 - MUST đặt trang chi tiết, tạo, cập nhật là route con của danh sách; `detail="page"` ẩn danh sách, `detail="drawer"` hiện trang con trong drawer và giữ danh sách trên màn. Drawer xem/sửa nhanh ([drawer](drawer.md)) không phải route con: mở bằng `@if`, không đổi URL.
 - MUST tải lại danh sách khi trang con hay drawer đã lưu thành công (service đếm số lần thay đổi), không tải lại mỗi lần đóng.
-- MUST giữ một chỗ lọc cho mỗi field (E6): field có cột lọc dưới cột; external filter chỉ chứa field không có cột; có tab trạng thái thì tắt filter dưới cột Trạng thái. Không bật quick search cùng external filter.
+- MUST giữ một chỗ lọc cho mỗi field (E6): field có cột lọc dưới cột; external filter chỉ chứa field không có cột; có tab trạng thái thì tắt filter dưới cột Trạng thái. Quick search và external filter bật cùng nhau thì nằm chung một hàng; field đã có ở quick search thì không khai báo lại ở external filter.
 - MUST truyền nguyên `PagingReq` (tham số thứ hai của `items`) vào service; service chuyển sang định dạng của API.
 - SHOULD giữ mặc định `hideInlineFilter: false`; màn ít dữ liệu dùng `'auto'`; không dùng `true` (E7).
 - SHOULD gọi `reloadFirstPage()` của `sd-table` khi một điều kiện ngoài bảng (tab, score card) đổi; `reload()` giữ trang hiện tại.

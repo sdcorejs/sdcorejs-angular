@@ -52,7 +52,7 @@ Tên feature đã có trong đường dẫn, không lặp lại trong tên file 
 | E3 | Nút Lưu của page nằm ở `headerRight`; drawer và flow đặt nút ở footer. |
 | E4 | Drawer chỉ đóng bằng X (cùng Esc, backdrop); không có nút Đóng/Huỷ thường trực. |
 | E5 | Dùng "Cập nhật <entity>", không dùng "Chỉnh sửa". |
-| E6 | Không dùng quick search cùng external filter trên một màn; mỗi field chỉ một chỗ lọc. |
+| E6 | Mỗi field chỉ một chỗ lọc. Quick search và external filter dùng chung một màn được: bảng gộp thành một hàng. |
 | E7 | Giữ mặc định `hideInlineFilter: false`; màn ít dữ liệu dùng `'auto'`; không dùng `true`. |
 | E8 | Flow là pattern: `sd-page` + `sd-stepper`, giữ dữ liệu khi đổi bước. |
 | E9 | Drawer 480px mặc định, 600px cho chi tiết và form thường, tối đa 800px. |

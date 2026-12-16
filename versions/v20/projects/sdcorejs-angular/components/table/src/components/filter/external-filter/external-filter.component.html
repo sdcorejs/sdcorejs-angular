@@ -1,263 +1,279 @@
-@let _filter = filter();
-@let _autoId = autoId();
-@let _filterItems = filterItems();
-@let _externalFilter = externalFilter();
-@let _inlineExternal = inlineExternal();
-@let _filtered = filtered();
-@let _col = col();
+<!-- why: đứng riêng thì host là hàng (role="search" đặt trên host); gộp với quick search (embedded) thì bảng chèn hai
+     template bên dưới vào hàng quick search và host ẩn. -->
+@if (standalone()) {
+  <div class="sd-external-filter-fields">
+    <ng-container [ngTemplateOutlet]="fieldsTemplate" />
+  </div>
+  <ng-container [ngTemplateOutlet]="actionsTemplate" />
+}
 
-@if (!_filter?.disabled) {
-  @if (!isMobileOrTablet && _filterItems.length) {
-    <sd-section
-      [hideHeader]="_filter?.hideExternalFilterToolbar"
-      icon="filter_alt"
-      iconColor="secondary"
-      [title]="'core.component.table.filter' | sdTranslate"
-      [collapsible]="_filter?.collapsible ?? true"
-      [(collapsed)]="collapsed">
-      <div class="d-flex gap-8 mr-4" sdHeaderRight>
-        <sd-button
-          [autoId]="_autoId + 'clear'"
-          [disabled]="!_filtered"
-          type="text"
-          prefixIcon="cleaning_services"
-          [tooltip]="'core.component.table.clear-selection' | sdTranslate"
-          (click)="$event.stopPropagation(); clearFilter($event)"></sd-button>
-        <sd-button
-          [autoId]="_autoId + 'setting'"
-          type="text"
-          prefixIcon="settings"
-          [tooltip]="'core.component.table.customize' | sdTranslate">
-          <!-- why: mục bật/tắt (`checked`) giữ menu mở với cả chuột lẫn Enter/Space, như menu cũ, và báo trạng thái
-               qua aria-checked (R2 N3). -->
-          @for (externalFilter of _filterItems; track externalFilter.field) {
-            <sd-button-item
-              [autoId]="_autoId + 'setting-' + externalFilter.field"
-              [checked]="!!_inlineExternal[externalFilter.field]"
-              [disabled]="externalFilter.required"
-              (click)="onCheckboxChange($event, externalFilter)"
-              >{{ externalFilter.title }}</sd-button-item
-            >
+<!-- why: mỗi ô có đúng một phần tử gốc .sd-external-filter-field để các ô là con trực tiếp của vùng flex-wrap, kể cả khi
+     template được chèn sang quick search. Style viết theo class, không dựa vào :host.
+     @let khai báo bên trong từng template: template có thể được refresh ở view khác trước view của component này. -->
+<ng-template #fieldsTemplate>
+  @let _autoId = autoId();
+  @let _externalFilter = externalFilter();
+  @let _inlineExternal = inlineExternal();
+  @for (item of filterItems(); track item.field) {
+    @if (_inlineExternal[item.field]) {
+      <div #field class="sd-external-filter-field">
+        @if (item.type === 'string') {
+          <sd-input
+            [autoId]="_autoId + item.field"
+            size="sm"
+            [label]="item.title"
+            type="text"
+            [(model)]="_externalFilter[item.field]"
+            (keyupEnter)="onKeyupEnter()"
+            appearance="outline"
+            [form]="form"
+            [required]="item.required"
+            clearable
+            hideInlineError>
+          </sd-input>
+        } @else if (item.type === 'number') {
+          <sd-input-number
+            [autoId]="_autoId + item.field"
+            size="sm"
+            [label]="item.title"
+            [(model)]="_externalFilter[item.field]"
+            (keyupEnter)="onKeyupEnter()"
+            appearance="outline"
+            [form]="form"
+            [required]="item.required"
+            clearable
+            hideInlineError>
+          </sd-input-number>
+        } @else if (item.type === 'boolean') {
+          <sd-select
+            [autoId]="_autoId + item.field"
+            size="sm"
+            [label]="item.title"
+            [items]="[
+              { value: true, display: item.option?.displayOnTrue || 'True' },
+              { value: false, display: item.option?.displayOnFalse || 'False' },
+            ]"
+            valueField="value"
+            displayField="display"
+            [(model)]="_externalFilter[item.field]"
+            (sdChange)="onFilter(item)"
+            appearance="outline"
+            [form]="form"
+            [required]="item.required"
+            hideInlineError>
+          </sd-select>
+        } @else if (item.type === 'date') {
+          <sd-date
+            [autoId]="_autoId + item.field"
+            size="sm"
+            [label]="item.title"
+            [(model)]="_externalFilter[item.field]"
+            (sdChange)="onFilter(item)"
+            appearance="outline"
+            [form]="form"
+            [required]="item.required"
+            [min]="item.minDate"
+            [max]="item.maxDate"
+            clearable
+            hideInlineError>
+          </sd-date>
+        } @else if (item.type === 'datetime') {
+          <sd-datetime
+            [autoId]="_autoId + item.field"
+            size="sm"
+            [label]="item.title"
+            [(model)]="_externalFilter[item.field]"
+            (sdChange)="onFilter(item)"
+            appearance="outline"
+            [form]="form"
+            [required]="item.required"
+            [min]="item.minDate"
+            [max]="item.maxDate"
+            clearable
+            hideInlineError>
+          </sd-datetime>
+        } @else if (item.type === 'daterange') {
+          <sd-date-range
+            [autoId]="_autoId + item.field"
+            size="sm"
+            [label]="item.title"
+            [(model)]="_externalFilter[item.field]"
+            (sdChange)="onFilter(item)"
+            [form]="form"
+            [required]="item.required"
+            [min]="item.minDate"
+            [max]="item.maxDate"
+            appearance="outline"
+            hideInlineError>
+          </sd-date-range>
+        } @else if (item.type === 'values') {
+          @if (item.option.selection === 'MULTIPLE') {
+            <sd-select
+              [autoId]="_autoId + item.field"
+              size="sm"
+              [label]="item.title"
+              [items]="item.option.items | filterValues | async"
+              [valueField]="item.option.valueField"
+              [displayField]="item.option.displayField"
+              [(model)]="_externalFilter[item.field]"
+              (sdChange)="onFilter(item)"
+              appearance="outline"
+              multiple
+              [form]="form"
+              [required]="item.required"
+              hideInlineError>
+            </sd-select>
+          } @else if (item.option.selection === 'AUTOCOMPLETE') {
+            <sd-select
+              [autoId]="_autoId + item.field"
+              size="sm"
+              [label]="item.title"
+              [items]="item.option.items | filterValues | async"
+              [valueField]="item.option.valueField"
+              [displayField]="item.option.displayField"
+              [(model)]="_externalFilter[item.field]"
+              (sdChange)="onFilter(item)"
+              appearance="outline"
+              [form]="form"
+              [required]="item.required"
+              hideInlineError>
+            </sd-select>
+          } @else if (item.option.selection === 'MULTIPLEAUTOCOMPLETE') {
+            <sd-select
+              [autoId]="_autoId + item.field"
+              size="sm"
+              [label]="item.title"
+              [items]="item.option.items | filterValues | async"
+              [valueField]="item.option.valueField"
+              [displayField]="item.option.displayField"
+              [(model)]="_externalFilter[item.field]"
+              (sdChange)="onFilter(item)"
+              appearance="outline"
+              multiple
+              [form]="form"
+              [required]="item.required"
+              hideInlineError>
+            </sd-select>
+          } @else {
+            <sd-select
+              [autoId]="_autoId + item.field"
+              size="sm"
+              [label]="item.title"
+              [items]="item.option.items | filterValues | async"
+              [valueField]="item.option.valueField"
+              [displayField]="item.option.displayField"
+              [(model)]="_externalFilter[item.field]"
+              (sdChange)="onFilter(item)"
+              appearance="outline"
+              [form]="form"
+              [required]="item.required"
+              hideInlineError>
+            </sd-select>
           }
-        </sd-button>
-      </div>
-      <div class="sd-external-filter-body">
-        <div class="row mx-0" style="row-gap: 16px">
-          @for (item of _filterItems; track item.field) {
-            @if (_inlineExternal[item.field]) {
-              <div class="col-md-3 col-sm-6 px-8" [class.col-lg-2]="_col === 2" [class.col-lg-3]="_col === 3">
-                @if (item.type === 'string') {
-                  <sd-input
-                    [autoId]="_autoId + item.field"
-                    size="sm"
-                    [label]="item.title"
-                    type="text"
-                    [(model)]="_externalFilter[item.field]"
-                    (keyupEnter)="onKeyupEnter()"
-                    appearance="outline"
-                    [form]="form"
-                    [required]="item.required"
-                    clearable
-                    hideInlineError>
-                  </sd-input>
-                } @else if (item.type === 'number') {
-                  <sd-input-number
-                    [autoId]="_autoId + item.field"
-                    size="sm"
-                    [label]="item.title"
-                    [(model)]="_externalFilter[item.field]"
-                    (keyupEnter)="onKeyupEnter()"
-                    appearance="outline"
-                    [form]="form"
-                    [required]="item.required"
-                    clearable
-                    hideInlineError>
-                  </sd-input-number>
-                } @else if (item.type === 'boolean') {
-                  <sd-select
-                    [autoId]="_autoId + item.field"
-                    size="sm"
-                    [label]="item.title"
-                    [items]="[
-                      { value: true, display: item.option?.displayOnTrue || 'True' },
-                      { value: false, display: item.option?.displayOnFalse || 'False' },
-                    ]"
-                    valueField="value"
-                    displayField="display"
-                    [(model)]="_externalFilter[item.field]"
-                    (sdChange)="onFilter(item)"
-                    appearance="outline"
-                    [form]="form"
-                    [required]="item.required"
-                    hideInlineError>
-                  </sd-select>
-                } @else if (item.type === 'date') {
-                  <sd-date
-                    [autoId]="_autoId + item.field"
-                    size="sm"
-                    [label]="item.title"
-                    [(model)]="_externalFilter[item.field]"
-                    (sdChange)="onFilter(item)"
-                    appearance="outline"
-                    [form]="form"
-                    [required]="item.required"
-                    [min]="item.minDate"
-                    [max]="item.maxDate"
-                    clearable
-                    hideInlineError>
-                  </sd-date>
-                } @else if (item.type === 'datetime') {
-                  <sd-datetime
-                    [autoId]="_autoId + item.field"
-                    size="sm"
-                    [label]="item.title"
-                    [(model)]="_externalFilter[item.field]"
-                    (sdChange)="onFilter(item)"
-                    appearance="outline"
-                    [form]="form"
-                    [required]="item.required"
-                    [min]="item.minDate"
-                    [max]="item.maxDate"
-                    clearable
-                    hideInlineError>
-                  </sd-datetime>
-                } @else if (item.type === 'daterange') {
-                  <sd-date-range
-                    [autoId]="_autoId + item.field"
-                    size="sm"
-                    [label]="item.title"
-                    [(model)]="_externalFilter[item.field]"
-                    (sdChange)="onFilter(item)"
-                    [form]="form"
-                    [required]="item.required"
-                    [min]="item.minDate"
-                    [max]="item.maxDate"
-                    appearance="outline"
-                    hideInlineError>
-                  </sd-date-range>
-                } @else if (item.type === 'values') {
-                  @if (item.option.selection === 'MULTIPLE') {
-                    <sd-select
-                      [autoId]="_autoId + item.field"
-                      size="sm"
-                      [label]="item.title"
-                      [items]="item.option.items | filterValues | async"
-                      [valueField]="item.option.valueField"
-                      [displayField]="item.option.displayField"
-                      [(model)]="_externalFilter[item.field]"
-                      (sdChange)="onFilter(item)"
-                      appearance="outline"
-                      multiple
-                      [form]="form"
-                      [required]="item.required"
-                      hideInlineError>
-                    </sd-select>
-                  } @else if (item.option.selection === 'AUTOCOMPLETE') {
-                    <sd-select
-                      [autoId]="_autoId + item.field"
-                      size="sm"
-                      [label]="item.title"
-                      [items]="item.option.items | filterValues | async"
-                      [valueField]="item.option.valueField"
-                      [displayField]="item.option.displayField"
-                      [(model)]="_externalFilter[item.field]"
-                      (sdChange)="onFilter(item)"
-                      appearance="outline"
-                      [form]="form"
-                      [required]="item.required"
-                      hideInlineError>
-                    </sd-select>
-                  } @else if (item.option.selection === 'MULTIPLEAUTOCOMPLETE') {
-                    <sd-select
-                      [autoId]="_autoId + item.field"
-                      size="sm"
-                      [label]="item.title"
-                      [items]="item.option.items | filterValues | async"
-                      [valueField]="item.option.valueField"
-                      [displayField]="item.option.displayField"
-                      [(model)]="_externalFilter[item.field]"
-                      (sdChange)="onFilter(item)"
-                      appearance="outline"
-                      multiple
-                      [form]="form"
-                      [required]="item.required"
-                      hideInlineError>
-                    </sd-select>
-                  } @else {
-                    <sd-select
-                      [autoId]="_autoId + item.field"
-                      size="sm"
-                      [label]="item.title"
-                      [items]="item.option.items | filterValues | async"
-                      [valueField]="item.option.valueField"
-                      [displayField]="item.option.displayField"
-                      [(model)]="_externalFilter[item.field]"
-                      (sdChange)="onFilter(item)"
-                      appearance="outline"
-                      [form]="form"
-                      [required]="item.required"
-                      hideInlineError>
-                    </sd-select>
-                  }
-                } @else if (item.type === 'lazy-values') {
-                  @if (item.option.selection === 'MULTIPLE') {
-                    <sd-select
-                      [autoId]="_autoId + item.field"
-                      size="sm"
-                      [label]="item.title"
-                      [items]="item.option.items"
-                      [valueField]="item.option.valueField"
-                      [displayField]="item.option.displayField"
-                      [(model)]="_externalFilter[item.field]"
-                      (sdChange)="onFilter(item)"
-                      appearance="outline"
-                      multiple
-                      [form]="form"
-                      [required]="item.required"
-                      hideInlineError>
-                    </sd-select>
-                  } @else {
-                    <sd-select
-                      [autoId]="_autoId + item.field"
-                      size="sm"
-                      [label]="item.title"
-                      [items]="item.option.items"
-                      [valueField]="item.option.valueField"
-                      [displayField]="item.option.displayField"
-                      [(model)]="_externalFilter[item.field]"
-                      (sdChange)="onFilter(item)"
-                      appearance="outline"
-                      [form]="form"
-                      [required]="item.required"
-                      hideInlineError>
-                    </sd-select>
-                  }
-                } @else if (item.type === 'custom' && item.filterDef) {
-                  <ng-container
-                    *ngTemplateOutlet="
-                      item.filterDef;
-                      context: { form: form, externalFilter: _externalFilter, autoId: _autoId + item.field }
-                    ">
-                  </ng-container>
-                }
-              </div>
-            }
+        } @else if (item.type === 'lazy-values') {
+          @if (item.option.selection === 'MULTIPLE') {
+            <sd-select
+              [autoId]="_autoId + item.field"
+              size="sm"
+              [label]="item.title"
+              [items]="item.option.items"
+              [valueField]="item.option.valueField"
+              [displayField]="item.option.displayField"
+              [(model)]="_externalFilter[item.field]"
+              (sdChange)="onFilter(item)"
+              appearance="outline"
+              multiple
+              [form]="form"
+              [required]="item.required"
+              hideInlineError>
+            </sd-select>
+          } @else {
+            <sd-select
+              [autoId]="_autoId + item.field"
+              size="sm"
+              [label]="item.title"
+              [items]="item.option.items"
+              [valueField]="item.option.valueField"
+              [displayField]="item.option.displayField"
+              [(model)]="_externalFilter[item.field]"
+              (sdChange)="onFilter(item)"
+              appearance="outline"
+              [form]="form"
+              [required]="item.required"
+              hideInlineError>
+            </sd-select>
           }
-        </div>
-        @if (_filter?.manualFilter) {
-          <div class="d-flex justify-content-end mt-16 px-8">
-            <sd-button
-              [autoId]="_autoId + 'submit'"
-              [disabled]="form.invalid"
-              type="fill"
-              color="primary"
-              [title]="'core.component.table.search' | sdTranslate"
-              prefixIcon="filter_alt"
-              (click)="onSubmit()">
-            </sd-button>
-          </div>
+        } @else if (item.type === 'custom' && item.filterDef) {
+          <ng-container
+            *ngTemplateOutlet="
+              item.filterDef;
+              context: { form: form, externalFilter: _externalFilter, autoId: _autoId + item.field }
+            ">
+          </ng-container>
         }
       </div>
-    </sd-section>
+    }
   }
-}
+</ng-template>
+
+<!-- Một khối nút: ✕ rồi Tìm kiếm, hoặc Tìm kiếm rồi nút mở menu, hoặc một nút bộ lọc đã lưu. -->
+<ng-template #actionsTemplate>
+  @let _autoId = autoId();
+  @let _searchable = searchable();
+  @let _savedFilters = savedFilters();
+  @let _clearVisible = clearVisible();
+  <div class="sd-external-filter-actions">
+    @if (!_savedFilters) {
+      <!-- why: chưa có gì để bỏ lọc thì nút chỉ ẩn, vẫn giữ chỗ, để lúc hiện ra không đẩy ô nào xuống dòng. -->
+      <sd-button
+        [autoId]="_autoId + 'clear'"
+        class="sd-external-filter-clear"
+        [class.sd-external-filter-clear--hidden]="!_clearVisible"
+        [class.sd-external-filter-joined-end]="_searchable"
+        type="light"
+        color="primary"
+        prefixIcon="close"
+        [tooltip]="'core.component.table.filter-clear' | sdTranslate"
+        (click)="onClear()"></sd-button>
+    }
+    @if (_searchable) {
+      <sd-button
+        #submit
+        [autoId]="_autoId + 'submit'"
+        [class.sd-external-filter-joined-start]="_clearVisible"
+        [class.sd-external-filter-joined-end]="_savedFilters"
+        [disabled]="form.invalid"
+        type="light"
+        color="primary"
+        prefixIcon="search"
+        [tooltip]="'core.component.table.search' | sdTranslate"
+        [indicator]="dirty()"
+        [indicatorLabel]="'core.component.table.filter-pending' | sdTranslate"
+        (click)="onSubmit()">
+      </sd-button>
+    }
+    @if (_savedFilters) {
+      @let _menuLabel = 'core.component.table.filter-options' | sdTranslate;
+      <sd-button
+        [autoId]="_autoId + 'options'"
+        [class.sd-external-filter-joined-start]="_searchable"
+        [class.sd-external-filter-more]="_searchable"
+        type="light"
+        color="primary"
+        [prefixIcon]="_searchable ? 'keyboard_arrow_down' : 'bookmark_border'"
+        [tooltip]="_menuLabel"
+        [sdQueryPanelButton]="saved.panel()"></sd-button>
+      <sd-saved-filters-panel
+        #saved
+        [storageKey]="row()?.storageKey()"
+        [isRecord]="isSavedFilter"
+        [content]="savedContent"
+        [canSave]="!!row()?.filled()"
+        [autoId]="menuAutoId()"
+        [label]="_menuLabel"
+        [lead]="menuLead()"
+        (apply)="onApplySaved($event)"
+        (clear)="row()?.clear()"></sd-saved-filters-panel>
+    }
+  </div>
+</ng-template>

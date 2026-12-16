@@ -188,20 +188,19 @@ export class ListComponent {
                 : [],
             }
           : undefined,
-        // External filter chỉ chứa field không có cột (E6).
+        // External filter chỉ chứa field không có cột (E6). Ô hay dùng hiện sẵn; ô còn lại người dùng bật ở Thiết
+        // lập, tab Bộ lọc.
         externalFilters: settings.externalFilter
           ? [
               { field: 'payment', title: 'Thanh toán', type: 'values', option: values(ORDER_PAYMENTS) },
               { field: 'creator', title: 'Người tạo', type: 'string' },
               { field: 'deliveredAt', title: 'Ngày giao', type: 'daterange' },
-              { field: 'source', title: 'Nguồn đơn', type: 'string' },
-              { field: 'tracking', title: 'Mã vận đơn', type: 'string' },
-              { field: 'note', title: 'Ghi chú nội bộ', type: 'string' },
+              { field: 'source', title: 'Nguồn đơn', type: 'string', hidden: true },
+              { field: 'tracking', title: 'Mã vận đơn', type: 'string', hidden: true },
+              { field: 'note', title: 'Ghi chú nội bộ', type: 'string', hidden: true },
             ]
           : undefined,
-        externalFilterPerRow: settings.externalFilterPerRow,
-        externalFilterCollapsed: settings.externalFilterCollapsed || undefined,
-        manualFilter: settings.manualFilter,
+        applyOn: settings.applyOn,
       },
     } as SdTableOption<OrderDto>;
   }

@@ -1,9 +1,9 @@
 <!-- Vertical separator between the wrapping filter area (left) and the pinned toolbar. -->
-<span class="c-bar-divider" aria-hidden="true"></span>
+<span class="c-bar-divider" [class.c-bar-divider--hidden]="!hasControls()" aria-hidden="true"></span>
 
 <div class="c-query-bar__actions">
   <!-- AND / OR toggle -->
-  @if (showLogicToggle() && filtersCount() >= 2) {
+  @if (logicVisible()) {
     <div class="c-logic-toggle" role="group" [attr.aria-label]="logicGroupLabel()">
       <button
         type="button"
@@ -22,42 +22,47 @@
     </div>
   }
 
-  @if (showClearAll() && filtersCount() > 0) {
-    <button
-      type="button"
-      class="c-clear-all"
-      [disabled]="clearDisabled()"
-      [matTooltip]="clearAllLabel()"
-      [attr.aria-label]="clearAllLabel()"
-      (click)="clear.emit()">
-      <sd-icon name="delete_sweep"></sd-icon>
-    </button>
-  }
-
-  <!-- why: saved-filters dropdown đặt sát ngay trước Search — gom toàn bộ
-       hành động về bộ lọc (apply view cũ / lưu view hiện tại) cạnh nút submit,
-       user thấy 1 cụm. Footer "Lưu bộ lọc hiện tại" sống trong panel của
-       saved-filters-menu, không tách ra nút riêng nữa. -->
-  @if (showSavedFilters()) {
-    <sd-query-saved-filters-menu
-      [key]="savedFiltersKey()"
-      [query]="query()"
-      [canSave]="canSaveFilter()"
-      [autoId]="autoId()"
-      (apply)="applyFilter.emit($event)" />
-  }
-
-  <!-- why: far-right "submit at the end of the toolbar" position; sole query trigger.
-       Hidden when every chip edit applies on its own (bar applyOn: 'commit'). -->
-  @if (showSearchButton()) {
-    <button
-      type="button"
-      class="c-search-trigger"
-      [disabled]="!canSearch()"
-      [matTooltip]="searchLabel()"
-      [attr.aria-label]="searchLabel()"
-      (click)="search.emit()">
-      <sd-icon name="search"></sd-icon>
-    </button>
-  }
+  <!-- One block, as in the filter row of sd-table: ✕ then Search, or Search then the menu button, or the menu button alone. -->
+  <div class="c-query-bar__block">
+    @if (showClearAll() && !savedFilters()) {
+      <!-- why: nothing to clear only hides the button; it keeps its place, so showing it does not move the chips. -->
+      <sd-button
+        class="c-clear-all"
+        [class.c-clear-all--hidden]="!clearable()"
+        [class.c-joined-end]="showSearchButton()"
+        type="light"
+        color="primary"
+        prefixIcon="close"
+        [tooltip]="clearLabel()"
+        [attr.data-autoid]="autoIdOf('clear')"
+        (click)="clear.emit()"></sd-button>
+    }
+    <!-- Hidden when every chip edit applies on its own (bar applyOn: 'commit'). -->
+    @if (showSearchButton()) {
+      <sd-button
+        class="c-search-trigger"
+        [class.c-joined-start]="clearVisible()"
+        [class.c-joined-end]="savedFilters()"
+        type="light"
+        color="primary"
+        prefixIcon="search"
+        [tooltip]="searchLabel()"
+        [disabled]="!canSearch()"
+        [indicator]="pending()"
+        [indicatorLabel]="pendingLabel()"
+        [attr.data-autoid]="autoIdOf('submit')"
+        (click)="search.emit()"></sd-button>
+    }
+    @if (savedFilters()) {
+      <sd-query-saved-filters-menu
+        [joined]="showSearchButton()"
+        [key]="savedFiltersKey()"
+        [query]="query()"
+        [canSave]="canSaveFilter()"
+        [autoId]="autoId()"
+        [lead]="clearLead()"
+        (apply)="applyFilter.emit($event)"
+        (clear)="clear.emit()" />
+    }
+  </div>
 </div>
