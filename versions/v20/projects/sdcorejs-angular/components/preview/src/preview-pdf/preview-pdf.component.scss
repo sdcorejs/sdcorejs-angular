@@ -1010,7 +1010,7 @@
     white-space: normal;
 
     &:focus-visible {
-      outline: 2px solid var(--sd-pdf-primary-fg);
+      outline: var(--sd-focus-ring-width, 2px) solid var(--sd-preview-pdf-focus-ring, var(--sd-pdf-primary-fg));
       outline-offset: 3px;
     }
   }
