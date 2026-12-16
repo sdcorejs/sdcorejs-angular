@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ApplicationRef, Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { OverlayContainer } from '@angular/cdk/overlay';
@@ -20,7 +20,7 @@ class ClippedBuilderHost {
   disabled = false;
 }
 
-describe('SdQueryBuilder add-menu overlay', () => {
+describe('SdQueryBuilder icon buttons', () => {
   let fixture: ComponentFixture<ClippedBuilderHost>;
   let builder: SdQueryBuilder;
   let overlays: HTMLElement;
@@ -33,106 +33,126 @@ describe('SdQueryBuilder add-menu overlay', () => {
     overlays = TestBed.inject(OverlayContainer).getContainerElement();
   });
 
+  const buttons = (selector: string): HTMLButtonElement[] => Array.from(fixture.nativeElement.querySelectorAll(`${selector} button`));
+  const menus = (): HTMLElement[] => Array.from(overlays.querySelectorAll<HTMLElement>('[role="menu"]'));
+  const actions = (): HTMLButtonElement[] => Array.from(menus()[0]?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
+
   function open(index = 0): HTMLButtonElement {
-    const trigger = fixture.nativeElement.querySelectorAll('.qb-btn-add')[index] as HTMLButtonElement;
+    const trigger = buttons('.qb-add')[index];
     trigger.focus();
     trigger.click();
     fixture.detectChanges();
-    tick();
     return trigger;
   }
 
-  it('renders both actions outside the clipped container and keeps the lower action clickable', fakeAsync(() => {
-    // why: giữ chỗ cho menu phía dưới, không phụ thuộc vị trí host trong trang runner hoặc scroll từ spec trước.
-    const clip = fixture.nativeElement.querySelector('[data-clip]') as HTMLElement;
-    Object.assign(clip.style, { position: 'fixed', top: '80px', left: '24px', margin: '0' });
-    open();
-    const menu = overlays.querySelector('.qb-dropdown');
-    expect(menu).not.toBeNull();
-    if (!menu) return;
-    const actions = menu.querySelectorAll('button');
-    expect(actions.length).toBe(2);
-    const lower = actions[1].getBoundingClientRect();
-    expect(lower.height).toBeGreaterThan(0);
-    expect(lower.bottom).toBeGreaterThan(fixture.nativeElement.querySelector('[data-clip]').getBoundingClientRect().bottom);
-    expect(actions[1].contains(document.elementFromPoint(lower.x + lower.width / 2, lower.y + lower.height / 2))).toBeTrue();
-    actions[1].click();
-    fixture.detectChanges();
-    tick();
-    expect(builder.tree().children[0].kind).toBe('group');
-    expect(overlays.querySelector('.qb-dropdown')).toBeNull();
-  }));
-
-  it('adds a condition to the selected nested group and allows only one open menu', fakeAsync(() => {
-    builder.addGroup(builder.tree());
-    fixture.detectChanges();
-    open(0);
-    builder.toggleDropdown(builder.tree().children[0] as SdQbGroup, new Event('click'));
-    fixture.detectChanges();
-    tick();
-    const menus = overlays.querySelectorAll('.qb-dropdown');
-    expect(menus.length).toBe(1);
-    if (!menus.length) return;
-    (menus[0].querySelector('button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect((builder.tree().children[0] as SdQbGroup).children.length).toBe(2);
-    expect(builder.tree().children.length).toBe(1);
-  }));
-
-  it('closes on Escape without bubbling to the modal and restores focus to the trigger', fakeAsync(() => {
-    const trigger = open();
-    const action = overlays.querySelector('.qb-dropdown button') as HTMLButtonElement | null;
-    expect(action).not.toBeNull();
-    if (!action) return;
-    expect(document.activeElement).toBe(action);
-    const escaped = jasmine.createSpy('document escape');
-    document.addEventListener('keydown', escaped);
-    try {
-      action.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  describe('add menu', () => {
+    it('renders both actions outside the clipped container and keeps the lower action clickable', () => {
+      // why: giữ chỗ cho menu phía dưới, không phụ thuộc vị trí host trong trang runner hoặc scroll từ spec trước.
+      const clip = fixture.nativeElement.querySelector('[data-clip]') as HTMLElement;
+      Object.assign(clip.style, { position: 'fixed', top: '80px', left: '24px', margin: '0' });
+      open();
+      expect(actions().length).toBe(2);
+      const action = actions()[1];
+      const lower = action.getBoundingClientRect();
+      expect(lower.bottom).toBeGreaterThan(clip.getBoundingClientRect().bottom);
+      expect(action.contains(document.elementFromPoint(lower.x + lower.width / 2, lower.y + lower.height / 2))).toBeTrue();
+      action.click();
       fixture.detectChanges();
-      tick();
-      expect(overlays.querySelector('.qb-dropdown')).toBeNull();
-      expect(document.activeElement).toBe(trigger);
-      expect(escaped).not.toHaveBeenCalled();
-    } finally {
-      document.removeEventListener('keydown', escaped);
+      expect(builder.tree().children[0].kind).toBe('group');
+      expect(menus().length).toBe(0);
+    });
+
+    it('adds a condition to the group that owns the button', () => {
+      builder.addGroup(builder.tree());
+      fixture.detectChanges();
+      open(1);
+      actions()[0].click();
+      fixture.detectChanges();
+      expect((builder.tree().children[0] as SdQbGroup).children.length).toBe(2);
+      expect(builder.tree().children.length).toBe(1);
+    });
+
+    it('is named by its tooltip', () => {
+      const trigger = buttons('.qb-add')[0];
+      expect(trigger.getAttribute('aria-label')).toBe(builder.addNodeLabel());
+      expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+    });
+
+    it('closes on Escape without bubbling to the modal and restores focus to the trigger', () => {
+      const trigger = open();
+      expect(document.activeElement).toBe(actions()[0]);
+      const escaped = jasmine.createSpy('document escape');
+      document.addEventListener('keydown', escaped);
+      try {
+        actions()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+        expect(menus().length).toBe(0);
+        expect(document.activeElement).toBe(trigger);
+        expect(escaped).not.toHaveBeenCalled();
+      } finally {
+        document.removeEventListener('keydown', escaped);
+      }
+    });
+
+    it('closes when the builder is disabled or destroyed', () => {
+      open();
+      expect(menus().length).toBe(1);
+      fixture.componentInstance.disabled = true;
+      fixture.detectChanges();
+      expect(menus().length).toBe(0);
+      fixture.componentInstance.disabled = false;
+      fixture.detectChanges();
+      open();
+      expect(menus().length).toBe(1);
+      fixture.destroy();
+      expect(menus().length).toBe(0);
+    });
+  });
+
+  describe('focus after removing', () => {
+    function remove(index: number): void {
+      const button = buttons('.qb-remove')[index];
+      button.focus();
+      button.click();
+      fixture.detectChanges();
+      TestBed.inject(ApplicationRef).tick(); // chạy afterNextRender
     }
-  }));
 
-  it('closes on backdrop click and removes the overlay when disabled or destroyed', fakeAsync(() => {
-    open();
-    const backdrop = overlays.querySelector('.cdk-overlay-backdrop') as HTMLElement | null;
-    expect(backdrop).not.toBeNull();
-    if (!backdrop) return;
-    backdrop.click();
-    fixture.detectChanges();
-    tick(500);
-    expect(builder.tree().open).toBeFalse();
-    expect(overlays.querySelector('.qb-dropdown')).toBeNull();
-    open();
-    fixture.componentInstance.disabled = true;
-    fixture.detectChanges();
-    tick(500);
-    expect(overlays.querySelector('.qb-dropdown')).toBeNull();
-    expect(builder.tree().open).toBeFalse();
-    fixture.componentInstance.disabled = false;
-    fixture.detectChanges();
-    expect(overlays.querySelector('.qb-dropdown')).toBeNull();
-    open();
-    fixture.destroy();
-    flush();
-    expect(overlays.querySelector('.cdk-overlay-pane')).toBeNull();
-  }));
+    it('moves to the remove button of the row that takes its place, then of the row before', () => {
+      for (let i = 0; i < 3; i++) builder.addRule(builder.tree());
+      fixture.detectChanges();
+      const [, , third] = builder.tree().children;
+      remove(1);
+      expect(document.activeElement?.closest('[data-node-id]')?.getAttribute('data-node-id')).toBe(third.id);
+      remove(1);
+      expect(document.activeElement?.closest('[data-node-id]')?.getAttribute('data-node-id')).toBe(builder.tree().children[0].id);
+    });
 
-  it('flips above the trigger near the bottom of the viewport', fakeAsync(() => {
-    const clip = fixture.nativeElement.querySelector('[data-clip]') as HTMLElement;
-    Object.assign(clip.style, { position: 'fixed', bottom: '0', margin: '0' });
-    const trigger = open();
-    const menu = overlays.querySelector('.qb-dropdown');
-    expect(menu).not.toBeNull();
-    if (!menu) return;
-    const rect = menu.getBoundingClientRect();
-    expect(rect.bottom).toBeLessThanOrEqual(trigger.getBoundingClientRect().top);
-    expect(rect.top).toBeGreaterThanOrEqual(8);
-  }));
+    it('moves to the remove button of a group, not of a condition inside it', () => {
+      builder.addRule(builder.tree());
+      builder.addGroup(builder.tree());
+      fixture.detectChanges();
+      const group = builder.tree().children[1];
+      remove(0);
+      expect(document.activeElement?.closest('[data-node-id]')?.getAttribute('data-node-id')).toBe(group.id);
+    });
+
+    it('moves to the add button when the group becomes empty', () => {
+      builder.addRule(builder.tree());
+      fixture.detectChanges();
+      remove(0);
+      expect(document.activeElement).toBe(buttons('.qb-add')[0]);
+    });
+
+    it('leaves focus alone when it is outside the builder', () => {
+      builder.addRule(builder.tree());
+      builder.addRule(builder.tree());
+      fixture.detectChanges();
+      (document.activeElement as HTMLElement | null)?.blur();
+      builder.removeNode(builder.tree(), 0);
+      fixture.detectChanges();
+      TestBed.inject(ApplicationRef).tick();
+      expect(document.activeElement).toBe(document.body);
+    });
+  });
 });

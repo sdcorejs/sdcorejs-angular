@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { By } from '@angular/platform-browser';
+import { SdSelect } from '@sdcorejs/angular/forms/select';
 import { I18nService } from '@sdcorejs/angular/i18n';
 
 import { SdQueryBuilder } from './query-builder.component';
@@ -54,6 +56,72 @@ describe('SdQueryBuilder', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.qb-view')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.qb-container')).toBeNull();
+  });
+
+  describe('AND / OR switch', () => {
+    const choices = (): HTMLButtonElement[] => Array.from(fixture.nativeElement.querySelectorAll('.qb-logic-switch [role="radio"]'));
+    const checked = () => choices().map(choice => choice.getAttribute('aria-checked'));
+
+    it('is the shared sd-segmented control and writes the group logic', () => {
+      component.addRule(component.tree());
+      component.setField(firstRule(), 'code');
+      component.setScalar(firstRule(), 'A');
+      fixture.detectChanges();
+      expect(choices().map(choice => choice.textContent?.trim())).toEqual(['AND', 'OR']);
+      expect(checked()).toEqual(['true', 'false']);
+
+      choices()[1].click();
+      fixture.detectChanges();
+      expect(checked()).toEqual(['false', 'true']);
+      expect(component.tree().logic).toBe('OR');
+      expect(component.rootLogic()).toBe('OR');
+      expect((component.value() as any).operator).toBe('OR');
+    });
+
+    it('follows a value written from outside', () => {
+      fixture.componentRef.setInput('value', { operator: 'OR', data: [{ field: 'code', operator: 'EQUAL', data: 'A' }] });
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(checked()).toEqual(['false', 'true']);
+    });
+
+    it('cannot change while disabled', () => {
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      expect(choices().every(choice => choice.disabled)).toBeTrue();
+    });
+  });
+
+  it('keeps the field icon and its label on one centre line', async () => {
+    component.addRule(component.tree());
+    component.setField(firstRule(), 'code');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    // why: Material chỉ vẽ mẫu của trigger khi các option đã đăng ký, tức sau khi panel mở.
+    const select = fixture.debugElement.query(By.css('.qb-field'));
+    (select.componentInstance as SdSelect).open();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const field = select.nativeElement as HTMLElement;
+    const centre = (selector: string) => {
+      const rect = field.querySelector(selector)!.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    };
+    // why: style của icon từng không bao giờ khớp vì selector viết liền hai tên class.
+    field.style.setProperty('--sd-query-builder-text-secondary', 'rgb(1, 2, 3)');
+    expect(getComputedStyle(field.querySelector('.qb-opt-icon')!).color).toBe('rgb(1, 2, 3)');
+    expect(Math.abs(centre('.qb-opt-icon') - centre('.qb-opt-label'))).toBeLessThanOrEqual(1);
+  });
+
+  it('never offers to clear the field', async () => {
+    component.addRule(component.tree());
+    component.setField(firstRule(), 'code');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.qb-field .sd-clear-btn')).toBeNull();
   });
 
   // AC1 — operator set follows field type; selector hidden when only one operator.

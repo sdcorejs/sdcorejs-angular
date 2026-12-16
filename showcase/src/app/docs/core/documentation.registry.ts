@@ -1047,9 +1047,9 @@ const FORM_PAGES = [
     selector: 'sd-select',
     importPath: '@sdcorejs/angular/forms/select',
     publishedDocId: 'forms/select/sd-select',
-    keywords: ['dropdown', 'options', 'footer action', 'template', 'select all'],
+    keywords: ['dropdown', 'options', 'footer action', 'icon', 'custom selected value', 'template', 'select all'],
     status: 'stable',
-    demoSectionCount: 12,
+    demoSectionCount: 13,
     loadComponent: () => import('../../pages/forms/select/select-demo.component').then(m => m.SelectDemoComponent),
   }),
   defineDocPage({

@@ -47,6 +47,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The floating toolbar and the header of `sd-preview-pdf` are now one toolbar on top. Tests that use its auto IDs need an update: `first`, `last` and `scroll-mode` are in the **More options** menu (`more`), `prev` and `next` exist only with `scrollMode="page"`, and one button carries `fit-page` or `fit-width`, whichever it will apply. `showToolbar` now hides the page, zoom and view controls, not the toolbar. `downloadable="false"` also hides open in new tab.
 
+#### Query builder
+
+- The AND/OR connector of `sd-query-builder` is now an `sd-segmented`: its two choices are `role="radio"` with `aria-checked`, and the `active` class is gone. Tests that find them as buttons need an update; the AND and OR texts are the same.
+
+```diff
+-page.getByRole('button', { name: 'OR' })
++page.getByRole('radio', { name: 'OR' })
+```
+
+- The `+` and remove buttons of `sd-query-builder` are now `sd-button`s, and the `+` menu uses `sd-button-item`. The `qb-btn*` and `qb-dropdown` classes are gone and the menu actions are `role="menuitem"` without the "+" in their text. The component methods `toggleDropdown` and `closeAllDropdowns`, the computed `addLabel` and the `open` field of `SdQbGroup` are removed.
+
+```diff
+-page.getByRole('button', { name: '+ Điều kiện' })
++page.getByRole('menuitem', { name: 'Điều kiện' })
+```
+
+#### Select
+
+- `[clearable]="false"` also hides the clear button of the box, which then keeps its chevron. It used to apply only to `viewed="inline"`. Remove the input where users still need to clear the value.
+
 ### Added
 
 #### Preview PDF
@@ -77,9 +97,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable.
 - The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.
 
+#### Query builder
+
+- The icon and the text of the field, date mode and value source pickers sit on one line, in a box as tall as the inputs beside it.
+- The field of a condition can no longer be cleared. Clearing emptied the picker while the condition stayed in `value`.
+- Removing a condition or group keeps keyboard focus in the builder instead of sending it to the top of the page.
+- Pickers of a `values` or `boolean` field are as wide as the text inputs. The default icon of `values` fields here and in `sd-query-bar` is no longer fainter than the others.
+- Below 600px a condition wraps instead of pushing its value and remove button out of view.
+- The Vietnamese labels of the date mode, value source and relative unit pickers are no longer cut off.
+
 #### Scan Input
 
 - Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.
+
+#### Select
+
+- A `#sdSelected` template that starts with an icon no longer makes the box taller or moves its content up.
 
 #### View Tabs
 

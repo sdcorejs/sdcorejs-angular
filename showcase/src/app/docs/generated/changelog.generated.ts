@@ -58,14 +58,14 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
     "unreleased": true,
     "packageVersions": [],
     "summaryMarkdown": "",
-    "markdown": "### Changed (BREAKING for consumers)\n\n#### Preview PDF\n\n- `sd-preview-pdf` defaults to fit width and continuous scrolling. The sidebar starts open only from 960px; below 560px it opens over the page. To retain the previous zoom and reading mode, set both inputs explicitly.\n\n```diff\n-<sd-preview-pdf [source]=\"file\" />\n+<sd-preview-pdf [source]=\"file\" initialZoom=\"page-fit\" scrollMode=\"page\" />\n```\n\n- The floating toolbar and the header of `sd-preview-pdf` are now one toolbar on top. Tests that use its auto IDs need an update: `first`, `last` and `scroll-mode` are in the **More options** menu (`more`), `prev` and `next` exist only with `scrollMode=\"page\"`, and one button carries `fit-page` or `fit-width`, whichever it will apply. `showToolbar` now hides the page, zoom and view controls, not the toolbar. `downloadable=\"false\"` also hides open in new tab.\n\n### Added\n\n#### Preview PDF\n\n- Text in a PDF can be selected and copied, in both reading modes.\n- New action and method `openInNewTab()` opens the file in a browser tab, separate from download.\n  - Details: auto IDs `open-new-tab` and `more`, i18n keys `core.component.preview-pdf.open-new-tab` and `core.component.preview-pdf.more`, optional adapter members `openInNewTab` and `devicePixelRatio`.\n\n### Fixed\n\n#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Preview PDF\n\n- `sd-preview-pdf` accepts a single-source signal or a sync, promise or observable provider. Signed links can renew twice automatically. A compact error view lets readers request a fresh link manually.\n- PDF search preserves spaces between words when a Vietnamese keyboard replaces a letter, including when typing `chủ đầu tư`.\n- Download saves the file. A URL on another origin no longer opens in a new tab once the document has loaded.\n- Search highlights sit on the matching words instead of along the edge of the page, and the current result is scrolled into view. Words that the file splits into pieces or across lines are found.\n- `Ctrl+F` puts the cursor in the find field. `Ctrl+R` and `Ctrl` with `+`, `-` or `0` stay with the browser.\n- Pages are sharp on high-density screens.\n- Opening a PDF with selectable text in `sd-preview-pdf` no longer adds an extra scrollbar to a full-height page. The document still scrolls inside the viewer.\n- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable.\n- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
+    "markdown": "### Changed (BREAKING for consumers)\n\n#### Preview PDF\n\n- `sd-preview-pdf` defaults to fit width and continuous scrolling. The sidebar starts open only from 960px; below 560px it opens over the page. To retain the previous zoom and reading mode, set both inputs explicitly.\n\n```diff\n-<sd-preview-pdf [source]=\"file\" />\n+<sd-preview-pdf [source]=\"file\" initialZoom=\"page-fit\" scrollMode=\"page\" />\n```\n\n- The floating toolbar and the header of `sd-preview-pdf` are now one toolbar on top. Tests that use its auto IDs need an update: `first`, `last` and `scroll-mode` are in the **More options** menu (`more`), `prev` and `next` exist only with `scrollMode=\"page\"`, and one button carries `fit-page` or `fit-width`, whichever it will apply. `showToolbar` now hides the page, zoom and view controls, not the toolbar. `downloadable=\"false\"` also hides open in new tab.\n\n#### Query builder\n\n- The AND/OR connector of `sd-query-builder` is now an `sd-segmented`: its two choices are `role=\"radio\"` with `aria-checked`, and the `active` class is gone. Tests that find them as buttons need an update; the AND and OR texts are the same.\n\n```diff\n-page.getByRole('button', { name: 'OR' })\n+page.getByRole('radio', { name: 'OR' })\n```\n\n- The `+` and remove buttons of `sd-query-builder` are now `sd-button`s, and the `+` menu uses `sd-button-item`. The `qb-btn*` and `qb-dropdown` classes are gone and the menu actions are `role=\"menuitem\"` without the \"+\" in their text. The component methods `toggleDropdown` and `closeAllDropdowns`, the computed `addLabel` and the `open` field of `SdQbGroup` are removed.\n\n```diff\n-page.getByRole('button', { name: '+ Điều kiện' })\n+page.getByRole('menuitem', { name: 'Điều kiện' })\n```\n\n#### Select\n\n- `[clearable]=\"false\"` also hides the clear button of the box, which then keeps its chevron. It used to apply only to `viewed=\"inline\"`. Remove the input where users still need to clear the value.\n\n### Added\n\n#### Preview PDF\n\n- Text in a PDF can be selected and copied, in both reading modes.\n- New action and method `openInNewTab()` opens the file in a browser tab, separate from download.\n  - Details: auto IDs `open-new-tab` and `more`, i18n keys `core.component.preview-pdf.open-new-tab` and `core.component.preview-pdf.more`, optional adapter members `openInNewTab` and `devicePixelRatio`.\n\n### Fixed\n\n#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Preview PDF\n\n- `sd-preview-pdf` accepts a single-source signal or a sync, promise or observable provider. Signed links can renew twice automatically. A compact error view lets readers request a fresh link manually.\n- PDF search preserves spaces between words when a Vietnamese keyboard replaces a letter, including when typing `chủ đầu tư`.\n- Download saves the file. A URL on another origin no longer opens in a new tab once the document has loaded.\n- Search highlights sit on the matching words instead of along the edge of the page, and the current result is scrolled into view. Words that the file splits into pieces or across lines are found.\n- `Ctrl+F` puts the cursor in the find field. `Ctrl+R` and `Ctrl` with `+`, `-` or `0` stay with the browser.\n- Pages are sharp on high-density screens.\n- Opening a PDF with selectable text in `sd-preview-pdf` no longer adds an extra scrollbar to a full-height page. The document still scrolls inside the viewer.\n- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable.\n- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.\n\n#### Query builder\n\n- The icon and the text of the field, date mode and value source pickers sit on one line, in a box as tall as the inputs beside it.\n- The field of a condition can no longer be cleared. Clearing emptied the picker while the condition stayed in `value`.\n- Removing a condition or group keeps keyboard focus in the builder instead of sending it to the top of the page.\n- Pickers of a `values` or `boolean` field are as wide as the text inputs. The default icon of `values` fields here and in `sd-query-bar` is no longer fainter than the others.\n- Below 600px a condition wraps instead of pushing its value and remove button out of view.\n- The Vietnamese labels of the date mode, value source and relative unit pickers are no longer cut off.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### Select\n\n- A `#sdSelected` template that starts with an icon no longer makes the box taller or moves its content up.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
     "sections": [
       {
         "key": "changed",
         "title": "Changed (BREAKING for consumers)",
         "level": 3,
         "anchor": "unreleased-changed-breaking-for-consumers",
-        "markdown": "#### Preview PDF\n\n- `sd-preview-pdf` defaults to fit width and continuous scrolling. The sidebar starts open only from 960px; below 560px it opens over the page. To retain the previous zoom and reading mode, set both inputs explicitly.\n\n```diff\n-<sd-preview-pdf [source]=\"file\" />\n+<sd-preview-pdf [source]=\"file\" initialZoom=\"page-fit\" scrollMode=\"page\" />\n```\n\n- The floating toolbar and the header of `sd-preview-pdf` are now one toolbar on top. Tests that use its auto IDs need an update: `first`, `last` and `scroll-mode` are in the **More options** menu (`more`), `prev` and `next` exist only with `scrollMode=\"page\"`, and one button carries `fit-page` or `fit-width`, whichever it will apply. `showToolbar` now hides the page, zoom and view controls, not the toolbar. `downloadable=\"false\"` also hides open in new tab.",
+        "markdown": "#### Preview PDF\n\n- `sd-preview-pdf` defaults to fit width and continuous scrolling. The sidebar starts open only from 960px; below 560px it opens over the page. To retain the previous zoom and reading mode, set both inputs explicitly.\n\n```diff\n-<sd-preview-pdf [source]=\"file\" />\n+<sd-preview-pdf [source]=\"file\" initialZoom=\"page-fit\" scrollMode=\"page\" />\n```\n\n- The floating toolbar and the header of `sd-preview-pdf` are now one toolbar on top. Tests that use its auto IDs need an update: `first`, `last` and `scroll-mode` are in the **More options** menu (`more`), `prev` and `next` exist only with `scrollMode=\"page\"`, and one button carries `fit-page` or `fit-width`, whichever it will apply. `showToolbar` now hides the page, zoom and view controls, not the toolbar. `downloadable=\"false\"` also hides open in new tab.\n\n#### Query builder\n\n- The AND/OR connector of `sd-query-builder` is now an `sd-segmented`: its two choices are `role=\"radio\"` with `aria-checked`, and the `active` class is gone. Tests that find them as buttons need an update; the AND and OR texts are the same.\n\n```diff\n-page.getByRole('button', { name: 'OR' })\n+page.getByRole('radio', { name: 'OR' })\n```\n\n- The `+` and remove buttons of `sd-query-builder` are now `sd-button`s, and the `+` menu uses `sd-button-item`. The `qb-btn*` and `qb-dropdown` classes are gone and the menu actions are `role=\"menuitem\"` without the \"+\" in their text. The component methods `toggleDropdown` and `closeAllDropdowns`, the computed `addLabel` and the `open` field of `SdQbGroup` are removed.\n\n```diff\n-page.getByRole('button', { name: '+ Điều kiện' })\n+page.getByRole('menuitem', { name: 'Điều kiện' })\n```\n\n#### Select\n\n- `[clearable]=\"false\"` also hides the clear button of the box, which then keeps its chevron. It used to apply only to `viewed=\"inline\"`. Remove the input where users still need to clear the value.",
         "items": [],
         "children": [
           {
@@ -82,6 +82,41 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
               },
               {
                 "text": "The floating toolbar and the header of `sd-preview-pdf` are now one toolbar on top. Tests that use its auto IDs need an update: `first`, `last` and `scroll-mode` are in the **More options** menu (`more`), `prev` and `next` exist only with `scrollMode=\"page\"`, and one button carries `fit-page` or `fit-width`, whichever it will apply. `showToolbar` now hides the page, zoom and view controls, not the toolbar. `downloadable=\"false\"` also hides open in new tab.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "query-builder",
+            "title": "Query builder",
+            "level": 4,
+            "anchor": "unreleased-changed-breaking-for-consumers-query-builder",
+            "markdown": "- The AND/OR connector of `sd-query-builder` is now an `sd-segmented`: its two choices are `role=\"radio\"` with `aria-checked`, and the `active` class is gone. Tests that find them as buttons need an update; the AND and OR texts are the same.\n\n```diff\n-page.getByRole('button', { name: 'OR' })\n+page.getByRole('radio', { name: 'OR' })\n```\n\n- The `+` and remove buttons of `sd-query-builder` are now `sd-button`s, and the `+` menu uses `sd-button-item`. The `qb-btn*` and `qb-dropdown` classes are gone and the menu actions are `role=\"menuitem\"` without the \"+\" in their text. The component methods `toggleDropdown` and `closeAllDropdowns`, the computed `addLabel` and the `open` field of `SdQbGroup` are removed.\n\n```diff\n-page.getByRole('button', { name: '+ Điều kiện' })\n+page.getByRole('menuitem', { name: 'Điều kiện' })\n```",
+            "items": [
+              {
+                "text": "The AND/OR connector of `sd-query-builder` is now an `sd-segmented`: its two choices are `role=\"radio\"` with `aria-checked`, and the `active` class is gone. Tests that find them as buttons need an update; the AND and OR texts are the same.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "The `+` and remove buttons of `sd-query-builder` are now `sd-button`s, and the `+` menu uses `sd-button-item`. The `qb-btn*` and `qb-dropdown` classes are gone and the menu actions are `role=\"menuitem\"` without the \"+\" in their text. The component methods `toggleDropdown` and `closeAllDropdowns`, the computed `addLabel` and the `open` field of `SdQbGroup` are removed.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "select",
+            "title": "Select",
+            "level": 4,
+            "anchor": "unreleased-changed-breaking-for-consumers-select",
+            "markdown": "- `[clearable]=\"false\"` also hides the clear button of the box, which then keeps its chevron. It used to apply only to `viewed=\"inline\"`. Remove the input where users still need to clear the value.",
+            "items": [
+              {
+                "text": "`[clearable]=\"false\"` also hides the clear button of the box, which then keeps its chevron. It used to apply only to `viewed=\"inline\"`. Remove the input where users still need to clear the value.",
                 "ordered": false,
                 "children": []
               }
@@ -131,7 +166,7 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
         "title": "Fixed",
         "level": 3,
         "anchor": "unreleased-fixed",
-        "markdown": "#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Preview PDF\n\n- `sd-preview-pdf` accepts a single-source signal or a sync, promise or observable provider. Signed links can renew twice automatically. A compact error view lets readers request a fresh link manually.\n- PDF search preserves spaces between words when a Vietnamese keyboard replaces a letter, including when typing `chủ đầu tư`.\n- Download saves the file. A URL on another origin no longer opens in a new tab once the document has loaded.\n- Search highlights sit on the matching words instead of along the edge of the page, and the current result is scrolled into view. Words that the file splits into pieces or across lines are found.\n- `Ctrl+F` puts the cursor in the find field. `Ctrl+R` and `Ctrl` with `+`, `-` or `0` stay with the browser.\n- Pages are sharp on high-density screens.\n- Opening a PDF with selectable text in `sd-preview-pdf` no longer adds an extra scrollbar to a full-height page. The document still scrolls inside the viewer.\n- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable.\n- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
+        "markdown": "#### Dispatch Board\n\n- Changing the queue source cancels a pending search from the previous source.\n\n#### Map Panel\n\n- Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.\n\n#### Preview PDF\n\n- `sd-preview-pdf` accepts a single-source signal or a sync, promise or observable provider. Signed links can renew twice automatically. A compact error view lets readers request a fresh link manually.\n- PDF search preserves spaces between words when a Vietnamese keyboard replaces a letter, including when typing `chủ đầu tư`.\n- Download saves the file. A URL on another origin no longer opens in a new tab once the document has loaded.\n- Search highlights sit on the matching words instead of along the edge of the page, and the current result is scrolled into view. Words that the file splits into pieces or across lines are found.\n- `Ctrl+F` puts the cursor in the find field. `Ctrl+R` and `Ctrl` with `+`, `-` or `0` stay with the browser.\n- Pages are sharp on high-density screens.\n- Opening a PDF with selectable text in `sd-preview-pdf` no longer adds an extra scrollbar to a full-height page. The document still scrolls inside the viewer.\n- The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable.\n- The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.\n\n#### Query builder\n\n- The icon and the text of the field, date mode and value source pickers sit on one line, in a box as tall as the inputs beside it.\n- The field of a condition can no longer be cleared. Clearing emptied the picker while the condition stayed in `value`.\n- Removing a condition or group keeps keyboard focus in the builder instead of sending it to the top of the page.\n- Pickers of a `values` or `boolean` field are as wide as the text inputs. The default icon of `values` fields here and in `sd-query-bar` is no longer fainter than the others.\n- Below 600px a condition wraps instead of pushing its value and remove button out of view.\n- The Vietnamese labels of the date mode, value source and relative unit pickers are no longer cut off.\n\n#### Scan Input\n\n- Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.\n\n#### Select\n\n- A `#sdSelected` template that starts with an icon no longer makes the box taller or moves its content up.\n\n#### View Tabs\n\n- The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.\n- Pressing Tab after renaming a view saves the name and moves focus to the next control.",
         "items": [],
         "children": [
           {
@@ -220,6 +255,46 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
             "children": []
           },
           {
+            "key": "query-builder",
+            "title": "Query builder",
+            "level": 4,
+            "anchor": "unreleased-fixed-query-builder",
+            "markdown": "- The icon and the text of the field, date mode and value source pickers sit on one line, in a box as tall as the inputs beside it.\n- The field of a condition can no longer be cleared. Clearing emptied the picker while the condition stayed in `value`.\n- Removing a condition or group keeps keyboard focus in the builder instead of sending it to the top of the page.\n- Pickers of a `values` or `boolean` field are as wide as the text inputs. The default icon of `values` fields here and in `sd-query-bar` is no longer fainter than the others.\n- Below 600px a condition wraps instead of pushing its value and remove button out of view.\n- The Vietnamese labels of the date mode, value source and relative unit pickers are no longer cut off.",
+            "items": [
+              {
+                "text": "The icon and the text of the field, date mode and value source pickers sit on one line, in a box as tall as the inputs beside it.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "The field of a condition can no longer be cleared. Clearing emptied the picker while the condition stayed in `value`.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Removing a condition or group keeps keyboard focus in the builder instead of sending it to the top of the page.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Pickers of a `values` or `boolean` field are as wide as the text inputs. The default icon of `values` fields here and in `sd-query-bar` is no longer fainter than the others.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "Below 600px a condition wraps instead of pushing its value and remove button out of view.",
+                "ordered": false,
+                "children": []
+              },
+              {
+                "text": "The Vietnamese labels of the date mode, value source and relative unit pickers are no longer cut off.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
             "key": "scan-input",
             "title": "Scan Input",
             "level": 4,
@@ -228,6 +303,21 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
             "items": [
               {
                 "text": "Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.",
+                "ordered": false,
+                "children": []
+              }
+            ],
+            "children": []
+          },
+          {
+            "key": "select",
+            "title": "Select",
+            "level": 4,
+            "anchor": "unreleased-fixed-select",
+            "markdown": "- A `#sdSelected` template that starts with an icon no longer makes the box taller or moves its content up.",
+            "items": [
+              {
+                "text": "A `#sdSelected` template that starts with an icon no longer makes the box taller or moves its content up.",
                 "ordered": false,
                 "children": []
               }

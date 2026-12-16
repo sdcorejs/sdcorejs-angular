@@ -9,15 +9,7 @@
     }
   </div>
 } @else {
-  <!-- why: "click ra vùng trống để đóng dropdown" là hành vi CHỈ có ở chuột — người dùng bàn phím
-       không có cách nào đóng. Thêm Escape làm tương đương. role="group": container là một nhóm
-       control nên KHÔNG nhận tabindex, tab đi thẳng vào các nút/select bên trong. -->
-  <div
-    class="qb-container"
-    role="group"
-    [class.is-disabled]="resolvedDisabled()"
-    (click)="closeAllDropdowns()"
-    (keydown.escape)="closeAllDropdowns()">
+  <div class="qb-container" role="group" [class.is-disabled]="resolvedDisabled()">
     <ng-container [ngTemplateOutlet]="groupTpl" [ngTemplateOutletContext]="{ $implicit: tree(), isRoot: true }"></ng-container>
   </div>
 }
@@ -27,37 +19,18 @@
   @let _removeGroupLabel = removeGroupLabel();
   @let _addNodeLabel = addNodeLabel();
   @let _disabled = resolvedDisabled();
-  <div class="qb-group" [class.is-root]="isRoot">
+  <div class="qb-group" [class.is-root]="isRoot" [attr.data-node-id]="group.id">
     <div class="qb-header">
-      <div class="qb-logic-switch">
-        <button type="button" [class.active]="group.logic === 'AND'" [disabled]="_disabled" (click)="setGroupLogic(group, 'AND')">AND</button>
-        <button type="button" [class.active]="group.logic === 'OR'" [disabled]="_disabled" (click)="setGroupLogic(group, 'OR')">OR</button>
-      </div>
+      <sd-segmented class="qb-logic-switch" size="sm" [ariaLabel]="groupLabel()" [items]="logicItems" [model]="group.logic" [disabled]="_disabled"
+        (sdChange)="setGroupLogic(group, $any($event))"></sd-segmented>
 
       <div class="qb-actions">
-        <button type="button" class="qb-btn qb-btn-add" [title]="addLabel()" [attr.aria-label]="_addNodeLabel" [disabled]="_disabled"
-          cdkOverlayOrigin #addOrigin="cdkOverlayOrigin" [attr.aria-expanded]="!!group.open && !_disabled"
-          (click)="toggleDropdown(group, $event)">+</button>
-        <!-- why: overlay nằm ngoài ancestor overflow; focus trap trả focus về nút + khi đóng. -->
-        <ng-template cdkConnectedOverlay
-          [cdkConnectedOverlayOrigin]="addOrigin"
-          [cdkConnectedOverlayOpen]="!!group.open && !_disabled"
-          [cdkConnectedOverlayPositions]="addMenuPositions"
-          [cdkConnectedOverlayViewportMargin]="8"
-          [cdkConnectedOverlayFlexibleDimensions]="false"
-          [cdkConnectedOverlayPush]="true"
-          [cdkConnectedOverlayHasBackdrop]="true"
-          [cdkConnectedOverlayDisableClose]="true"
-          cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-          (backdropClick)="closeAllDropdowns()"
-          (overlayKeydown)="onAddMenuKeydown($event)">
-          <div class="qb-dropdown" role="group" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" [attr.aria-label]="_addNodeLabel">
-            <button type="button" (click)="addRule(group)">+ {{ conditionLabel() }}</button>
-            <button type="button" (click)="addGroup(group)">+ {{ groupLabel() }}</button>
-          </div>
-        </ng-template>
+        <sd-button class="qb-add" type="text" prefixIcon="add" [tooltip]="_addNodeLabel" [disabled]="_disabled">
+          <sd-button-item prefixIcon="add" (click)="addRule(group)">{{ conditionLabel() }}</sd-button-item>
+          <sd-button-item prefixIcon="add" (click)="addGroup(group)">{{ groupLabel() }}</sd-button-item>
+        </sd-button>
         @if (!isRoot) {
-          <button type="button" class="qb-btn qb-btn-remove" [title]="_removeGroupLabel" [attr.aria-label]="_removeGroupLabel" [disabled]="_disabled" (click)="removeNode(parent, index)">✕</button>
+          <sd-button class="qb-remove" type="text" prefixIcon="close" [tooltip]="_removeGroupLabel" [disabled]="_disabled" (click)="removeNode(parent, index)"></sd-button>
         }
       </div>
     </div>
@@ -88,7 +61,7 @@
   @let _removeConditionLabel = removeConditionLabel();
   @let _dateModes = dateModes();
   @let _relativeUnitOptions = relativeUnitOptions();
-  <div class="qb-rule">
+  <div class="qb-rule" [attr.data-node-id]="rule.id">
     <sd-select
       class="qb-field"
       [items]="resolvedFields()"
@@ -106,14 +79,14 @@
       <!-- Option trong dropdown: icon thể hiện type + label. -->
       <ng-template sdItemDef let-item="item">
         <span class="qb-opt">
-          <sd-icon class="qb-opt-icon" [name]="fieldIcon($any(item))"></sd-icon>
+          <sd-icon class="qb-opt-icon" size="18px" [name]="fieldIcon($any(item))"></sd-icon>
           <span class="qb-opt-label">{{ $any(item).label }}</span>
         </span>
       </ng-template>
       <!-- Giá trị đã chọn ở trigger: icon mặc định theo type khi field chưa có icon riêng. -->
       <ng-template #sdSelected let-item="item">
         <span class="qb-opt">
-          <sd-icon class="qb-opt-icon" [name]="fieldIcon($any(item))"></sd-icon>
+          <sd-icon class="qb-opt-icon" size="18px" [name]="fieldIcon($any(item))"></sd-icon>
           <span class="qb-opt-label">{{ $any(item)?.label }}</span>
         </span>
       </ng-template>
@@ -152,13 +125,13 @@
           >
             <ng-template sdItemDef let-item="item">
               <span class="qb-opt">
-                <sd-icon class="qb-opt-icon" [name]="$any(item).icon"></sd-icon>
+                <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item).icon"></sd-icon>
                 <span class="qb-opt-label">{{ $any(item).display }}</span>
               </span>
             </ng-template>
             <ng-template #sdSelected let-item="item">
               <span class="qb-opt">
-                <sd-icon class="qb-opt-icon" [name]="$any(item)?.icon"></sd-icon>
+                <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item)?.icon"></sd-icon>
                 <span class="qb-opt-label">{{ $any(item)?.display }}</span>
               </span>
             </ng-template>
@@ -183,13 +156,13 @@
           >
             <ng-template sdItemDef let-item="item">
               <span class="qb-opt">
-                <sd-icon class="qb-opt-icon" [name]="fieldIcon($any(item))"></sd-icon>
+                <sd-icon class="qb-opt-icon" size="18px" [name]="fieldIcon($any(item))"></sd-icon>
                 <span class="qb-opt-label">{{ $any(item).label }}</span>
               </span>
             </ng-template>
             <ng-template #sdSelected let-item="item">
               <span class="qb-opt">
-                <sd-icon class="qb-opt-icon" [name]="fieldIcon($any(item))"></sd-icon>
+                <sd-icon class="qb-opt-icon" size="18px" [name]="fieldIcon($any(item))"></sd-icon>
                 <span class="qb-opt-label">{{ $any(item)?.label }}</span>
               </span>
             </ng-template>
@@ -223,20 +196,20 @@
               <sd-input-number class="qb-val" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [min]="fieldOf(rule)?.min" [max]="fieldOf(rule)?.max" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-input-number>
             }
             @case ('boolean') {
-              <sd-select class="qb-val" [items]="booleanItems(fieldOf(rule)!)" valueField="value" displayField="display" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-select>
+              <sd-select class="qb-val qb-val-list" [items]="booleanItems(fieldOf(rule)!)" valueField="value" displayField="display" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-select>
             }
             @case ('date') {
               @let _dateMode = dateMode(rule);
               <sd-select class="qb-date-mode" [items]="_dateModes" valueField="value" displayField="display" size="sm" [model]="_dateMode" (modelChange)="setDateMode(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('datemode-' + index)">
                 <ng-template sdItemDef let-item="item">
                   <span class="qb-opt">
-                    <sd-icon class="qb-opt-icon" [name]="$any(item).icon"></sd-icon>
+                    <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item).icon"></sd-icon>
                     <span class="qb-opt-label">{{ $any(item).display }}</span>
                   </span>
                 </ng-template>
                 <ng-template #sdSelected let-item="item">
                   <span class="qb-opt">
-                    <sd-icon class="qb-opt-icon" [name]="$any(item)?.icon"></sd-icon>
+                    <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item)?.icon"></sd-icon>
                     <span class="qb-opt-label">{{ $any(item)?.display }}</span>
                   </span>
                 </ng-template>
@@ -256,13 +229,13 @@
               <sd-select class="qb-date-mode" [items]="_dateModes" valueField="value" displayField="display" size="sm" [model]="_dtMode" (modelChange)="setDateMode(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('datemode-' + index)">
                 <ng-template sdItemDef let-item="item">
                   <span class="qb-opt">
-                    <sd-icon class="qb-opt-icon" [name]="$any(item).icon"></sd-icon>
+                    <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item).icon"></sd-icon>
                     <span class="qb-opt-label">{{ $any(item).display }}</span>
                   </span>
                 </ng-template>
                 <ng-template #sdSelected let-item="item">
                   <span class="qb-opt">
-                    <sd-icon class="qb-opt-icon" [name]="$any(item)?.icon"></sd-icon>
+                    <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item)?.icon"></sd-icon>
                     <span class="qb-opt-label">{{ $any(item)?.display }}</span>
                   </span>
                 </ng-template>
@@ -278,13 +251,13 @@
               }
             }
             @case ('values') {
-              <sd-select class="qb-val" [items]="valueItems(fieldOf(rule)!)" valueField="value" displayField="display" [multiple]="isMulti(rule.operator)" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-select>
+              <sd-select class="qb-val qb-val-list" [items]="valueItems(fieldOf(rule)!)" valueField="value" displayField="display" [multiple]="isMulti(rule.operator)" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-select>
             }
           }
         }
       }
     }
 
-    <button type="button" class="qb-btn qb-btn-remove-rule" [title]="_removeConditionLabel" [attr.aria-label]="_removeConditionLabel" [disabled]="resolvedDisabled()" (click)="removeNode(parent, index)">✕</button>
+    <sd-button class="qb-remove qb-remove-rule" type="text" prefixIcon="close" [tooltip]="_removeConditionLabel" [disabled]="resolvedDisabled()" (click)="removeNode(parent, index)"></sd-button>
   </div>
 </ng-template>
