@@ -45,21 +45,13 @@ const GROUPS: readonly { readonly title: string; readonly rows: readonly Row[] }
       { kind: 'switch', key: 'autoHide', label: 'Tự ẩn khi ≤ 10 dòng', hint: "hideInlineFilter: 'auto'", requires: 'inlineFilter' },
       { kind: 'switch', key: 'externalFilter', label: 'External filter', hint: 'filter.externalFilters' },
       {
-        kind: 'switch',
-        key: 'externalFilterCollapsed',
-        label: 'Thu gọn external filter',
-        hint: 'sd-section collapsible',
-        requires: 'externalFilter',
-      },
-      { kind: 'switch', key: 'manualFilter', label: 'Lọc thủ công', hint: 'filter.manualFilter', requires: 'externalFilter' },
-      {
         kind: 'choice',
-        key: 'externalFilterPerRow',
-        label: 'Ô mỗi hàng',
-        hint: 'externalFilterPerRow',
+        key: 'applyOn',
+        label: 'Áp dụng bộ lọc',
+        hint: 'filter.applyOn',
         items: [
-          { value: 6, label: '6' },
-          { value: 4, label: '4' },
+          { value: 'commit', label: 'Khi chọn' },
+          { value: 'search', label: 'Nút Tìm kiếm' },
         ],
         requires: 'externalFilter',
       },
@@ -159,13 +151,7 @@ const GROUPS: readonly { readonly title: string; readonly rows: readonly Row[] }
               <div class="sd-pattern-settings__row" [class.sd-pattern-settings__row--disabled]="disabled">
                 <div class="sd-pattern-settings__text">
                   <span>{{ row.label }}</span>
-                  @if (store.e6() && (row.key === 'quickSearch' || row.key === 'externalFilter')) {
-                    <span class="sd-pattern-settings__hint sd-pattern-settings__hint--warning"
-                      >Không nên bật cùng quick search và external filter (E6)</span
-                    >
-                  } @else {
-                    <span class="sd-pattern-settings__hint">{{ row.hint }}</span>
-                  }
+                  <span class="sd-pattern-settings__hint">{{ row.hint }}</span>
                 </div>
                 @if (row.kind === 'switch') {
                   <sd-switch
@@ -229,10 +215,6 @@ const GROUPS: readonly { readonly title: string; readonly rows: readonly Row[] }
     .sd-pattern-settings__hint {
       color: var(--sd-text-secondary);
       font: 11px/16px var(--sd-font-mono, monospace);
-    }
-    .sd-pattern-settings__hint--warning {
-      color: var(--sd-warning, #b45309);
-      font-family: inherit;
     }
   `,
 })

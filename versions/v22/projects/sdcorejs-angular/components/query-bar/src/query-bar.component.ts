@@ -34,7 +34,7 @@ import { SdQueryPopoverChip } from './components/popover-chip/popover-chip.compo
 import { ɵSdQueryPanelGroup, ɵSdQueryPanelTriggerDirective } from './components/panel/query-panel';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { ɵSdQueryChipLabels, ɵsdQueryChipValueText } from './query-bar-chip-text';
-import { ɵsdQueryFilterActive } from './query-bar-filter';
+import { ɵsdQueryFilterActive, ɵSdQueryParts, ɵsdQueryParts, ɵsdSameQueryParts } from './query-bar-filter';
 import {
   BuildingChip,
   SD_QUERY_DEFAULT_OPERATOR_BY_TYPE,
@@ -177,7 +177,7 @@ export class SdQueryBar {
   /** Show free-text search input on the left. */
   readonly showSearch = input(false, { transform: booleanAttribute });
 
-  /** Show saved-filters dropdown on the right. Requires `[savedFiltersKey]` to actually persist. */
+  /** Show the saved-filters menu button on the right. Needs `[savedFiltersKey]`: without it there is no button. */
   readonly showSavedFilters = input(false, { transform: booleanAttribute });
 
   /**
@@ -191,6 +191,20 @@ export class SdQueryBar {
    * saving a filter captures live filters/logic/search.
    */
   readonly currentQuery = computed<SdQuery>(() => this.#buildQuery());
+
+  readonly #parts = computed(() => ɵsdQueryParts(this.currentQuery()), { equal: ɵsdSameQueryParts });
+  readonly #appliedParts = signal<ɵSdQueryParts>(new Map(), { equal: ɵsdSameQueryParts });
+  /** What the bar holds after the last edit made on it, or after the last write of the host that was taken over. */
+  #knownParts: ɵSdQueryParts = new Map();
+  #hostWriting = false;
+  /** The chips when Clear was handed to `onClearAll`, until the host writes new ones or the user edits again. */
+  #chipsAtHostClear: Filter[] | null = null;
+
+  /**
+   * The bar holds changes that were not applied yet: the dot on Search. A value the host writes (`filters`, `logic`,
+   * `search`, or the same members of `option`) counts as applied, field by field, so it leaves the user's other edits pending.
+   */
+  readonly pending = computed(() => !ɵsdSameQueryParts(this.#parts(), this.#appliedParts()));
 
   /**
    * Receive an applied filter from the saved-filters menu — re-install bar state + trigger apply (handoff B4). Entries of
@@ -223,7 +237,7 @@ export class SdQueryBar {
   /** Show AND/OR segmented toggle (renders only when there are ≥2 filters). */
   readonly showLogicToggle = input(false, { transform: booleanAttribute });
 
-  /** Show "Clear all" button when at least one filter is active. */
+  /** Offer Clear: the ✕ button, or the first item of the menu when there are saved filters. */
   readonly showClearAll = input(true, { transform: booleanAttribute });
 
   /**
@@ -289,16 +303,38 @@ export class SdQueryBar {
   readonly resolvedApplyOn = computed(() => this.option()?.applyOn ?? 'search');
   readonly resolvedAppearance = computed(() => this.option()?.appearance ?? 'default');
   /**
-   * Clear-all is disabled when the host says so, or — with the built-in clearAll() — when no chip but required ones has a
-   * value: there is nothing left to clear (handoff B2).
+   * Nothing to clear. With the built-in clearAll(): no chip but required ones has a value (handoff B2), or the host says
+   * so. With `onClearAll` the host knows what it clears: its `clearDisabled` decides, or any chip without it.
    */
   readonly resolvedClearDisabled = computed(() => {
     const option = this.option();
-    return !!option?.clearDisabled || (!option?.onClearAll && this.activeCount() === 0);
+    if (option?.onClearAll) return option.clearDisabled ?? this.filters().length === 0;
+    return !!option?.clearDisabled || this.activeCount() === 0;
   });
   readonly resolvedInvalidHintId = computed(() => this.option()?.invalidHintId);
 
   constructor() {
+    // why: model chỉ phát khi chính thanh ghi (người dùng sửa, hàm của thanh), không phát khi host ghi vào input. Nhờ vậy
+    // phân biệt được thay đổi chưa áp dụng với giá trị host đưa xuống.
+    const onEdit = (): void => {
+      if (this.#hostWriting) return;
+      this.#knownParts = untracked(this.#parts);
+      this.#chipsAtHostClear = null;
+    };
+    this.filters.subscribe(onEdit);
+    this.logic.subscribe(onEdit);
+    this.search.subscribe(onEdit);
+    effect(() => {
+      const parts = this.#parts();
+      const filters = this.filters();
+      untracked(() => this.#takeHostParts(parts, filters));
+    });
+
+    // why: ✕ ẩn đi khi không còn gì để bỏ. Theo dõi chính lúc đó vì `onClearAll` có thể xoá muộn (hỏi xác nhận, gọi API).
+    effect(() => {
+      if (this.resolvedClearDisabled()) untracked(() => this.#passClearFocusOn());
+    });
+
     // why: B1 — field bắt buộc hoặc ghim luôn có chip. Thiếu thì thêm chip rỗng ngay trong lượt cập nhật filters này
     // (không phát apply); thanh không bao giờ bỏ chip đó.
     effect(() => {
@@ -306,18 +342,20 @@ export class SdQueryBar {
       const fields = this.resolvedFields();
       untracked(() => {
         const next = this.#withLockedChips(filters, fields);
-        if (next !== filters) this.filters.set(next);
+        if (next !== filters) this.#writeFromHost(() => this.filters.set(next));
       });
     });
 
     effect(() => {
       const option = this.option();
       if (!option) return;
-      untracked(() => {
-        if (option.filters && this.filters() !== option.filters) this.filters.set(option.filters);
-        if (option.logic && this.logic() !== option.logic) this.logic.set(option.logic);
-        if (option.search !== undefined && this.search() !== option.search) this.search.set(option.search);
-      });
+      untracked(() =>
+        this.#writeFromHost(() => {
+          if (option.filters && this.filters() !== option.filters) this.filters.set(option.filters);
+          if (option.logic && this.logic() !== option.logic) this.logic.set(option.logic);
+          if (option.search !== undefined && this.search() !== option.search) this.search.set(option.search);
+        })
+      );
     });
 
     // why: chip khôi phục (cache, URL) mang id chứ không mang nhãn; nhãn của values/lazy-values chỉ có
@@ -329,6 +367,44 @@ export class SdQueryBar {
         for (const filter of filters) this.#labels.resolve(filter, 'field' in filter ? fields[filter.field as string] : undefined);
       });
     });
+  }
+
+  #writeFromHost(write: () => void): void {
+    this.#hostWriting = true;
+    try {
+      write();
+    } finally {
+      this.#hostWriting = false;
+    }
+  }
+
+  /**
+   * Parts that changed without an edit on the bar were written by the host: they are applied already. The chips a host
+   * writes in answer to Clear are applied as a whole, also where they equal what the user had left on the bar.
+   */
+  #takeHostParts(parts: ɵSdQueryParts, filters: Filter[]): void {
+    const cleared = this.#chipsAtHostClear !== null && this.#chipsAtHostClear !== filters;
+    if (cleared) this.#chipsAtHostClear = null;
+    const applied = new Map(this.#appliedParts());
+    for (const part of new Set([...parts.keys(), ...this.#knownParts.keys(), ...applied.keys()])) {
+      const text = parts.get(part);
+      if (text === this.#knownParts.get(part) && !(cleared && part !== 'search')) continue;
+      if (part === 'search') this.#searchBase = null;
+      if (text === undefined) applied.delete(part);
+      else applied.set(part, text);
+    }
+    this.#knownParts = parts;
+    this.#appliedParts.set(applied);
+  }
+
+  /**
+   * The host says what is applied now. For `sd-table`, whose values can become applied without a write to the bar: they
+   * already equal the edit the user left there.
+   *
+   * Internal (`ɵ`): not part of the public API.
+   */
+  ɵmarkApplied(query: SdQuery): void {
+    this.#appliedParts.set(ɵsdQueryParts(query));
   }
 
   readonly fieldByKey = computed<Record<string, SdQueryField>>(() => {
@@ -372,10 +448,7 @@ export class SdQueryBar {
     return invalid.length ? invalid : EMPTY_ARRAY;
   });
 
-  /**
-   * Chips holding a value that Clear would empty — the number shown in the clear-all label. Required chips keep their
-   * value on clear, so they are not counted (handoff B2).
-   */
+  /** Chips holding a value that Clear would empty. Required chips keep their value on clear, so they are not counted (handoff B2). */
   readonly activeCount = computed(
     () => this.filters().filter(filter => !this.fieldOf(filter)?.required && this.isFilterActive(filter)).length
   );
@@ -391,8 +464,8 @@ export class SdQueryBar {
     () => this.filters().some(filter => this.isFilterActive(filter)) || (this.resolvedShowSearch() && this.search().trim().length > 0)
   );
 
-  /** Search button is actionable only when there is something to apply and no required field is empty. */
-  readonly canSearch = computed(() => (this.filters().length > 0 || this.search().trim().length > 0) && this.invalidFields().length === 0);
+  /** Search is locked only while a required field is empty: an emptied bar must stay applicable. */
+  readonly canSearch = computed(() => this.invalidFields().length === 0);
 
   // ---------------------------------------------------------------------------
   // Chip popover state — only `editingIndex` lives on the parent; the
@@ -887,12 +960,22 @@ export class SdQueryBar {
   }
 
   /**
-   * Clear-all button: the host's `onClearAll` when given, else the built-in clearAll(). With `applyOn: 'commit'` the
-   * built-in path applies once when it emptied a chip that had a value (R2 G-10).
+   * Clear: the host's `onClearAll` when given, else the built-in clearAll(), which applies once when it emptied a chip
+   * that had a value (R2 G-10) — also with `applyOn: 'search'`, where the host would otherwise keep filtering by chips
+   * that are gone. Like Search, it does not apply there while a required field is empty. A chip that is half built or
+   * being edited is dropped first.
    */
   onClearClick(): void {
+    // why: bảng hoãn cập nhật thanh khi còn chip đang dựng hoặc đang sửa; không đóng trước thì Bỏ lọc để lại chip cũ.
+    this.#building.set(null);
+    const editing = this.editingIndex();
+    if (editing !== null) {
+      this.editingIndex.set(null);
+      this.popoverChips()[editing]?.closeMenu();
+    }
     const onClearAll = this.option()?.onClearAll;
     if (onClearAll) {
+      this.#chipsAtHostClear = this.filters();
       onClearAll();
       return;
     }
@@ -900,8 +983,22 @@ export class SdQueryBar {
     // thì clearAll không đổi điều kiện lọc nào nên không áp dụng.
     const changed = this.activeCount() > 0;
     this.clearAll();
-    // why: ở applyOn 'commit' thanh không có nút Tìm kiếm; không áp dụng ở đây thì host vẫn lọc theo các chip vừa xoá.
-    if (changed && this.resolvedApplyOn() === 'commit') this.#applyChipChange();
+    if (changed && (this.resolvedApplyOn() === 'commit' || this.canSearch())) this.#applyChipChange();
+  }
+
+  /** ✕ is about to hide because nothing is left to clear: its focus goes to Search, or to the first control of the bar. */
+  #passClearFocusOn(): void {
+    const host = this.#host.nativeElement;
+    if (!host.querySelector('.c-clear-all')?.contains(host.ownerDocument.activeElement)) return;
+    afterNextRender(
+      () => {
+        const find = (selector: string) => host.querySelector<HTMLElement>(selector);
+        (
+          find('.c-search-trigger button:not(:disabled)') ?? find('.c-query-bar__main :is(input, button, [tabindex="0"]):not(:disabled)')
+        )?.focus();
+      },
+      { injector: this.#injector }
+    );
   }
 
   /** Swap the field of an existing chip — reset operator + value to the new field's defaults. */
@@ -1038,8 +1135,8 @@ export class SdQueryBar {
   }
 
   /**
-   * A chip change applied at once (`applyOn: 'commit'`). It keeps the search text applied last: the text still being
-   * typed is applied by Enter, like the quick search of sd-table.
+   * A chip change applied at once: every one with `applyOn: 'commit'`, and Clear in both modes. It keeps the search text
+   * applied last: the text still being typed is applied by Enter or Search, like the quick search of sd-table.
    */
   #applyChipChange(): void {
     const query = this.#buildQuery();
@@ -1047,6 +1144,7 @@ export class SdQueryBar {
   }
 
   #emitApply(q: SdQuery): void {
+    this.#appliedParts.set(ɵsdQueryParts(q));
     // why: single deferred trigger — fire both the change notification and the reload
     // signal once, from here only (mutations no longer emit).
     this.option()?.onQueryChange?.(q);

@@ -16,9 +16,26 @@ import {
 } from './table-filter.model';
 import { hasQuickSearchValue, initialQuickSearchValue } from './table-quick-search.util';
 import { leafColumns } from '../column-leaf.util';
+import { sdTableExternalShown } from '../config-custom.util';
 
 /** Giá trị `mode` hợp lệ của thiết lập bộ lọc; giá trị lạ trong storage (bản cũ, sửa tay) bị bỏ. */
 const isFilterMode = (value: unknown): value is NonNullable<SdTableOptionFilter['mode']> => value === 'default' || value === 'query-bar';
+
+/**
+ * Cấu hình như nằm trong storage. `shownByDefault` đánh dấu bản ghi đã theo mặc định "external filter hiện sẵn": từ đó
+ * `false` là do người dùng tự ẩn. Bản ghi cũ không có dấu này; `takenOver` là bản ghi cũ đã được chuyển sang khoá mới.
+ */
+interface StoredFilterConfiguration extends TableFilterConfiguration {
+  shownByDefault?: true;
+  takenOver?: true;
+}
+
+const toStored = (configuration: TableFilterConfiguration): StoredFilterConfiguration => ({ ...configuration, shownByDefault: true });
+
+const fromStored = (stored: StoredFilterConfiguration): TableFilterConfiguration => {
+  const { shownByDefault: _, ...configuration } = stored;
+  return configuration;
+};
 
 @Injectable()
 export class SdTableFilterService {
@@ -31,7 +48,7 @@ export class SdTableFilterService {
   readonly #storageHandles = new Map<
     string,
     {
-      configuration: SdStorageWithDefault<TableFilterConfiguration>;
+      configuration: SdStorageWithDefault<StoredFilterConfiguration>;
       value: SdStorageWithDefault<TableFilterValue>;
     }
   >();
@@ -103,20 +120,14 @@ export class SdTableFilterService {
     }
     if (!this.#cache[key]) {
       // Setting của filter configuration
-      const filterConfiguration = this.storageService.create<TableFilterConfiguration>(
-        {
-          prefix: this.#filterConfiguration,
-          key,
-        },
-        {
-          default: this.#defaultConfiguration(args),
-          type: cacheSession ? 'session' : undefined,
-        }
-      );
+      const filterConfiguration = this.#createConfiguration(key, this.#defaultConfiguration(args), cacheSession);
       let filterValue: SdStorageWithDefault<TableFilterValue> | undefined;
       try {
-        // Lấy giá trị configuration merge với giá trị defaultShowing của args nếu như args có thay đổi
-        filterConfiguration.set(this.#initConfiguration(args, filterConfiguration.get()));
+        // Lấy giá trị configuration merge với mặc định của args nếu như args có thay đổi
+        const current = filterConfiguration.get();
+        // why: không có `filter.key` thì khoá đổi theo từng lần mount, không có bản ghi cũ nào để tìm.
+        const stored = cacheSession ? current : this.#upgradeConfiguration(args.externalFilters || [], key, current);
+        filterConfiguration.set(toStored(this.#initConfiguration(args, stored)));
         // Setting của filter value
         filterValue = this.storageService.create<TableFilterValue>(
           {
@@ -140,7 +151,7 @@ export class SdTableFilterService {
       this.#cache[key] = {
         configuration: {
           get: (): TableFilterConfiguration => {
-            return filterConfiguration.get();
+            return fromStored(filterConfiguration.get());
           },
           set: (configuration: Partial<TableFilterConfiguration>): TableFilterConfiguration => {
             // why: mỗi nơi chỉ ghi phần của mình (external filter ghi inlineExternal, modal Thiết lập ghi mode) — phần
@@ -151,15 +162,15 @@ export class SdTableFilterService {
               inlineExternal: configuration.inlineExternal ?? current?.inlineExternal ?? {},
               ...(isFilterMode(mode) ? { mode } : {}),
             };
-            filterConfiguration.set(next);
+            filterConfiguration.set(toStored(next));
             return next;
           },
           remove: () => {
-            filterConfiguration.set(this.#defaultConfiguration(args));
+            filterConfiguration.set(toStored(this.#defaultConfiguration(args)));
           },
           observer: filterConfiguration.observer.pipe(
             // Sử dụng mặc định nếu bị reset
-            map(configuration => configuration || this.#defaultConfiguration(args))
+            map(configuration => (configuration ? fromStored(configuration) : this.#defaultConfiguration(args)))
           ),
         },
         value: {
@@ -247,6 +258,52 @@ export class SdTableFilterService {
     return false;
   };
 
+  #createConfiguration = (
+    key: string,
+    configuration: TableFilterConfiguration,
+    cacheSession = false
+  ): SdStorageWithDefault<StoredFilterConfiguration> =>
+    this.storageService.create<StoredFilterConfiguration>(
+      { prefix: this.#filterConfiguration, key },
+      { default: configuration, type: cacheSession ? 'session' : undefined }
+    );
+
+  /**
+   * Nâng cấu hình lưu từ lúc external filter còn ẩn sẵn, một lần cho mỗi bản ghi: mọi field về mặc định đang khai báo, chỉ
+   * giữ `mode` và field người dùng đã tự bật (`true` khác mặc định cũ).
+   * why: Thiết lập phải bật (`config.visible`) mới có; giữ `false` cũ thì có người không còn chỗ nào để hiện lại field.
+   */
+  #upgradeConfiguration = (
+    externalFilters: SdTableExternalFilter[],
+    key: string,
+    stored: StoredFilterConfiguration
+  ): TableFilterConfiguration => {
+    if (stored?.shownByDefault) return stored;
+    // why: option đổi thì khoá có thể quay về đúng bản ghi cũ đã chuyển; nội dung của nó đã dùng rồi nên bắt đầu từ mặc định.
+    const previous = this.#takePreviousConfiguration(externalFilters, key) ?? (stored?.takenOver ? undefined : stored);
+    const turnedOn = externalFilters.filter(item => !item.defaultShowing && previous?.inlineExternal?.[item.field]);
+    return { ...previous, inlineExternal: Object.fromEntries(turnedOn.map(item => [item.field, true])) };
+  };
+
+  /**
+   * why: storage tính `default` vào khoá, nên đổi mặc định là đổi khoá; thiết lập của người dùng cũ nằm ở khoá của mặc định
+   * cũ. Đọc xong thì đánh dấu bản ghi cũ để không nâng lại lần nữa; không xoá, để quay về bản thư viện cũ vẫn còn thiết lập.
+   */
+  #takePreviousConfiguration = (externalFilters: SdTableExternalFilter[], key: string): TableFilterConfiguration | undefined => {
+    if (externalFilters.every(item => !!item.defaultShowing === sdTableExternalShown(item))) return undefined;
+    const storage = this.#createConfiguration(key, {
+      inlineExternal: Object.fromEntries(externalFilters.map(item => [item.field, !!item.defaultShowing])),
+    });
+    try {
+      const previous = storage.has() ? storage.get() : undefined;
+      if (!previous || previous.shownByDefault || previous.takenOver) return undefined;
+      storage.set({ ...previous, takenOver: true });
+      return previous;
+    } finally {
+      storage.destroy();
+    }
+  };
+
   #defaultConfiguration = (args: {
     columns: SdTableColumnAnyRow[] | undefined;
     externalFilters: SdTableExternalFilter[] | undefined;
@@ -255,7 +312,7 @@ export class SdTableFilterService {
     const inlineExternal: Record<string, boolean> = {};
     // Filter external
     for (const item of externalFilters || []) {
-      inlineExternal[item.field] = !!item?.defaultShowing;
+      inlineExternal[item.field] = sdTableExternalShown(item);
     }
     return {
       // Filter external
@@ -312,7 +369,8 @@ export class SdTableFilterService {
     const inlineExternal: Record<string, boolean> = {};
     // Filter external
     for (const item of externalFilters || []) {
-      inlineExternal[item.field] = configuration?.inlineExternal?.[item.field] ?? item?.defaultShowing;
+      // Field bắt buộc luôn hiện, kể cả khi bản ghi cũ ẩn nó.
+      inlineExternal[item.field] = !!item.required || (configuration?.inlineExternal?.[item.field] ?? sdTableExternalShown(item));
     }
     const mode = configuration?.mode;
     return {

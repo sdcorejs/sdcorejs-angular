@@ -49,6 +49,12 @@ export class TableQuickSearchComponent {
   readonly value = input.required<SdTableQuickSearchValue>();
   readonly autoId = input<string | undefined | null>();
   readonly rightTemplate = input<TemplateRef<unknown> | undefined>();
+  /** Các ô chèn đầu hàng, trước dropdown (ô external filter của bảng). */
+  readonly startTemplate = input<TemplateRef<unknown> | undefined>();
+  /** Cụm nút chèn sau ô từ khoá, vẫn trong landmark tìm kiếm (nút của hàng external filter). */
+  readonly actionsTemplate = input<TemplateRef<unknown> | undefined>();
+  /** Cụm nút đang có nút nhìn thấy được: vẽ đường ngăn trước slot phải. Đệm của slot không đổi theo, để slot không nhảy. */
+  readonly actionsVisible = input(false);
   /** Id of the table's required hint (in its empty block); described by it while a required filter is empty. */
   readonly requiredHintId = input<string | undefined>();
   readonly valueChange = output<SdTableQuickSearchValue>();

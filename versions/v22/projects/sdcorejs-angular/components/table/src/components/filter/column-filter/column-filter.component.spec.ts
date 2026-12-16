@@ -74,6 +74,35 @@ describe('ColumnFilterComponent', () => {
     });
   });
 
+  describe('syncRevision', () => {
+    it('treats a value the table restored, and reported itself, as already reported', () => {
+      const onChange = jasmine.createSpy('onChange');
+      const columnFilter: Record<string, unknown> = { name: '' };
+      const column = { field: 'name', type: 'string', title: 'Name', filter: { onChange } } as SdTableColumn;
+      bootstrap(column, columnFilter);
+
+      columnFilter['name'] = 'saved';
+      fixture.componentRef.setInput('syncRevision', 1);
+      fixture.detectChanges();
+      component.onFilterCommit();
+      expect(onChange).not.toHaveBeenCalled();
+
+      columnFilter['name'] = 'typed';
+      component.onFilterCommit();
+      expect(onChange).toHaveBeenCalledOnceWith('typed', column, columnFilter);
+    });
+
+    it('gives a split filter its { from, to } back after the table restored an empty value', () => {
+      const columnFilter: Record<string, unknown> = { price: { from: 1, to: 2 } };
+      bootstrap({ field: 'price', type: 'number', title: 'Price', filter: { type: 'split-number' } } as SdTableColumn, columnFilter);
+
+      columnFilter['price'] = null;
+      fixture.componentRef.setInput('syncRevision', 1);
+      fixture.detectChanges();
+      expect(columnFilter['price']).toEqual({ from: null, to: null });
+    });
+  });
+
   describe('onFilterCommit', () => {
     it('emits filterCommit', () => {
       bootstrap({ field: 'name', type: 'string' } as SdTableColumn, { name: '' });

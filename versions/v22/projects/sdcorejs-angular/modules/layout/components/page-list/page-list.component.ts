@@ -80,7 +80,12 @@ export class SdPageList implements SdPageListContext, SdTableLayout, SdCardLayou
   readonly childActive = signal(false);
   /** Bảng chính: `[sdPageListMain]`, hoặc `sd-table` con trực tiếp cuối cùng của thân trang. */
   readonly fillTarget = signal<Element | null>(null);
-  readonly externalFilterCollapsed = this.compact;
+  /**
+   * Trạng thái thu gọn ban đầu của external filter ở bảng chính.
+   * @deprecated Không còn tác dụng: external filter của bảng không còn thu gọn, luôn `false`. Sẽ bị bỏ ở một release
+   * BREAKING sau.
+   */
+  readonly externalFilterCollapsed: Signal<boolean> = signal(false).asReadonly();
   protected readonly hidesList = computed(() => this.childActive() && this.detail() === 'page');
 
   #savedScroll: readonly SavedScroll[] = [];

@@ -74,8 +74,8 @@ describe('SdTable settings Apply with asynchronous reads', () => {
     columns: columns(statusShown),
     filter: {
       externalFilters: [
-        { field: 'code', title: 'Mã đơn', type: 'string', defaultShowing: true },
-        { field: 'note', title: 'Ghi chú', type: 'string' },
+        { field: 'code', title: 'Mã đơn', type: 'string' },
+        { field: 'note', title: 'Ghi chú', type: 'string', hidden: true },
       ],
     },
   });

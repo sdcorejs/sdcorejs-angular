@@ -290,14 +290,9 @@ describe('SdQueryBar', () => {
   describe('deferred apply (single trigger)', () => {
     const field = { key: 'name', label: 'Name', type: 'string', operators: true } as SdQueryField;
 
-    it('canSearch is false when no filters and blank search; true otherwise', () => {
-      expect(component.canSearch()).toBe(false);
-      component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'a' } as any]);
+    it('canSearch does not need a chip or text: an emptied bar must stay applicable', () => {
       expect(component.canSearch()).toBe(true);
-      component.filters.set([]);
-      component.search.set('  ');
-      expect(component.canSearch()).toBe(false);
-      component.search.set('hi');
+      component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'a' } as any]);
       expect(component.canSearch()).toBe(true);
     });
 
@@ -334,22 +329,22 @@ describe('SdQueryBar', () => {
   describe('search trigger button', () => {
     const field = { key: 'name', label: 'Name', type: 'string', operators: true } as SdQueryField;
 
-    it('renders the Search button disabled when no filters and blank search', () => {
+    it('keeps the Search button usable without filters and text: an emptied bar must stay applicable', () => {
       fixture.componentRef.setInput('fields', [field]);
       fixture.detectChanges();
-      const btn = fixture.nativeElement.querySelector('.c-search-trigger') as HTMLButtonElement;
+      const btn = fixture.nativeElement.querySelector('.c-search-trigger button') as HTMLButtonElement;
       expect(btn).not.toBeNull();
-      expect(btn.disabled).toBe(true);
+      expect(btn.disabled).toBe(false);
     });
 
-    it('enables the Search button once a filter exists and fires apply on click', () => {
+    it('fires apply once on a click on Search', () => {
       fixture.componentRef.setInput('fields', [field]);
       component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'a' } as any]);
       fixture.detectChanges();
       const apply = jasmine.createSpy('apply');
       component.apply.subscribe(apply);
 
-      const btn = fixture.nativeElement.querySelector('.c-search-trigger') as HTMLButtonElement;
+      const btn = fixture.nativeElement.querySelector('.c-search-trigger button') as HTMLButtonElement;
       expect(btn.disabled).toBe(false);
       btn.click();
 
@@ -492,8 +487,7 @@ describe('SdQueryBar', () => {
       component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'a' } as any]);
       fixture.detectChanges();
 
-      const actions = fixture.nativeElement.querySelector('.c-query-bar__actions');
-      const buttons = actions.querySelectorAll(':scope > button');
+      const buttons = fixture.nativeElement.querySelectorAll('.c-query-bar__actions sd-button');
       const last = buttons[buttons.length - 1] as HTMLElement;
       expect(last.classList).toContain('c-search-trigger');
     });
@@ -1029,6 +1023,8 @@ describe('SdQueryBar (host options)', () => {
     fixture.componentRef.setInput('option', { fields: component.resolvedFields(), ...option });
     fixture.detectChanges();
   };
+  /** The clear button keeps its place while it is hidden. */
+  const clearShown = (): boolean => getComputedStyle(fixture.nativeElement.querySelector('.c-clear-all button')).visibility === 'visible';
 
   const name = { key: 'name', label: 'Name', type: 'string' } as SdQueryField;
   const status = {
@@ -1208,14 +1204,14 @@ describe('SdQueryBar (host options)', () => {
       component.openChipPopover(1);
       component.onChipPopoverCommit({ field: 'name', operator: 'CONTAIN', data: 'y' } as any);
       expect(apply).not.toHaveBeenCalled();
-      expect(fixture.nativeElement.querySelector('.c-search-trigger')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.c-search-trigger button')).not.toBeNull();
     });
 
     describe("with applyOn: 'commit'", () => {
       beforeEach(() => setOption({ applyOn: 'commit', showSearch: true }));
 
       it('hides the Search button', () => {
-        expect(fixture.nativeElement.querySelector('.c-search-trigger')).toBeNull();
+        expect(fixture.nativeElement.querySelector('.c-search-trigger button')).toBeNull();
       });
 
       it('applies once when a popover commit changes the value', () => {
@@ -1458,7 +1454,7 @@ describe('SdQueryBar (host options)', () => {
       // QB-P-06: the chip popover replaced the field picker.
       expect(overlay().querySelector('.c-field-picker-menu')).toBeNull();
 
-      (fixture.nativeElement.querySelector('.c-saved-filters') as HTMLButtonElement).click();
+      (fixture.nativeElement.querySelector('.c-saved-filters button') as HTMLButtonElement).click();
       fixture.detectChanges();
       expect(overlay().querySelector('.sd-query-panel.sd-query-panel--list.c-saved-filters-menu')).not.toBeNull();
       expect(overlay().querySelectorAll('.sd-query-panel').length).toBe(1);
@@ -1502,29 +1498,36 @@ describe('SdQueryBar (host options)', () => {
       fixture.detectChanges();
     });
 
-    it('counts only chips with a value in the clear label', () => {
-      const button = fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement;
-      expect(button.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.clear-all', { count: 1 }));
+    it('names the clear button without a number', () => {
+      const button = fixture.nativeElement.querySelector('.c-clear-all button') as HTMLButtonElement;
+      expect(button.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.clear-all'));
     });
 
     it('calls onClearAll instead of clearing the chips', () => {
       const onClearAll = jasmine.createSpy('onClearAll');
       setOption({ onClearAll });
-      (fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement).click();
+      (fixture.nativeElement.querySelector('.c-clear-all button') as HTMLButtonElement).click();
       expect(onClearAll).toHaveBeenCalledTimes(1);
       expect(component.filters().length).toBe(2);
     });
 
-    it('disables the button and drops the count with clearDisabled', () => {
+    it('hides the button with clearDisabled', () => {
       setOption({ clearDisabled: true });
-      const button = fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement;
-      expect(button.disabled).toBe(true);
-      expect(button.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.clear'));
+      expect(clearShown()).toBeFalse();
+    });
+
+    it('with onClearAll, clearDisabled decides alone: the host may have something to clear without a chip', () => {
+      const onClearAll = () => undefined;
+      component.filters.set([]);
+      setOption({ fields: [name], onClearAll });
+      expect(clearShown()).withContext('no chip, and the host says nothing').toBeFalse();
+      setOption({ fields: [name], onClearAll, clearDisabled: false });
+      expect(clearShown()).toBeTrue();
     });
 
     describe("QB-B-07 the built-in Clear applies at once with applyOn: 'commit' (R2 G-10)", () => {
       let apply: jasmine.Spy;
-      const clearButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('.c-clear-all');
+      const clearButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('.c-clear-all button');
 
       beforeEach(() => {
         apply = jasmine.createSpy('apply');
@@ -1562,15 +1565,15 @@ describe('SdQueryBar (host options)', () => {
         setOption({ applyOn: 'commit' });
         component.filters.set([{ field: 'status', operator: 'IN', data: [] } as any]);
         fixture.detectChanges();
-        expect(clearButton().disabled).toBe(true);
+        expect(clearShown()).toBeFalse();
         component.onClearClick();
         expect(apply).not.toHaveBeenCalled();
       });
 
-      it("QB-B-07 does not apply with the default applyOn 'search'", () => {
+      it("QB-B-07 applies once with the default applyOn 'search' too", () => {
         clearButton().click();
         expect(component.filters().length).toBe(1);
-        expect(apply).not.toHaveBeenCalled();
+        expect(apply).toHaveBeenCalledTimes(1);
       });
 
       it('QB-B-07 leaves the apply to the host when it passes onClearAll', () => {
@@ -1852,8 +1855,8 @@ describe('SdQueryBar (host options)', () => {
       fixture.detectChanges();
       const tenantChip = component.filters()[0];
       expect(component.activeCount()).toBe(2);
-      const clear = fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement;
-      expect(clear.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.clear-all', { count: 2 }));
+      const clear = fixture.nativeElement.querySelector('.c-clear-all button') as HTMLButtonElement;
+      expect(clear.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.clear-all'));
 
       component.clearAll();
       fixture.detectChanges();
@@ -1863,7 +1866,7 @@ describe('SdQueryBar (host options)', () => {
         ['region', 'CONTAIN', null],
       ]);
       expect(component.activeCount()).toBe(0);
-      expect((fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement).disabled).toBeTrue();
+      expect(clearShown()).toBeFalse();
     });
 
     it('QB-R-03 drops NULL and NOT_NULL from the operators of a required field', () => {
@@ -2421,7 +2424,7 @@ describe('SdQueryBar (host options)', () => {
     const region = { key: 'region', label: 'Vùng', type: 'string', required: true, pinned: true } as SdQueryField;
     const saveButton = (): HTMLButtonElement => overlay().querySelector<HTMLButtonElement>('.c-sf-save')!;
     const openSaved = (): void => {
-      (fixture.nativeElement.querySelector('.c-saved-filters') as HTMLButtonElement).click();
+      (fixture.nativeElement.querySelector('.c-saved-filters button') as HTMLButtonElement).click();
       fixture.detectChanges();
     };
 

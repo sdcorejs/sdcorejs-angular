@@ -99,15 +99,27 @@ describe('GenericListPage', () => {
     expect(result).toEqual({ items: [{ id: '1', code: 'SO1', amount: 5 }], total: 1 });
   });
 
-  it('shows external filters declared by provideSdGenericEntity, with the filter toolbar hidden (AC-002)', async () => {
-    const { page } = await open({
+  it('shows external filters declared by provideSdGenericEntity, with a clear button only while something is filtered (AC-002)', async () => {
+    const { page, harness, root } = await open({
       entity: {
         schema: (base: SdGenericSchema) => ({ ...base, list: { ...base.list, externalFilters: [{ key: 'code', default: 'SO' }] } }),
       },
     });
     const option = page.tableOption()!;
     expect(option.filter?.externalFilters?.map(filter => filter.field)).toEqual(['code']);
-    expect(option.filter).toEqual(jasmine.objectContaining({ hideExternalFilterToolbar: true }));
+    expect(option.filter?.savedFilters).toBeUndefined();
+    harness.fixture.detectChanges();
+    expect(root.querySelectorAll('external-filter .sd-external-filter-field').length).toBe(1);
+    const buttons = () =>
+      Array.from(root.querySelectorAll('external-filter .sd-external-filter-actions button'))
+        .filter(button => getComputedStyle(button).visibility === 'visible')
+        .map(button => button.getAttribute('data-autoid')!.replace('components-button-', ''));
+    expect(buttons()).withContext('the declared default is not a filter of the user').toEqual([]);
+    const input = root.querySelector<HTMLInputElement>('external-filter .sd-external-filter-field input')!;
+    input.value = 'SO2';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    harness.fixture.detectChanges();
+    expect(buttons()).toEqual(['clear']);
   });
 
   it('confirms before deleting one row and deletes selected rows one after another (AC-014)', async () => {
@@ -157,7 +169,6 @@ describe('GenericListPage', () => {
     const { page } = await open();
     const option = page.tableOption()!;
     expect(option.commands).withContext('no built-in row commands').toEqual([]);
-    expect(option.filter).toEqual(jasmine.objectContaining({ hideExternalFilterToolbar: true }));
     const links = option.columns.filter(column => column.click);
     expect(links.map(column => column.field))
       .withContext('first non-system column')

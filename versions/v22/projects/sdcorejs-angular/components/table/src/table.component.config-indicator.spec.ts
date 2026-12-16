@@ -10,7 +10,7 @@ import { SD_TABLE_CONFIGURATION } from './configurations';
 import { SdTableOption } from './models/table-option.model';
 import { SdTable } from './table.component';
 
-// The settings button of the table footer carries a primary dot while the table uses a setup of its own
+// The settings button of the table footer carries a red dot (the default indicator color) while the table uses a setup of its own
 // (handoff table-settings, "Đánh dấu nút Thiết lập").
 
 interface Order {
@@ -51,8 +51,8 @@ describe('SdTable settings button indicator', () => {
     ],
     filter: {
       externalFilters: [
-        { field: 'status', title: 'Trạng thái', type: 'string', defaultShowing: true },
-        { field: 'note', title: 'Ghi chú', type: 'string' },
+        { field: 'status', title: 'Trạng thái', type: 'string' },
+        { field: 'note', title: 'Ghi chú', type: 'string', hidden: true },
       ],
     },
     ...overrides,
@@ -136,13 +136,13 @@ describe('SdTable settings button indicator', () => {
       expect(indicator()).toBeNull();
     }));
 
-    it('turns on after Apply with a change, as a primary dot with a screen-reader label', fakeAsync(() => {
+    it('turns on after Apply with a change, as a red dot with a screen-reader label', fakeAsync(() => {
       mount(buildOption());
       apply(component => component.setShown('total', false));
       const dot = indicator();
       expect(dot).not.toBeNull();
       expect(dot!.classList).toContain('sd-button__indicator--dot');
-      expect(dot!.getAttribute('data-color')).toBe('primary');
+      expect(dot!.getAttribute('data-color')).toBe('error');
       const label = button()!.closest('sd-button')!.querySelector<HTMLElement>('.sd-button__indicator-label')!;
       expect(label.textContent!.trim()).toBe('Đang dùng thiết lập riêng');
       expect(button()!.getAttribute('aria-describedby')!.split(' ')).toContain(label.id);
@@ -155,7 +155,7 @@ describe('SdTable settings button indicator', () => {
       expect(indicator()).not.toBeNull();
     }));
 
-    it('turns on when the inline external filters differ from defaultShowing', fakeAsync(() => {
+    it('turns on when the inline external filters differ from their default', fakeAsync(() => {
       mount(buildOption());
       table.filterRegister!.configuration.set({ inlineExternal: { status: true, note: true } });
       settle();
@@ -302,7 +302,7 @@ describe('SdTable settings button indicator', () => {
         mode: 'default',
         storedMode: undefined,
         modeSelectable: true,
-        inlineExternal: { status: true, note: false, area: false },
+        inlineExternal: { status: true, note: false, area: true },
         externalFilters: [
           { field: 'status', title: 'Trạng thái', required: false, offBar: false },
           { field: 'note', title: 'Ghi chú', required: false, offBar: false },
