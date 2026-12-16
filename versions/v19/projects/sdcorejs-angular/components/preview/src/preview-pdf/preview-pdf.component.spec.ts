@@ -91,12 +91,11 @@ function makeFakeDoc(
       const pageText = texts[n] ?? '';
       page.getTextContent = () =>
         Promise.resolve({
+          // PDF.js returns the visible spaces as runs of their own.
           items: pageText
-            ? pageText
-                .split(/\s+/)
-                .filter(Boolean)
-                .map(str => ({ str }))
-            : [],
+            .split(/(\s+)/)
+            .filter(Boolean)
+            .map(str => ({ str, hasEOL: false })),
         });
       return Promise.resolve(page);
     },
@@ -191,6 +190,8 @@ class FakeBrowserAdapter implements SdPdfBrowserAdapter {
   canDownloadUrl = true;
   canDownloadBlob = true;
   canFullscreen = true;
+  devicePixelRatio = 1;
+  readonly openedTabs: (string | Promise<string | null>)[] = [];
   readonly downloads: { href: string; filename: string }[] = [];
   readonly createdUrls: string[] = [];
   readonly revokedUrls: string[] = [];
@@ -225,6 +226,11 @@ class FakeBrowserAdapter implements SdPdfBrowserAdapter {
 
   download(href: string, filename: string): boolean {
     this.downloads.push({ href, filename });
+    return true;
+  }
+
+  openInNewTab(url: string | Promise<string | null>): boolean {
+    this.openedTabs.push(url);
     return true;
   }
 
@@ -350,6 +356,8 @@ describe('SdPreviewPdf', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(SdPreviewPdf);
     comp = fixture.componentInstance;
+    // Wide enough for the sidebar, which starts closed on smaller viewers.
+    fixture.nativeElement.style.width = '1200px';
   });
 
   afterEach(() => {
@@ -412,10 +420,299 @@ describe('SdPreviewPdf', () => {
   // ==========================================================================
   // Successful load
   // ==========================================================================
+  describe('PDF reading layout', () => {
+    async function settle(): Promise<void> {
+      await flush(fixture);
+      for (let i = 0; i < 3; i++) {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        fixture.detectChanges();
+      }
+    }
+
+    async function open(width: number, pages = 4): Promise<HTMLElement> {
+      fixture.nativeElement.style.cssText = `display:block;width:${width}px;height:650px`;
+      fixture.componentRef.setInput('autoId', 'layout');
+      fixture.componentRef.setInput('source', 'reading.pdf');
+      await flush(fixture);
+      const doc = makeFakeDoc(pages);
+      const getPage = doc.getPage;
+      doc.getPage = async n => {
+        const page = await getPage(n);
+        page.getViewport = ({ scale, rotation }) =>
+          rotation === 90 ? { width: 842 * scale, height: 595 * scale } : { width: 595 * scale, height: 842 * scale };
+        return page;
+      };
+      lib.resolveNext(doc);
+      await settle();
+      return fixture.nativeElement.querySelector('.sd-preview-pdf-stage');
+    }
+
+    function expectWidthFit(stage: HTMLElement): void {
+      const style = getComputedStyle(stage);
+      const available = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const canvas = stage.querySelector('canvas')!;
+      expect(stage.scrollWidth).toBe(stage.clientWidth);
+      expect(canvas.getBoundingClientRect().width).toBeCloseTo(available, 0);
+      expect(canvas.getBoundingClientRect().height / canvas.getBoundingClientRect().width).toBeCloseTo(842 / 595, 2);
+    }
+
+    it('starts at fit width, scrolls across pages and updates the active page', async () => {
+      const stage = await open(768);
+      expect(comp.zoomMode()).toBe('page-width');
+      expect(comp.scrollModeCurrent()).toBe('continuous');
+      expectWidthFit(stage);
+      expect(stage.scrollHeight).toBeGreaterThan(stage.clientHeight);
+      stage.scrollTop = stage.scrollHeight;
+      stage.dispatchEvent(new Event('scroll'));
+      await settle();
+      expect(comp.activePage()).toBe(4);
+      expect(stage.querySelector('canvas[data-page="4"]')).toBeTruthy();
+    });
+
+    it('fits the real content box with a reserved scrollbar and custom insets, then refits on resize', async () => {
+      fixture.componentRef.setInput('scrollMode', 'continuous');
+      fixture.componentRef.setInput('initialZoom', 'page-width');
+      fixture.componentRef.setInput('sidebarOpen', false);
+      const stage = await open(840);
+      stage.style.scrollbarGutter = 'stable';
+      stage.style.paddingInline = '17px 41px';
+      fixture.nativeElement.style.width = '600px';
+      browser.resizeListener?.();
+      await settle();
+      expectWidthFit(stage);
+      comp.rotate('right');
+      await settle();
+      const rect = stage.querySelector('canvas')!.getBoundingClientRect();
+      expect(rect.width / rect.height).toBeCloseTo(842 / 595, 2);
+      expect(stage.scrollWidth).toBe(stage.clientWidth);
+    });
+
+    it('honors single-page fit without phantom scrolling, even after a resize', async () => {
+      fixture.componentRef.setInput('scrollMode', 'page');
+      fixture.componentRef.setInput('initialZoom', 'page-fit');
+      const stage = await open(1024, 1);
+      expect(comp.scrollModeCurrent()).toBe('page');
+      expect(comp.zoomMode()).toBe('page-fit');
+      expect(stage.querySelector('.sd-preview-pdf-page')).toBeTruthy();
+      expect(stage.scrollHeight).toBe(stage.clientHeight);
+      fixture.nativeElement.style.height = '480px';
+      browser.resizeListener?.();
+      await settle();
+      expect(stage.scrollHeight).toBe(stage.clientHeight);
+      expect(stage.scrollWidth).toBe(stage.clientWidth);
+    });
+
+    for (const mode of ['continuous', 'page'] as const) {
+      it(`keeps both edges and proportions at explicit zoom, then restores width fit in ${mode} mode`, async () => {
+        fixture.componentRef.setInput('initialZoom', 2);
+        fixture.componentRef.setInput('scrollMode', mode);
+        fixture.componentRef.setInput('sidebarOpen', false);
+        const stage = await open(600);
+        const canvas = stage.querySelector('canvas')!;
+        expect(canvas.getBoundingClientRect().width).toBe(1190);
+        expect(canvas.getBoundingClientRect().height).toBe(1684);
+        expect(canvas.getBoundingClientRect().left).toBeGreaterThanOrEqual(stage.getBoundingClientRect().left);
+        stage.scrollLeft = stage.scrollWidth;
+        expect(stage.scrollLeft).toBeGreaterThan(0);
+        expect(canvas.getBoundingClientRect().right).toBeLessThanOrEqual(stage.getBoundingClientRect().right);
+        comp.setZoom('page-width');
+        await settle();
+        expectWidthFit(stage);
+        expect(stage.scrollLeft).toBe(0);
+      });
+    }
+
+    for (const width of [320, 390, 560, 768, 960, 1280]) {
+      for (const mode of ['continuous', 'page'] as const) {
+        it(`keeps the toolbar on one row with every control inside at ${width}px in ${mode} mode`, async () => {
+          fixture.componentRef.setInput('scrollMode', mode);
+          fixture.componentRef.setInput('title', 'Hợp đồng cung cấp dịch vụ phần mềm năm 2026 - bản ký cuối.pdf');
+          const stage = await open(width, 1200);
+          const toolbar = fixture.nativeElement.querySelector('[role="toolbar"]') as HTMLElement;
+          const bounds = toolbar.getBoundingClientRect();
+          const host = fixture.nativeElement.getBoundingClientRect();
+          expect(toolbar.scrollWidth).toBe(toolbar.clientWidth);
+          expect(bounds.height).toBe(48);
+          expect(bounds.top).toBeCloseTo(host.top, 0);
+          expect(stage.getBoundingClientRect().top).toBeGreaterThanOrEqual(bounds.bottom - 1);
+          let previousRight = bounds.left;
+          for (const el of Array.from(toolbar.querySelectorAll('button,input'))) {
+            const rect = el.getBoundingClientRect();
+            expect(rect.width).toBeGreaterThan(0);
+            expect(rect.left).toBeGreaterThanOrEqual(previousRight - 0.5);
+            expect(rect.right).toBeLessThanOrEqual(bounds.right);
+            previousRight = rect.right;
+          }
+        });
+      }
+    }
+
+    it('moves what does not fit into the menu and offers every control once', async () => {
+      const ids = (): string[] =>
+        Array.from(fixture.nativeElement.querySelectorAll('[role="toolbar"] [data-autoid]') as NodeListOf<HTMLElement>).map(el =>
+          el.dataset['autoid']!.replace('components-preview-pdf-layout-', '')
+        );
+      const expected = ['download', 'first', 'fit-page', 'fullscreen', 'last', 'open-new-tab', 'print', 'rotate', 'scroll-mode', 'search'];
+      for (const width of [1280, 768, 390]) {
+        fixture.componentRef.setInput('source', null);
+        await flush(fixture);
+        await open(width);
+        (fixture.nativeElement.querySelector('[data-autoid="components-preview-pdf-layout-more"]') as HTMLElement).click();
+        await settle();
+        const shown = ids();
+        expect(new Set(shown).size).withContext(`${width}`).toBe(shown.length);
+        expect(shown.filter(id => expected.includes(id)).sort())
+          .withContext(`${width}`)
+          .toEqual(expected);
+        expect(shown).toContain('zoom-in');
+      }
+    });
+
+    it('opens the menu with focus inside, moves with the arrow keys and returns focus on Escape', async () => {
+      await open(768);
+      const trigger = fixture.nativeElement.querySelector('[data-autoid="components-preview-pdf-layout-more"]') as HTMLButtonElement;
+      trigger.click();
+      await settle();
+      const items = Array.from(fixture.nativeElement.querySelectorAll('[role="menuitem"]:not([disabled])') as NodeListOf<HTMLElement>);
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      expect(document.activeElement).toBe(items[0]);
+      const press = (key: string) =>
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      press('ArrowDown');
+      expect(document.activeElement).toBe(items[1]);
+      press('End');
+      expect(document.activeElement).toBe(items[items.length - 1]);
+      expect(comp.activePage()).toBe(1);
+      press('Escape');
+      await settle();
+      expect(fixture.nativeElement.querySelector('[role="menu"]')).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    it('floats the find panel over the stage without moving the document', async () => {
+      const stage = await open(1024);
+      const before = stage.getBoundingClientRect();
+      comp.openSearch();
+      await settle();
+      const panel = fixture.nativeElement.querySelector('[role="search"]').getBoundingClientRect() as DOMRect;
+      expect(stage.getBoundingClientRect().top).toBe(before.top);
+      expect(stage.getBoundingClientRect().height).toBe(before.height);
+      expect(panel.top).toBeGreaterThanOrEqual(before.top);
+      expect(panel.right).toBeLessThanOrEqual(before.right);
+      expect(panel.height).toBeLessThanOrEqual(48);
+    });
+
+    it('opens the requested page once the browser can scroll the virtual spacers', async () => {
+      fixture.componentRef.setInput('startPage', 10);
+      const stage = await open(800, 20);
+      expect(comp.activePage()).toBe(10);
+      expect(stage.scrollTop).toBeGreaterThan(stage.clientHeight);
+      expect(stage.querySelector('canvas[data-page="10"]')).toBeTruthy();
+    });
+
+    it('keeps the last page visible when changing modes and zooming beyond the old scroll range', async () => {
+      const stage = await open(768, 8);
+      comp.lastPage();
+      await settle();
+      comp.setScrollMode('page');
+      comp.setZoom('page-fit');
+      await settle();
+      comp.setScrollMode('continuous');
+      await settle();
+      for (const mode of ['page-width', 2, 'page-width'] as const) {
+        comp.setZoom(mode);
+        await settle();
+        expect(comp.activePage()).toBe(8);
+        const page = stage.querySelector('canvas[data-page="8"]')!;
+        if (!page) return fail('Expected the last page to remain mounted');
+        expect(page.getBoundingClientRect().top).toBeLessThan(stage.getBoundingClientRect().bottom);
+        expect(page.getBoundingClientRect().bottom).toBeGreaterThan(stage.getBoundingClientRect().top);
+      }
+    });
+
+    it('shows a visible focus ring on the fit action without an application theme', async () => {
+      await open(1024);
+      const button = fixture.nativeElement.querySelector('[data-autoid="components-preview-pdf-layout-fit-page"]') as HTMLButtonElement;
+      button.focus();
+      expect(document.activeElement).toBe(button);
+      expect(getComputedStyle(button).outlineStyle).not.toBe('none');
+    });
+
+    it('settles on a short rotated page without a vertical or horizontal scrollbar', async () => {
+      const stage = await open(480, 1);
+      comp.rotate('right');
+      await settle();
+      const scale = comp.zoom();
+      const changes: number[] = [];
+      comp.zoomChange.subscribe(value => changes.push(value));
+      await settle();
+      expect(stage.scrollHeight).toBe(stage.clientHeight);
+      expect(stage.scrollWidth).toBe(stage.clientWidth);
+      expect(comp.zoom()).toBe(scale);
+      expect(changes).toEqual([]);
+    });
+
+    it('bounds the virtual window when a parent does not set a height', async () => {
+      const stage = await open(800, 30);
+      fixture.nativeElement.style.height = 'auto';
+      browser.resizeListener?.();
+      await settle();
+      expect(stage.clientHeight).toBeGreaterThan(0);
+      expect(stage.scrollHeight).toBeGreaterThan(stage.clientHeight);
+      expect(stage.querySelectorAll('canvas').length).toBeLessThan(6);
+    });
+
+    it('lets a narrow viewer open and dismiss thumbnails without shrinking the document', async () => {
+      const stage = await open(375);
+      expect(comp.isSidebarOpen()).toBeFalse();
+      const width = stage.clientWidth;
+      comp.toggleSidebar();
+      await settle();
+      expect(comp.isSidebarOpen()).toBeTrue();
+      expect(stage.clientWidth).toBe(width);
+      comp.toggleSidebar();
+      await settle();
+      expectWidthFit(stage);
+    });
+
+    it('names icon actions and switches one button between fit page and fit width', async () => {
+      await open(1280);
+      const control = (id: string) =>
+        fixture.nativeElement.querySelector(`[data-autoid="components-preview-pdf-layout-${id}"]`) as HTMLButtonElement | null;
+      for (const button of Array.from(fixture.nativeElement.querySelectorAll('[role="toolbar"] button') as NodeListOf<HTMLElement>)) {
+        expect(button.getAttribute('aria-label')).toBeTruthy();
+        expect(button.title).toContain(button.getAttribute('aria-label')!);
+        expect(button.innerText.trim().split('\n').length).toBe(1);
+      }
+      const fit = control('fit-page')!;
+      expect(control('fit-width')).toBeNull();
+      fit.focus();
+      fit.click();
+      await settle();
+      expect(comp.zoomMode()).toBe('page-fit');
+      expect(control('fit-page')).toBeNull();
+      expect(control('fit-width')).toBe(fit);
+      expect(document.activeElement).toBe(fit);
+      fit.click();
+      await settle();
+      expect(comp.zoomMode()).toBe('page-width');
+    });
+
+    it('draws pages at the device pixel density and keeps their CSS size', async () => {
+      browser.devicePixelRatio = 1.5;
+      fixture.componentRef.setInput('initialZoom', 1);
+      const stage = await open(1280);
+      const canvas = stage.querySelector('canvas')!;
+      expect(parseFloat(canvas.style.width)).toBe(595);
+      expect(canvas.width).toBe(Math.floor(595 * 1.5));
+    });
+  });
+
   describe('loaded state', () => {
     let loadedEvents: { totalPages: number }[];
 
     beforeEach(async () => {
+      fixture.componentRef.setInput('scrollMode', 'page');
       loadedEvents = [];
       comp.loaded.subscribe(e => loadedEvents.push(e));
       fixture.componentRef.setInput('source', 'https://example.com/a.pdf');
@@ -731,6 +1028,7 @@ describe('SdPreviewPdf', () => {
 
   describe('canvas resource limits', () => {
     it('clamps backing dimensions and pixel area while preserving logical CSS size', async () => {
+      fixture.componentRef.setInput('scrollMode', 'page');
       fixture.componentRef.setInput('initialZoom', 'page-actual');
       fixture.componentRef.setInput('source', 'https://example.com/oversized.pdf');
       await flush(fixture);
@@ -958,6 +1256,24 @@ describe('SdPreviewPdf', () => {
       comp.close.subscribe(() => closes++);
       key('Escape');
       expect(closes).toBe(0);
+    });
+
+    it('leaves browser shortcuts alone', () => {
+      const zoom = comp.zoomMode();
+      for (const init of [
+        { key: 'r', ctrlKey: true },
+        { key: '+', ctrlKey: true },
+        { key: '-', metaKey: true },
+        { key: '0', ctrlKey: true },
+        { key: 'ArrowRight', altKey: true },
+      ]) {
+        const event = new KeyboardEvent('keydown', { ...init, cancelable: true });
+        comp.onKeyDown(event);
+        expect(event.defaultPrevented).withContext(init.key).toBeFalse();
+      }
+      expect(comp.rotation()).toBe(0);
+      expect(comp.zoomMode()).toBe(zoom);
+      expect(comp.activePage()).toBe(1);
     });
 
     it('ignores keys when target is an INPUT', () => {
@@ -1285,19 +1601,47 @@ describe('SdPreviewPdf', () => {
       expect(browser.revokedUrls).toEqual(['blob:fake-1']);
     });
 
-    it('emits download event for URL source', async () => {
-      fixture.componentRef.setInput('source', 'https://example.com/test.pdf');
+    it('saves a URL source from the loaded bytes, so another origin cannot turn the download into a new tab', async () => {
+      fixture.componentRef.setInput('source', 'https://example.com/files/H%E1%BB%A3p%20%C4%91%E1%BB%93ng.pdf?token=1');
       await flush(fixture);
       lib.resolveNext(makeFakeDoc(1));
       await flush(fixture);
 
       const events: { filename: string }[] = [];
       comp.download.subscribe(e => events.push(e));
-      // Stub anchor click to avoid navigation in test runner.
-      spyOn(HTMLAnchorElement.prototype, 'click').and.stub();
-      comp.downloadFile();
-      expect(events.length).toBe(1);
-      expect(events[0].filename).toContain('.pdf');
+      expect(await comp.downloadFileAsync()).toBeTrue();
+      expect(browser.downloads).toEqual([{ href: 'blob:fake-1', filename: 'Hợp đồng.pdf' }]);
+      expect(events).toEqual([{ filename: 'Hợp đồng.pdf' }]);
+      expect(browser.openedTabs).toEqual([]);
+    });
+
+    it('falls back to the URL when the bytes are not available', async () => {
+      const doc = makeFakeDoc(1);
+      doc.getData = () => Promise.reject(new Error('gone'));
+      fixture.componentRef.setInput('source', 'https://example.com/test.pdf');
+      await flush(fixture);
+      lib.resolveNext(doc);
+      await flush(fixture);
+      expect(await comp.downloadFileAsync()).toBeTrue();
+      expect(browser.downloads[0].href).toBe('https://example.com/test.pdf');
+    });
+
+    it('names the file after the server header, then the title, when the URL has no file name', async () => {
+      fixture.componentRef.setInput('title', 'Phụ lục 2');
+      fixture.componentRef.setInput('source', '/api/files/42/download');
+      await flush(fixture);
+      lib.resolveNext(makeFakeDoc(1));
+      await flush(fixture);
+      await comp.downloadFileAsync();
+
+      const served = makeFakeDoc(1);
+      served.getMetadata = () => Promise.resolve({ info: {}, contentDispositionFilename: 'server.pdf' }) as never;
+      fixture.componentRef.setInput('source', '/api/files/43/download');
+      await flush(fixture);
+      lib.resolveNext(served);
+      await flush(fixture);
+      await comp.downloadFileAsync();
+      expect(browser.downloads.map(item => item.filename)).toEqual(['Phụ lục 2.pdf', 'server.pdf']);
     });
 
     it('refuses to download an unsafe string source', async () => {
@@ -1399,6 +1743,53 @@ describe('SdPreviewPdf', () => {
       }
       await Promise.resolve();
       expect(browser.revokedUrls.length).toBe(browser.createdUrls.length);
+    });
+  });
+
+  // ==========================================================================
+  // Open in a new tab
+  // ==========================================================================
+  describe('open in new tab', () => {
+    async function load(source: unknown, doc = makeFakeDoc(1)): Promise<void> {
+      fixture.componentRef.setInput('source', source);
+      await flush(fixture);
+      lib.resolveNext(doc);
+      await flush(fixture);
+    }
+
+    it('opens a plain URL directly and does not download it', async () => {
+      await load('https://example.com/a.pdf');
+      expect(comp.openInNewTab()).toBeTrue();
+      expect(browser.openedTabs).toEqual(['https://example.com/a.pdf']);
+      expect(browser.downloads).toEqual([]);
+      expect(browser.createdUrls).toEqual([]);
+    });
+
+    it('reuses one object URL for local data and does not revoke it while a tab may still read it', async () => {
+      await load({ data: new Uint8Array([1, 2, 3]) });
+      comp.openInNewTab();
+      comp.openInNewTab();
+      expect(browser.openedTabs).toEqual(['blob:fake-1', 'blob:fake-1']);
+      fixture.componentRef.setInput('source', null);
+      await flush(fixture);
+      expect(browser.revokedUrls).toEqual([]);
+    });
+
+    it('opens the tab inside the click for a protected URL and fills it from the loaded bytes', async () => {
+      await load({ url: 'https://example.com/private.pdf', httpHeaders: { Authorization: 'Bearer test' } });
+      expect(comp.openInNewTab()).toBeTrue();
+      expect(browser.openedTabs[0]).toBeInstanceOf(Promise);
+      expect(await browser.openedTabs[0]).toBe('blob:fake-1');
+    });
+
+    it('refuses an unsafe URL and hides the action when the file may not be saved', async () => {
+      await load('javascript:alert(1)');
+      expect(comp.openInNewTab()).toBeFalse();
+      fixture.componentRef.setInput('downloadable', false);
+      await load('https://example.com/a.pdf');
+      expect(comp.canOpenInNewTab()).toBeFalse();
+      expect(comp.openInNewTab()).toBeFalse();
+      expect(browser.openedTabs).toEqual([]);
     });
   });
 
@@ -1909,6 +2300,8 @@ describe('SdPreviewPdf', () => {
         readonly pageDone: Deferred<ReturnType<typeof makeFakePage>['page']>;
         readonly pageState: ReturnType<typeof makeFakePage>;
       }[] = [];
+      // Count only thumbnail acquisitions. Continuous reading also requests adjacent document pages.
+      fixture.componentRef.setInput('scrollMode', 'page');
       const doc = makeFakeDoc(10_000);
       let servedMainPage = false;
       doc.getPage = (pageNumber: number) => {
@@ -2269,21 +2662,6 @@ describe('SdPreviewPdf', () => {
       fixture.detectChanges();
       const host = fixture.nativeElement as HTMLElement;
       expect(host.getAttribute('data-theme')).toBe('light');
-    });
-
-    it('keeps the "PDF" file tile label in the danger colour on the light header', async () => {
-      fixture.componentRef.setInput('theme', 'light');
-      fixture.componentRef.setInput('source', 'https://example.com/a.pdf');
-      await flush(fixture);
-      lib.resolveNext(makeFakeDoc(1));
-      await flush(fixture);
-      const host = fixture.nativeElement as HTMLElement;
-      const tile = host.querySelector('.sd-preview-pdf-fileicon') as HTMLElement;
-      const probe = document.createElement('span');
-      probe.style.color = 'var(--sd-pdf-danger)';
-      host.appendChild(probe);
-      expect(getComputedStyle(tile).color).toBe(getComputedStyle(probe).color);
-      probe.remove();
     });
 
     it('restores data-theme="dark" when reverted', () => {

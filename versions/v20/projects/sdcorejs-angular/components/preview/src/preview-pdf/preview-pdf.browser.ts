@@ -14,12 +14,20 @@ export interface SdPdfBrowserAdapter {
   /** The platform can create/revoke an object URL and then download it. */
   readonly canDownloadBlob: boolean;
   readonly canFullscreen: boolean;
+  /** Physical pixels per CSS pixel. Pages are drawn at this density; `1` when omitted. */
+  readonly devicePixelRatio?: number;
   isFile(value: unknown): value is File;
   isBlob(value: unknown): value is Blob;
   createPdfBlob(data: Uint8Array): Blob | null;
   createObjectUrl(blob: Blob): string | null;
   revokeObjectUrl(url: string): void;
   download(href: string, filename: string): boolean;
+  /**
+   * Open a URL in a new browser tab. Call it inside the click handler. Pass a promise when the URL is not
+   * ready yet: the tab opens at once, so the browser does not block it, and closes again if the promise
+   * gives `null`. The viewer hides the action when an adapter does not implement this method.
+   */
+  openInNewTab?(url: string | Promise<string | null>): boolean;
   createElement<K extends keyof HTMLElementTagNameMap>(tagName: K): HTMLElementTagNameMap[K] | null;
   createImage(): HTMLImageElement | null;
   listenFullscreen(host: HTMLElement, listener: (active: boolean) => void): () => void;
@@ -56,6 +64,10 @@ class SdPdfDocumentBrowserAdapter implements SdPdfBrowserAdapter {
       this.isBrowser && typeof document.documentElement?.requestFullscreen === 'function' && typeof document.exitFullscreen === 'function';
   }
 
+  get devicePixelRatio(): number {
+    return this.document.defaultView?.devicePixelRatio || 1;
+  }
+
   isFile(value: unknown): value is File {
     const FileCtor = this.document.defaultView?.File;
     return this.isBrowser && !!FileCtor && value instanceof FileCtor;
@@ -89,10 +101,36 @@ class SdPdfDocumentBrowserAdapter implements SdPdfBrowserAdapter {
     const anchor = this.document.createElement('a');
     anchor.href = href;
     anchor.download = filename;
+    // Browsers ignore `download` for another origin and follow the link. Keep the application's own tab.
+    if (!href.startsWith('blob:')) {
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+    }
     anchor.hidden = true;
     this.document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
+    return true;
+  }
+
+  openInNewTab(url: string | Promise<string | null>): boolean {
+    const view = this.document.defaultView;
+    if (!this.isBrowser || !view) return false;
+    if (typeof url === 'string') {
+      if (!sdIsSafeResourceUrl(url)) return false;
+      view.open(url, '_blank', 'noopener,noreferrer');
+      return true;
+    }
+    const tab = view.open('', '_blank');
+    if (!tab) return false;
+    tab.opener = null;
+    void url.then(
+      resolved => {
+        if (resolved && sdIsSafeResourceUrl(resolved)) tab.location.replace(resolved);
+        else tab.close();
+      },
+      () => tab.close()
+    );
     return true;
   }
 

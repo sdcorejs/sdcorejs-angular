@@ -16,6 +16,8 @@ export interface SdPdfViewport {
 
 export interface SdPdfTextItem {
   readonly str: string;
+  /** The run ends a line. */
+  readonly hasEOL?: boolean;
 }
 
 export interface SdPdfTextContent {
@@ -48,6 +50,8 @@ export interface SdPdfDocumentProxy {
   getPage(pageNumber: number): Promise<SdPdfPageProxy>;
   getMetadata(): Promise<{
     readonly info?: { readonly Title?: string; readonly Author?: string; readonly Subject?: string };
+    /** File name from the response's `Content-Disposition` header, when the server exposes it. */
+    readonly contentDispositionFilename?: string | null;
   }>;
   getOutline(): Promise<readonly SdPdfRawOutlineItem[] | null>;
   getDestination(name: string): Promise<readonly unknown[] | null>;
@@ -71,8 +75,18 @@ export interface SdPdfDocumentSpec {
   password?: string;
 }
 
+export interface SdPdfTextLayer {
+  /** One element per text run, in the order of the text content. */
+  readonly textDivs: HTMLElement[];
+  render(): Promise<unknown>;
+  update(parameters: { viewport: SdPdfViewport }): void;
+  cancel(): void;
+}
+
 export interface SdPdfJsLib {
   getDocument(spec: SdPdfDocumentSpec): SdPdfLoadingTask;
+  /** Builds the selectable text over a page. Without it the viewer still renders, but text cannot be selected. */
+  readonly TextLayer?: new (parameters: { textContentSource: object; container: HTMLElement; viewport: SdPdfViewport }) => SdPdfTextLayer;
   readonly GlobalWorkerOptions: { workerSrc: string };
 }
 

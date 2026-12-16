@@ -534,6 +534,8 @@ export const KO_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.preview-pdf.scroll-continuous': '연속 스크롤',
   'core.component.preview-pdf.print': '인쇄',
   'core.component.preview-pdf.download': '다운로드',
+  'core.component.preview-pdf.open-new-tab': '새 탭에서 열기',
+  'core.component.preview-pdf.more': '옵션 더보기',
   'core.component.preview-pdf.fullscreen': '전체 화면',
   'core.component.preview-pdf.toggle-sidebar': '사이드바 전환',
   'core.component.preview-pdf.page-of': '페이지 {current} / {total}',

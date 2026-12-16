@@ -7,41 +7,50 @@
 // =============================================================================
 
 :host {
-  // Surfaces — dark theme defaults.
-  --sd-pdf-shell-bg: var(--sd-preview-pdf-shell-bg, #1a1c1f);
+  // Surfaces — dark theme defaults. `shell-bg` is the area around the pages.
+  --sd-pdf-shell-bg: var(--sd-preview-pdf-shell-bg, #33373d);
   --sd-pdf-sidebar-bg: var(--sd-preview-pdf-sidebar-bg, #22252a);
-  --sd-pdf-toolbar-bg: rgba(20, 22, 25, 0.94);
+  --sd-pdf-toolbar-bg: var(--sd-preview-pdf-toolbar-bg, #17191c);
   --sd-pdf-page-bg: var(--sd-preview-pdf-page-bg, #ffffff);
-  --sd-pdf-page-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --sd-pdf-divider: rgba(255, 255, 255, 0.08);
+  --sd-pdf-page-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  --sd-pdf-popup-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --sd-pdf-divider: var(--sd-preview-pdf-divider, #3b3f46);
 
   // Foreground
   --sd-pdf-fg: var(--sd-preview-pdf-fg, #f5f6f7);
-  --sd-pdf-fg-muted: rgba(255, 255, 255, 0.6);
-  --sd-pdf-fg-subtle: rgba(255, 255, 255, 0.4);
+  --sd-pdf-fg-muted: var(--sd-preview-pdf-fg-muted, #b4b8bf);
+  --sd-pdf-fg-subtle: var(--sd-pdf-fg-muted);
+
+  // Text fields
+  --sd-pdf-field-bg: var(--sd-preview-pdf-field-bg, #2b2f35);
+  --sd-pdf-field-border: var(--sd-preview-pdf-field-border, #6b717b);
 
   // Primary + status. WHY var() with fallback: consumer apps define
   // --sd-primary / --sd-error / --sd-success at :root via the design system.
   // Fallbacks keep the viewer usable when those tokens aren't defined.
   --sd-pdf-primary: var(--sd-pdf-accent, var(--sd-primary, #005cbb));
-  --sd-pdf-primary-soft: var(--sd-pdf-accent-soft, rgba(0, 92, 187, 0.18));
   --sd-pdf-danger: var(--sd-error, #ba1a1a);
   --sd-pdf-success: var(--sd-success, #2e7d32);
+
+  // Selected controls. The primary colour itself is too dark to read on a dark bar, so lighten it.
+  --sd-pdf-primary-soft: var(--sd-pdf-accent-soft, color-mix(in srgb, var(--sd-pdf-primary) 40%, var(--sd-pdf-sidebar-bg)));
+  --sd-pdf-primary-fg: color-mix(in srgb, var(--sd-pdf-primary) 30%, white);
+  --sd-pdf-danger-fg: color-mix(in srgb, var(--sd-pdf-danger) 45%, white);
 
   // Derived danger surfaces — rgba() transparency lives separately from the
   // consumer-overridable hex (CSS can't compose rgba on top of a var()).
   --sd-pdf-danger-soft: rgba(186, 26, 26, 0.1);
   --sd-pdf-danger-border: rgba(186, 26, 26, 0.3);
-  --sd-pdf-danger-tint: rgba(186, 26, 26, 0.15);
 
   // Hover surface — flipped to a black overlay in light theme below.
-  --sd-pdf-hover-bg: rgba(255, 255, 255, 0.1);
+  --sd-pdf-hover-bg: rgba(255, 255, 255, 0.12);
 
-  // Search highlight tokens — yellow stays readable on white pages regardless
-  // of the surrounding theme, so light + dark themes share the same values.
-  --sd-pdf-search-hi: rgba(250, 204, 21, 0.55);
-  --sd-pdf-search-hi-active: rgba(249, 115, 22, 0.85);
+  // Search highlights sit on the page itself, so both themes share them.
+  --sd-pdf-search-hi: var(--sd-preview-pdf-highlight, #ffe066);
+  --sd-pdf-search-hi-active: var(--sd-preview-pdf-highlight-active, #ff9a3d);
+  --sd-pdf-search-hi-ring: var(--sd-preview-pdf-highlight-ring, #8a3b00);
 
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -59,32 +68,27 @@
 // Light theme — token overrides via [data-theme="light"] host attribute.
 // =============================================================================
 :host([data-theme='light']) {
-  --sd-pdf-shell-bg: var(--sd-preview-pdf-light-shell-bg, #f7f8fa);
-  --sd-pdf-sidebar-bg: var(--sd-preview-pdf-light-sidebar-bg, #ffffff);
-  --sd-pdf-toolbar-bg: rgba(255, 255, 255, 0.94);
-  --sd-pdf-page-bg: var(--sd-preview-pdf-page-bg, #ffffff);
-  --sd-pdf-page-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-  --sd-pdf-divider: rgba(0, 0, 0, 0.08);
+  --sd-pdf-shell-bg: var(--sd-preview-pdf-light-shell-bg, #e4e7eb);
+  --sd-pdf-sidebar-bg: var(--sd-preview-pdf-light-sidebar-bg, #f7f8fa);
+  --sd-pdf-toolbar-bg: var(--sd-preview-pdf-light-toolbar-bg, #ffffff);
+  --sd-pdf-page-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  --sd-pdf-popup-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  --sd-pdf-divider: var(--sd-preview-pdf-light-divider, #d5d9df);
 
   --sd-pdf-fg: var(--sd-preview-pdf-light-fg, #1a1c1f);
-  --sd-pdf-fg-muted: rgba(0, 0, 0, 0.62);
-  --sd-pdf-fg-subtle: rgba(0, 0, 0, 0.42);
+  --sd-pdf-fg-muted: var(--sd-preview-pdf-light-fg-muted, #555b64);
 
-  --sd-pdf-primary: var(--sd-pdf-accent, var(--sd-primary, #005cbb));
-  --sd-pdf-primary-soft: var(--sd-pdf-accent-soft, rgba(0, 92, 187, 0.16));
-  --sd-pdf-danger: var(--sd-error, #ba1a1a);
-  --sd-pdf-success: var(--sd-success, #2e7d32);
+  --sd-pdf-field-bg: var(--sd-preview-pdf-light-field-bg, #ffffff);
+  --sd-pdf-field-border: var(--sd-preview-pdf-light-field-border, #878d97);
+
+  --sd-pdf-primary-soft: var(--sd-pdf-accent-soft, color-mix(in srgb, var(--sd-pdf-primary) 14%, white));
+  --sd-pdf-primary-fg: color-mix(in srgb, var(--sd-pdf-primary) 55%, black);
+  --sd-pdf-danger-fg: var(--sd-pdf-danger);
 
   --sd-pdf-danger-soft: rgba(186, 26, 26, 0.08);
   --sd-pdf-danger-border: rgba(186, 26, 26, 0.25);
-  --sd-pdf-danger-tint: rgba(186, 26, 26, 0.12);
 
-  --sd-pdf-hover-bg: rgba(0, 0, 0, 0.06);
-
-  // Search highlights stay yellow regardless of theme — keep readable on
-  // white pages.
-  --sd-pdf-search-hi: rgba(250, 204, 21, 0.55);
-  --sd-pdf-search-hi-active: rgba(250, 204, 21, 0.9);
+  --sd-pdf-hover-bg: rgba(0, 0, 0, 0.07);
 }
 
 :host(.sd-preview-pdf-host--fullscreen) {
@@ -97,7 +101,9 @@
 // Shell — outer column (header / body)
 // =============================================================================
 .sd-preview-pdf-shell {
-  position: relative;
+  // Virtual spacers must not expand an auto-height parent to the size of the document.
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -113,125 +119,220 @@
 }
 
 // =============================================================================
-// Header bar
+// Toolbar — one row: file name | page and zoom | file actions
 // =============================================================================
-.sd-preview-pdf-header {
-  display: flex;
+.sd-preview-pdf-toolbar {
+  display: grid;
+  grid-template-columns: minmax(36px, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 57px;
-  padding: 0 12px;
-  background: var(--sd-pdf-toolbar-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--sd-pdf-divider);
+  gap: 8px;
   flex: 0 0 auto;
-  z-index: 2;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 8px;
+  background: var(--sd-pdf-toolbar-bg);
+  border-bottom: 1px solid var(--sd-pdf-divider);
+  // Above the stage and the overlaid sidebar, so the menu is not covered.
+  position: relative;
+  z-index: 6;
 
-  &__left {
+  &__start,
+  &__center,
+  &__end {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 2px;
     min-width: 0;
-    flex: 1 1 auto;
   }
 
-  &__right {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  &__divider {
-    display: inline-block;
-    width: 1px;
-    height: 20px;
-    background: var(--sd-pdf-divider);
-  }
-
-  &__meta {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  &__end {
+    justify-content: flex-end;
   }
 
   &__name {
-    font-size: var(--sd-font-size-14, 14px);
-    font-weight: var(--sd-font-weight-medium, 500);
-    color: var(--sd-pdf-fg);
-    max-width: 320px;
+    min-width: 0;
+    padding: 0 8px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    color: var(--sd-pdf-fg);
+    font-size: var(--sd-font-size-14, 14px);
+    font-weight: var(--sd-font-weight-medium, 500);
   }
 
-  &__sub {
-    font-size: var(--sd-font-size-11, 11px);
+  &__divider {
+    flex: none;
+    width: 1px;
+    height: 20px;
+    margin: 0 6px;
+    background: var(--sd-pdf-divider);
+  }
+
+  &__page {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+    flex: none;
+  }
+
+  &__page-input {
+    box-sizing: border-box;
+    width: 44px;
+    height: 28px;
+    padding: 0 4px;
+    background: var(--sd-pdf-field-bg);
+    border: 1px solid var(--sd-pdf-field-border);
+    border-radius: var(--sd-radius-4, 4px);
+    color: var(--sd-pdf-fg);
+    font: inherit;
+    font-size: var(--sd-font-size-13, 13px);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+
+    &:focus-visible {
+      outline: var(--sd-focus-ring-width, 2px) solid var(--sd-pdf-accent, var(--sd-focus-ring-color, var(--sd-primary, currentColor)));
+      outline-offset: 0;
+    }
+  }
+
+  &__page-total,
+  &__zoom {
+    font-size: var(--sd-font-size-13, 13px);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__page-total {
     color: var(--sd-pdf-fg-muted);
-    margin-top: 2px;
   }
-}
 
-// PDF file icon tile — the red square next to the filename.
-.sd-preview-pdf-fileicon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--sd-radius-6, 6px);
-  background: var(--sd-pdf-danger-tint);
-  border: 1px solid var(--sd-pdf-danger-border);
-  // WHY var(--sd-error-light, ...): the tile foreground should track the
-  // light variant of the danger token when the consumer theme defines one;
-  // otherwise we fall back to the original Tailwind red-400 used in design.
-  color: var(--sd-error-light, #f87171);
-  font:
-    700 10px / 1 ui-monospace,
-    'SFMono-Regular',
-    Menlo,
-    monospace;
-}
+  &__zoom {
+    min-width: 44px;
+    text-align: center;
+    color: var(--sd-pdf-fg);
+  }
 
-// WHY: in the Core theme `--sd-error-light` is a pale background tint (14 % error on white). On the light
-// header it made the "PDF" label nearly invisible, leaving an empty pink tile — use the danger colour itself.
-:host([data-theme='light']) .sd-preview-pdf-fileicon {
-  color: var(--sd-pdf-danger);
+  &--narrow {
+    grid-template-columns: auto 1fr auto;
+    gap: 0;
+    padding: 0 2px;
+
+    .sd-preview-pdf-iconbtn {
+      width: 44px;
+      height: 44px;
+    }
+
+    .sd-preview-pdf-toolbar__start,
+    .sd-preview-pdf-toolbar__center,
+    .sd-preview-pdf-toolbar__end {
+      gap: 0;
+    }
+
+    .sd-preview-pdf-toolbar__page {
+      gap: 4px;
+      padding: 0 2px;
+    }
+
+    .sd-preview-pdf-toolbar__page-input {
+      width: 36px;
+    }
+  }
 }
 
 // =============================================================================
-// Shared icon button (header + sidebar + status actions)
+// Menu with the controls that are used less or do not fit
+// =============================================================================
+.sd-preview-pdf-more {
+  position: relative;
+  display: flex;
+}
+
+.sd-preview-pdf-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 220px;
+  max-width: 300px;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--sd-pdf-sidebar-bg);
+  border: 1px solid var(--sd-pdf-divider);
+  border-radius: var(--sd-radius-8, 8px);
+  box-shadow: var(--sd-pdf-popup-shadow);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 10px;
+    background: transparent;
+    border: none;
+    border-radius: var(--sd-radius-6, 6px);
+    color: var(--sd-pdf-fg);
+    font: inherit;
+    font-size: var(--sd-font-size-13, 13px);
+    text-align: left;
+    cursor: pointer;
+
+    sd-icon {
+      --sd-icon-size: 20px;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--sd-pdf-hover-bg);
+    }
+
+    &:focus-visible {
+      outline: var(--sd-focus-ring-width, 2px) solid var(--sd-pdf-accent, var(--sd-focus-ring-color, var(--sd-primary, currentColor)));
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  &__label {
+    flex: 1 1 auto;
+  }
+
+  &__key {
+    color: var(--sd-pdf-fg-muted);
+    font: inherit;
+    font-size: var(--sd-font-size-12, 12px);
+  }
+}
+
+// =============================================================================
+// Icon button (toolbar + find panel)
 // =============================================================================
 .sd-preview-pdf-iconbtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   background: transparent;
   border: none;
-  color: var(--sd-pdf-fg);
   border-radius: var(--sd-radius-6, 6px);
+  color: var(--sd-pdf-fg);
   cursor: pointer;
   transition:
     background var(--sd-duration-fast, 120ms),
     color var(--sd-duration-fast, 120ms);
-  white-space: nowrap;
-  flex-shrink: 0;
 
   sd-icon {
-    font-size: var(--sd-font-size-18, 18px);
-    width: 18px;
-    height: 18px;
-  }
-
-  &__label {
-    font-size: var(--sd-font-size-13, 13px);
-    font-weight: var(--sd-font-weight-medium, 500);
+    --sd-icon-size: 20px;
   }
 
   &:hover:not(:disabled) {
@@ -239,127 +340,205 @@
   }
 
   &:focus-visible {
-    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-pdf-accent, var(--sd-focus-ring-color, var(--sd-primary)));
-    outline-offset: 2px;
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-pdf-accent, var(--sd-focus-ring-color, var(--sd-primary, currentColor)));
+    outline-offset: -2px;
   }
 
   &:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
+    opacity: 0.4;
+    cursor: default;
   }
 
-  // Active-tab style (e.g. hamburger when sidebar is open).
-  &--active {
+  &--active,
+  &--active:hover:not(:disabled) {
     background: var(--sd-pdf-primary-soft);
-    color: var(--sd-pdf-primary);
+    color: var(--sd-pdf-primary-fg);
+  }
+
+  &--small {
+    width: 32px;
+    height: 32px;
+  }
+
+  &--text {
+    font: inherit;
+    font-size: var(--sd-font-size-13, 13px);
+    font-weight: var(--sd-font-weight-semibold, 600);
   }
 }
 
 // =============================================================================
-// Search bar (sits between header and body when openSearch() is active)
+// Find panel — floats over the top right corner of the stage
 // =============================================================================
 .sd-preview-pdf-searchbar {
+  position: absolute;
+  top: 8px;
+  right: 24px;
+  z-index: 4;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 46px;
-  padding: 0 12px;
-  background: var(--sd-pdf-toolbar-bg);
-  border-bottom: 1px solid var(--sd-pdf-divider);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  flex: 0 0 auto;
-  z-index: 2;
-
-  &__icon {
-    color: var(--sd-pdf-fg-muted);
-    font-size: var(--sd-font-size-18, 18px);
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-  }
+  gap: 2px;
+  width: min(440px, calc(100% - 32px));
+  height: 44px;
+  padding: 0 6px;
+  background: var(--sd-pdf-sidebar-bg);
+  border: 1px solid var(--sd-pdf-divider);
+  border-radius: var(--sd-radius-8, 8px);
+  box-shadow: var(--sd-pdf-popup-shadow);
 
   &__input {
-    flex: 0 1 360px;
-    min-width: 160px;
-    height: 30px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: var(--sd-pdf-fg);
-    border-radius: var(--sd-radius-6, 6px);
+    flex: 1 1 auto;
+    min-width: 0;
+    box-sizing: border-box;
+    height: 32px;
     padding: 0 10px;
+    background: var(--sd-pdf-field-bg);
+    border: 1px solid var(--sd-pdf-field-border);
+    border-radius: var(--sd-radius-6, 6px);
+    color: var(--sd-pdf-fg);
+    font: inherit;
     font-size: var(--sd-font-size-13, 13px);
-    outline: none;
 
     &::placeholder {
-      color: var(--sd-pdf-fg-subtle);
+      color: var(--sd-pdf-fg-muted);
+      opacity: 1;
     }
 
-    &:focus {
-      border-color: var(--sd-pdf-primary);
-      background: rgba(255, 255, 255, 0.09);
+    &:focus-visible {
+      outline: var(--sd-focus-ring-width, 2px) solid var(--sd-pdf-accent, var(--sd-focus-ring-color, var(--sd-primary, currentColor)));
+      outline-offset: 0;
     }
   }
 
   &__counter {
+    flex: none;
+    min-width: 56px;
+    padding: 0 6px;
     color: var(--sd-pdf-fg-muted);
     font-size: var(--sd-font-size-12, 12px);
     font-variant-numeric: tabular-nums;
-    min-width: 48px;
     text-align: center;
-    flex-shrink: 0;
-  }
+    white-space: nowrap;
 
-  &__divider {
-    width: 1px;
-    height: 20px;
-    background: var(--sd-pdf-divider);
-    flex-shrink: 0;
-  }
-
-  &__spacer {
-    flex: 1 1 auto;
+    &--missed {
+      color: var(--sd-pdf-danger-fg);
+    }
   }
 }
 
 // =============================================================================
-// In-page search highlight overlay — DOM-overlay strategy (not text layer)
+// Page layers: canvas, search highlights, selectable text
 // =============================================================================
-.sd-pdf-search-overlay {
+.sd-preview-pdf-page-wrap {
+  flex: none;
+  position: relative;
+  display: block;
+  width: max-content;
+  isolation: isolate;
+}
+
+.sd-preview-pdf-highlights {
   position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  max-width: 80%;
+  inset: 0;
   pointer-events: none;
-  z-index: 5;
+  // Highlighter ink: the text under the colour stays readable.
+  mix-blend-mode: multiply;
 }
 
-.sd-pdf-search-hi {
-  display: inline-block;
-  padding: 1px 4px;
-  border-radius: var(--sd-radius-2, 2px);
-  background: var(--sd-pdf-search-hi);
-  color: black;
-  font-size: var(--sd-font-size-12, 12px);
-  font-weight: var(--sd-font-weight-medium, 500);
+.sd-preview-pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  color-scheme: only light;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  user-select: text;
+}
 
-  &--active {
-    background: var(--sd-pdf-search-hi-active);
-    color: white;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
+// PDF.js appends its font measurement canvas to body, outside the viewer.
+// Even at 0 × 0 an inline canvas creates a line below a full-height app.
+::ng-deep body:has(.sd-preview-pdf-host) > canvas.hiddenCanvasElement {
+  display: none;
+}
+
+// PDF.js and the highlighter create these elements at runtime, so they carry no encapsulation attribute.
+:host ::ng-deep {
+  .sd-pdf-search-hi {
+    position: absolute;
+    border-radius: 2px;
+    background: var(--sd-pdf-search-hi);
+
+    &--active {
+      background: var(--sd-pdf-search-hi-active);
+      box-shadow: 0 0 0 2px var(--sd-pdf-search-hi-ring);
+    }
+  }
+
+  .sd-preview-pdf-text-layer {
+    // PDF.js keeps the text upright and leaves the page rotation to CSS.
+    &[data-main-rotation='90'] {
+      transform: rotate(90deg) translateY(-100%);
+    }
+
+    &[data-main-rotation='180'] {
+      transform: rotate(180deg) translate(-100%, -100%);
+    }
+
+    &[data-main-rotation='270'] {
+      transform: rotate(270deg) translateX(-100%);
+    }
+
+    :is(span, br) {
+      position: absolute;
+      color: transparent;
+      white-space: pre;
+      cursor: text;
+      transform-origin: 0 0;
+    }
+
+    > :not(.markedContent),
+    .markedContent span:not(.markedContent) {
+      z-index: 1;
+    }
+
+    span.markedContent {
+      top: 0;
+      height: 0;
+    }
+
+    ::selection {
+      color: transparent;
+      background: rgba(0, 90, 255, 0.3);
+    }
+
+    br::selection {
+      background: transparent;
+    }
+
+    .sd-preview-pdf-text-layer__end {
+      position: absolute;
+      inset: 100% 0 0;
+      z-index: 0;
+      display: block;
+      cursor: default;
+      user-select: none;
+    }
+
+    &.sd-preview-pdf-text-layer--selecting .sd-preview-pdf-text-layer__end {
+      top: 0;
+    }
   }
 }
-
-// (page-wrap position-relative declared with the wrap rule above.)
 
 // =============================================================================
 // Body — flex row (sidebar + stage)
 // =============================================================================
 .sd-preview-pdf-body {
+  container-type: inline-size;
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
@@ -392,36 +571,34 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
     height: 32px;
-    padding: 0 4px;
+    padding: 0;
     background: transparent;
     border: none;
     color: var(--sd-pdf-fg-muted);
     border-radius: var(--sd-radius-6, 6px);
     cursor: pointer;
-    font-size: var(--sd-font-size-12, 12px);
-    font-weight: var(--sd-font-weight-medium, 500);
-    white-space: nowrap;
-    flex-shrink: 0;
     transition:
       background var(--sd-duration-fast, 120ms),
       color var(--sd-duration-fast, 120ms);
 
     sd-icon {
-      font-size: var(--sd-font-size-14, 14px);
-      width: 14px;
-      height: 14px;
+      --sd-icon-size: 20px;
+    }
+
+    &:focus-visible {
+      outline: var(--sd-focus-ring-width, 2px) solid var(--sd-pdf-accent, var(--sd-focus-ring-color, var(--sd-primary, currentColor)));
+      outline-offset: -2px;
     }
 
     &:hover {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--sd-pdf-hover-bg);
       color: var(--sd-pdf-fg);
     }
 
     &--active {
       background: var(--sd-pdf-primary-soft);
-      color: var(--sd-pdf-primary);
+      color: var(--sd-pdf-primary-fg);
     }
   }
 
@@ -494,7 +671,7 @@
     cursor: pointer;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--sd-pdf-hover-bg);
       color: var(--sd-pdf-fg);
     }
 
@@ -524,13 +701,13 @@
     cursor: pointer;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--sd-pdf-hover-bg);
       color: var(--sd-pdf-fg);
     }
 
     &[aria-current='page'] {
       background: var(--sd-pdf-primary-soft);
-      color: var(--sd-pdf-primary);
+      color: var(--sd-pdf-primary-fg);
       font-weight: var(--sd-font-weight-semibold, 600);
     }
 
@@ -615,7 +792,7 @@
   }
 
   &--active &__label {
-    color: var(--sd-pdf-primary);
+    color: var(--sd-pdf-primary-fg);
     font-weight: var(--sd-font-weight-semibold, 600);
   }
 
@@ -628,6 +805,25 @@
 // =============================================================================
 // Stage
 // =============================================================================
+@container (max-width: 559px) {
+  .sd-preview-pdf-sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    max-width: calc(100% - 48px);
+    box-shadow: var(--sd-pdf-popup-shadow);
+  }
+
+  .sd-preview-pdf-stage {
+    padding: 12px 8px;
+  }
+
+  .sd-preview-pdf-searchbar {
+    right: 8px;
+    width: calc(100% - 16px);
+  }
+}
+
 .sd-preview-pdf-viewport {
   position: relative;
   display: flex;
@@ -642,36 +838,13 @@
   min-width: 0;
   min-height: 0;
   background: var(--sd-pdf-shell-bg);
-  background-image:
-    linear-gradient(45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.015) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.015) 75%);
-  background-size: 24px 24px;
-  background-position:
-    0 0,
-    0 12px,
-    12px -12px,
-    -12px 0;
   overflow: auto;
-  padding: 32px 24px 96px;
+  // Keep the width stable while estimated page heights settle (e.g. landscape PDFs).
+  scrollbar-gutter: stable;
+  padding: 24px;
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   align-items: flex-start;
-}
-
-// Light-theme checkerboard: flip the subtle whites to subtle blacks so the
-// pattern remains visible against the new white shell background.
-:host([data-theme='light']) .sd-preview-pdf-stage {
-  background-image:
-    linear-gradient(45deg, rgba(0, 0, 0, 0.015) 25%, transparent 25%), linear-gradient(-45deg, rgba(0, 0, 0, 0.015) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.015) 75%), linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.015) 75%);
-}
-
-.sd-preview-pdf-page-wrap {
-  display: inline-block;
-  // Search overlay positions itself absolutely against the page wrapper.
-  position: relative;
 }
 
 .sd-preview-pdf-page {
@@ -680,11 +853,14 @@
   border-radius: var(--sd-radius-2, 2px);
   // Lighter / heavier shadow per theme — see :host token defaults.
   box-shadow: var(--sd-pdf-page-shadow);
-  max-width: 100%;
 }
 
 .sd-preview-pdf-continuous-content {
-  width: 100%;
+  flex: none;
+  width: max-content;
+  min-width: 100%;
+  margin-inline: auto;
+  overflow-anchor: none;
   min-height: 100%;
 }
 
@@ -704,138 +880,10 @@
 
 .sd-preview-pdf-continuous-page {
   display: block;
-  max-width: 100%;
+  flex: none;
   background: var(--sd-pdf-page-bg);
   border-radius: var(--sd-radius-2, 2px);
   box-shadow: var(--sd-pdf-page-shadow);
-}
-
-// =============================================================================
-// Floating page-toolbar
-// =============================================================================
-.sd-preview-pdf-toolbar {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 5px 6px;
-  background: var(--sd-pdf-toolbar-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--sd-pdf-divider);
-  border-radius: var(--sd-radius-10, 10px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
-  z-index: 4;
-  max-width: calc(100% - 32px);
-  overflow-x: auto;
-
-  &__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    min-width: 30px;
-    height: 28px;
-    padding: 0 6px;
-    background: transparent;
-    border: none;
-    color: var(--sd-pdf-fg);
-    border-radius: var(--sd-radius-6, 6px);
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition:
-      background var(--sd-duration-fast, 120ms),
-      color var(--sd-duration-fast, 120ms);
-
-    sd-icon {
-      font-size: var(--sd-font-size-18, 18px);
-      width: 18px;
-      height: 18px;
-    }
-
-    span {
-      font-size: var(--sd-font-size-13, 13px);
-      font-weight: var(--sd-font-weight-medium, 500);
-    }
-
-    &--with-label {
-      padding: 0 10px;
-    }
-
-    &--active {
-      background: var(--sd-pdf-primary-soft);
-      color: var(--sd-pdf-primary);
-    }
-
-    &:hover:not(:disabled):not(.sd-preview-pdf-toolbar__btn--active) {
-      background: var(--sd-pdf-hover-bg);
-    }
-
-    &:focus-visible {
-      outline: var(--sd-focus-ring-width, 2px) solid var(--sd-pdf-accent, var(--sd-focus-ring-color, var(--sd-primary)));
-      outline-offset: 2px;
-    }
-
-    &:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-  }
-
-  &__page {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0 6px;
-    flex-shrink: 0;
-  }
-
-  &__page-input {
-    width: 36px;
-    height: 24px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: var(--sd-pdf-fg);
-    border-radius: var(--sd-radius-4, 4px);
-    text-align: center;
-    font-size: var(--sd-font-size-13, 13px);
-    font-variant-numeric: tabular-nums;
-    outline: none;
-
-    &:focus {
-      border-color: var(--sd-pdf-primary);
-    }
-  }
-
-  &__page-total {
-    font-size: var(--sd-font-size-13, 13px);
-    color: var(--sd-pdf-fg-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__zoom {
-    min-width: 56px;
-    text-align: center;
-    color: var(--sd-pdf-fg);
-    font-size: var(--sd-font-size-13, 13px);
-    font-weight: var(--sd-font-weight-medium, 500);
-    font-variant-numeric: tabular-nums;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: var(--sd-radius-4, 4px);
-    padding: 2px 8px;
-  }
-
-  &__divider {
-    width: 1px;
-    height: 20px;
-    background: var(--sd-pdf-divider);
-    margin: 0 4px;
-    flex-shrink: 0;
-  }
 }
 
 // =============================================================================
@@ -912,7 +960,7 @@
 .sd-preview-pdf-progress {
   width: 240px;
   height: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--sd-pdf-divider);
   border-radius: var(--sd-radius-999, 999px);
   overflow: hidden;
 
@@ -965,7 +1013,7 @@
   align-items: flex-start;
   gap: 8px;
   padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.04);
+  background: transparent;
   border: 1px solid transparent;
   border-radius: var(--sd-radius-6, 6px);
   color: var(--sd-pdf-fg);
@@ -976,7 +1024,7 @@
     border-color var(--sd-duration-fast, 120ms);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.07);
+    background: var(--sd-pdf-hover-bg);
   }
 
   &--active {
@@ -1004,7 +1052,7 @@
     font-size: var(--sd-font-size-11, 11px);
     font-variant-numeric: tabular-nums;
     color: var(--sd-pdf-fg-muted);
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--sd-pdf-hover-bg);
     padding: 2px 6px;
     border-radius: var(--sd-radius-4, 4px);
   }
@@ -1063,7 +1111,7 @@
   }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--sd-pdf-hover-bg);
   }
 
   &:focus-visible {

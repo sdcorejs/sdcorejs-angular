@@ -1,7 +1,7 @@
 <!--
   sd-preview-pdf shell. Self-contained — sizes to its parent. Consumer wraps
-  in <sd-modal>/<sd-side-drawer>/page section. Header + sidebar + stage +
-  floating toolbar mirror Artboards A / C / E from the design handoff.
+  in <sd-modal>/<sd-side-drawer>/page section. Toolbar on top, then sidebar + stage.
+  The find panel floats over the stage.
 -->
 <div class="sd-preview-pdf-shell" role="region">
   @let _stage = stage();
@@ -13,11 +13,19 @@
   @let _searchTotal = searchTotal();
 
   <!-- ============================================
-       HEADER BAR — hidden in empty + loading per design
+       TOOLBAR — one row on top; what does not fit moves into the menu
        ============================================ -->
   @if (_stage === 'ready') {
-    <div class="sd-preview-pdf-header">
-      <div class="sd-preview-pdf-header__left">
+    @let _layout = layout();
+    @let _menuActions = menuActions();
+    @let _menuOpen = menuOpen();
+    <div
+      class="sd-preview-pdf-toolbar"
+      role="toolbar"
+      [class.sd-preview-pdf-toolbar--narrow]="_layout === 'narrow'"
+      [attr.aria-label]="'core.component.preview-pdf.title' | sdTranslate"
+      (wheel)="onToolbarWheel($event)">
+      <div class="sd-preview-pdf-toolbar__start">
         <button
           type="button"
           class="sd-preview-pdf-iconbtn"
@@ -30,19 +38,49 @@
           (click)="toggleSidebar()">
           <sd-icon fontIcon="menu"></sd-icon>
         </button>
-        <span class="sd-preview-pdf-header__divider"></span>
-        <div class="sd-preview-pdf-fileicon" aria-hidden="true">PDF</div>
-        <div class="sd-preview-pdf-header__meta">
-          <div class="sd-preview-pdf-header__name" [title]="title() || filename()">
-            {{ title() || filename() }}
-          </div>
-          <div class="sd-preview-pdf-header__sub">
-            {{ 'core.component.preview-pdf.pages-count' | sdTranslate: { count: _numPages } }}
-          </div>
-        </div>
+        @if (_layout !== 'narrow') {
+          <div class="sd-preview-pdf-toolbar__name" [title]="title() || filename()">{{ title() || filename() }}</div>
+        }
       </div>
 
-      <div class="sd-preview-pdf-header__right">
+      <div class="sd-preview-pdf-toolbar__center">
+        @if (showToolbar()) {
+          @let _pageActions = pageActions();
+          @if (_pageActions[0]; as _prev) {
+            <ng-container *ngTemplateOutlet="iconAction; context: { $implicit: _prev }" />
+          }
+          <span class="sd-preview-pdf-toolbar__page">
+            <input
+              type="text"
+              inputmode="numeric"
+              class="sd-preview-pdf-toolbar__page-input"
+              [value]="_activePage"
+              #pageInput
+              (keydown.enter)="onPageInputEnter($event)"
+              (blur)="onPageInputBlur($event)"
+              [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: _activePage, total: _numPages }"
+              [attr.data-autoId]="autoIdPageInput()" />
+            <span class="sd-preview-pdf-toolbar__page-total">/ {{ _numPages }}</span>
+          </span>
+          @if (_pageActions[1]; as _next) {
+            <ng-container *ngTemplateOutlet="iconAction; context: { $implicit: _next }" />
+          }
+          @if (_layout !== 'narrow') {
+            @let _zoomActions = zoomActions();
+            <span class="sd-preview-pdf-toolbar__divider"></span>
+            <ng-container *ngTemplateOutlet="iconAction; context: { $implicit: _zoomActions[0] }" />
+            <span class="sd-preview-pdf-toolbar__zoom" aria-live="polite" [attr.data-autoId]="autoIdZoomReadout()"
+              >{{ zoomPercent() }}%</span
+            >
+            <ng-container *ngTemplateOutlet="iconAction; context: { $implicit: _zoomActions[1] }" />
+          }
+          @for (action of viewBarActions(); track action.slot ?? action.id) {
+            <ng-container *ngTemplateOutlet="iconAction; context: { $implicit: action }" />
+          }
+        }
+      </div>
+
+      <div class="sd-preview-pdf-toolbar__end">
         <button
           type="button"
           class="sd-preview-pdf-iconbtn"
@@ -50,124 +88,64 @@
           [attr.aria-expanded]="_searchBarOpen"
           [attr.aria-controls]="searchBarId()"
           [attr.aria-label]="'core.component.preview-pdf.search' | sdTranslate"
-          [attr.title]="'core.component.preview-pdf.search' | sdTranslate"
+          [attr.title]="('core.component.preview-pdf.search' | sdTranslate) + ' (Ctrl+F)'"
           [attr.data-autoId]="autoIdSearchToggle()"
-          (click)="searchBarOpen() ? closeSearch() : openSearch()">
+          (click)="_searchBarOpen ? closeSearch() : openSearch()">
           <sd-icon fontIcon="search"></sd-icon>
         </button>
-        @if (canPrint()) {
-          <button
-            type="button"
-            class="sd-preview-pdf-iconbtn"
-            [attr.aria-label]="'core.component.preview-pdf.print' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.print' | sdTranslate"
-            [attr.data-autoId]="autoIdPrint()"
-            (click)="printFile()">
-            <sd-icon fontIcon="print"></sd-icon>
-          </button>
+        @for (action of fileBarActions(); track action.id) {
+          <ng-container *ngTemplateOutlet="iconAction; context: { $implicit: action }" />
         }
-        @if (canDownload()) {
-          <button
-            type="button"
-            class="sd-preview-pdf-iconbtn"
-            [attr.aria-label]="'core.component.preview-pdf.download' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.download' | sdTranslate"
-            [attr.data-autoId]="autoIdDownload()"
-            (click)="downloadFile()">
-            <sd-icon fontIcon="download"></sd-icon>
-          </button>
-        }
-        @if (canFullscreen()) {
-          <button
-            type="button"
-            class="sd-preview-pdf-iconbtn"
-            [attr.aria-label]="'core.component.preview-pdf.fullscreen' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.fullscreen' | sdTranslate"
-            [attr.data-autoId]="autoIdFullscreen()"
-            (click)="toggleFullscreen()">
-            <sd-icon [fontIcon]="isFullscreen() ? 'fullscreen_exit' : 'fullscreen'"></sd-icon>
-          </button>
+        @if (_menuActions.length > 0) {
+          <!-- Pressing inside must not move focus, otherwise the menu closes before the click arrives. -->
+          <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+          <div
+            class="sd-preview-pdf-more"
+            (mousedown)="$event.preventDefault()"
+            (focusout)="onMenuFocusOut($event)"
+            (keydown)="onMenuKeyDown($event)">
+            <button
+              #menuTrigger
+              type="button"
+              class="sd-preview-pdf-iconbtn"
+              aria-haspopup="menu"
+              [class.sd-preview-pdf-iconbtn--active]="_menuOpen"
+              [attr.aria-expanded]="_menuOpen"
+              [attr.aria-controls]="_menuOpen ? menuId() : null"
+              [attr.aria-label]="'core.component.preview-pdf.more' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.more' | sdTranslate"
+              [attr.data-autoId]="autoIdMore()"
+              (click)="toggleMenu()">
+              <sd-icon fontIcon="more_vert"></sd-icon>
+            </button>
+            @if (_menuOpen) {
+              <div
+                #menu
+                class="sd-preview-pdf-menu"
+                role="menu"
+                [id]="menuId()"
+                [attr.aria-label]="'core.component.preview-pdf.more' | sdTranslate">
+                @for (action of _menuActions; track action.slot ?? action.id) {
+                  <button
+                    type="button"
+                    class="sd-preview-pdf-menu__item"
+                    role="menuitem"
+                    tabindex="-1"
+                    [disabled]="action.disabled"
+                    [attr.data-autoId]="autoIdAction(action)"
+                    (click)="runMenuAction(action)">
+                    <sd-icon [fontIcon]="action.icon"></sd-icon>
+                    <span class="sd-preview-pdf-menu__label">{{ 'core.component.preview-pdf.' + action.label | sdTranslate }}</span>
+                    @if (action.shortcut; as _shortcut) {
+                      <kbd class="sd-preview-pdf-menu__key">{{ _shortcut }}</kbd>
+                    }
+                  </button>
+                }
+              </div>
+            }
+          </div>
         }
       </div>
-    </div>
-
-    <!-- ============================================
-         SEARCH BAR — between header + body, only when bar is open
-         ============================================ -->
-    <div
-      class="sd-preview-pdf-searchbar"
-      role="search"
-      [id]="searchBarId()"
-      [hidden]="!_searchBarOpen"
-      [style.display]="_searchBarOpen ? null : 'none'">
-      @if (_searchBarOpen) {
-        <sd-icon class="sd-preview-pdf-searchbar__icon" fontIcon="search"></sd-icon>
-        <input
-          #searchInput
-          type="text"
-          class="sd-preview-pdf-searchbar__input"
-          [attr.aria-label]="'core.component.preview-pdf.search-placeholder' | sdTranslate"
-          [attr.placeholder]="'core.component.preview-pdf.search-placeholder' | sdTranslate"
-          [value]="_searchTerm"
-          [attr.data-autoId]="autoIdSearchInput()"
-          (input)="onSearchInput($event)" />
-        <span class="sd-preview-pdf-searchbar__counter" aria-live="polite">
-          {{ searchCurrent() }} / {{ _searchTotal }}{{ searchTruncated() ? '+' : '' }}
-        </span>
-        <button
-          type="button"
-          class="sd-preview-pdf-iconbtn"
-          [disabled]="_searchTotal === 0"
-          [attr.aria-label]="'core.component.preview-pdf.search-prev' | sdTranslate"
-          [attr.title]="'core.component.preview-pdf.search-prev' | sdTranslate"
-          [attr.data-autoId]="autoIdSearchPrev()"
-          (click)="searchPrev()">
-          <sd-icon fontIcon="keyboard_arrow_up"></sd-icon>
-        </button>
-        <button
-          type="button"
-          class="sd-preview-pdf-iconbtn"
-          [disabled]="_searchTotal === 0"
-          [attr.aria-label]="'core.component.preview-pdf.search-next' | sdTranslate"
-          [attr.title]="'core.component.preview-pdf.search-next' | sdTranslate"
-          [attr.data-autoId]="autoIdSearchNext()"
-          (click)="searchNext()">
-          <sd-icon fontIcon="keyboard_arrow_down"></sd-icon>
-        </button>
-        <span class="sd-preview-pdf-searchbar__divider"></span>
-        <button
-          type="button"
-          class="sd-preview-pdf-iconbtn"
-          [class.sd-preview-pdf-iconbtn--active]="searchCaseSensitive()"
-          [attr.aria-pressed]="searchCaseSensitive()"
-          [attr.aria-label]="'core.component.preview-pdf.search-case' | sdTranslate"
-          [attr.title]="'core.component.preview-pdf.search-case' | sdTranslate"
-          [attr.data-autoId]="autoIdSearchCase()"
-          (click)="toggleSearchCaseSensitive()">
-          <sd-icon fontIcon="match_case"></sd-icon>
-        </button>
-        <button
-          type="button"
-          class="sd-preview-pdf-iconbtn"
-          [class.sd-preview-pdf-iconbtn--active]="searchWholeWord()"
-          [attr.aria-pressed]="searchWholeWord()"
-          [attr.aria-label]="'core.component.preview-pdf.search-whole' | sdTranslate"
-          [attr.title]="'core.component.preview-pdf.search-whole' | sdTranslate"
-          [attr.data-autoId]="autoIdSearchWhole()"
-          (click)="toggleSearchWholeWord()">
-          <sd-icon fontIcon="text_fields"></sd-icon>
-        </button>
-        <span class="sd-preview-pdf-searchbar__spacer"></span>
-        <button
-          type="button"
-          class="sd-preview-pdf-iconbtn"
-          [attr.aria-label]="'core.component.preview-pdf.search-close' | sdTranslate"
-          [attr.title]="'core.component.preview-pdf.search-close' | sdTranslate"
-          [attr.data-autoId]="autoIdSearchClose()"
-          (click)="closeSearch()">
-          <sd-icon fontIcon="close"></sd-icon>
-        </button>
-      }
     </div>
   }
 
@@ -197,11 +175,12 @@
               [attr.tabindex]="_sidebarMode === 'thumbnails' ? 0 : -1"
               [class.sd-preview-pdf-sidebar__tab--active]="_sidebarMode === 'thumbnails'"
               data-sidebar-mode="thumbnails"
+              [attr.aria-label]="'core.component.preview-pdf.tab.thumbnails' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.tab.thumbnails' | sdTranslate"
               [attr.data-autoId]="autoIdTabThumbnails()"
               (keydown)="onSidebarTabKeyDown($event, 'thumbnails')"
               (click)="setSidebarMode('thumbnails')">
               <sd-icon fontIcon="view_carousel"></sd-icon>
-              <span>{{ 'core.component.preview-pdf.tab.thumbnails' | sdTranslate }}</span>
             </button>
             <button
               #sidebarTab
@@ -214,11 +193,12 @@
               [attr.tabindex]="_sidebarMode === 'outline' ? 0 : -1"
               [class.sd-preview-pdf-sidebar__tab--active]="_sidebarMode === 'outline'"
               data-sidebar-mode="outline"
+              [attr.aria-label]="'core.component.preview-pdf.tab.outline' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.tab.outline' | sdTranslate"
               [attr.data-autoId]="autoIdTabOutline()"
               (keydown)="onSidebarTabKeyDown($event, 'outline')"
               (click)="setSidebarMode('outline')">
               <sd-icon fontIcon="list"></sd-icon>
-              <span>{{ 'core.component.preview-pdf.tab.outline' | sdTranslate }}</span>
             </button>
             <button
               #sidebarTab
@@ -231,11 +211,12 @@
               [attr.tabindex]="_sidebarMode === 'search' ? 0 : -1"
               [class.sd-preview-pdf-sidebar__tab--active]="_sidebarMode === 'search'"
               data-sidebar-mode="search"
+              [attr.aria-label]="'core.component.preview-pdf.tab.search' | sdTranslate"
+              [attr.title]="'core.component.preview-pdf.tab.search' | sdTranslate"
               [attr.data-autoId]="autoIdTabSearch()"
               (keydown)="onSidebarTabKeyDown($event, 'search')"
               (click)="setSidebarMode('search')">
               <sd-icon fontIcon="search"></sd-icon>
-              <span>{{ 'core.component.preview-pdf.tab.search' | sdTranslate }}</span>
             </button>
           </div>
 
@@ -342,7 +323,7 @@
                     <sd-icon fontIcon="search"></sd-icon>
                     <p>{{ 'core.component.preview-pdf.search-placeholder' | sdTranslate }}</p>
                   </div>
-                } @else if (_searchTotal === 0) {
+                } @else if (searchMissed()) {
                   <div class="sd-preview-pdf-sidebar__message">
                     <sd-icon fontIcon="search_off"></sd-icon>
                     <p>{{ 'core.component.preview-pdf.search-no-results' | sdTranslate }}</p>
@@ -381,7 +362,7 @@
 
     <!-- STAGE ............................................................... -->
     <div class="sd-preview-pdf-viewport">
-      <div class="sd-preview-pdf-stage" #stageRef (wheel)="onWheel($event)" (scroll)="onStageScroll()">
+      <div class="sd-preview-pdf-stage" #stageRef (wheel)="onWheel($event)" (pointerdown)="onStagePointerDown()" (scroll)="onStageScroll()">
         @switch (_stage) {
           @case ('empty') {
             <div class="sd-preview-pdf-status">
@@ -450,13 +431,17 @@
                 <div class="sd-preview-pdf-continuous-spacer" [style.height.px]="continuousTopSpacer()"></div>
                 @for (pageNumber of continuousPages(); track pageNumber) {
                   <div class="sd-preview-pdf-continuous-slot" [style.min-height.px]="continuousPageHeights()[pageNumber]">
-                    <canvas
-                      #continuousCanvas
-                      class="sd-preview-pdf-continuous-page"
-                      role="img"
-                      [attr.data-page]="pageNumber"
-                      [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: pageNumber, total: _numPages }">
-                    </canvas>
+                    <div class="sd-preview-pdf-page-wrap">
+                      <canvas
+                        #continuousCanvas
+                        class="sd-preview-pdf-continuous-page"
+                        role="img"
+                        [attr.data-page]="pageNumber"
+                        [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: pageNumber, total: _numPages }">
+                      </canvas>
+                      <div class="sd-preview-pdf-highlights" aria-hidden="true"></div>
+                      <div class="sd-preview-pdf-text-layer" [attr.data-page]="pageNumber"></div>
+                    </div>
                   </div>
                 }
                 <div class="sd-preview-pdf-continuous-spacer" [style.height.px]="continuousBottomSpacer()"></div>
@@ -469,143 +454,115 @@
                   role="img"
                   [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: _activePage, total: _numPages }">
                 </canvas>
+                <div class="sd-preview-pdf-highlights" aria-hidden="true"></div>
+                <div class="sd-preview-pdf-text-layer" [attr.data-page]="_activePage"></div>
               </div>
             }
           }
         }
       </div>
 
-      <!-- FLOATING TOOLBAR ........................................ -->
-      @if (showToolbar() && _stage === 'ready') {
-        @let _canPrev = canPrev();
-        @let _canNext = canNext();
-        @let _zoomMode = zoomMode();
-        @let _scrollModeCurrent = scrollModeCurrent();
-        <div class="sd-preview-pdf-toolbar" role="toolbar" (wheel)="onToolbarWheel($event)">
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [disabled]="!_canPrev"
-            [attr.aria-label]="'core.component.preview-pdf.first-page' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.first-page' | sdTranslate"
-            [attr.data-autoId]="autoIdFirst()"
-            (click)="firstPage()">
-            <sd-icon fontIcon="first_page"></sd-icon>
-          </button>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [disabled]="!_canPrev"
-            [attr.aria-label]="'core.component.preview-pdf.prev-page' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.prev-page' | sdTranslate"
-            [attr.data-autoId]="autoIdPrev()"
-            (click)="prevPage()">
-            <sd-icon fontIcon="chevron_left"></sd-icon>
-          </button>
-          <span class="sd-preview-pdf-toolbar__page">
+      <!-- FIND PANEL — floats over the stage so opening it does not move the page ............ -->
+      @if (_stage === 'ready') {
+        <div
+          class="sd-preview-pdf-searchbar"
+          role="search"
+          [id]="searchBarId()"
+          [hidden]="!_searchBarOpen"
+          [style.display]="_searchBarOpen ? null : 'none'">
+          @if (_searchBarOpen) {
             <input
+              #searchInput
               type="text"
-              inputmode="numeric"
-              class="sd-preview-pdf-toolbar__page-input"
-              [value]="_activePage"
-              #pageInput
-              (keydown.enter)="onPageInputEnter($event)"
-              (blur)="onPageInputBlur($event)"
-              [attr.aria-label]="'core.component.preview-pdf.page-of' | sdTranslate: { current: _activePage, total: _numPages }"
-              [attr.data-autoId]="autoIdPageInput()" />
-            <span class="sd-preview-pdf-toolbar__page-total">/ {{ _numPages }}</span>
-          </span>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [disabled]="!_canNext"
-            [attr.aria-label]="'core.component.preview-pdf.next-page' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.next-page' | sdTranslate"
-            [attr.data-autoId]="autoIdNext()"
-            (click)="nextPage()">
-            <sd-icon fontIcon="chevron_right"></sd-icon>
-          </button>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [disabled]="!_canNext"
-            [attr.aria-label]="'core.component.preview-pdf.last-page' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.last-page' | sdTranslate"
-            [attr.data-autoId]="autoIdLast()"
-            (click)="lastPage()">
-            <sd-icon fontIcon="last_page"></sd-icon>
-          </button>
-
-          <span class="sd-preview-pdf-toolbar__divider"></span>
-
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [attr.aria-label]="'core.component.preview-pdf.zoom-out' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.zoom-out' | sdTranslate"
-            [attr.data-autoId]="autoIdZoomOut()"
-            (click)="zoomOut()">
-            <sd-icon fontIcon="remove"></sd-icon>
-          </button>
-          <span class="sd-preview-pdf-toolbar__zoom" aria-live="polite" [attr.data-autoId]="autoIdZoomReadout()">{{ zoomPercent() }}%</span>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [attr.aria-label]="'core.component.preview-pdf.zoom-in' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.zoom-in' | sdTranslate"
-            [attr.data-autoId]="autoIdZoomIn()"
-            (click)="zoomIn()">
-            <sd-icon fontIcon="add"></sd-icon>
-          </button>
-
-          <span class="sd-preview-pdf-toolbar__divider"></span>
-
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn sd-preview-pdf-toolbar__btn--with-label"
-            [class.sd-preview-pdf-toolbar__btn--active]="_zoomMode === 'page-fit'"
-            [attr.data-autoId]="autoIdFitPage()"
-            (click)="setZoom('page-fit')">
-            <sd-icon fontIcon="fit_screen"></sd-icon>
-            <span>{{ 'core.component.preview-pdf.fit-page' | sdTranslate }}</span>
-          </button>
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn sd-preview-pdf-toolbar__btn--with-label"
-            [class.sd-preview-pdf-toolbar__btn--active]="_zoomMode === 'page-width'"
-            [attr.data-autoId]="autoIdFitWidth()"
-            (click)="setZoom('page-width')">
-            <sd-icon fontIcon="swap_horiz"></sd-icon>
-            <span>{{ 'core.component.preview-pdf.fit-width' | sdTranslate }}</span>
-          </button>
-
-          <span class="sd-preview-pdf-toolbar__divider"></span>
-
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn"
-            [attr.aria-label]="'core.component.preview-pdf.rotate' | sdTranslate"
-            [attr.title]="'core.component.preview-pdf.rotate' | sdTranslate"
-            [attr.data-autoId]="autoIdRotate()"
-            (click)="rotate('right')">
-            <sd-icon fontIcon="rotate_right"></sd-icon>
-          </button>
-
-          <button
-            type="button"
-            class="sd-preview-pdf-toolbar__btn sd-preview-pdf-toolbar__btn--with-label"
-            [attr.data-autoId]="autoIdScrollMode()"
-            (click)="setScrollMode(_scrollModeCurrent === 'page' ? 'continuous' : 'page')">
-            <sd-icon [fontIcon]="_scrollModeCurrent === 'page' ? 'description' : 'view_day'"></sd-icon>
-            <span>
-              {{
-                (_scrollModeCurrent === 'page' ? 'core.component.preview-pdf.scroll-page' : 'core.component.preview-pdf.scroll-continuous')
-                  | sdTranslate
-              }}
+              autocomplete="off"
+              class="sd-preview-pdf-searchbar__input"
+              [attr.aria-label]="'core.component.preview-pdf.search-placeholder' | sdTranslate"
+              [attr.placeholder]="'core.component.preview-pdf.search-placeholder' | sdTranslate"
+              [value]="_searchTerm"
+              [attr.data-autoId]="autoIdSearchInput()"
+              (input)="onSearchInput($event)" />
+            <span
+              class="sd-preview-pdf-searchbar__counter"
+              [class.sd-preview-pdf-searchbar__counter--missed]="searchMissed()"
+              aria-live="polite">
+              @if (_searchTerm) {
+                {{ searchCurrent() }} / {{ _searchTotal }}{{ searchTruncated() ? '+' : '' }}
+              }
             </span>
-          </button>
+            <button
+              type="button"
+              class="sd-preview-pdf-iconbtn sd-preview-pdf-iconbtn--small"
+              [disabled]="_searchTotal === 0"
+              [attr.aria-label]="'core.component.preview-pdf.search-prev' | sdTranslate"
+              [attr.title]="('core.component.preview-pdf.search-prev' | sdTranslate) + ' (Shift+Enter)'"
+              [attr.data-autoId]="autoIdSearchPrev()"
+              (click)="searchPrev()">
+              <sd-icon fontIcon="keyboard_arrow_up"></sd-icon>
+            </button>
+            <button
+              type="button"
+              class="sd-preview-pdf-iconbtn sd-preview-pdf-iconbtn--small"
+              [disabled]="_searchTotal === 0"
+              [attr.aria-label]="'core.component.preview-pdf.search-next' | sdTranslate"
+              [attr.title]="('core.component.preview-pdf.search-next' | sdTranslate) + ' (Enter)'"
+              [attr.data-autoId]="autoIdSearchNext()"
+              (click)="searchNext()">
+              <sd-icon fontIcon="keyboard_arrow_down"></sd-icon>
+            </button>
+            @if (layout() !== 'narrow') {
+              <span class="sd-preview-pdf-toolbar__divider"></span>
+              <button
+                type="button"
+                class="sd-preview-pdf-iconbtn sd-preview-pdf-iconbtn--small sd-preview-pdf-iconbtn--text"
+                [class.sd-preview-pdf-iconbtn--active]="searchCaseSensitive()"
+                [attr.aria-pressed]="searchCaseSensitive()"
+                [attr.aria-label]="'core.component.preview-pdf.search-case' | sdTranslate"
+                [attr.title]="'core.component.preview-pdf.search-case' | sdTranslate"
+                [attr.data-autoId]="autoIdSearchCase()"
+                (click)="toggleSearchCaseSensitive()">
+                Aa
+              </button>
+              <button
+                type="button"
+                class="sd-preview-pdf-iconbtn sd-preview-pdf-iconbtn--small sd-preview-pdf-iconbtn--text"
+                [class.sd-preview-pdf-iconbtn--active]="searchWholeWord()"
+                [attr.aria-pressed]="searchWholeWord()"
+                [attr.aria-label]="'core.component.preview-pdf.search-whole' | sdTranslate"
+                [attr.title]="'core.component.preview-pdf.search-whole' | sdTranslate"
+                [attr.data-autoId]="autoIdSearchWhole()"
+                (click)="toggleSearchWholeWord()">
+                <u>ab</u>
+              </button>
+            }
+            <button
+              type="button"
+              class="sd-preview-pdf-iconbtn sd-preview-pdf-iconbtn--small"
+              [attr.aria-label]="'core.component.preview-pdf.search-close' | sdTranslate"
+              [attr.title]="('core.component.preview-pdf.search-close' | sdTranslate) + ' (Esc)'"
+              [attr.data-autoId]="autoIdSearchClose()"
+              (click)="closeSearch()">
+              <sd-icon fontIcon="close"></sd-icon>
+            </button>
+          }
         </div>
       }
     </div>
   </div>
 </div>
+
+<!-- ICON BUTTON OF THE TOOLBAR -->
+<ng-template #iconAction let-action>
+  @let _label = 'core.component.preview-pdf.' + action.label | sdTranslate;
+  <button
+    type="button"
+    class="sd-preview-pdf-iconbtn"
+    [class.sd-preview-pdf-iconbtn--active]="action.pressed"
+    [disabled]="action.disabled"
+    [attr.aria-pressed]="action.pressed ?? null"
+    [attr.aria-label]="_label"
+    [attr.title]="action.shortcut ? _label + ' (' + action.shortcut + ')' : _label"
+    [attr.data-autoId]="autoIdAction(action)"
+    (click)="action.run()">
+    <sd-icon [fontIcon]="action.icon"></sd-icon>
+  </button>
+</ng-template>

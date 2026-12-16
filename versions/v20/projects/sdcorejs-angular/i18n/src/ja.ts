@@ -535,6 +535,8 @@ export const JA_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.preview-pdf.scroll-continuous': '連続スクロール',
   'core.component.preview-pdf.print': '印刷',
   'core.component.preview-pdf.download': 'ダウンロード',
+  'core.component.preview-pdf.open-new-tab': '新しいタブで開く',
+  'core.component.preview-pdf.more': 'その他のオプション',
   'core.component.preview-pdf.fullscreen': '全画面',
   'core.component.preview-pdf.toggle-sidebar': 'サイドバー表示切替',
   'core.component.preview-pdf.page-of': '{current} / {total} ページ',
