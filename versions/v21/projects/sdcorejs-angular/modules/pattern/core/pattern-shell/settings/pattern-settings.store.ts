@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { PatternMockApiState } from '../../mock-api/mock-api.state';
 import { readSessionValue, writeSessionValue } from '../../session-state';
 
@@ -18,12 +18,8 @@ export interface PatternOrderSettings {
   readonly autoHide: boolean;
   /** `filter.externalFilters`. */
   readonly externalFilter: boolean;
-  /** External filter collapsed at first (`filter.externalFilterCollapsed`). */
-  readonly externalFilterCollapsed: boolean;
-  /** `filter.manualFilter`. */
-  readonly manualFilter: boolean;
-  /** `filter.externalFilterPerRow`. */
-  readonly externalFilterPerRow: 6 | 4;
+  /** `filter.applyOn`: `'search'` adds the search button to the external filter row. */
+  readonly applyOn: 'commit' | 'search';
   /** `selector.visible`. */
   readonly selector: boolean;
   /** `reload.visible`, `export`, `config.visible`. */
@@ -48,9 +44,7 @@ export const PATTERN_ORDER_SETTINGS_DEFAULTS: PatternOrderSettings = {
   inlineFilter: true,
   autoHide: false,
   externalFilter: false,
-  externalFilterCollapsed: false,
-  manualFilter: false,
-  externalFilterPerRow: 6,
+  applyOn: 'commit',
   selector: false,
   footerButtons: true,
   records: 128,
@@ -62,11 +56,28 @@ export const PATTERN_ORDER_SETTINGS_DEFAULTS: PatternOrderSettings = {
 
 const STORAGE_KEY = 'sd-pattern.order.settings';
 
+/** Keys of settings kept before `filter.applyOn` replaced `filter.manualFilter`. */
+const LEGACY_KEYS = ['manualFilter', 'externalFilterCollapsed', 'externalFilterPerRow'] as const;
+
+/**
+ * Settings kept by an older build, or carried by an old link: `manualFilter` reads as `applyOn` (`true`: `'search'`,
+ * `false`: `'commit'`) unless `applyOn` is set; the keys of options that no longer have an effect
+ * (`externalFilterCollapsed`, `externalFilterPerRow`) are dropped. Anything but an object gives no settings.
+ */
+function upgrade(value: unknown): Partial<PatternOrderSettings> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const next: Record<string, unknown> = { ...value };
+  // why: `false` is mapped too, so an old `?cfg=` link still overrides what the tab kept.
+  if (typeof next['manualFilter'] === 'boolean') next['applyOn'] ??= next['manualFilter'] ? 'search' : 'commit';
+  for (const key of LEGACY_KEYS) delete next[key];
+  return next as Partial<PatternOrderSettings>;
+}
+
 /** `?cfg=<json>` of the page URL, so a link (or an e2e test) opens the screen with given settings. */
 function fromUrl(): Partial<PatternOrderSettings> {
   try {
     const raw = new URLSearchParams(globalThis.location?.search ?? '').get('cfg');
-    return raw ? (JSON.parse(raw) as Partial<PatternOrderSettings>) : {};
+    return raw ? upgrade(JSON.parse(raw)) : {};
   } catch {
     return {};
   }
@@ -81,12 +92,10 @@ export class PatternSettingsStore {
   readonly #mock = inject(PatternMockApiState, { optional: true });
   readonly #settings = signal<PatternOrderSettings>({
     ...PATTERN_ORDER_SETTINGS_DEFAULTS,
-    ...readSessionValue<Partial<PatternOrderSettings>>(STORAGE_KEY, {}),
+    ...upgrade(readSessionValue<unknown>(STORAGE_KEY, {})),
     ...fromUrl(),
   });
   readonly settings = this.#settings.asReadonly();
-  /** E6: quick search and external filter on one screen is not recommended; the drawer shows a warning. */
-  readonly e6 = computed(() => this.#settings().quickSearch && this.#settings().externalFilter);
   /** The drawer is open (its button looks active). */
   readonly open = signal(false);
 

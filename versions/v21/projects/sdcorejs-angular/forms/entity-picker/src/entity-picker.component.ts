@@ -260,7 +260,7 @@ export class SdEntityPicker<T = unknown, TKey = string | number> {
         },
         onSelectAll: selectedItems => this.onTableSelectAll(selectedItems),
       },
-      filter: { hideInlineFilter: true, hideExternalFilterToolbar: true },
+      filter: { hideInlineFilter: true },
     };
   });
 

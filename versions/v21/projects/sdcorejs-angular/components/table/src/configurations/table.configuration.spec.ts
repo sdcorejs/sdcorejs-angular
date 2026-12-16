@@ -1,6 +1,19 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { SdViewportService } from '@sdcorejs/angular/services/viewport';
 import { OPERATORS } from '@sdcorejs/utils/constants';
 import { Operator } from '@sdcorejs/utils/models';
-import { DEFAULT_TABLE_CONFIG, ISdTableConfiguration, resolveTableColumnOperators, resolveTableConfiguration } from './table.configuration';
+import { SdTableOption } from '../models/table-option.model';
+import { SdTableOptionFilter } from '../services/table-filter/table-filter.model';
+import { SdTable } from '../table.component';
+import {
+  DEFAULT_TABLE_CONFIG,
+  ISdTableConfiguration,
+  SD_TABLE_CONFIGURATION,
+  resolveTableColumnOperators,
+  resolveTableConfiguration,
+} from './table.configuration';
 
 // Operator theo type của cột: danh sách của cột → cấu hình của ứng dụng → bộ mặc định của thư viện.
 
@@ -157,7 +170,7 @@ describe('table.configuration › default column operators', () => {
 describe('table.configuration › configuration by key', () => {
   const portal: ISdTableConfiguration = {
     paginate: { pageSize: 50, pages: [50, 100] },
-    filter: { manualFilter: true, operator: { list: { string: ['CONTAIN', 'EQUAL'], number: ['EQUAL'] }, default: { string: 'CONTAIN' } } },
+    filter: { applyOn: 'search', operator: { list: { string: ['CONTAIN', 'EQUAL'], number: ['EQUAL'] }, default: { string: 'CONTAIN' } } },
     images: { dataEmpty: 'portal-empty.svg', filterEmpty: 'portal-filter.svg' },
   };
   const sales: ISdTableConfiguration = {
@@ -204,7 +217,7 @@ describe('table.configuration › configuration by key', () => {
 
       expect(resolved.key).toBe('sales');
       expect(resolved.paginate).toEqual({ pageSize: 10, pages: [50, 100] });
-      expect(resolved.filter!.manualFilter).toBeTrue();
+      expect(resolved.filter!.applyOn).toBe('search');
       expect(resolved.images).toEqual({ dataEmpty: 'sales-empty.svg', filterEmpty: 'portal-filter.svg' });
     });
 
@@ -260,5 +273,134 @@ describe('table.configuration › configuration by key', () => {
     it('throws for two portal configurations', () => {
       expect(() => resolveTableConfiguration([portal, {}])).toThrowError('[sd-table] Duplicate table configuration key: undefined');
     });
+  });
+});
+
+// filter.applyOn: bảng gộp SD_TABLE_CONFIGURATION.filter vào option khi khởi tạo (option thắng). Mặc định 'commit' chỉ áp
+// khi đọc, không ghi vào option. filter.savedFilters chỉ đọc từ option của bảng.
+
+describe('table.configuration › filter.applyOn and filter.savedFilters', () => {
+  interface Row {
+    name: string;
+  }
+  type LocalOption = Extract<SdTableOption<Row>, { type: 'local' }>;
+  let fixture: ComponentFixture<SdTable<Row>> | undefined;
+
+  const configure = (configuration?: ISdTableConfiguration) =>
+    TestBed.configureTestingModule({
+      imports: [SdTable, NoopAnimationsModule],
+      providers: [
+        { provide: SdViewportService, useValue: { isMobile: signal(false) } },
+        ...(configuration ? [{ provide: SD_TABLE_CONFIGURATION, useValue: configuration }] : []),
+      ],
+    });
+
+  /** Mounts a table with `filter` and returns the filter it resolved. */
+  const resolve = (filter: SdTableOptionFilter<Row> = {}): SdTableOptionFilter<Row> => {
+    const option: LocalOption = { type: 'local', items: () => [], columns: [{ field: 'name', title: 'Name', type: 'string' }], filter };
+    fixture = TestBed.createComponent(SdTable<Row>);
+    fixture.componentRef.setInput('option', option);
+    fixture.detectChanges();
+    tick(1000);
+    flush();
+    return fixture.componentInstance.tableOption()!.filter!;
+  };
+
+  afterEach(() => fixture?.destroy());
+
+  it('writes no default into the option when neither the option nor the configuration sets them', fakeAsync(() => {
+    configure();
+    const filter = resolve();
+
+    expect('applyOn' in filter).toBeFalse();
+  }));
+
+  it('writes no default when the configuration sets other filter fields only', fakeAsync(() => {
+    configure({ filter: { hideInlineFilter: true } });
+    const filter = resolve();
+
+    expect('applyOn' in filter).toBeFalse();
+  }));
+
+  it('keeps the value of the option without a configuration', fakeAsync(() => {
+    configure();
+
+    expect(resolve({ applyOn: 'search' }).applyOn).toBe('search');
+  }));
+
+  it('applies the configuration when the option does not set it', fakeAsync(() => {
+    configure({ filter: { applyOn: 'search' } });
+
+    expect(resolve().applyOn).toBe('search');
+  }));
+
+  it('lets the option applyOn win over the configuration', fakeAsync(() => {
+    configure({ filter: { applyOn: 'search' } });
+
+    expect(resolve({ applyOn: 'commit' }).applyOn).toBe('commit');
+  }));
+
+  it('treats an undefined applyOn of the option as not set', fakeAsync(() => {
+    configure({ filter: { applyOn: 'search' } });
+
+    expect(resolve({ applyOn: undefined }).applyOn).toBe('search');
+  }));
+
+  it('never takes savedFilters from the configuration: one key for every table would mix their lists', fakeAsync(() => {
+    const configuration = { filter: { applyOn: 'search', savedFilters: { key: 'shared' } } } as ISdTableConfiguration;
+    configure(configuration);
+    expect('savedFilters' in resolve()).toBeFalse();
+
+    const own = { key: 'orders' };
+    fixture!.destroy();
+    expect(resolve({ savedFilters: own }).savedFilters).toBe(own);
+  }));
+
+  it('takes applyOn of a keyed configuration over the portal one', fakeAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [SdTable, NoopAnimationsModule],
+      providers: [
+        { provide: SdViewportService, useValue: { isMobile: signal(false) } },
+        {
+          provide: SD_TABLE_CONFIGURATION,
+          useValue: { filter: { applyOn: 'commit' } },
+          multi: true,
+        },
+        { provide: SD_TABLE_CONFIGURATION, useValue: { key: 'sales', filter: { applyOn: 'search' } }, multi: true },
+      ],
+    });
+    const option: LocalOption = {
+      type: 'local',
+      configurationKey: 'sales',
+      items: () => [],
+      columns: [{ field: 'name', title: 'Name', type: 'string' }],
+      filter: {},
+    };
+    fixture = TestBed.createComponent(SdTable<Row>);
+    fixture.componentRef.setInput('option', option);
+    fixture.detectChanges();
+    tick(1000);
+    flush();
+
+    expect(fixture.componentInstance.tableOption()!.filter!.applyOn).toBe('search');
+  }));
+
+  it('no longer declares hideExternalFilterToolbar, manualFilter and externalFilterActions, and no shared savedFilters', () => {
+    // @ts-expect-error removed: the row has no toolbar; the clear button shows itself while something is filtered
+    const option: SdTableOptionFilter = { hideExternalFilterToolbar: true };
+    // @ts-expect-error removed: manualFilter: true is filter.applyOn: 'search'
+    const manual: SdTableOptionFilter = { manualFilter: true };
+    // @ts-expect-error removed: the row has one button block, nothing to switch on or off
+    const actions: SdTableOptionFilter = { externalFilterActions: { clearable: true } };
+    // @ts-expect-error removed from SD_TABLE_CONFIGURATION.filter as well
+    const configuration: ISdTableConfiguration = { filter: { hideExternalFilterToolbar: true } };
+    // @ts-expect-error removed from SD_TABLE_CONFIGURATION.filter as well
+    const manualConfiguration: ISdTableConfiguration = { filter: { manualFilter: true } };
+    // @ts-expect-error removed from SD_TABLE_CONFIGURATION.filter as well
+    const actionsConfiguration: ISdTableConfiguration = { filter: { externalFilterActions: { clearable: true } } };
+    // @ts-expect-error only an option of each table: a shared key would mix the lists of every table
+    const savedFilters: ISdTableConfiguration = { filter: { savedFilters: { key: 'shared' } } };
+
+    expect([option, manual, actions, configuration, manualConfiguration, actionsConfiguration, savedFilters].length).toBe(7);
   });
 });

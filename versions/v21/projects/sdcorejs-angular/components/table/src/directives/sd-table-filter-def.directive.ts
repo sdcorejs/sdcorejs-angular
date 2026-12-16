@@ -13,6 +13,7 @@ export class SdTableFilterDefDirective {
   }
 
   sdTableFilterDef = input.required<string>();
+  /** @deprecated Không có tác dụng: bảng không đọc input này. Ẩn ban đầu thì đặt `hidden: true` ở external filter. */
   defaultShowing = input(false, { transform: booleanAttribute });
   templateRef: TemplateRef<Context> | null = inject(TemplateRef, { optional: true });
 }

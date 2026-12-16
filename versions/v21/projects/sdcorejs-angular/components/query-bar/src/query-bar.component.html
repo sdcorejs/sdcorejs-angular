@@ -232,8 +232,7 @@
     [showLogicToggle]="resolvedShowLogicToggle()"
     [(logic)]="logic"
     [filtersCount]="_filters.length"
-    [clearCount]="activeCount()"
-    [clearDisabled]="resolvedClearDisabled()"
+    [clearable]="!resolvedClearDisabled()"
     [showSavedFilters]="resolvedShowSavedFilters()"
     [savedFiltersKey]="resolvedSavedFiltersKey()"
     [query]="currentQuery()"
@@ -242,6 +241,7 @@
     (applyFilter)="onApplyFilter($event)"
     [showClearAll]="resolvedShowClearAll()"
     [canSearch]="canSearch()"
+    [pending]="pending()"
     [showSearchButton]="resolvedApplyOn() !== 'commit'"
     (clear)="onClearClick()"
     (search)="triggerApply()" />

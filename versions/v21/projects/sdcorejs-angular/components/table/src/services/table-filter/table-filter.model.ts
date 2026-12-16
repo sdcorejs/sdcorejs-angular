@@ -80,23 +80,44 @@ export interface SdTableOptionFilter<T = unknown> {
   /** Danh sách external filter */
   externalFilters?: SdTableExternalFilter[];
 
-  /** Số lượng cột external filter trên mỗi hàng (mặc định: 6) */
+  /**
+   * Số lượng cột external filter trên mỗi hàng.
+   * @deprecated Không còn tác dụng: external filter là một hàng ô rộng cố định, tự xuống dòng. Sẽ bị bỏ ở một release
+   * BREAKING sau.
+   */
   externalFilterPerRow?: 4 | 6;
 
-  /** Chế độ thủ công: phải nhấn nút áp dụng mới gửi filter */
-  manualFilter?: boolean;
+  /**
+   * Khi nào giá trị lọc được áp dụng. `'commit'`: chọn hoặc xác nhận giá trị là áp dụng ngay, không có nút Tìm kiếm.
+   * `'search'`: hàng external filter có nút Tìm kiếm; giá trị chỉ áp dụng khi bấm nút hoặc Enter. Khi `mode` là
+   * `'query-bar'`, giá trị này truyền thẳng xuống `applyOn` của `sd-query-bar` (cùng tên và giá trị với
+   * `SdQueryBarOption.applyOn`; khác `sd-query-bar` đứng riêng, mặc định của bảng là `'commit'`).
+   * `SD_TABLE_CONFIGURATION.filter.applyOn` đặt cho mọi bảng; option thắng.
+   * @defaultValue 'commit'
+   */
+  applyOn?: 'commit' | 'search';
 
-  /** Có thể thu gọn bộ lọc hay không */
+  /**
+   * Bật bộ lọc đã lưu cho hàng external filter: nút của hàng mở menu Bỏ lọc / các bộ lọc đã lưu / Lưu bộ lọc hiện tại. Lưu
+   * trên trình duyệt (localStorage) dưới khoá `sd-table:savedFilters:<key>`: external filter, quick search và lọc dưới
+   * cột — không lưu sắp xếp, cột, số dòng hay trang. Chọn một bộ lọc đọc dữ liệu một lần, kể cả khi `applyOn` là
+   * `'search'`; field bảng không còn có thì bị bỏ. Chỉ có tác dụng khi hàng external filter hiển thị (desktop, `mode`
+   * `'default'`); `mode: 'query-bar'` dùng `queryBar.savedFilters`, hai danh sách tách riêng.
+   * Chỉ đọc từ option của bảng, không từ `SD_TABLE_CONFIGURATION` (một key chung sẽ trộn bộ lọc của mọi bảng).
+   */
+  savedFilters?: { key: string };
+
+  /**
+   * Có thể thu gọn bộ lọc hay không.
+   * @deprecated Không còn tác dụng: external filter luôn hiện đủ ô, không thu gọn. Sẽ bị bỏ ở một release BREAKING sau.
+   */
   collapsible?: boolean;
 
   /**
-   * Trạng thái thu gọn ban đầu của external filter. Không đặt thì bảng chính của `sd-page-list` thu gọn khi màn
-   * thấp (`compact`), các bảng khác mở. Bỏ qua khi `collapsible` là `false`.
+   * Trạng thái thu gọn ban đầu của external filter.
+   * @deprecated Không còn tác dụng: external filter luôn hiện đủ ô, không thu gọn. Sẽ bị bỏ ở một release BREAKING sau.
    */
   externalFilterCollapsed?: boolean;
-
-  /** Ẩn toolbar (xóa bộ lọc, thiết lập) của external filter, khi có ít external filter user không cần chức năng này */
-  hideExternalFilterToolbar?: boolean;
 
   /** Hàm xử lý khi trigger clear filter từ external filter */
   onClearFilter?: () => void;
@@ -136,7 +157,8 @@ export interface SdTableOptionFilterQueryBar {
   /** Field không đưa vào thanh; giá trị đang có vẫn được gửi đi. */
   exclude?: string[];
   /**
-   * Bộ lọc đã lưu của thanh (nút bookmark): lưu trên trình duyệt (localStorage) dưới khoá
+   * Bộ lọc đã lưu của thanh (nút bookmark, hoặc nút mũi tên liền nút Tìm kiếm khi `applyOn: 'search'`): lưu trên trình
+   * duyệt (localStorage) dưới khoá
    * `sd-query-bar:savedFilters:sd-table:<key>`. Chỉ có ở chế độ query bar trên desktop; lưu chip, logic và từ khoá —
    * không lưu sắp xếp, cột hay số dòng. Áp bộ lọc đã lưu đọc dữ liệu một lần; field bảng không còn có thì bị bỏ.
    * Chỉ đọc từ option của bảng, không từ `SD_TABLE_CONFIGURATION` (một key chung sẽ trộn bộ lọc của mọi bảng).
@@ -437,9 +459,19 @@ export declare type SdTableExternalFilter<TData = unknown> =
 interface BaseFilter<TData = unknown> {
   field: string;
   title: string;
+  /**
+   * @deprecated Dùng `hidden`. External filter nay hiện sẵn nên `true` không còn tác dụng; `false` tường minh vẫn được
+   * đọc như `hidden: true`. Có `hidden` thì bỏ qua trường này.
+   */
   defaultShowing?: boolean;
   required?: boolean; // Bật lên nếu bắt buộc phải có giá trị- mới thực hiện gọi API filter
-  hidden?: boolean; // Ẩn filter
+  /**
+   * External filter hiện sẵn; `true` = ban đầu ẩn, người dùng vẫn bật lại được ở modal Thiết lập, tab Bộ lọc
+   * (`config.visible: true`).
+   * Không có tác dụng khi `required: true`: filter bắt buộc luôn hiện, vì ẩn đi thì không có chỗ nhập.
+   * Khác `columns[].hidden`: cột `hidden` bị bỏ hẳn, người dùng không bật lại được.
+   */
+  hidden?: boolean;
   defaultOperator?: Operator; // Đôi lúc cột string nhưng lại muốn tìm kiếm chính xác
   data?: TData; // Các tham số muốn truyền thêm để đánh dấu/nhận biết ..., ví dụ mappingField
   onChange?: (value: any) => void;

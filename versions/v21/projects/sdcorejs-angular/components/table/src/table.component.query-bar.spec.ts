@@ -93,11 +93,10 @@ describe('SdTable filter.mode query-bar', () => {
           field: 'status',
           title: 'Trạng thái',
           type: 'values',
-          defaultShowing: true,
           option: { items: STATUSES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
           onChange: spies.external,
         },
-        { field: 'note', title: 'Ghi chú', type: 'string' },
+        { field: 'note', title: 'Ghi chú', type: 'string', hidden: true },
       ],
       operatorChange: spies.operator,
       onClearFilter: spies.clear,
@@ -202,6 +201,17 @@ describe('SdTable filter.mode query-bar', () => {
         .map(field => field.key);
       // why: cột "Trạng thái" trùng field với external nên không vào thanh.
       expect(keys).toEqual(['external:note', 'column:code', 'column:total']);
+    }));
+
+    it('pins an external filter without hidden, which is shown by default', fakeAsync(() => {
+      const option = buildOption();
+      delete option.filter!.externalFilters![1].hidden;
+      mount(option);
+      expect(
+        bar()
+          .filters()
+          .map(filter => (filter as { field: string }).field)
+      ).toEqual(['quick:warehouseId', 'external:status', 'external:note']);
     }));
 
     it('sends the same request as the default mode for the same edits', fakeAsync(() => {
@@ -422,13 +432,13 @@ describe('SdTable filter.mode query-bar', () => {
       expect(table.getFilterRequest().columnOperator['code' as never]).toBe('EQUAL');
     }));
 
-    it('waits for the Search button with manualFilter', fakeAsync(() => {
-      mount(buildOption({ manualFilter: true }));
+    it('waits for the Search button with applyOn search', fakeAsync(() => {
+      mount(buildOption({ applyOn: 'search' }));
       loader.calls.reset();
       commit('column:total', { data: 5 });
       commit('external:status', { data: ['new'] });
       expect(loader).not.toHaveBeenCalled();
-      (el().querySelector('.c-search-trigger') as HTMLButtonElement).click();
+      (el().querySelector('.c-search-trigger button') as HTMLButtonElement).click();
       settle();
       expect(loader).toHaveBeenCalledTimes(1);
       expect(pagingOf(loader.calls.mostRecent()).filters).toEqual([
@@ -472,8 +482,8 @@ describe('SdTable filter.mode query-bar', () => {
       expect(chipOf('column:total')).toEqual(jasmine.objectContaining({ data: 9 }));
     }));
 
-    it('keeps unapplied edits of other chips when the filter changes from outside (manualFilter)', fakeAsync(() => {
-      mount(buildOption({ manualFilter: true }));
+    it('keeps unapplied edits of other chips when the filter changes from outside (applyOn search)', fakeAsync(() => {
+      mount(buildOption({ applyOn: 'search' }));
       commit('column:total', { data: 5 });
       table.setFilter({ externalFilter: { status: ['paid'] } });
       settle();
@@ -502,6 +512,70 @@ describe('SdTable filter.mode query-bar', () => {
       const pinned = chipOf('quick:warehouseId');
       commit('column:total', { data: 5 });
       expect(chipOf('quick:warehouseId')).toBe(pinned);
+    }));
+  });
+
+  // `filter.applyOn` (option, then SD_TABLE_CONFIGURATION.filter) goes straight to the bar; the table default is 'commit'.
+  describe('filter.applyOn', () => {
+    const configureWith = (applyOn: 'commit' | 'search') => {
+      mobile.set(false);
+      TestBed.configureTestingModule({
+        imports: [QueryBarHost, NoopAnimationsModule],
+        providers: [
+          { provide: SdViewportService, useValue: { isMobile: mobile } },
+          { provide: SD_TABLE_CONFIGURATION, useValue: { filter: { applyOn } } },
+        ],
+      });
+    };
+
+    it('applies every commit when applyOn is not set', fakeAsync(() => {
+      configure();
+      mount(buildOption());
+      expect(table.queryBarOption()!.applyOn).toBe('commit');
+      expect(table.tableOption()!.filter!.applyOn).withContext('the default is read, not written into the option').toBeUndefined();
+      loader.calls.reset();
+      commit('external:status', { data: ['new'] });
+      expect(loader).toHaveBeenCalledTimes(1);
+    }));
+
+    it('applies every commit with applyOn commit', fakeAsync(() => {
+      configure();
+      mount(buildOption({ applyOn: 'commit' }));
+      expect(table.queryBarOption()!.applyOn).toBe('commit');
+      loader.calls.reset();
+      commit('external:status', { data: ['new'] });
+      expect(loader).toHaveBeenCalledTimes(1);
+    }));
+
+    it('passes applyOn search to the bar', fakeAsync(() => {
+      configure();
+      mount(buildOption({ applyOn: 'search' }));
+      expect(table.queryBarOption()!.applyOn).toBe('search');
+    }));
+
+    it('takes applyOn search from SD_TABLE_CONFIGURATION and waits for the Search button', fakeAsync(() => {
+      configureWith('search');
+      mount(buildOption());
+      expect(table.queryBarOption()!.applyOn).toBe('search');
+      loader.calls.reset();
+      commit('external:status', { data: ['new'] });
+      expect(loader).not.toHaveBeenCalled();
+      (el().querySelector('.c-search-trigger button') as HTMLButtonElement).click();
+      settle();
+      expect(loader).toHaveBeenCalledTimes(1);
+      expect(pagingOf(loader.calls.mostRecent()).filters).toEqual([{ field: 'status', operator: 'IN', data: ['new'] }] as Filter[]);
+    }));
+
+    it('lets the option commit win over a configuration search', fakeAsync(() => {
+      configureWith('search');
+      mount(buildOption({ applyOn: 'commit' }));
+      expect(table.queryBarOption()!.applyOn).toBe('commit');
+    }));
+
+    it('lets the option search win over a configuration commit', fakeAsync(() => {
+      configureWith('commit');
+      mount(buildOption({ applyOn: 'search' }));
+      expect(table.queryBarOption()!.applyOn).toBe('search');
     }));
   });
 
@@ -577,7 +651,8 @@ describe('SdTable filter.mode query-bar', () => {
   describe('saved filters', () => {
     const STORAGE = 'sd-query-bar:savedFilters:sd-table:orders-qbt';
     const overlay = (): HTMLElement => document.querySelector('.cdk-overlay-container') as HTMLElement;
-    const savedButton = (): HTMLButtonElement | null => el().querySelector('sd-query-bar .c-saved-filters');
+    const savedButton = (): HTMLButtonElement | null => el().querySelector('sd-query-bar .c-saved-filters button');
+    const savedHost = (): HTMLElement => el().querySelector('sd-query-bar .c-saved-filters')!;
 
     afterEach(() => {
       localStorage.removeItem(STORAGE);
@@ -590,7 +665,7 @@ describe('SdTable filter.mode query-bar', () => {
       mount(buildOption({ queryBar: { savedFilters: { key: 'orders-qbt' } } }));
       expect(table.queryBarOption()!.showSavedFilters).toBeTrue();
       expect(table.queryBarOption()!.savedFiltersKey).toBe('sd-table:orders-qbt');
-      expect(savedButton()!.getAttribute('data-autoid')).toBe('components-table-orders-query-bar-saved-filters');
+      expect(savedHost().getAttribute('data-autoid')).toBe('components-table-orders-query-bar-saved-filters');
       savedButton()!.click();
       fixture.detectChanges();
       expect(overlay().querySelector('.c-sf-apply .c-sf-name')!.textContent!.trim()).toBe('Đơn mới');
@@ -685,14 +760,17 @@ describe('SdTable filter.mode query-bar', () => {
 
   describe('clearing', () => {
     beforeEach(() => configure());
+    const clearButton = () => el().querySelector('sd-query-bar .c-clear-all button') as HTMLButtonElement;
+    const clearShown = () => getComputedStyle(clearButton()).visibility === 'visible';
+    const searchButton = () => el().querySelector('.c-search-trigger button') as HTMLButtonElement;
+    const dot = () => el().querySelector('.c-search-trigger .sd-button__indicator');
 
     it('resets to the defaults, calls onClearFilter and reads once', fakeAsync(() => {
       mount(buildOption());
-      const clearButton = () => el().querySelector('sd-query-bar .c-clear-all') as HTMLButtonElement;
-      expect(clearButton().disabled).toBeTrue();
+      expect(clearShown()).toBeFalse();
       commit('column:total', { data: 5 });
       commit('quick:warehouseId', { data: 'hn' });
-      expect(clearButton().disabled).toBeFalse();
+      expect(clearShown()).toBeTrue();
       loader.calls.reset();
 
       clearButton().click();
@@ -705,7 +783,7 @@ describe('SdTable filter.mode query-bar', () => {
           .filters()
           .map(filter => (filter as { field: string }).field)
       ).toEqual(['quick:warehouseId', 'external:status']);
-      expect(clearButton().disabled).toBeTrue();
+      expect(clearShown()).toBeFalse();
     }));
 
     // Handoff section 6.2 (M3): the table's own Clear (onClearAll) gives the same result as SdQueryBar.clearAll().
@@ -714,14 +792,13 @@ describe('SdTable filter.mode query-bar', () => {
       (option.filter!.quickSearch!.filters![0] as { required?: boolean }).required = true;
       (option.filter!.externalFilters![0] as { required?: boolean }).required = true;
       mount(option);
-      const clearButton = () => el().querySelector('sd-query-bar .c-clear-all') as HTMLButtonElement;
       commit('quick:warehouseId', { data: 'hn' });
       commit('external:status', { data: ['new'] });
       expect(table.queryBarOption()!.clearDisabled).withContext('only required values differ from the defaults').toBeTrue();
-      expect(clearButton().disabled).toBeTrue();
+      expect(clearShown()).toBeFalse();
 
       commit('column:total', { data: 5 });
-      expect(clearButton().disabled).toBeFalse();
+      expect(clearShown()).toBeTrue();
       loader.calls.reset();
       clearButton().click();
       settle();
@@ -735,7 +812,7 @@ describe('SdTable filter.mode query-bar', () => {
       expect((chipOf('quick:warehouseId') as { data?: unknown }).data).toBe('hn');
       expect((chipOf('external:status') as { data?: unknown }).data).toEqual(['new']);
       expect(bar().invalidFields()).toEqual([]);
-      expect(clearButton().disabled).toBeTrue();
+      expect(clearShown()).toBeFalse();
     }));
 
     it('QB-T-03 keeps the value of a required quick filter that is hidden (no chip)', fakeAsync(() => {
@@ -758,11 +835,164 @@ describe('SdTable filter.mode query-bar', () => {
       });
       settle();
       commit('column:total', { data: 5 });
-      const clearButton = () => el().querySelector('sd-query-bar .c-clear-all') as HTMLButtonElement;
       clearButton().click();
       settle();
       expect(table.getFilterRequest().rawColumnFilter['total' as never]).toBeUndefined();
       expect(table.quickSearchValue().filters['warehouseId']).toBe('hn');
+    }));
+
+    it('QB-T-05 clears changes that were not applied yet (applyOn search)', fakeAsync(() => {
+      mount(buildOption({ applyOn: 'search' }));
+      expect(clearShown()).toBeFalse();
+      commit('column:total', { data: 5 });
+      fixture.detectChanges();
+      expect(clearShown()).withContext('a draft chip is something to clear').toBeTrue();
+      expect(el().querySelector('.c-search-trigger .sd-button__indicator')).withContext('not applied yet').not.toBeNull();
+
+      clearButton().click();
+      settle();
+      expect(indexOf('column:total')).toBe(-1);
+      expect(table.getFilterRequest().rawColumnFilter['total' as never]).toBeUndefined();
+      expect(clearShown()).toBeFalse();
+      expect(el().querySelector('.c-search-trigger .sd-button__indicator')).toBeNull();
+    }));
+
+    it('QB-T-05 clears the text typed in the search box', fakeAsync(() => {
+      mount(buildOption({ applyOn: 'search' }));
+      const input = el().querySelector('sd-search-field input') as HTMLInputElement;
+      input.value = 'DH';
+      input.dispatchEvent(new Event('input'));
+      settle();
+      expect(clearShown()).toBeTrue();
+      clearButton().click();
+      settle();
+      expect(input.value).toBe('');
+      expect(clearShown()).toBeFalse();
+    }));
+
+    it('QB-T-05 applies the value the user sees on a required chip, and runs its callback', fakeAsync(() => {
+      const option = buildOption({ applyOn: 'search' });
+      (option.filter!.externalFilters![0] as { required?: boolean }).required = true;
+      mount(option);
+      commit('external:status', { data: ['new'] });
+      fixture.detectChanges();
+      expect(clearShown()).withContext('a required value is not something to clear').toBeFalse();
+      commit('column:total', { data: 5 });
+      fixture.detectChanges();
+      loader.calls.reset();
+      clearButton().click();
+      settle();
+      expect(loader).toHaveBeenCalledTimes(1);
+      expect((chipOf('external:status') as { data?: unknown }).data).toEqual(['new']);
+      expect(table.getFilterRequest().rawExternalFilter['status' as never]).toEqual(['new'] as never);
+      expect(spies.external).toHaveBeenCalledOnceWith(['new']);
+      expect(dot()).withContext('the kept value is applied now').toBeNull();
+    }));
+
+    it('QB-T-05 leaves nothing pending when the cleared values equal the edits: an applied chip was removed first', fakeAsync(() => {
+      mount(buildOption({ applyOn: 'search' }));
+      commit('column:total', { data: 5 });
+      searchButton().click();
+      settle();
+      expect(dot()).toBeNull();
+      (el().querySelector('.c-chip-remove') as HTMLButtonElement).click();
+      settle();
+      expect(dot()).not.toBeNull();
+
+      clearButton().click();
+      settle();
+      expect(table.getFilterRequest().rawColumnFilter['total' as never]).toBeUndefined();
+      expect(dot()).toBeNull();
+    }));
+
+    it('QB-T-05 setFilter() with the value of the edit applies it', fakeAsync(() => {
+      mount(buildOption({ applyOn: 'search' }));
+      commit('external:status', { data: ['new'] });
+      commit('column:total', { data: 5 });
+      table.setFilter({ externalFilter: { status: ['new'] } });
+      settle();
+      expect(table.getFilterRequest().rawExternalFilter['status' as never]).toEqual(['new'] as never);
+      expect(dot()).withContext('total is still not applied').not.toBeNull();
+      bar().removeFilter(indexOf('column:total'));
+      settle();
+      expect(dot()).toBeNull();
+    }));
+
+    for (const applyOn of ['commit', 'search'] as const) {
+      it(`QB-T-05 a pinned column whose operators have no default is not something to clear (${applyOn})`, fakeAsync(() => {
+        const option = buildOption({ applyOn, queryBar: { pinned: ['code'] } });
+        option.columns[0].filter = { operator: { enable: true, list: ['CONTAIN', 'EQUAL'] } } as never;
+        mount(option);
+        expect(clearShown()).toBeFalse();
+
+        commit('column:code', { operator: 'EQUAL' });
+        expect(clearShown()).withContext('the user changed the operator').toBeTrue();
+        clearButton().click();
+        settle();
+        expect(clearShown()).toBeFalse();
+
+        spies.operator.calls.reset();
+        commit('column:total', { data: 5 });
+        searchButton()?.click();
+        settle();
+        expect(spies.operator).withContext('the pinned column was not touched').not.toHaveBeenCalled();
+      }));
+
+      it(`QB-T-05 clears everything while a chip is half built (${applyOn})`, fakeAsync(() => {
+        const option = buildOption({ applyOn, queryBar: { editor: 'inline' } });
+        option.filter!.externalFilters!.push({ field: 'vip', title: 'VIP', type: 'boolean', hidden: true });
+        mount(option);
+        const pick = (key: string) =>
+          bar().onPick(
+            bar()
+              .pickerFields()
+              .find(field => field.key === key)!
+          );
+        pick('column:total');
+        bar().commitBuildValue(5);
+        settle();
+        pick('external:vip');
+        settle();
+        expect(bar().building()).not.toBeNull();
+
+        clearButton().click();
+        settle();
+        expect(bar().building()).toBeNull();
+        expect(indexOf('column:total')).toBe(-1);
+        expect(table.getFilterRequest().rawColumnFilter['total' as never]).toBeUndefined();
+        expect(clearShown()).toBeFalse();
+        expect(dot()).toBeNull();
+      }));
+    }
+
+    it('QB-T-05 nor is a pinned values column whose operators have no default', fakeAsync(() => {
+      const option = buildOption({ queryBar: { pinned: ['kind'] } });
+      option.columns.push({
+        field: 'kind',
+        title: 'Loại',
+        type: 'values',
+        option: { items: STATUSES, valueField: 'id', displayField: 'name' },
+        filter: { operator: { enable: true, list: ['EQUAL', 'NOT_EQUAL'] } },
+      } as never);
+      mount(option);
+      expect(indexOf('column:kind')).withContext('the chip is on the bar').toBeGreaterThan(-1);
+      expect(clearShown()).toBeFalse();
+    }));
+
+    it('QB-T-05 keeps the applied value of a required chip that was emptied', fakeAsync(() => {
+      const option = buildOption({ applyOn: 'search' });
+      (option.filter!.externalFilters![0] as { required?: boolean }).required = true;
+      mount(option);
+      commit('external:status', { data: ['new'] });
+      (el().querySelector('.c-search-trigger button') as HTMLButtonElement).click();
+      settle();
+      commit('external:status', { data: [] });
+      commit('column:total', { data: 5 });
+      fixture.detectChanges();
+      clearButton().click();
+      settle();
+      expect((chipOf('external:status') as { data?: unknown }).data).toEqual(['new']);
+      expect(table.getFilterRequest().rawExternalFilter['status' as never]).toEqual(['new'] as never);
     }));
   });
 
@@ -878,11 +1108,11 @@ describe('SdTable filter.mode query-bar', () => {
     }));
 
     it('stays visible and says so while the column filters by an applied value', fakeAsync(() => {
-      mount(buildOption({ manualFilter: true }));
+      mount(buildOption({ applyOn: 'search' }));
       commit('column:total', { data: 5 });
       // why: chỉ giá trị đã áp dụng mới bật icon; nháp chưa bấm Tìm kiếm thì chưa.
       expect(trigger('total')!.classList).not.toContain('sd-table-filter-trigger--active');
-      (el().querySelector('.c-search-trigger') as HTMLButtonElement).click();
+      (el().querySelector('.c-search-trigger button') as HTMLButtonElement).click();
       settle();
       const total = trigger('total')!;
       expect(total.classList).toContain('sd-table-filter-trigger--active');

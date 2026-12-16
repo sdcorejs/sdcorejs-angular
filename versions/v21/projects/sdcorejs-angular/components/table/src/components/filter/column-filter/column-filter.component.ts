@@ -52,6 +52,8 @@ export class ColumnFilterComponent {
   // Khi true (mobile context): gán column.title vào [label] của các control con
   // để parent không phải render <label> riêng. Default false (desktop inline).
   isMobile = input(false, { transform: booleanAttribute });
+  /** Bảng tăng số này sau khi tự đổi giá trị trong `columnFilter` (chọn bộ lọc đã lưu, Bỏ lọc): giá trị mới coi như đã báo. */
+  syncRevision = input(0);
 
   // ==========================================
   // 2. SIGNAL OUTPUTS
@@ -143,6 +145,8 @@ export class ColumnFilterComponent {
     effect(() => {
       const col = this.column();
       const filter = this.columnFilter();
+      // why: `columnFilter` là object bảng sửa tại chỗ, effect không tự thấy giá trị mới.
+      this.syncRevision();
       if (!col || !filter) return;
       if (col.type === 'date' || col.type === 'time' || col.type === 'datetime') {
         if (col.filter?.type !== 'date') {

@@ -98,9 +98,9 @@ describe('generic table columns', () => {
     ]);
     expect(filters[0]).toEqual(jasmine.objectContaining({ title: 'Code', default: 'SO', defaultOperator: 'EQUAL', required: true }));
     expect(filters[2]).toEqual(jasmine.objectContaining({ default: ['NEW'] }));
-    expect(filters.every(filter => filter.defaultShowing))
+    expect(filters.some(filter => filter.hidden || filter.defaultShowing === false))
       .withContext('configured filters show without the toolbar')
-      .toBeTrue();
+      .toBeFalse();
   });
 
   it('links the first visible column that is not a server field to the record', () => {

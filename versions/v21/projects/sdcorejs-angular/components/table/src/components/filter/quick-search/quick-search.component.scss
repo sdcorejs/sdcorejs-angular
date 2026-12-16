@@ -1,3 +1,5 @@
+@use '../filter-row' as row;
+
 :host {
   display: block;
   flex: 0 0 auto;
@@ -44,12 +46,29 @@
   border: 1px solid var(--sd-border, #e0e3e8);
   border-radius: var(--sd-radius-4, 4px);
 }
+// Ô và cụm nút chèn từ ngoài (startTemplate, actionsTemplate) mang style của component khai báo template; kích thước và
+// xếp dọc lấy từ cùng partial `filter-row`, tính theo container là host này.
 .sd-quick-search-right {
   margin-left: auto;
   max-width: 100%;
   min-width: 0;
 }
-@container (max-width: 550px) {
+.sd-quick-search-right--spaced {
+  position: relative;
+  box-sizing: border-box;
+  padding-left: 20px;
+}
+// Đường ngăn giữa cụm nút và slot phải.
+.sd-quick-search-right--divided::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 12px);
+  left: 0;
+  width: 1px;
+  height: 24px;
+  background: var(--sd-border, #e0e3e8);
+}
+@include row.stacked {
   .sd-quick-search-controls {
     flex-basis: 100%;
   }
@@ -61,6 +80,13 @@
   .sd-quick-search-right {
     margin-left: 0;
     flex-basis: 100%;
+  }
+  // Slot phải xuống dòng riêng nên không còn gì để ngăn.
+  .sd-quick-search-right--spaced {
+    padding-left: 0;
+  }
+  .sd-quick-search-right--divided::before {
+    display: none;
   }
   // Ô hẹp dùng cỡ chạm như pointer: coarse của primitive: cao 44px, chữ 16px, nút xoá 40px.
   .sd-quick-search-field {

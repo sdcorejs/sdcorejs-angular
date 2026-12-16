@@ -4,9 +4,17 @@
 @let _autoId = autoId();
 @let _inputId = inputId();
 @let _term = term();
+@let _startTemplate = startTemplate();
+@let _actionsTemplate = actionsTemplate();
 @let _enterHint = 'core.component.table.quick-search.enter' | sdTranslate;
 <div class="sd-quick-search-row">
-  <div class="sd-quick-search-controls" role="search" [attr.aria-label]="'core.component.table.search' | sdTranslate">
+  <div
+    class="sd-quick-search-controls"
+    role="search"
+    [attr.aria-label]="(_startTemplate ? 'core.component.table.filter' : 'core.component.table.search') | sdTranslate">
+    @if (_startTemplate) {
+      <ng-container [ngTemplateOutlet]="_startTemplate" />
+    }
     @for (control of controls(); track control.item.field) {
       @let item = control.item;
       @let items = item.type === 'values' ? (item.option.items | filterValues | async) : item.option.items;
@@ -52,9 +60,17 @@
         <span sdSearchFieldEnd class="sd-quick-search-enter" [matTooltip]="_enterHint" aria-hidden="true">↵</span>
       </sd-search-field>
     </div>
+    @if (_actionsTemplate) {
+      <ng-container [ngTemplateOutlet]="_actionsTemplate" />
+    }
   </div>
   @if (rightTemplate(); as template) {
-    <div class="sd-quick-search-right"><ng-container [ngTemplateOutlet]="template" /></div>
+    <div
+      class="sd-quick-search-right"
+      [class.sd-quick-search-right--spaced]="!!_actionsTemplate"
+      [class.sd-quick-search-right--divided]="!!_actionsTemplate && actionsVisible()">
+      <ng-container [ngTemplateOutlet]="template" />
+    </div>
   }
 </div>
 <span [id]="_inputId + '-hint'" hidden>{{ _enterHint }}</span>
