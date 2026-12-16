@@ -27,7 +27,7 @@ Người dùng yêu cầu rà "đồng nhất search/save filter về UI/UX củ
 (2026-12-16). Sau khi làm xong, người dùng xác nhận giao diện hàng lọc và query bar đúng ý (2026-12-16). Không có spec, kiến trúc hay plan riêng; người dùng chưa duyệt tài liệu nào cho phần này.
 
 - Canvas: artifact `3fca165e-5450-4d71-ad5a-7a573035ddcb`, hai khung `Query-bar-before-after`, `Query-bar-states`.
-- Base: `main`, HEAD `96672aaa2335a93602524d1371a243b5c0fd4cdc`, trên thay đổi external filter chưa commit. Chưa commit.
+- Base: `main`, HEAD `96672aaa2335a93602524d1371a243b5c0fd4cdc`, trên thay đổi external filter chưa commit. Commit và gộp `origin/main` (`4aa403a16`) ở nhánh `feat/table-filter-row-query-bar`, theo yêu cầu "tạo PR" của người dùng.
 
 ## Quyết định
 
@@ -86,10 +86,22 @@ callback mới; `onClearAll`, `onApply`, `onQueryChange` giữ dạng `on<Action
 - E2E `view-tabs` ghi đè 46 ảnh ở `.sdcorejs/handoff/issue-184`; đã trả về đúng bản đã commit.
 - `npm run sync` ghi CRLF cho 278 file v22 không đổi nội dung; đã trả về đúng bản trong index.
 
+### v20, v21, v22 và bản đã gộp `origin/main`
+
+| Lệnh | Kết quả |
+| --- | --- |
+| v20, v21, v22 trước khi gộp: `npm run lint`, `npm run build`, toàn bộ `ng test --code-coverage` | Pass; 10858/10858 test mỗi bản. v20 và v21 chạy ở bản sao tạm, cài từ cache npm theo lockfile |
+| Toàn bộ test v19 sau khi gộp, lượt 1 | Lỗi: `tab-router` "fades only the edges…" trượt, rồi dừng ở 6829/10911 vì "full page reload" |
+| Toàn bộ test v19 sau khi gộp, lượt 2, cùng seed 989524 | 10911/10911 pass. Statements 88.43%, Branches 80.48%, Functions 87.34%, Lines 90.67% |
+| Sau khi gộp: lint và build v19, build v22, `test:scripts`, `check:sync`, build showcase | Pass |
+
+Chưa tìm được nguyên nhân của lượt 1. Hai nhóm spec `tab-router` và `preview` chạy riêng đều pass hai lần; nhánh này không
+sửa file nào của chúng.
+
 ## Giới hạn đã biết
 
 - Host có `onClearAll` mà không ghi mảng `filters` mới thì dấu đỏ giữ nguyên; tài liệu có ghi.
 
 ## Chưa chạy
 
-Build và test v20, v21, v22; e2e múi giờ UTC; màn hình cảm ứng thật; trình đọc màn hình thật.
+Test v20, v21, v22 và e2e trên bản đã gộp; e2e múi giờ UTC; màn hình cảm ứng thật; trình đọc màn hình thật.
