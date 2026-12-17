@@ -465,6 +465,7 @@ export type ShowcaseExampleSourceKey =
   | "forms/select/example-nhieu-footer-action-va-thu-tu-khai-bao"
   | "forms/select/example-snippet-mau"
   | "forms/select/example-trang-thai"
+  | "forms/select/example-tuy-bien-gia-tri-da-chon"
   | "forms/select/example-validator"
   | "forms/switch/example-ben-trong-bang"
   | "forms/switch/example-che-do-xem"
@@ -3754,6 +3755,13 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-trang-thai",
     title: "Trạng thái",
     description: "Giá trị đã có sẵn.",
+  },
+  {
+    sourceKey: "forms/select/example-tuy-bien-gia-tri-da-chon",
+    pageKey: "forms/select",
+    sectionId: "example-tuy-bien-gia-tri-da-chon",
+    title: "Tuỳ biến giá trị đã chọn",
+    description: "#sdSelected đổi cách hiển thị giá trị trong ô, sdItemDef đổi từng dòng trong panel, sdViewDef đổi bản chỉ đọc. Ba nơi dùng chung một template icon + tên. Chọn nhiều thì item là mảng các mục đã chọn.",
   },
   {
     sourceKey: "forms/select/example-chinh-sua-noi-tuyen",

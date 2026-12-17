@@ -1,9 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
-import { CdkTrapFocus } from '@angular/cdk/a11y';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   booleanAttribute,
   computed,
   effect,
@@ -18,8 +19,10 @@ import { SdDate } from '@sdcorejs/angular/forms/date';
 import { SdDatetime } from '@sdcorejs/angular/forms/datetime';
 import { SdInput } from '@sdcorejs/angular/forms/input';
 import { SdInputNumber } from '@sdcorejs/angular/forms/input-number';
+import { SdSegmentedComponent, SdSegmentedItem } from '@sdcorejs/angular/forms/segmented';
 import { SdSelect } from '@sdcorejs/angular/forms/select';
 import { SdItemDefDefDirective } from '@sdcorejs/angular/forms/directives';
+import { SdButton, SdButtonItem } from '@sdcorejs/angular/components/button';
 import { SdOperator } from '@sdcorejs/angular/components/operator';
 import { DateRelative, Filter, Operator } from '@sdcorejs/utils/models';
 import {
@@ -32,7 +35,6 @@ import {
   SdQbComparisonMode,
   SdQbDateMode,
   SdQbGroup,
-  SdQbNode,
   SdQbRule,
   SdQbToken,
   SdQbValueSource,
@@ -61,6 +63,11 @@ function isAndOr(filter: any): boolean {
 
 const QB_EMPTY_FIELDS: SdQueryBuilderField[] = [];
 
+const QB_LOGIC_ITEMS: readonly SdSegmentedItem<SdQbGroup['logic']>[] = [
+  { value: 'AND', label: 'AND' },
+  { value: 'OR', label: 'OR' },
+];
+
 /**
  * Visual filter / rule builder. Compose nested AND / OR groups of
  * `field operator value` conditions; emits the canonical `Filter` (root is a
@@ -75,28 +82,24 @@ const QB_EMPTY_FIELDS: SdQueryBuilderField[] = [];
   imports: [
     SdIcon,
     NgTemplateOutlet,
+    SdButton,
+    SdButtonItem,
     SdOperator,
+    SdSegmentedComponent,
     SdSelect,
     SdInput,
     SdInputNumber,
     SdDate,
     SdDatetime,
     SdItemDefDefDirective,
-    CdkConnectedOverlay,
-    CdkOverlayOrigin,
-    CdkTrapFocus,
   ],
   templateUrl: './query-builder.component.html',
   styleUrl: './query-builder.component.scss',
 })
 export class SdQueryBuilder {
   readonly #i18n = inject(I18nService);
-  protected readonly addMenuPositions: ConnectedPosition[] = [
-    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
-    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
-    { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
-    { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -4 },
-  ];
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  readonly #injector = inject(Injector);
 
   // -------------------------------------------------------------------------
   // Inputs
@@ -198,7 +201,6 @@ export class SdQueryBuilder {
   readonly valueLabel = computed(() => this.#i18n.t('core.component.query-builder.value'));
   readonly fromLabel = computed(() => this.#i18n.t('core.component.query-builder.from'));
   readonly toLabel = computed(() => this.#i18n.t('core.component.query-builder.to'));
-  readonly addLabel = computed(() => this.#i18n.t('core.component.query-builder.add'));
   readonly addNodeLabel = computed(() => this.#i18n.t('core.component.query-builder.add-node'));
   readonly conditionLabel = computed(() => this.#i18n.t('core.component.query-builder.condition'));
   readonly groupLabel = computed(() => this.#i18n.t('core.component.query-builder.group'));
@@ -246,6 +248,9 @@ export class SdQueryBuilder {
 
   readonly isView = computed(() => this.resolvedMode() === 'view');
 
+  /** Two choices of the AND / OR switch of each group. */
+  protected readonly logicItems = QB_LOGIC_ITEMS;
+
   /** Expose the type-guard to the template. */
   readonly isGroup = sdIsQbGroup;
 
@@ -253,11 +258,6 @@ export class SdQueryBuilder {
   readonly fieldIcon = sdQbFieldIcon;
 
   constructor() {
-    effect(() => {
-      if (this.resolvedDisabled() || this.isView()) {
-        untracked(() => this.closeAllDropdowns());
-      }
-    });
     // Inbound seeding: an EXTERNAL write to value / filters rebuilds the tree.
     // Our own emits are recognised via #lastEmitted and skipped (no echo loop).
     effect(() => {
@@ -321,46 +321,10 @@ export class SdQueryBuilder {
     this.#apply();
   }
 
-  /** Open this group's "+" menu (closing any other open one). UI-only — does not emit. */
-  toggleDropdown(group: SdQbGroup, event: Event): void {
-    if (this.resolvedDisabled()) return;
-    event.stopPropagation();
-    const willOpen = !group.open;
-    this.#closeAllDropdowns(this.#tree());
-    group.open = willOpen;
-    this.#bumpTree(); // UI-only — no emit
-  }
-
-  closeAllDropdowns(): void {
-    if (!this.#hasOpenDropdown(this.#tree())) return; // avoid a re-render on every container click
-    this.#closeAllDropdowns(this.#tree());
-    this.#bumpTree();
-  }
-
-  protected onAddMenuKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    event.stopPropagation();
-    this.closeAllDropdowns();
-  }
-
-  #hasOpenDropdown(node: SdQbNode): boolean {
-    if (!sdIsQbGroup(node)) return false;
-    return node.open === true || node.children.some(c => this.#hasOpenDropdown(c));
-  }
-
-  #closeAllDropdowns(node: SdQbNode): void {
-    if (sdIsQbGroup(node)) {
-      node.open = false;
-      node.children.forEach(c => this.#closeAllDropdowns(c));
-    }
-  }
-
   /** Append a blank rule to `group`. */
   addRule(group: SdQbGroup): void {
     if (this.resolvedDisabled()) return;
     group.children.push(sdQbNewRule());
-    group.open = false;
     this.#apply();
   }
 
@@ -368,15 +332,26 @@ export class SdQueryBuilder {
   addGroup(group: SdQbGroup): void {
     if (this.resolvedDisabled()) return;
     group.children.push(sdQbNewGroup('AND', [sdQbNewRule()]));
-    group.open = false;
     this.#apply();
   }
 
   /** Remove the child at `index` from `parent` (a rule or a whole sub-group). */
   removeNode(parent: SdQbGroup, index: number): void {
     if (this.resolvedDisabled()) return;
+    const hadFocus = this.#host.contains(document.activeElement);
     parent.children.splice(index, 1);
     this.#apply();
+    if (hadFocus) this.#focusAfterRemove(parent, index);
+  }
+
+  /**
+   * why: nút xoá đang giữ focus biến mất cùng dòng của nó, trình duyệt đưa focus về đầu trang. Chuyển sang nút
+   * xoá của dòng thế chỗ (hoặc dòng ngay trước), hết dòng thì về nút "+" của nhóm.
+   */
+  #focusAfterRemove(parent: SdQbGroup, index: number): void {
+    const neighbor = parent.children[index] ?? parent.children[index - 1];
+    const selector = neighbor ? `[data-node-id="${neighbor.id}"] .qb-remove button` : `[data-node-id="${parent.id}"] .qb-add button`;
+    afterNextRender(() => this.#host.querySelector<HTMLButtonElement>(selector)?.focus(), { injector: this.#injector });
   }
 
   // -------------------------------------------------------------------------

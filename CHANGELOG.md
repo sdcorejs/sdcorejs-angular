@@ -61,6 +61,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The i18n key `core.component.query-bar.saved-filters.tooltip-disabled` is removed from the five locales: without `savedFiltersKey` there is no saved-filters button, instead of a disabled one.
 - `core.component.query-bar.clear-all` no longer gets `{count}`: a custom catalog that still has it shows the text `{count}`.
 
+#### Query builder
+
+- The AND/OR connector of `sd-query-builder` is now an `sd-segmented`: its two choices are `role="radio"` with `aria-checked`, and the `active` class is gone. Tests that find them as buttons need an update; the AND and OR texts are the same.
+
+```diff
+-page.getByRole('button', { name: 'OR' })
++page.getByRole('radio', { name: 'OR' })
+```
+
+- The `+` and remove buttons of `sd-query-builder` are now `sd-button`s, and the `+` menu uses `sd-button-item`. The `qb-btn*` and `qb-dropdown` classes are gone and the menu actions are `role="menuitem"` without the "+" in their text. The component methods `toggleDropdown` and `closeAllDropdowns`, the computed `addLabel` and the `open` field of `SdQbGroup` are removed.
+
+```diff
+-page.getByRole('button', { name: '+ Điều kiện' })
++page.getByRole('menuitem', { name: 'Điều kiện' })
+```
+
+#### Select
+
+- `[clearable]="false"` also hides the clear button of the box, which then keeps its chevron. It used to apply only to `viewed="inline"`. Remove the input where users still need to clear the value.
+
 #### Table
 
 - `filter.applyOn: 'commit' | 'search'` (default `'commit'`) replaces `filter.manualFilter`, also in `SD_TABLE_CONFIGURATION.filter`. `manualFilter: true` becomes `applyOn: 'search'`.
@@ -159,6 +179,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Preview PDF
 
+- `sd-preview-pdf` accepts a single-source signal or a sync, promise or observable provider. Signed links can renew twice automatically. A compact error view lets readers request a fresh link manually.
+- PDF search preserves spaces between words when a Vietnamese keyboard replaces a letter, including when typing `chủ đầu tư`.
 - Download saves the file. A URL on another origin no longer opens in a new tab once the document has loaded.
 - Search highlights sit on the matching words instead of along the edge of the page, and the current result is scrolled into view. Words that the file splits into pieces or across lines are found.
 - `Ctrl+F` puts the cursor in the find field. `Ctrl+R` and `Ctrl` with `+`, `-` or `0` stay with the browser.
@@ -174,9 +196,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In `sd-table`, a pinned column whose `operator.list` has no `default` no longer calls `operatorChange` when another chip applies.
 - Saving, deleting and Undo of a saved filter keep the filters another browser tab or page has saved under the same key in the meantime.
 
+#### Query builder
+
+- The icon and the text of the field and value source pickers sit on one line, in a box as tall as the inputs beside it.
+- The field of a condition can no longer be cleared. Clearing emptied the picker while the condition stayed in `value`.
+- Removing a condition or group keeps keyboard focus in the builder instead of sending it to the top of the page.
+- The default icon of `values` fields here and in `sd-query-bar` is no longer fainter than the others.
+- The value editors of all conditions end at the same edge. They used to have one width per type, which left ragged rows and cut off multi-select text with free space next to it.
+  - The value column fills the row up to 520px. The two editors of a range are equally wide, and the date mode picker shows its icon in the list only.
+- A condition wraps by its own width instead of pushing its value and remove button out of view in nested groups, narrow dialogs and on phones.
+- The Vietnamese labels of the date mode, value source and relative unit pickers are no longer cut off.
+
 #### Scan Input
 
 - Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.
+
+#### Select
+
+- A `#sdSelected` template that starts with an icon no longer makes the box taller or moves its content up.
 
 #### View Tabs
 

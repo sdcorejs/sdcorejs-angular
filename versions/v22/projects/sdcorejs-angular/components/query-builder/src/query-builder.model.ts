@@ -67,7 +67,7 @@ export interface SdQueryBuilderOption {
 }
 
 // ---------------------------------------------------------------------------
-// Internal tree — carries UI state (stable `id` for @for + dropdown `open`).
+// Internal tree — carries UI state (stable `id` for @for).
 // NEVER emitted; mapped to/from the public `Filter` by the serializer.
 // ---------------------------------------------------------------------------
 
@@ -90,8 +90,6 @@ export interface SdQbGroup {
   kind: 'group';
   logic: 'AND' | 'OR';
   children: SdQbNode[];
-  /** UI-only: whether this group's "+" dropdown is open. */
-  open?: boolean;
 }
 
 /** A single `field operator value` condition. Maps to a leaf `Filter`. */
@@ -200,7 +198,7 @@ export const SD_QB_TYPE_ICON: Record<SdQueryBuilderFieldType, string> = {
   boolean: 'toggle_on',
   date: 'event',
   datetime: 'schedule',
-  values: 'list',
+  values: 'format_list_bulleted',
 };
 
 /**

@@ -59,7 +59,10 @@ When using `[option]`, the equivalent callbacks are `onValueChange`, `onFiltersC
 
 ## Visual cues
 - Edit mode renders nested groups of rule rows with field picker, operator picker, and value editor.
-- Group connectors are AND/OR controls, with nested groups visually indented.
+- Each group's AND/OR connector is an `<sd-segmented size="sm">`, with nested groups visually indented.
+- The value column fills the row up to 520px, so every condition ends at the same edge whatever its type. A range splits it into two equal editors; a date condition gives 42% to the mode picker, and **Today** takes the whole column.
+- The date mode picker shows its icon in the list only. The field picker and the calendar button already carry one.
+- A rule row adapts to its own width, not to the viewport, so it also fits nested groups and narrow dialogs. When two value editors do not fit side by side, the second moves under the first. Below 500px (670px with the value source picker) the field and ✕ take the first line and the operator and value go under them.
 - Value editors reuse Core UI controls according to field type: input, number, select, date, datetime.
 - View mode renders a disabled-input-like raw query string with highlighted field/operator/value tokens.
 - Incomplete rules are visible while editing but are dropped from emitted `Filter`.
@@ -282,13 +285,15 @@ fields: SdQueryBuilderField[] = [
 ## Related
 - `<sd-query-bar>` — flat chip-based filter bar; same `Filter` output, no nesting
 - `<sd-operator>` — operator picker reused for each rule
+- `<sd-segmented>` — the AND/OR connector of each group
+- `<sd-button>` + `<sd-button-item>` — the `+` menu and the remove buttons
 - `<sd-select>` / `<sd-input>` / `<sd-date>` / `<sd-datetime>` — the per-type value editors
 - `Filter` / `Operator` (`@sdcorejs/utils/models`) — output contract
 - `filterToTokens(filter, fields, translate?)` / `treeToFilter` / `filterToTree` — serializer helpers (exported). `translate` is a `SdQbTranslate` (`(key, params?) => string`); the component passes `I18nService.t`. Omit it only outside an injection context — the serializer then renders the raw i18n keys so a missing translation is visible instead of silently Vietnamese.
 
 ## Accessibility
 
+- The AND/OR connector is a radio group named "Nhóm" / "Group" (`groupLabel()`): Tab enters it once, arrow keys switch, and `aria-checked` exposes the current choice.
 - The builder container is `role="group"` (a set of controls, not a widget) so it takes no tab stop of its own — Tab goes straight to the buttons and pickers inside.
-- The add-menu renders in a CDK connected overlay on the document body, so modal scroll regions, table cells and other ancestor overflow cannot clip its actions. It anchors to the group's `+` button, can flip above when space below is insufficient, and stays within the viewport.
-- Clicking the transparent backdrop or pressing **Escape** closes the menu. Escape is consumed before it reaches the surrounding modal; only the menu closes.
-- The add-menu is `role="group"` with two native buttons. Opening it focuses the first action, Tab stays within its actions, and closing it restores focus to the `+` trigger. `aria-expanded` on the trigger follows the menu state. Only one group's add-menu can be open at a time; adding a condition or group closes it.
+- The `+` button is an icon-only `sd-button` with two `sd-button-item` children, named by its tooltip. The menu (`role="menu"`) follows [`sd-button`](../button/sd-button.md): it renders in an overlay, so modal scroll regions and table cells cannot clip it, opens with a click or ArrowDown, and closes on an outside click, Tab or **Escape**. Escape does not reach the surrounding modal.
+- The remove buttons are icon-only `sd-button`s. Removing a condition or group moves focus to the remove button of the row that takes its place, then of the row before it, and to the group's `+` button when the group is empty. Focus outside the builder is left alone.

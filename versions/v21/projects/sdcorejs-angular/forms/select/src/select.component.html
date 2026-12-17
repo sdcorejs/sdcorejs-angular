@@ -278,7 +278,7 @@
           <mat-hint [id]="hintId">{{ _helperText }}</mat-hint>
         }
 
-        @if (_normalizedValue?.length && !_required && !formControl.disabled && !_bare) {
+        @if (clearable() && _normalizedValue?.length && !_required && !formControl.disabled && !_bare) {
           <button type="button" class="sd-clear-btn" matSuffix (click)="clear($event)" title="Xóa" aria-label="Xóa">
             <sd-icon name="close"></sd-icon>
           </button>
@@ -450,7 +450,7 @@
           <mat-hint [id]="hintId">{{ _helperText }}</mat-hint>
         }
 
-        @if (_normalizedValue !== undefined && _normalizedValue !== null && !_required && !formControl.disabled && !_bare) {
+        @if (clearable() && _normalizedValue !== undefined && _normalizedValue !== null && !_required && !formControl.disabled && !_bare) {
           <button type="button" class="sd-clear-btn" matSuffix (click)="clear($event)" title="Xóa" aria-label="Xóa">
             <sd-icon name="close"></sd-icon>
           </button>
@@ -684,7 +684,7 @@
       <mat-hint [id]="hintId">{{ _helperText }}</mat-hint>
     }
 
-    @if (_hasValue && !_required && !formControl.disabled && !_bare) {
+    @if (clearable() && _hasValue && !_required && !formControl.disabled && !_bare) {
       @let _clearLabel = 'core.form.select.clear' | sdTranslate;
       <button type="button" class="sd-clear-btn" matSuffix (click)="clear($event)" [title]="_clearLabel" [attr.aria-label]="_clearLabel">
         <sd-icon name="close"></sd-icon>
