@@ -743,6 +743,11 @@ describe('SdSelect (bare + open)', () => {
     tick(600);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.sd-clear-btn')).not.toBeNull();
+
+    fixture.componentRef.setInput('clearable', false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.sd-clear-btn')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.sd-suffix-icon')).not.toBeNull();
   }));
 });
 
@@ -1119,6 +1124,26 @@ describe('SdSelect (#sdSelected editable-trigger template)', () => {
     model: any = 'a';
   }
 
+  // Icon đứng trước chữ: đường chân chữ của trigger đổi theo icon.
+  @Component({
+    changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+    standalone: true,
+    imports: [SdSelect],
+    template: `
+      <sd-select valueField="id" displayField="name" size="sm" [items]="items" model="a">
+        <ng-template #sdSelected let-item="item">
+          <span class="sel" style="display: flex; align-items: center">
+            <i style="display: block; width: 18px; height: 18px; overflow: hidden"></i>
+            <span>{{ item?.name }}</span>
+          </span>
+        </ng-template>
+      </sd-select>
+    `,
+  })
+  class IconHost {
+    items = [{ id: 'a', name: 'Alpha' }];
+  }
+
   // Material renders a custom <mat-select-trigger> only once the select is non-empty,
   // which needs its options registered → open the panel to force selection resolution.
   function openSelect(fixture: ComponentFixture<unknown>): void {
@@ -1149,6 +1174,15 @@ describe('SdSelect (#sdSelected editable-trigger template)', () => {
     const sel = fixture.nativeElement.querySelector('.sel') as HTMLElement | null;
     expect(sel).not.toBeNull();
     expect(sel!.textContent).toContain('SEL:2'); // items.length in multiple branch
+  }));
+
+  it('an icon in front of the text does not make the select box taller than its trigger', fakeAsync(() => {
+    const fixture = TestBed.createComponent(IconHost);
+    openSelect(fixture);
+    expect(fixture.nativeElement.querySelector('.sel')).not.toBeNull();
+    const height = (selector: string) => (fixture.nativeElement.querySelector(selector) as HTMLElement).getBoundingClientRect().height;
+    expect(height('.mat-mdc-select-trigger')).toBeGreaterThan(0);
+    expect(height('mat-select')).toBeCloseTo(height('.mat-mdc-select-trigger'), 0);
   }));
 
   it('falls back to plain display text when #sdSelected is not projected', fakeAsync(() => {

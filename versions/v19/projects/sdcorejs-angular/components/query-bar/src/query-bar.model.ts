@@ -235,7 +235,7 @@ export const SD_QUERY_TYPE_ICON: Record<SdQueryFieldType, string> = {
   boolean: 'toggle_on',
   date: 'event',
   datetime: 'schedule',
-  values: 'list',
+  values: 'format_list_bulleted',
   'lazy-values': 'list',
 };
 

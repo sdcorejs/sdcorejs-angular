@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { By } from '@angular/platform-browser';
+import { SdSelect } from '@sdcorejs/angular/forms/select';
 import { I18nService } from '@sdcorejs/angular/i18n';
 
 import { SdQueryBuilder } from './query-builder.component';
@@ -54,6 +56,72 @@ describe('SdQueryBuilder', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.qb-view')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.qb-container')).toBeNull();
+  });
+
+  describe('AND / OR switch', () => {
+    const choices = (): HTMLButtonElement[] => Array.from(fixture.nativeElement.querySelectorAll('.qb-logic-switch [role="radio"]'));
+    const checked = () => choices().map(choice => choice.getAttribute('aria-checked'));
+
+    it('is the shared sd-segmented control and writes the group logic', () => {
+      component.addRule(component.tree());
+      component.setField(firstRule(), 'code');
+      component.setScalar(firstRule(), 'A');
+      fixture.detectChanges();
+      expect(choices().map(choice => choice.textContent?.trim())).toEqual(['AND', 'OR']);
+      expect(checked()).toEqual(['true', 'false']);
+
+      choices()[1].click();
+      fixture.detectChanges();
+      expect(checked()).toEqual(['false', 'true']);
+      expect(component.tree().logic).toBe('OR');
+      expect(component.rootLogic()).toBe('OR');
+      expect((component.value() as any).operator).toBe('OR');
+    });
+
+    it('follows a value written from outside', () => {
+      fixture.componentRef.setInput('value', { operator: 'OR', data: [{ field: 'code', operator: 'EQUAL', data: 'A' }] });
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(checked()).toEqual(['false', 'true']);
+    });
+
+    it('cannot change while disabled', () => {
+      fixture.componentRef.setInput('disabled', true);
+      fixture.detectChanges();
+      expect(choices().every(choice => choice.disabled)).toBeTrue();
+    });
+  });
+
+  it('keeps the field icon and its label on one centre line', async () => {
+    component.addRule(component.tree());
+    component.setField(firstRule(), 'code');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    // why: Material chỉ vẽ mẫu của trigger khi các option đã đăng ký, tức sau khi panel mở.
+    const select = fixture.debugElement.query(By.css('.qb-field'));
+    (select.componentInstance as SdSelect).open();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const field = select.nativeElement as HTMLElement;
+    const centre = (selector: string) => {
+      const rect = field.querySelector(selector)!.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    };
+    // why: style của icon từng không bao giờ khớp vì selector viết liền hai tên class.
+    field.style.setProperty('--sd-query-builder-text-secondary', 'rgb(1, 2, 3)');
+    expect(getComputedStyle(field.querySelector('.qb-opt-icon')!).color).toBe('rgb(1, 2, 3)');
+    expect(Math.abs(centre('.qb-opt-icon') - centre('.qb-opt-label'))).toBeLessThanOrEqual(1);
+  });
+
+  it('never offers to clear the field', async () => {
+    component.addRule(component.tree());
+    component.setField(firstRule(), 'code');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.qb-field .sd-clear-btn')).toBeNull();
   });
 
   // AC1 — operator set follows field type; selector hidden when only one operator.
@@ -446,6 +514,25 @@ describe('SdQueryBuilder', () => {
       expect(fixture.nativeElement.querySelector('.qb-rule sd-date.qb-val')).toBeNull();
     });
 
+    it('keeps the icons of the date modes in the list and out of the chosen value', async () => {
+      setupDateRule('GREATER_THAN');
+      const picker: HTMLElement = fixture.nativeElement.querySelector('.qb-date-mode');
+      // The select applies its model after the first stable pass.
+      for (let pass = 0; pass < 2; pass++) {
+        await fixture.whenStable();
+        fixture.detectChanges();
+      }
+      const trigger = picker.querySelector<HTMLElement>('.mat-mdc-select-trigger')!;
+      expect(trigger.textContent?.trim()).toBe(component.dateModes()[0].display);
+      expect(picker.querySelector('.qb-opt-icon')).toBeNull();
+
+      trigger.click();
+      fixture.detectChanges();
+      const options = Array.from(document.querySelectorAll('mat-option')).filter(option => option.querySelector('.qb-opt'));
+      expect(options.length).toBe(component.dateModes().length);
+      expect(options.every(option => option.querySelector('.qb-opt-icon'))).toBeTrue();
+    });
+
     it('passes hideInlineError to value editors (compact rows)', () => {
       component.addRule(component.tree());
       const r = firstRule();
@@ -454,6 +541,75 @@ describe('SdQueryBuilder', () => {
       const input = fixture.nativeElement.querySelector('sd-input.qb-val');
       // hideInlineError reflects to the host (truthy attribute present)
       expect(input?.hasAttribute('hideinlineerror') || input?.getAttribute('ng-reflect-hide-inline-error') === 'true').toBeTrue();
+    });
+  });
+
+  describe('value column layout', () => {
+    const CONDITIONS = [
+      { field: 'name', operator: 'CONTAIN', data: 'abc' },
+      { field: 'price', operator: 'BETWEEN', data: { from: 10, to: 99 } },
+      { field: 'active', operator: 'EQUAL', data: true },
+      { field: 'status', operator: 'IN', data: ['active', 'inactive'] },
+      { field: 'createdAt', operator: 'GREATER_THAN', data: '2026-01-01' },
+      { field: 'createdAt', operator: 'GREATER_THAN', dataType: 'date-relative', data: { amount: 7, direction: 'previous', unit: 'day' } },
+      { field: 'createdAt', operator: 'EQUAL', dataType: 'date-today', data: 'TODAY' },
+      { field: 'createdAt', operator: 'BETWEEN', data: { from: '2026-01-01', to: '2026-02-01' } },
+    ];
+    // The theme sizes Material fields to their host and is not loaded here; without it they keep a 180px infix.
+    let theme: HTMLStyleElement;
+    beforeEach(() => {
+      theme = document.createElement('style');
+      theme.textContent = '.mat-mdc-form-field { width: 100%; } .mat-mdc-form-field-infix { width: auto; min-width: 0; }';
+      document.head.append(theme);
+    });
+    afterEach(() => theme.remove());
+
+    const render = (width: number, data: unknown[] = CONDITIONS) => {
+      const host: HTMLElement = fixture.nativeElement;
+      host.style.width = `${width}px`;
+      component.value.set({ operator: 'AND', data } as any);
+      fixture.detectChanges();
+      return Array.from(host.querySelectorAll<HTMLElement>('.qb-rule'));
+    };
+    const editors = (row: HTMLElement) => Array.from(row.querySelectorAll<HTMLElement>('.qb-value > :not(.qb-dash)'));
+    const right = (element: HTMLElement) => Math.round(element.getBoundingClientRect().right);
+
+    it('ends every condition at the same edge, whatever its type', () => {
+      for (const width of [760, 1240]) {
+        const ends = render(width).map(row => right(editors(row).at(-1)!));
+        expect(new Set(ends).size).withContext(`${width}px: ${ends}`).toBe(1);
+      }
+    });
+
+    it('keeps that edge next to a value source picker', () => {
+      fixture.componentRef.setInput('comparisonMode', 'value-or-field');
+      const rows = render(1240);
+      const ends = rows.map(row => right(editors(row).at(-1)!));
+      expect(rows.some(row => row.querySelector('.qb-value-source'))).toBeTrue();
+      expect(rows.some(row => !row.querySelector('.qb-value-source'))).toBeTrue();
+      expect(new Set(ends).size).withContext(`${ends}`).toBe(1);
+    });
+
+    it('stops the value column at 520px on a wide frame', () => {
+      const widths = render(1600).map(row => row.querySelector<HTMLElement>('.qb-value')!.offsetWidth);
+      expect(new Set(widths)).toEqual(new Set([520]));
+    });
+
+    it('gives both editors of a range the same width', () => {
+      const rows = render(760);
+      for (const row of [rows[1], rows[7]]) {
+        const [from, to] = editors(row).map(editor => editor.getBoundingClientRect());
+        expect(from.top).toBe(to.top);
+        expect(Math.abs(from.width - to.width)).toBeLessThan(1);
+      }
+    });
+
+    it('keeps every condition inside its frame in nested groups and narrow containers', () => {
+      const nested = [...CONDITIONS, { operator: 'OR', data: [...CONDITIONS, { operator: 'AND', data: CONDITIONS }] }];
+      for (const width of [1000, 760, 600, 480, 400, 360]) {
+        const overflowing = render(width, nested).filter(row => row.scrollWidth > row.clientWidth);
+        expect(overflowing.length).withContext(`${width}px`).toBe(0);
+      }
     });
   });
 

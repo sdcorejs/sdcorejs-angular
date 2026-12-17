@@ -326,9 +326,10 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
    */
   showSelectAll = input(false, { transform: booleanAttribute });
   /**
-   * Whether the `viewed='inline'` text face shows a hover clear-× to empty the value.
-   * Default `true`. Set `false` where the HOST owns removal (e.g. `<sd-query-bar>` chips,
-   * whose own `×` removes the whole filter) so the chip isn't cluttered with two ×.
+   * Whether a clear-× can empty the value: the suffix button of the box and the hover × of the
+   * `viewed='inline'` text face. Default `true`. Set `false` where the value may only be swapped
+   * (`<sd-query-builder>` fields) or where the HOST owns removal (`<sd-query-bar>` chips, whose
+   * own `×` removes the whole filter); the box then keeps its chevron.
    */
   clearable = input(true, { transform: booleanAttribute });
 

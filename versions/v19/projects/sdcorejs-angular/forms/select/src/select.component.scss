@@ -68,6 +68,12 @@
 }
 // End: Xử lý text không bị phình ra khi chọn nhiều
 
+// why: trigger là inline-flex nên mat-select canh nó theo đường chân chữ. Mẫu `#sdSelected` có icon đứng
+// trước làm đường chân đổi, ô cao thêm vài px và nội dung lệch lên so với các ô cùng hàng.
+:host ::ng-deep .mat-mdc-select-trigger {
+  vertical-align: top;
+}
+
 // Ẩn arrow khi có giá trị được chọn
 :host ::ng-deep .sd-selected .mat-mdc-select-arrow {
   display: none;

@@ -1,14 +1,18 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-page.component';
+import { SdItemDefDefDirective, SdViewDefDirective } from '@sdcorejs/angular/forms/directives';
 import { SdSelect, SdSelectFooterActionDirective } from '@sdcorejs/angular/forms/select';
+import { SdIcon } from '@sdcorejs/angular/modules/icon';
 
 interface Option { value: string; display: string; }
+interface Channel { code: string; name: string; icon: string; }
 
 @Component({
   selector: 'app-select-demo',
   standalone: true,
-  imports: [DemoPageComponent, DemoSectionComponent, FormsModule, ReactiveFormsModule, SdSelect, SdSelectFooterActionDirective],
+  imports: [DemoPageComponent, DemoSectionComponent, FormsModule, ReactiveFormsModule, NgTemplateOutlet, SdIcon, SdItemDefDefDirective, SdSelect, SdSelectFooterActionDirective, SdViewDefDirective],
   template: `
     <demo-page #demoPage title="Select" description="sd-select – dropdown chọn 1 giá trị. Truyền items với valueField + displayField.">
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-co-ban') {
@@ -42,6 +46,48 @@ interface Option { value: string; display: string; }
             label="disabled" [(model)]="lockedA" [form]="form" disabled></sd-select>
           <sd-select style="width: 240px" [items]="items" valueField="value" displayField="display"
             label="viewed" [(model)]="lockedB" [form]="form" viewed></sd-select>
+        </div>
+      </demo-section>
+      }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-tuy-bien-gia-tri-da-chon') {
+      <demo-section
+        heading="Tuỳ biến giá trị đã chọn"
+        [props]="[{ name: '#sdSelected', value: 'template' }, { name: 'sdItemDef', value: 'template' }, { name: 'sdViewDef', value: 'template' }]"
+        note="#sdSelected đổi cách hiển thị giá trị trong ô, sdItemDef đổi từng dòng trong panel, sdViewDef đổi bản chỉ đọc. Ba nơi dùng chung một template icon + tên. Chọn nhiều thì item là mảng các mục đã chọn.">
+        <ng-template #channelTpl let-channel>
+          <span class="select-demo-channel">
+            <sd-icon size="18px" [name]="channel?.icon"></sd-icon>
+            <span>{{ channel?.name }}</span>
+          </span>
+        </ng-template>
+
+        <div class="select-demo-column">
+          <sd-select [items]="channels" valueField="code" displayField="name" label="Kênh bán" [(model)]="channel" [form]="form">
+            <ng-template #sdSelected let-item>
+              <ng-container [ngTemplateOutlet]="channelTpl" [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+            </ng-template>
+            <ng-template sdItemDef let-item>
+              <ng-container [ngTemplateOutlet]="channelTpl" [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+            </ng-template>
+          </sd-select>
+
+          <sd-select [items]="channels" valueField="code" displayField="name" label="Kênh nhận tin" multiple [(model)]="notifyChannels" [form]="form">
+            <ng-template #sdSelected let-items="items">
+              <span class="select-demo-channel">
+                @for (item of items; track item.code) {
+                  <sd-icon size="18px" [name]="item.icon"></sd-icon>
+                }
+                <span>{{ items.length }} kênh</span>
+              </span>
+            </ng-template>
+          </sd-select>
+
+          <sd-select [items]="channels" valueField="code" displayField="name" label="Kênh bán (chỉ đọc)" viewed [model]="channel()" [form]="form">
+            <ng-template sdViewDef let-item="selectedItem">
+              <ng-container [ngTemplateOutlet]="channelTpl" [ngTemplateOutletContext]="{ $implicit: item }"></ng-container>
+            </ng-template>
+          </sd-select>
         </div>
       </demo-section>
       }
@@ -264,6 +310,16 @@ interface Option { value: string; display: string; }
       width: min(100%, 520px);
     }
 
+    .select-demo-channel {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .select-demo-channel sd-icon {
+      margin: 0;
+    }
+
     .select-demo-status {
       font-size: 12px;
       color: #555;
@@ -417,6 +473,13 @@ export class SelectDemoComponent {
     { value: 'OPS', display: 'Vận hành' },
   ];
 
+  channels: Channel[] = [
+    { code: 'STORE', name: 'Cửa hàng', icon: 'storefront' },
+    { code: 'WEB', name: 'Website', icon: 'language' },
+    { code: 'PHONE', name: 'Điện thoại', icon: 'call' },
+    { code: 'EMAIL', name: 'Email', icon: 'mail' },
+  ];
+
   largeItems: Option[] = [
     { value: 'IT', display: 'Công nghệ thông tin' },
     { value: 'HR', display: 'Nhân sự' },
@@ -447,6 +510,8 @@ export class SelectDemoComponent {
   lockedB = signal<string | null>('FIN');
   inlineDept = signal<string | null>('IT');
   quick = signal<string | null>(null);
+  channel = signal<string | null>('STORE');
+  notifyChannels = signal<string[] | null>(['PHONE', 'EMAIL']);
   selectAllDepts = signal<string[] | null>(null);
   /** 10.000 dòng cho demo cuộn ảo. */
   readonly virtualEmployees: Option[] = Array.from({ length: 10_000 }, (_, index) => ({

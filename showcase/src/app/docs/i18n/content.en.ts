@@ -1452,6 +1452,11 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
     description: 'A minimal sample for the case of quickly adding an item when no result is found.',
   },
   'forms/select/example-trang-thai': { title: 'States', description: 'The value is already set.' },
+  'forms/select/example-tuy-bien-gia-tri-da-chon': {
+    title: 'Custom selected value',
+    description:
+      '#sdSelected changes how the value looks in the box, sdItemDef changes each row in the panel, and sdViewDef changes the read-only version. All three share one icon + name template. With multiple selection, item is the array of selected items.',
+  },
   'forms/select/example-validator': { description: 'Click Check to show the error.' },
   'forms/switch/example-ben-trong-bang': {
     title: 'Inside a table',

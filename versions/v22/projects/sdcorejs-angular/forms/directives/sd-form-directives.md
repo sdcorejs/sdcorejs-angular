@@ -61,6 +61,8 @@ Not every control reads every directive — projecting one a control ignores sil
 | `<sd-upload-file>` | — | ✅ | — | — |
 | `<sd-query-builder>` | — | — | — | ✅ |
 
+> To change the value shown in the box of an editable `<sd-select>`, project `<ng-template #sdSelected>`. It is a template reference, not a directive, so it needs no import; see [`sd-select`](../select/sd-select.md).
+
 ## Usage forms
 
 `sdSuffixDef`, `sdLabelDef` and `sdViewDef` are written on an `<ng-template>` (attribute form). `sdItemDef` is normally written as a structural directive with `*`, because it binds a per-item context:
