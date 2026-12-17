@@ -250,11 +250,10 @@ describe('SdQuerySavedFiltersMenu', () => {
     it('QB-S-02 hides the delete button until its row has focus within', () => {
       seed(filter('a'));
       mount();
-      // Mở bằng chuột: focus ở khung panel, chưa hàng nào chứa focus.
-      trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-      trigger().click();
+      open();
+      // Tiêu điểm ra khung panel: chưa hàng nào chứa tiêu điểm.
+      menu()!.focus();
       fixture.detectChanges();
-      expect(document.activeElement).toBe(menu());
       expect(getComputedStyle(deleteButtons()[0]).opacity).toBe('0');
       applyButtons()[0].focus();
       fixture.detectChanges();

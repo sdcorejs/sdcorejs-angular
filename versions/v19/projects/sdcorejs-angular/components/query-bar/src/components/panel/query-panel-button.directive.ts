@@ -1,12 +1,12 @@
-import { afterRenderEffect, computed, DestroyRef, Directive, effect, inject, input } from '@angular/core';
-import { SdButton } from '@sdcorejs/angular/components/button';
+import { computed, DestroyRef, Directive, effect, ElementRef, inject, input, untracked } from '@angular/core';
+import { SdButton, ɵSdButtonMenu } from '@sdcorejs/angular/components/button';
 
 import { ɵSdQueryPanelDirective } from './query-panel';
 
 /**
- * `sd-button` mở một menu `ɵSdQueryPanelDirective`: nút bộ lọc đã lưu của `sd-query-bar` và của hàng lọc `sd-table`. Trạng
- * thái menu, tiêu điểm và sự kiện đặt trên thẻ `button` gốc bên trong: host của `sd-button` không nhận tiêu điểm và không có
- * role. Phần tử thường thì dùng `ɵSdQueryPanelTriggerDirective`.
+ * Cho `sd-button` mở một `ɵSdQueryPanelDirective` thay cho các `sd-button-item`: menu bộ lọc đã lưu có nút xoá từng dòng.
+ * Cách mở và đóng (bấm, rê chuột, phím, mũi tên, ARIA) là của `sd-button`; directive chỉ gắn panel vào nút và gỡ ra khi
+ * huỷ. Phần tử thường thì dùng `ɵSdQueryPanelTriggerDirective`.
  *
  * Nội bộ (`ɵ`): không thuộc SemVer.
  */
@@ -16,50 +16,38 @@ import { ɵSdQueryPanelDirective } from './query-panel';
 })
 export class ɵSdQueryPanelButtonDirective {
   readonly panel = input.required<ɵSdQueryPanelDirective>({ alias: 'sdQueryPanelButton' });
+  /** `false`: rê chuột không mở panel dù nút bật `openOnHover`; bấm và phím vẫn mở. */
+  readonly hoverable = input(true, { alias: 'sdQueryPanelButtonHover' });
 
-  readonly #host = inject(SdButton);
-  readonly #button = computed(() => this.#host.trigger()?.nativeElement);
-  readonly #expanded = computed(() => {
-    const button = this.#button();
-    return !!button && this.panel().isOpen() && this.panel().origin() === button;
-  });
-  #pointer = false;
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  readonly #menu: ɵSdButtonMenu = {
+    // why: cùng một panel có thể đang mở cho một phần tử khác.
+    opened: computed(() => this.panel().isOpen() && this.#host.contains(this.panel().origin() ?? null)),
+    id: computed(() => this.panel().controlledId()),
+    hoverable: this.hoverable,
+    open: (trigger, focus) => this.panel().open(trigger, { focus: focus !== 'none', keyboard: true, last: focus === 'last' }),
+    focus: target => this.panel().focusOption(target),
+    // why: `switch` là lý do đóng không trả tiêu điểm về nút.
+    close: restoreFocus => this.panel().close(restoreFocus ? 'close' : 'switch'),
+  };
+  readonly #handle = inject(SdButton).ɵattachMenu(this.#menu);
 
   constructor() {
-    // why: click của thẻ button chứ không phải output `click` của sd-button, vì output đó bỏ qua lần bấm thứ hai trong 300ms.
     effect(onCleanup => {
-      const button = this.#button();
-      if (!button) return;
-      const onPointerDown = () => (this.#pointer = true);
-      const onClick = () => {
-        // why: Enter và Space trên <button> phát click mà không có pointerdown đi trước.
-        const keyboard = !this.#pointer;
-        this.#pointer = false;
-        const panel = this.panel();
-        if (this.#expanded()) panel.close('close');
-        else panel.open(button, { keyboard });
-      };
-      button.addEventListener('pointerdown', onPointerDown);
-      button.addEventListener('click', onClick);
+      const root = this.#menu.opened() ? untracked(this.panel).element() : undefined;
+      if (!root) return;
+      const enter = () => this.#handle.pointer(true);
+      const leave = () => this.#handle.pointer(false);
+      const retain = () => this.#handle.retain();
+      root.addEventListener('pointerenter', enter);
+      root.addEventListener('pointerleave', leave);
+      root.addEventListener('focusin', retain);
       onCleanup(() => {
-        button.removeEventListener('pointerdown', onPointerDown);
-        button.removeEventListener('click', onClick);
+        root.removeEventListener('pointerenter', enter);
+        root.removeEventListener('pointerleave', leave);
+        root.removeEventListener('focusin', retain);
       });
     });
-    // why: ghi sau lượt render — binding của chính sd-button cũng đặt ba thuộc tính này trong lần vẽ đầu.
-    afterRenderEffect({
-      write: () => {
-        const button = this.#button();
-        if (!button) return;
-        const expanded = this.#expanded();
-        button.setAttribute('aria-haspopup', 'menu');
-        button.setAttribute('aria-expanded', `${expanded}`);
-        if (expanded) button.setAttribute('aria-controls', this.panel().controlledId());
-        else button.removeAttribute('aria-controls');
-      },
-    });
-    inject(DestroyRef).onDestroy(() => {
-      if (this.#expanded()) this.panel().close('detach');
-    });
+    inject(DestroyRef).onDestroy(() => this.#handle.detach());
   }
 }
