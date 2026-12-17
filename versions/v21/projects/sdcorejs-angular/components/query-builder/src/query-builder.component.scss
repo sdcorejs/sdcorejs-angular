@@ -5,6 +5,9 @@ $line-color: var(--sd-query-builder-line, #d0d5dd);
 $border: var(--sd-query-builder-border, #e0e0e0);
 $indent: 24px;
 $node-gap: 12px;
+$value-gap: 12px;
+$value-max: 520px;
+$source-width: 160px;
 
 :host {
   display: block;
@@ -160,31 +163,85 @@ $node-gap: 12px;
 }
 
 .qb-field {
-  min-width: 170px;
+  flex: 0 0 170px;
+  min-width: 0;
 }
 
-.qb-val {
-  min-width: 140px;
-}
-
-// Bằng ô nhập chữ/số để cột giá trị thẳng hàng và không cắt nhãn dài.
-.qb-val-list {
-  min-width: 185px;
+.qb-op {
+  flex: 0 0 auto;
 }
 
 .qb-value-source {
-  min-width: 160px; // icon + "Chọn trường"
-}
-
-.qb-compare-field {
-  min-width: 170px;
-}
-
-// Ngày chỉ có dd/MM/yyyy + icon lịch → không cần rộng như value mặc định.
-.qb-date-val {
+  flex: 0 0 $source-width; // icon + "Chọn trường"
   min-width: 0;
-  width: 132px;
-  flex: 0 0 auto;
+}
+
+// Cột giá trị: lấp hết chỗ trống để mọi dòng kết thúc cùng một vạch; chặn trên để màn rộng không kéo
+// ô vài ký tự dài cả dòng. `flex-basis` của từng ô là bề rộng nhỏ nhất đọc được: không đủ chỗ cho cả
+// hai thì ô sau xuống hàng và mỗi ô chiếm trọn cột.
+.qb-value {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px $value-gap;
+  min-width: 0;
+  max-width: $value-max;
+  // Giấu gạch nối (cách mép 3px) khi hai ô của một khoảng xếp chồng, vẫn chừa chỗ cho vòng focus 3px.
+  clip-path: inset(-3px);
+
+  // Trừ ô nguồn và vạch ngăn (8 + 1 + 8) để vẫn kết thúc cùng vạch với các dòng khác.
+  .qb-value-source ~ & {
+    max-width: $value-max - $source-width - 17px;
+  }
+}
+
+.qb-val {
+  flex: 1 1 max(calc(50% - #{$value-gap * 0.5}), 72px);
+  min-width: 0;
+}
+
+.qb-date-val {
+  flex-basis: max(calc(50% - #{$value-gap * 0.5}), 130px);
+}
+
+.qb-datetime-val {
+  flex-basis: max(calc(50% - #{$value-gap * 0.5}), 164px);
+}
+
+// Chế độ ngày giữ 42% cột, phần còn lại (999) thuộc về ô đứng sau. Đứng một mình thì nó chiếm cả cột.
+.qb-date-mode {
+  flex: 1 1 calc(42% - #{$value-gap * 0.5});
+  min-width: min(100%, 132px); // "Ngày cụ thể"
+
+  + .qb-date-val {
+    flex: 999 1 130px;
+  }
+
+  + .qb-datetime-val {
+    flex: 999 1 164px;
+  }
+
+  + .qb-rel {
+    flex: 999 1 184px;
+  }
+}
+
+.qb-rel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.qb-rel-amount {
+  flex: 0 0 52px;
+  min-width: 0;
+}
+
+.qb-rel-unit {
+  flex: 1 1 108px; // "ngày trước"
+  min-width: 0;
 }
 
 // Option/trigger có icon đứng trước (field picker + date-mode).
@@ -220,14 +277,11 @@ $node-gap: 12px;
   white-space: nowrap;
 }
 
-.qb-between {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
+// Gạch nối nằm giữa khe của hai ô. Margin âm bù đúng một khe nên hai ô vẫn bằng nhau.
 .qb-dash {
-  color: var(--sd-query-builder-text-muted, #98a2b3);
+  flex: 0 0 6px;
+  margin: 0 -9px;
+  border-top: 1px solid var(--sd-query-builder-text-muted, #98a2b3);
 }
 
 .qb-divider {
@@ -245,20 +299,56 @@ $node-gap: 12px;
   background: var(--sd-query-builder-bg, #ffffff);
 }
 
-// Relative date editor layout
-// Rộng hơn (icon + nhãn dài nhất "Ngày cụ thể") để text không bị xuống hàng khi chọn.
-.qb-date-mode { min-width: 156px; }
-.qb-rel-amount { width: 60px; }
-.qb-rel-unit { min-width: 132px; } // "tháng trước"
-
-// Hai kiểu dòng này có nhiều ô rộng cố định: trong nhóm lồng thì xuống hàng thay vì tràn khỏi khung.
-.qb-rule:has(> .qb-rel-unit),
-.qb-rule:has(> .qb-compare-field) {
-  flex-wrap: wrap;
+// Nhóm lồng và hộp thoại hẹp hơn màn hình nhiều, nên dòng xuống hàng theo bề rộng của chính nó.
+.qb-treenode.is-rule {
+  container-type: inline-size;
 }
 
-// Màn hẹp: dòng điều kiện xuống hàng thay vì đẩy ô giá trị và nút xoá ra ngoài khung.
-// Từ 600px trở lên vẫn là một hàng như cũ.
+// Trường và nút xoá một hàng, toán tử và giá trị xuống dưới.
+@mixin stacked-rule {
+  flex-wrap: wrap;
+
+  .qb-divider {
+    display: none;
+  }
+
+  .qb-field {
+    flex: 1 1 calc(100% - 40px); // 40px = nút xoá 32 + khoảng cách 8
+  }
+
+  .qb-remove-rule {
+    order: 1;
+  }
+
+  .qb-op,
+  .qb-value-source,
+  .qb-value {
+    order: 2;
+  }
+
+  .qb-value {
+    flex-basis: 140px;
+    max-width: none;
+
+    &:has(> .qb-rel) {
+      flex-basis: 190px;
+    }
+  }
+}
+
+@container (max-width: 499px) {
+  .qb-rule {
+    @include stacked-rule;
+  }
+}
+
+// Có thêm ô chọn "Nhập giá trị / Chọn trường" thì hết chỗ sớm hơn.
+@container (max-width: 669px) {
+  .qb-rule:has(> .qb-value-source) {
+    @include stacked-rule;
+  }
+}
+
 @media (max-width: 599px) {
   .qb-container,
   .qb-treenode.is-group > .qb-group {
@@ -275,43 +365,5 @@ $node-gap: 12px;
     &::after {
       width: 10px;
     }
-  }
-
-  .qb-rule {
-    flex-wrap: wrap;
-  }
-
-  .qb-divider {
-    display: none;
-  }
-
-  // Trường và nút xoá một hàng, phần còn lại xuống dưới.
-  .qb-field {
-    flex: 1 1 calc(100% - 40px); // 40px = nút xoá 32 + khoảng cách 8
-    min-width: 0;
-  }
-
-  .qb-remove-rule {
-    order: 1;
-  }
-
-  .qb-op,
-  .qb-value-source,
-  .qb-rule > .qb-val,
-  .qb-between,
-  .qb-date-mode,
-  .qb-rel-amount,
-  .qb-rel-unit {
-    order: 2;
-  }
-
-  .qb-val {
-    flex: 1 1 120px;
-    min-width: 0;
-  }
-
-  .qb-between {
-    flex: 1 1 160px;
-    min-width: 0;
   }
 }

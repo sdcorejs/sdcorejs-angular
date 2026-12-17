@@ -60,7 +60,9 @@ When using `[option]`, the equivalent callbacks are `onValueChange`, `onFiltersC
 ## Visual cues
 - Edit mode renders nested groups of rule rows with field picker, operator picker, and value editor.
 - Each group's AND/OR connector is an `<sd-segmented size="sm">`, with nested groups visually indented.
-- Below a 600px viewport a rule row wraps: field and ✕ on the first line, operator and value under them. Wider, a row stays on one line; only a relative-date or field-to-field row wraps when its group is too narrow for it.
+- The value column fills the row up to 520px, so every condition ends at the same edge whatever its type. A range splits it into two equal editors; a date condition gives 42% to the mode picker, and **Today** takes the whole column.
+- The date mode picker shows its icon in the list only. The field picker and the calendar button already carry one.
+- A rule row adapts to its own width, not to the viewport, so it also fits nested groups and narrow dialogs. When two value editors do not fit side by side, the second moves under the first. Below 500px (670px with the value source picker) the field and ✕ take the first line and the operator and value go under them.
 - Value editors reuse Core UI controls according to field type: input, number, select, date, datetime.
 - View mode renders a disabled-input-like raw query string with highlighted field/operator/value tokens.
 - Incomplete rules are visible while editing but are dropped from emitted `Filter`.

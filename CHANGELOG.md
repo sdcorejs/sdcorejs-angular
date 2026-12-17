@@ -99,11 +99,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Query builder
 
-- The icon and the text of the field, date mode and value source pickers sit on one line, in a box as tall as the inputs beside it.
+- The icon and the text of the field and value source pickers sit on one line, in a box as tall as the inputs beside it.
 - The field of a condition can no longer be cleared. Clearing emptied the picker while the condition stayed in `value`.
 - Removing a condition or group keeps keyboard focus in the builder instead of sending it to the top of the page.
-- Pickers of a `values` or `boolean` field are as wide as the text inputs. The default icon of `values` fields here and in `sd-query-bar` is no longer fainter than the others.
-- Below 600px a condition wraps instead of pushing its value and remove button out of view.
+- The default icon of `values` fields here and in `sd-query-bar` is no longer fainter than the others.
+- The value editors of all conditions end at the same edge. They used to have one width per type, which left ragged rows and cut off multi-select text with free space next to it.
+  - The value column fills the row up to 520px. The two editors of a range are equally wide, and the date mode picker shows its icon in the list only.
+- A condition wraps by its own width instead of pushing its value and remove button out of view in nested groups, narrow dialogs and on phones.
 - The Vietnamese labels of the date mode, value source and relative unit pickers are no longer cut off.
 
 #### Scan Input

@@ -139,122 +139,114 @@
           <div class="qb-divider"></div>
         }
 
-        @if (isFieldSource(rule)) {
-          <sd-select
-            class="qb-val qb-compare-field"
-            [items]="compareFields(rule)"
-            valueField="key"
-            displayField="label"
-            [placeholder]="_selectFieldLabel"
-            size="sm"
-            [model]="rule.compareField"
-            (modelChange)="setCompareField(rule, $event)"
-            [disabled]="resolvedDisabled()"
-            [clearable]="false"
-            hideInlineError
-            [autoId]="autoIdFor('compare-field-' + index)"
-          >
-            <ng-template sdItemDef let-item="item">
-              <span class="qb-opt">
-                <sd-icon class="qb-opt-icon" size="18px" [name]="fieldIcon($any(item))"></sd-icon>
-                <span class="qb-opt-label">{{ $any(item).label }}</span>
-              </span>
-            </ng-template>
-            <ng-template #sdSelected let-item="item">
-              <span class="qb-opt">
-                <sd-icon class="qb-opt-icon" size="18px" [name]="fieldIcon($any(item))"></sd-icon>
-                <span class="qb-opt-label">{{ $any(item)?.label }}</span>
-              </span>
-            </ng-template>
-          </sd-select>
-        } @else if (rule.operator === 'BETWEEN') {
-          <div class="qb-between">
+        <div class="qb-value">
+          @if (isFieldSource(rule)) {
+            <sd-select
+              class="qb-val qb-compare-field"
+              [items]="compareFields(rule)"
+              valueField="key"
+              displayField="label"
+              [placeholder]="_selectFieldLabel"
+              size="sm"
+              [model]="rule.compareField"
+              (modelChange)="setCompareField(rule, $event)"
+              [disabled]="resolvedDisabled()"
+              [clearable]="false"
+              hideInlineError
+              [autoId]="autoIdFor('compare-field-' + index)"
+            >
+              <ng-template sdItemDef let-item="item">
+                <span class="qb-opt">
+                  <sd-icon class="qb-opt-icon" size="18px" [name]="fieldIcon($any(item))"></sd-icon>
+                  <span class="qb-opt-label">{{ $any(item).label }}</span>
+                </span>
+              </ng-template>
+              <ng-template #sdSelected let-item="item">
+                <span class="qb-opt">
+                  <sd-icon class="qb-opt-icon" size="18px" [name]="fieldIcon($any(item))"></sd-icon>
+                  <span class="qb-opt-label">{{ $any(item)?.label }}</span>
+                </span>
+              </ng-template>
+            </sd-select>
+          } @else if (rule.operator === 'BETWEEN') {
             @switch (fieldOf(rule)?.type) {
               @case ('number') {
                 <sd-input-number class="qb-val" [placeholder]="fromLabel()" size="sm" [model]="rule.value?.from" (modelChange)="setBetweenFrom(rule, $event)" [min]="fieldOf(rule)?.min" [max]="fieldOf(rule)?.max" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('from-' + index)"></sd-input-number>
-                <span class="qb-dash">—</span>
+                <span class="qb-dash" aria-hidden="true"></span>
                 <sd-input-number class="qb-val" [placeholder]="toLabel()" size="sm" [model]="rule.value?.to" (modelChange)="setBetweenTo(rule, $event)" [min]="fieldOf(rule)?.min" [max]="fieldOf(rule)?.max" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('to-' + index)"></sd-input-number>
               }
               @case ('date') {
                 <sd-date class="qb-val qb-date-val" size="sm" [model]="rule.value?.from" (modelChange)="setBetweenFrom(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('from-' + index)"></sd-date>
-                <span class="qb-dash">—</span>
+                <span class="qb-dash" aria-hidden="true"></span>
                 <sd-date class="qb-val qb-date-val" size="sm" [model]="rule.value?.to" (modelChange)="setBetweenTo(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('to-' + index)"></sd-date>
               }
               @case ('datetime') {
-                <sd-datetime class="qb-val" size="sm" [model]="rule.value?.from" (modelChange)="setBetweenFrom(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('from-' + index)"></sd-datetime>
-                <span class="qb-dash">—</span>
-                <sd-datetime class="qb-val" size="sm" [model]="rule.value?.to" (modelChange)="setBetweenTo(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('to-' + index)"></sd-datetime>
+                <sd-datetime class="qb-val qb-datetime-val" size="sm" [model]="rule.value?.from" (modelChange)="setBetweenFrom(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('from-' + index)"></sd-datetime>
+                <span class="qb-dash" aria-hidden="true"></span>
+                <sd-datetime class="qb-val qb-datetime-val" size="sm" [model]="rule.value?.to" (modelChange)="setBetweenTo(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('to-' + index)"></sd-datetime>
               }
             }
-          </div>
-        } @else {
-          @switch (fieldOf(rule)?.type) {
-            @case ('string') {
-              <sd-input class="qb-val" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-input>
-            }
-            @case ('number') {
-              <sd-input-number class="qb-val" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [min]="fieldOf(rule)?.min" [max]="fieldOf(rule)?.max" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-input-number>
-            }
-            @case ('boolean') {
-              <sd-select class="qb-val qb-val-list" [items]="booleanItems(fieldOf(rule)!)" valueField="value" displayField="display" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-select>
-            }
-            @case ('date') {
-              @let _dateMode = dateMode(rule);
-              <sd-select class="qb-date-mode" [items]="_dateModes" valueField="value" displayField="display" size="sm" [model]="_dateMode" (modelChange)="setDateMode(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('datemode-' + index)">
-                <ng-template sdItemDef let-item="item">
-                  <span class="qb-opt">
-                    <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item).icon"></sd-icon>
-                    <span class="qb-opt-label">{{ $any(item).display }}</span>
-                  </span>
-                </ng-template>
-                <ng-template #sdSelected let-item="item">
-                  <span class="qb-opt">
-                    <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item)?.icon"></sd-icon>
-                    <span class="qb-opt-label">{{ $any(item)?.display }}</span>
-                  </span>
-                </ng-template>
-              </sd-select>
-              @switch (_dateMode) {
-                @case ('absolute') {
-                  <sd-date class="qb-val qb-date-val" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-date>
-                }
-                @case ('relative') {
-                  <sd-input-number class="qb-rel-amount" type="positive" [precision]="0" size="sm" [model]="relativeAmount(rule)" (modelChange)="setRelativeAmount(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('rel-amount-' + index)"></sd-input-number>
-                  <sd-select class="qb-rel-unit" [items]="_relativeUnitOptions" valueField="value" displayField="display" size="sm" [model]="relativeUnitDirValue(rule)" (modelChange)="setRelativeUnitDir(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('rel-unit-' + index)"></sd-select>
+          } @else {
+            @switch (fieldOf(rule)?.type) {
+              @case ('string') {
+                <sd-input class="qb-val" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-input>
+              }
+              @case ('number') {
+                <sd-input-number class="qb-val" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [min]="fieldOf(rule)?.min" [max]="fieldOf(rule)?.max" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-input-number>
+              }
+              @case ('boolean') {
+                <sd-select class="qb-val" [items]="booleanItems(fieldOf(rule)!)" valueField="value" displayField="display" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-select>
+              }
+              @case ('date') {
+                @let _dateMode = dateMode(rule);
+                <sd-select class="qb-date-mode" minWidthPanel="180px" [items]="_dateModes" valueField="value" displayField="display" size="sm" [model]="_dateMode" (modelChange)="setDateMode(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('datemode-' + index)">
+                  <ng-template sdItemDef let-item="item">
+                    <span class="qb-opt">
+                      <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item).icon"></sd-icon>
+                      <span class="qb-opt-label">{{ $any(item).display }}</span>
+                    </span>
+                  </ng-template>
+                </sd-select>
+                @switch (_dateMode) {
+                  @case ('absolute') {
+                    <sd-date class="qb-val qb-date-val" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-date>
+                  }
+                  @case ('relative') {
+                    <div class="qb-rel">
+                      <sd-input-number class="qb-rel-amount" type="positive" [precision]="0" size="sm" [model]="relativeAmount(rule)" (modelChange)="setRelativeAmount(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('rel-amount-' + index)"></sd-input-number>
+                      <sd-select class="qb-rel-unit" minWidthPanel="160px" [items]="_relativeUnitOptions" valueField="value" displayField="display" size="sm" [model]="relativeUnitDirValue(rule)" (modelChange)="setRelativeUnitDir(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('rel-unit-' + index)"></sd-select>
+                    </div>
+                  }
                 }
               }
-            }
-            @case ('datetime') {
-              @let _dtMode = dateMode(rule);
-              <sd-select class="qb-date-mode" [items]="_dateModes" valueField="value" displayField="display" size="sm" [model]="_dtMode" (modelChange)="setDateMode(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('datemode-' + index)">
-                <ng-template sdItemDef let-item="item">
-                  <span class="qb-opt">
-                    <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item).icon"></sd-icon>
-                    <span class="qb-opt-label">{{ $any(item).display }}</span>
-                  </span>
-                </ng-template>
-                <ng-template #sdSelected let-item="item">
-                  <span class="qb-opt">
-                    <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item)?.icon"></sd-icon>
-                    <span class="qb-opt-label">{{ $any(item)?.display }}</span>
-                  </span>
-                </ng-template>
-              </sd-select>
-              @switch (_dtMode) {
-                @case ('absolute') {
-                  <sd-datetime class="qb-val" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-datetime>
-                }
-                @case ('relative') {
-                  <sd-input-number class="qb-rel-amount" type="positive" [precision]="0" size="sm" [model]="relativeAmount(rule)" (modelChange)="setRelativeAmount(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('rel-amount-' + index)"></sd-input-number>
-                  <sd-select class="qb-rel-unit" [items]="_relativeUnitOptions" valueField="value" displayField="display" size="sm" [model]="relativeUnitDirValue(rule)" (modelChange)="setRelativeUnitDir(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('rel-unit-' + index)"></sd-select>
+              @case ('datetime') {
+                @let _dtMode = dateMode(rule);
+                <sd-select class="qb-date-mode" minWidthPanel="180px" [items]="_dateModes" valueField="value" displayField="display" size="sm" [model]="_dtMode" (modelChange)="setDateMode(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('datemode-' + index)">
+                  <ng-template sdItemDef let-item="item">
+                    <span class="qb-opt">
+                      <sd-icon class="qb-opt-icon" size="18px" [name]="$any(item).icon"></sd-icon>
+                      <span class="qb-opt-label">{{ $any(item).display }}</span>
+                    </span>
+                  </ng-template>
+                </sd-select>
+                @switch (_dtMode) {
+                  @case ('absolute') {
+                    <sd-datetime class="qb-val qb-datetime-val" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-datetime>
+                  }
+                  @case ('relative') {
+                    <div class="qb-rel">
+                      <sd-input-number class="qb-rel-amount" type="positive" [precision]="0" size="sm" [model]="relativeAmount(rule)" (modelChange)="setRelativeAmount(rule, $event)" [disabled]="resolvedDisabled()" hideInlineError [autoId]="autoIdFor('rel-amount-' + index)"></sd-input-number>
+                      <sd-select class="qb-rel-unit" minWidthPanel="160px" [items]="_relativeUnitOptions" valueField="value" displayField="display" size="sm" [model]="relativeUnitDirValue(rule)" (modelChange)="setRelativeUnitDir(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('rel-unit-' + index)"></sd-select>
+                    </div>
+                  }
                 }
               }
-            }
-            @case ('values') {
-              <sd-select class="qb-val qb-val-list" [items]="valueItems(fieldOf(rule)!)" valueField="value" displayField="display" [multiple]="isMulti(rule.operator)" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-select>
+              @case ('values') {
+                <sd-select class="qb-val" [items]="valueItems(fieldOf(rule)!)" valueField="value" displayField="display" [multiple]="isMulti(rule.operator)" [placeholder]="_valueLabel" size="sm" [model]="rule.value" (modelChange)="setScalar(rule, $event)" [disabled]="resolvedDisabled()" [clearable]="false" hideInlineError [autoId]="autoIdFor('val-' + index)"></sd-select>
+              }
             }
           }
-        }
+        </div>
       }
     }
 
