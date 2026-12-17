@@ -1,109 +1,75 @@
-﻿<!--
-  sd-query-bar — unified filter chip row (Jira/Linear/Notion style).
-  Panels (field picker, chip popover, saved filters) share one CDK Overlay frame — handoff
+<!--
+  sd-query-bar — one input: the conditions as chips, then the search term, then the text being typed (Jira/Linear/Notion style).
+  Panels (condition list, chip popover, saved filters) share one CDK Overlay frame — handoff
   design_handoff_sd_query_bar_panels.
 -->
 @let _filters = filters();
-@let _resolvedFields = resolvedFields();
-@let _resolvedDensity = resolvedDensity();
+@let _density = resolvedDensity();
+@let _inline = resolvedMode() === 'inline';
 @let _showOrConnector = showOrConnector();
-@let _usedFieldKeys = usedFieldKeys();
 @let _editingIndex = editingIndex();
-@let _resolvedMode = resolvedMode();
-@let _noFieldsLabel = noFieldsLabel();
-@let _addFilterLabel = addFilterLabel();
-@let _addDisabled = addDisabled();
+@let _selectedIndex = selectedIndex();
 @let _invalidHintId = resolvedInvalidHintId();
 @let _autoId = resolvedAutoId();
+@let _term = term();
 
 <div
   class="c-query-bar"
-  [class.c-density-compact]="_resolvedDensity === 'compact'"
-  [class.c-density-comfortable]="_resolvedDensity === 'comfortable'"
+  [class.c-density-compact]="_density === 'compact'"
+  [class.c-density-comfortable]="_density === 'comfortable'"
   [class.c-appearance-flush]="resolvedAppearance() === 'flush'">
+  <!-- The box grows with its rows of chips; the buttons stay on the first row. -->
+  <div class="c-query-bar__box">
+    <span class="c-query-bar__icon"><sd-icon name="filter_alt" size="16px" aria-hidden="true"></sd-icon></span>
 
-  <!-- Main region — search + filters + add-filter. Wraps internally; the right
-       action toolbar stays anchored and does NOT flow with this. -->
-  <div class="c-query-bar__main">
+    <div class="c-query-bar__main">
+      <!-- Chip popover — declared BEFORE the chips so they can bind their [panel] to `chipPopover.panel()`.
+           why: mở popover để EDIT chỉ cho chỉnh operator + value — KHÔNG đổi field (handoff M7): header render nhãn field tĩnh
+           (read-only). Muốn đổi field thì xoá chip rồi thêm lại. -->
+      <sd-query-chip-popover
+        #chipPopover
+        [field]="editingField() ?? undefined"
+        [filter]="_editingIndex !== null ? $any(_filters[_editingIndex!]) : undefined"
+        [chipIndex]="_editingIndex"
+        [autoIdBase]="_autoId"
+        (commit)="onChipPopoverCommit($event)" />
 
-  <!-- Free-text search (left, optional) -->
-  @if (resolvedShowSearch()) {
-    <!-- Handoff mục 7: primitive tìm kiếm dùng chung — cỡ xs (28px) ở density compact, sm (32px) ở comfortable. -->
-    <sd-search-field
-      class="c-search"
-      clearable
-      [size]="_resolvedDensity === 'compact' ? 'xs' : 'sm'"
-      [clearLabel]="searchClearLabel()"
-      [autoId]="_autoId ? _autoId + '-search' : undefined"
-      (cleared)="clearSearch()">
-      <input
-        sdSearchFieldInput
-        type="text"
-        enterkeyhint="search"
-        autocomplete="off"
-        [attr.aria-label]="searchLabel()"
-        [attr.data-autoid]="_autoId ? _autoId + '-search' : null"
-        [placeholder]="searchPlaceholder()"
-        [value]="search()"
-        (input)="setSearch($any($event.target).value)"
-        (keydown.enter)="applySearch()"
-        (keydown.escape)="onSearchEscape($event)" />
-    </sd-search-field>
-    <span class="c-divider" aria-hidden="true"></span>
-  }
-
-  <!-- Chip popover — extracted into <sd-query-chip-popover>. Declared BEFORE chips
-       so the popover-mode @for chips can bind their [panel] to `chipPopover.panel()`.
-       why: mở popover để EDIT chỉ cho chỉnh operator + value — KHÔNG đổi field (handoff M7):
-       header render nhãn field tĩnh (read-only). Muốn đổi field thì xoá chip rồi thêm lại. -->
-  <sd-query-chip-popover
-    #chipPopover
-    [field]="editingField() ?? undefined"
-    [filter]="_editingIndex !== null ? $any(_filters[_editingIndex!]) : undefined"
-    [chipIndex]="_editingIndex"
-    [autoIdBase]="resolvedAutoId()"
-    (commit)="onChipPopoverCommit($event)" />
-
-  @if (_resolvedMode === 'inline') {
-    <!-- ===== INLINE MODE (GitLab-style token builder) ===== -->
-
-    <!-- Completed chips.
-         why: track theo rowId(filter) chứ KHÔNG theo $index — track $index gắn chip với vị trí,
-         nên xoá filter đầu tiên sẽ bind lại chip cũ sang filter kế tiếp và kéo theo state nội bộ
-         (inline-chip `#editing`, inline-value-chip `draft`) sang sai filter. -->
-    @for (filter of _filters; track rowId(filter); let i = $index) {
-      @if (_showOrConnector && i > 0) {
-        <span class="c-or-connector" aria-hidden="true">OR</span>
-      }
-      @let _field = fieldByKey()[$any(filter).field];
-      @if (_field) {
+      <!-- why: track theo rowId(filter) chứ KHÔNG theo $index — track $index gắn chip với vị trí, nên xoá filter đầu tiên sẽ
+           bind lại chip cũ sang filter kế tiếp và kéo theo state nội bộ (inline-chip `#editing`, inline-value-chip `draft`)
+           sang sai filter. -->
+      @for (filter of _filters; track rowId(filter); let i = $index) {
+        @if (_showOrConnector && i > 0) {
+          <span class="c-or-connector" aria-hidden="true">OR</span>
+        }
+        @let _field = fieldByKey()[$any(filter).field];
         @let _op = $any(filter.operator);
-        @let _data = $any(filter).data;
         @let _invalid = isInvalid(filter);
-        @if (_field.disabled) {
-          <!-- why: chip inline là chính ô nhập — field bị khoá dùng chip popover bị khoá (chỉ hiển thị), như ở mode popover. -->
+        @if (!_inline || _field?.disabled) {
+          <!-- why: chip inline là chính ô nhập — field bị khoá dùng chip popover bị khoá (chỉ hiển thị), như ở mode popover.
+               Popover đóng thì chipPopover phát (commit) → onChipPopoverCommit; chip chỉ báo mở và xoá. -->
           <sd-query-popover-chip
+            [class.c-selected]="i === _selectedIndex"
             [field]="_field"
             [filter]="filter"
             [active]="isFilterActive(filter)"
-            [showOperator]="showOperatorFor(_field, $any(filter.operator))"
+            [showOperator]="showOperatorFor(_field, _op)"
             [valueText]="chipValueText(filter)"
             [emptyText]="emptyTextFor(_field)"
             [pinned]="isLocked(_field)"
-            [required]="!!_field.required"
-            [disabled]="true"
+            [required]="!!_field?.required"
+            [disabled]="!!_field?.disabled"
             [invalid]="_invalid"
             [describedBy]="_invalid ? _invalidHintId : undefined"
             [panel]="chipPopover.panel()"
             (open)="openChipPopover(i)"
             (remove)="removeFilter(i)" />
-        } @else if (_field.type === 'string' || _field.type === 'number') {
-          <!-- Seamless chip — the pill is the input (string / number). -->
+        } @else if (_field?.type === 'string' || _field?.type === 'number') {
+          <!-- Seamless chip — the chip is the input (string / number). -->
           <sd-query-inline-value-chip
+            [class.c-selected]="i === _selectedIndex"
             [field]="_field"
             [operator]="_op"
-            [value]="_data"
-            [density]="_resolvedDensity"
+            [value]="$any(filter).data"
             [showOperator]="showOperatorFor(_field, _op)"
             [pinned]="isLocked(_field)"
             [required]="!!_field.required"
@@ -112,11 +78,11 @@
             [autoId]="inlineAutoId(i, 'value')"
             (valueChange)="onInlineCommit(i, $event)"
             (remove)="removeFilter(i)" />
-        } @else {
+        } @else if (_field) {
           <sd-query-inline-chip
+            [class.c-selected]="i === _selectedIndex"
             [field]="_field"
             [filter]="filter"
-            [density]="_resolvedDensity"
             [multiple]="multiple(_op)"
             [showOperator]="showOperatorFor(_field, _op)"
             [pinned]="isLocked(_field)"
@@ -132,120 +98,109 @@
             (remove)="removeFilter(i)" />
         }
       }
-    }
 
-    <!-- Building chip (in-progress) — extracted into <sd-query-build-chip>. -->
-    @if (building(); as _b) {
-      <sd-query-build-chip
-        [building]="_b"
-        [density]="_resolvedDensity"
-        [allowedOperators]="allowedOperatorsFor(_b.field)"
-        [multiple]="multiple($any(_b.operator))"
-        [showOperator]="showOperatorFor(_b.field, _b.operator)"
-        (pickOperator)="pickBuildOperator($any($event))"
-        (commitValue)="commitBuildValue($event)"
-        (cancel)="cancelBuild()"
-        (seamlessCommit)="onBuildSeamlessCommit($event)" />
-    }
+      @if (_inline && building(); as _building) {
+        <sd-query-build-chip
+          [building]="_building"
+          [allowedOperators]="allowedOperatorsFor(_building.field)"
+          [multiple]="multiple($any(_building.operator))"
+          [showOperator]="showOperatorFor(_building.field, _building.operator)"
+          (pickOperator)="pickBuildOperator($any($event))"
+          (commitValue)="commitBuildValue($event)"
+          (cancel)="cancelBuild()"
+          (seamlessCommit)="onBuildSeamlessCommit($event)" />
+      }
 
-    <!-- Thêm điều kiện (handoff mục 8): ô combobox điều khiển listbox của field picker, focus thật ở lại trong ô.
-         Không tự mở khi chỉ Tab tới. Hết field thì ô khoá, tooltip nói lý do như nút + trước đây. -->
-    <div
-      class="c-add-condition"
-      [class.c-add-condition--disabled]="_addDisabled"
-      [matTooltip]="_addDisabled ? (_resolvedFields.length === 0 ? _noFieldsLabel : _addFilterLabel) : ''">
-      <sd-icon class="c-add-condition-icon" name="add" size="16px" aria-hidden="true"></sd-icon>
+      <!-- The term is always the last chip. -->
+      @if (_term) {
+        <sd-query-term-chip
+          [class.c-selected]="termSelected()"
+          [term]="_term"
+          [selected]="termSelected()"
+          [autoId]="_autoId ? _autoId + '-term' : null"
+          (edit)="editTerm()"
+          (remove)="removeTerm()" />
+      }
+
+      <!-- Combobox của danh sách bên dưới: focus thật ở lại trong ô. Không tự mở danh sách khi chỉ Tab tới. -->
       <input
-        #addInput
-        class="c-add-condition-input"
+        #textInput
+        class="c-query-bar__input"
         type="text"
         role="combobox"
         autocomplete="off"
+        spellcheck="false"
         aria-autocomplete="list"
-        [attr.aria-expanded]="addPicker.panel().isOpen()"
-        [attr.aria-controls]="addPicker.listId"
-        [attr.aria-activedescendant]="addPicker.panel().isOpen() ? addPicker.activeId() : null"
-        [attr.aria-label]="addConditionLabel()"
-        [attr.data-autoid]="_autoId ? _autoId + '-add-condition' : null"
-        [placeholder]="addConditionLabel()"
-        [disabled]="_addDisabled"
-        [value]="addQuery()"
-        (input)="onAddInput($any($event.target).value)"
-        (click)="openAddList()"
-        (keydown)="onAddKeydown($event)" />
+        aria-haspopup="listbox"
+        [attr.enterkeyhint]="resolvedShowSearch() ? 'search' : 'enter'"
+        [attr.aria-expanded]="picker.panel().isOpen()"
+        [attr.aria-controls]="picker.panel().isOpen() ? picker.listId : null"
+        [attr.aria-activedescendant]="picker.panel().isOpen() ? picker.activeId() : null"
+        [attr.aria-label]="inputLabel()"
+        [attr.data-autoid]="_autoId ? _autoId + '-search' : null"
+        [placeholder]="placeholder()"
+        [disabled]="inputDisabled()"
+        [matTooltip]="inputDisabled() ? noFieldsLabel() : ''"
+        [value]="text()"
+        (input)="onInput($any($event.target).value)"
+        (click)="openList()"
+        (keydown)="onInputKeydown($event)" />
     </div>
-  } @else {
-    <!-- ===== POPOVER MODE (default) — compact chips edited in the chip popover panel ===== -->
-    <!-- why: track theo rowId(filter) — xem ghi chú ở nhánh inline. -->
-    @for (filter of _filters; track rowId(filter); let i = $index) {
-      @if (_showOrConnector && i > 0) {
-        <span class="c-or-connector" aria-hidden="true">OR</span>
-      }
-      @let _field = fieldByKey()[$any(filter).field];
-      @let _active = isFilterActive(filter);
-      @let _invalid = isInvalid(filter);
-      <!-- why: menu close commit is handled by chipPopover's (commit) →
-           onChipPopoverCommit; popover-chip only signals open + remove here. -->
-      <sd-query-popover-chip
-        [field]="_field"
-        [filter]="filter"
-        [active]="_active"
-        [showOperator]="showOperatorFor(_field, $any(filter.operator))"
-        [valueText]="chipValueText(filter)"
-        [emptyText]="emptyTextFor(_field)"
-        [pinned]="isLocked(_field)"
-        [required]="!!_field?.required"
-        [disabled]="!!_field?.disabled"
-        [invalid]="_invalid"
-        [describedBy]="_invalid ? _invalidHintId : undefined"
-        [panel]="chipPopover.panel()"
-        (open)="openChipPopover(i)"
-        (remove)="removeFilter(i)" />
-    }
 
-    <!-- Add filter trigger -->
-    <button
-      type="button"
-      class="c-add-filter"
-      [sdQueryPanelTrigger]="addPicker.panel()"
-      [disabled]="_addDisabled"
-      [matTooltip]="_resolvedFields.length === 0 ? _noFieldsLabel : _addFilterLabel"
-      [attr.aria-label]="_resolvedFields.length === 0 ? _noFieldsLabel : _addFilterLabel">
-      <sd-icon name="add"></sd-icon>
-    </button>
+    @if (clearInBox()) {
+      <!-- why: chưa có gì để bỏ thì chỉ ẩn nút, vẫn giữ chỗ, nên lúc nó hiện ra các chip không bị xô. -->
+      <button
+        type="button"
+        class="c-query-bar__clear"
+        [class.c-query-bar__clear--hidden]="!actions().canClear()"
+        [matTooltip]="clearLabel()"
+        [attr.aria-label]="clearLabel()"
+        [attr.data-autoid]="_autoId ? _autoId + '-clear' : null"
+        (click)="actions().clear()">
+        <sd-icon name="close" size="16px" aria-hidden="true"></sd-icon>
+      </button>
+    }
+  </div>
+  <span class="c-query-bar__status" role="status">{{ selectedStatus() }}</span>
+
+  <sd-query-field-picker
+    #picker
+    [fields]="pickerFields()"
+    [searchable]="resolvedShowSearch()"
+    [autoId]="_autoId"
+    (pick)="onPick($event)"
+    (search)="applySearch()" />
+
+  @if (resolvedShowLogicToggle() && _filters.length >= 2) {
+    <div class="c-logic-toggle" role="group" [attr.aria-label]="logicGroupLabel()">
+      <button
+        type="button"
+        class="c-logic-segment"
+        [class.c-logic-active]="logic() === 'AND'"
+        [attr.aria-pressed]="logic() === 'AND'"
+        (click)="setLogic('AND')">
+        AND
+      </button>
+      <button
+        type="button"
+        class="c-logic-segment"
+        [class.c-logic-active]="logic() === 'OR'"
+        [attr.aria-pressed]="logic() === 'OR'"
+        (click)="setLogic('OR')">
+        OR
+      </button>
+    </div>
   }
 
-  </div><!-- /.c-query-bar__main -->
+  <!-- Search, Clear and saved filters: the same block as the search bar of sd-table. -->
+  <sd-filter-actions
+    clearInBox
+    [actions]="actions()"
+    [menuOnHover]="menuOnHover"
+    [menuRole]="menuRole()"
+    [autoId]="_autoId"
+    (focusLost)="focusInput()" />
 
-  <!-- Field picker — list available fields, fade ones already in use. Pinned fields
-       always have their chip, so the picker leaves them out. -->
-  <sd-query-field-picker
-    #addPicker
-    [fields]="pickerFields()"
-    [usedKeys]="_usedFieldKeys"
-    [autoId]="resolvedAutoId()"
-    [findBox]="_resolvedMode !== 'inline'"
-    (pick)="onPick($event)"
-    (closed)="addQuery.set('')" />
-
-  <sd-query-actions-bar
-    [showLogicToggle]="resolvedShowLogicToggle()"
-    [(logic)]="logic"
-    [filtersCount]="_filters.length"
-    [clearable]="!resolvedClearDisabled()"
-    [showSavedFilters]="resolvedShowSavedFilters()"
-    [savedFiltersKey]="resolvedSavedFiltersKey()"
-    [query]="currentQuery()"
-    [canSaveFilter]="canSaveFilter()"
-    [autoId]="resolvedAutoId()"
-    (applyFilter)="onApplyFilter($event)"
-    [showClearAll]="resolvedShowClearAll()"
-    [canSearch]="canSearch()"
-    [pending]="pending()"
-    [showSearchButton]="resolvedApplyOn() !== 'commit'"
-    (clear)="onClearClick()"
-    (search)="triggerApply()" />
-
-  <!-- Host content pinned after the toolbar (e.g. sd-table's quick-search right slot). -->
+  <!-- Host content pinned after the buttons. -->
   <ng-content select="[sdQueryBarEnd]" />
 </div>

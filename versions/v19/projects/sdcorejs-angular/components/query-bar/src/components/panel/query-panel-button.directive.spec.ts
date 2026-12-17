@@ -22,7 +22,7 @@ import { ɵSdQueryPanelButtonDirective } from './query-panel-button.directive';
           [openOnHover]="hover()"
           [disabled]="disabled()"
           [sdQueryPanelButton]="panel"
-          [sdQueryPanelButtonHover]="hoverable()"
+          [sdQueryPanelButtonHover]="hoverable"
           (click)="run()" />
       } @else {
         <sd-button
@@ -33,7 +33,7 @@ import { ɵSdQueryPanelButtonDirective } from './query-panel-button.directive';
           [openOnHover]="hover()"
           [disabled]="disabled()"
           [sdQueryPanelButton]="panel"
-          [sdQueryPanelButtonHover]="hoverable()" />
+          [sdQueryPanelButtonHover]="hoverable" />
       }
     }
     <ng-template sdQueryPanel="menu" #panel="sdQueryPanel" (closed)="closed($event)">
@@ -179,6 +179,24 @@ describe('ɵSdQueryPanelButtonDirective', () => {
     pointer('pointerenter');
     tick(250);
     expect(menu()).not.toBeNull();
+    flush();
+  }));
+
+  it('Escape closes a panel opened by hover without moving the focus', fakeAsync(() => {
+    set({ hover: true });
+    const elsewhere = fixture.nativeElement.querySelector('.elsewhere') as HTMLButtonElement;
+    elsewhere.focus();
+    pointer('pointerenter');
+    key(elsewhere, 'Escape');
+    expect(menu()).toBeNull();
+    expect(document.activeElement).toBe(elsewhere);
+
+    pointer('pointerleave');
+    pointer('pointerenter');
+    key(main(), 'ArrowDown');
+    expect(document.activeElement).toBe(item('second'));
+    key(item('second'), 'Escape');
+    expect(document.activeElement).withContext('the focus was inside').toBe(main());
     flush();
   }));
 

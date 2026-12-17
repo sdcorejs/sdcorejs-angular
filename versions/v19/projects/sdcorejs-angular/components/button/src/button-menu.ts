@@ -10,8 +10,8 @@ export interface ɵSdButtonMenu {
   readonly opened: Signal<boolean>;
   /** `aria-controls` của phần mở menu. */
   readonly id: Signal<string>;
-  /** `false`: rê chuột không mở, chỉ bấm hoặc phím. */
-  readonly hoverable: Signal<boolean>;
+  /** `false`: rê chuột không mở, chỉ bấm hoặc phím. Nút hỏi lúc con trỏ vào, không theo dõi. */
+  hoverable(): boolean;
   open(trigger: HTMLButtonElement, focus: 'first' | 'last' | 'none'): void;
   focus(target: 'first' | 'last'): void;
   close(restoreFocus?: boolean): void;

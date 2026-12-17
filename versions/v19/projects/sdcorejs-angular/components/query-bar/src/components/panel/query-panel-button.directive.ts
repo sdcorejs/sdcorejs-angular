@@ -16,15 +16,18 @@ import { ɵSdQueryPanelDirective } from './query-panel';
 })
 export class ɵSdQueryPanelButtonDirective {
   readonly panel = input.required<ɵSdQueryPanelDirective>({ alias: 'sdQueryPanelButton' });
-  /** `false`: rê chuột không mở panel dù nút bật `openOnHover`; bấm và phím vẫn mở. */
-  readonly hoverable = input(true, { alias: 'sdQueryPanelButtonHover' });
+  /**
+   * Trả về `false`: rê chuột không mở panel dù nút bật `openOnHover`; bấm và phím vẫn mở. Là hàm vì câu trả lời có thể đổi
+   * giữa một lượt vẽ: ô đang có tiêu điểm bị gỡ thì trình duyệt báo `focusout` ngay lúc đó.
+   */
+  readonly hoverable = input<() => boolean>(() => true, { alias: 'sdQueryPanelButtonHover' });
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly #menu: ɵSdButtonMenu = {
     // why: cùng một panel có thể đang mở cho một phần tử khác.
     opened: computed(() => this.panel().isOpen() && this.#host.contains(this.panel().origin() ?? null)),
     id: computed(() => this.panel().controlledId()),
-    hoverable: this.hoverable,
+    hoverable: () => this.hoverable()(),
     open: (trigger, focus) => this.panel().open(trigger, { focus: focus !== 'none', keyboard: true, last: focus === 'last' }),
     focus: target => this.panel().focusOption(target),
     // why: `switch` là lý do đóng không trả tiêu điểm về nút.

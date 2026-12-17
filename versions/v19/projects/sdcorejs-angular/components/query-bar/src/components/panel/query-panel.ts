@@ -138,6 +138,8 @@ export class ɵSdQueryPanelDirective {
   #ref?: OverlayRef;
   #root?: HTMLElement;
   #returnFocusTo?: HTMLElement;
+  /** Opened without taking focus (hover). */
+  #quiet = false;
   #teardown: (() => void)[] = [];
   #destroyed = false;
 
@@ -166,6 +168,7 @@ export class ɵSdQueryPanelDirective {
     this.close('switch');
     this.#group?.activate(this);
     this.#returnFocusTo = options.returnFocusTo ?? undefined;
+    this.#quiet = options.focus === false;
     this.#origin.set(origin);
     // why: phát trước khi gắn nội dung — chip popover seed field/giá trị ở đây, nên nội dung vẽ lần đầu và focus đầu
     // tiên đã đúng field (không vẽ field cũ rồi đổi).
@@ -225,11 +228,12 @@ export class ɵSdQueryPanelDirective {
     if (!ref || !origin) return;
     const active = this.#document.activeElement;
     // why: bấm ra ngoài vào một phần tử nhận focus thì focus đã ở đó — không kéo về; bấm vào chỗ trống thì focus còn
-    // trong panel (hoặc rơi về body) nên trả về trigger như Esc. `focusMoved`: focus đang chuyển sang phần tử khác.
+    // trong panel (hoặc rơi về body) nên trả về trigger như Esc. `focusMoved`: focus đang chuyển sang phần tử khác. Panel
+    // mở do rê chuột không lấy focus, nên Esc cũng không được kéo focus khỏi chỗ người dùng đang gõ.
     const restore =
       reason === 'switch' || reason === 'detach' || focusMoved
         ? false
-        : reason === 'outside'
+        : reason === 'outside' || (reason === 'escape' && this.#quiet)
           ? !active || active === this.#document.body || ref.overlayElement.contains(active)
           : true;
     const returnTo = this.#returnFocusTo ?? origin;

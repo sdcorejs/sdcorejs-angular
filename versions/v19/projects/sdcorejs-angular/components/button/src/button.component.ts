@@ -80,7 +80,7 @@ export class SdButton implements OnInit, OnDestroy {
   readonly #items: ɵSdButtonMenu = {
     opened: this.popover.opened,
     id: signal(this.popover.id),
-    hoverable: signal(true),
+    hoverable: () => true,
     open: (trigger, focus) => this.popover.open(this.menuTemplate(), trigger, focus === 'last', focus !== 'none'),
     focus: target => this.popover.focus(target === 'last' ? -1 : 0),
     close: restoreFocus => this.popover.close(restoreFocus),
