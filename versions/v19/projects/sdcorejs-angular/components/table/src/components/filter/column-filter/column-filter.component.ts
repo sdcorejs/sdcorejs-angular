@@ -20,10 +20,10 @@ import type { SdSearch } from '@sdcorejs/angular/forms/models';
 import { SdSelect } from '@sdcorejs/angular/forms/select';
 import { SdDateRange } from '@sdcorejs/angular/forms/date-range';
 import { OPERATORS } from '@sdcorejs/utils/constants';
-import { Utilities } from '@sdcorejs/utils/fns';
 import { Operator } from '@sdcorejs/utils/models';
 import { SdTableColumn } from '../../../models/table-column.model';
 import { isDefaultControlFilter } from '../../../services/table-filter/table-filter-operator.util';
+import type { TableFilterEdit } from '../../../services/table-filter/table-filter-session';
 
 const NO_OPERATORS: readonly Operator[] = [];
 
@@ -36,8 +36,6 @@ const NO_OPERATORS: readonly Operator[] = [];
   imports: [CommonModule, SdOperator, SdInput, SdInputNumber, SdSelect, SdDate, SdDateRange, SdBadge],
 })
 export class ColumnFilterComponent {
-  #lastOnChangeValueHash?: string;
-
   // ==========================================
   // 1. SIGNAL INPUTS
   // ==========================================
@@ -45,21 +43,21 @@ export class ColumnFilterComponent {
   column = input.required<SdTableColumn>();
   columnFilter = input<Record<string, any>>({});
   cacheValues = input<Record<string, any[]> | undefined>(undefined);
-  // Parent vẫn truyền `value` vào — giữ input để không phá hợp đồng (template không dùng trực tiếp).
-  value = input<any>();
   // 2-way bind từ parent: parent đọc/ghi operator hiện tại của column.
   operator = model<Operator | undefined>(undefined);
   // Khi true (mobile context): gán column.title vào [label] của các control con
   // để parent không phải render <label> riêng. Default false (desktop inline).
   isMobile = input(false, { transform: booleanAttribute });
-  /** Bảng tăng số này sau khi tự đổi giá trị trong `columnFilter` (chọn bộ lọc đã lưu, Bỏ lọc): giá trị mới coi như đã báo. */
+  /** Đổi sau mỗi lần giá trị trong `columnFilter` bị thay từ ngoài (Bỏ lọc, chọn bộ lọc đã lưu, `setFilter()`). */
   syncRevision = input(0);
 
   // ==========================================
   // 2. SIGNAL OUTPUTS
   // ==========================================
-  filterChange = output<void>();
-  filterCommit = output<void>();
+  /** Giá trị trong ô vừa đổi, kể cả khi người dùng đang gõ. */
+  filterInput = output<void>();
+  /** Người dùng đổi xong: chọn giá trị hoặc xoá ô, bấm Enter, hay rời ô. */
+  filterChange = output<TableFilterEdit>();
 
   // ==========================================
   // 3. COMPUTED
@@ -156,17 +154,16 @@ export class ColumnFilterComponent {
       if (col.type === 'number' && col.filter?.type === 'split-number') {
         filter[col.field] = filter[col.field] || { from: null, to: null };
       }
-      this.#lastOnChangeValueHash = this.#filterValueHash(filter[col.field]);
     });
   }
 
   // ==========================================
   // 4. HANDLERS
   // ==========================================
-  onFilterChange = () => {
-    this.#emitFilterOnChange();
-    this.filterChange.emit();
-  };
+  edit(value: unknown): void {
+    this.columnFilter()[this.column().field] = value;
+    this.filterInput.emit();
+  }
 
   /**
    * Ghi một đầu của filter tách đôi (split-number / split-date) vào columnFilter dùng chung. Ghi tại chỗ vào object
@@ -177,26 +174,6 @@ export class ColumnFilterComponent {
     const range = filter[field];
     if (range && typeof range === 'object') range[end] = value;
     else filter[field] = { from: null, to: null, [end]: value };
+    this.filterInput.emit();
   }
-
-  // Blur input: commit giá trị KHÔNG trigger reload.
-  onFilterCommit = () => {
-    this.#emitFilterOnChange();
-    this.filterCommit.emit();
-  };
-
-  #emitFilterOnChange = () => {
-    const col = this.column();
-    const filter = this.columnFilter();
-    if (!col?.filter?.onChange || !filter) return;
-
-    const value = filter[col.field];
-    const hash = this.#filterValueHash(value);
-    if (hash === this.#lastOnChangeValueHash) return;
-
-    this.#lastOnChangeValueHash = hash;
-    col.filter.onChange(value, col, filter);
-  };
-
-  #filterValueHash = (value: any): string => Utilities.hash({ value });
 }

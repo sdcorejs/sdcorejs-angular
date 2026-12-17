@@ -1,0 +1,122 @@
+@use '../filter-row' as row;
+
+:host {
+  display: block;
+  flex: 0 0 auto;
+  container-type: inline-size;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: var(--sd-table-bg, #ffffff);
+  // Label float của các ô cắt vòng focus bằng nền bảng.
+  --sd-control-label-bg: var(--sd-table-bg, #ffffff);
+}
+
+.sd-search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  // Ô có label chừa 4px ở trên khung; ô từ khoá, khối nút và slot phải nằm ngang với khung đó.
+  --sd-search-bar-offset: 0;
+}
+.sd-search-bar--labelled {
+  --sd-search-bar-offset: 4px;
+}
+.sd-search-bar-main {
+  display: flex;
+  flex: 1 1 460px;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+// Các ô tự xuống dòng; khối nút bám hàng ô đầu tiên.
+.sd-search-bar-fields {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 12px;
+  min-width: 0;
+}
+.sd-search-bar-field {
+  @include row.field;
+}
+// Template của ứng dụng có thể không có label: bám đáy của hàng.
+.sd-search-bar-field--custom {
+  align-self: flex-end;
+}
+.sd-search-bar-keyword {
+  flex: 0 1 360px;
+  min-width: 220px;
+  max-width: 100%;
+  margin-top: var(--sd-search-bar-offset);
+}
+// Khung, viền, focus, disabled và nút xoá chữ thuộc primitive sd-search-field.
+.sd-search-bar-keyword sd-search-field:not(.sd-disabled) {
+  background: var(--sd-table-bg, #ffffff);
+}
+.sd-search-bar-enter {
+  font-size: var(--sd-font-size-12, 12px);
+  line-height: var(--sd-line-height-18, 18px);
+  padding: 0 4px;
+  border: 1px solid var(--sd-border, #e0e3e8);
+  border-radius: var(--sd-radius-4, 4px);
+}
+sd-filter-actions {
+  margin-top: var(--sd-search-bar-offset);
+}
+
+.sd-search-bar-right {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  margin: var(--sd-search-bar-offset) 0 0 auto;
+}
+.sd-search-bar-right--spaced {
+  padding-left: 12px;
+}
+// Đường ngăn giữa khối nút và slot phải.
+.sd-search-bar-right--divided::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 12px);
+  left: 0;
+  width: 1px;
+  height: 24px;
+  background: var(--sd-border, #e0e3e8);
+}
+
+@include row.stacked {
+  .sd-search-bar-main {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .sd-search-bar-fields {
+    flex-basis: 100%;
+  }
+  .sd-search-bar-field,
+  .sd-search-bar-keyword {
+    @include row.stacked-field;
+    min-width: 0;
+    margin-top: 0;
+  }
+  sd-filter-actions {
+    margin: 0 0 0 auto;
+  }
+  .sd-search-bar-right {
+    flex-basis: 100%;
+    margin: 0;
+    padding-left: 0;
+  }
+  // Slot phải xuống dòng riêng nên không còn gì để ngăn.
+  .sd-search-bar-right--divided::before {
+    display: none;
+  }
+  // Ô hẹp dùng cỡ chạm như pointer: coarse của primitive: cao 44px, chữ 16px, nút xoá 40px.
+  .sd-search-bar-keyword sd-search-field {
+    min-height: var(--sd-control-height-coarse, 44px);
+    font-size: var(--sd-font-size-16, 16px);
+    --sd-search-field-clear-size: 40px;
+  }
+}

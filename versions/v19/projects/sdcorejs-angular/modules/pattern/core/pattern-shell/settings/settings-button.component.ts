@@ -39,11 +39,11 @@ const GROUPS: readonly { readonly title: string; readonly rows: readonly Row[] }
   {
     title: 'sd-table · tìm và lọc',
     rows: [
-      { kind: 'switch', key: 'quickSearch', label: 'Quick search', hint: 'filter.quickSearch' },
-      { kind: 'switch', key: 'warehouse', label: 'Dropdown Kho xuất', hint: 'quickSearch.filters', requires: 'quickSearch' },
+      { kind: 'switch', key: 'keyword', label: 'Ô từ khoá', hint: 'filter.search' },
+      { kind: 'switch', key: 'warehouse', label: 'Dropdown Kho xuất', hint: 'search.filters' },
+      { kind: 'switch', key: 'moreFilters', label: 'Ô lọc không có cột', hint: 'search.filters' },
       { kind: 'switch', key: 'inlineFilter', label: 'Filter dưới cột', hint: 'hideInlineFilter: false' },
       { kind: 'switch', key: 'autoHide', label: 'Tự ẩn khi ≤ 10 dòng', hint: "hideInlineFilter: 'auto'", requires: 'inlineFilter' },
-      { kind: 'switch', key: 'externalFilter', label: 'External filter', hint: 'filter.externalFilters' },
       {
         kind: 'choice',
         key: 'applyOn',
@@ -53,7 +53,6 @@ const GROUPS: readonly { readonly title: string; readonly rows: readonly Row[] }
           { value: 'commit', label: 'Khi chọn' },
           { value: 'search', label: 'Nút Tìm kiếm' },
         ],
-        requires: 'externalFilter',
       },
     ],
   },

@@ -270,13 +270,7 @@
               <h3 class="c-section-title" [id]="panelId('filters') + '-list'">
                 {{ 'core.component.table.config.filter-list' | sdTranslate }}
               </h3>
-              <p class="c-hint c-filter-desc">{{ filterListHint() | sdTranslate }}</p>
-              @if (offBarWarning()) {
-                <p class="c-filter-warning">
-                  <sd-icon name="info" size="16px" aria-hidden="true"></sd-icon>
-                  <span>{{ 'core.component.table.config.filters-off-bar-warning' | sdTranslate }}</span>
-                </p>
-              }
+              <p class="c-hint c-filter-desc">{{ 'core.component.table.config.filters-hint-panel' | sdTranslate }}</p>
               <div class="c-options">
                 @for (row of filterRows(); track row.field) {
                   <div class="c-option c-filter-row" [attr.data-field]="row.field">
@@ -286,10 +280,10 @@
                       [label]="row.title"
                       [model]="row.on"
                       [disabled]="row.locked"
-                      (modelChange)="setInline(row.field, !!$event)">
+                      (modelChange)="setFilterShown(row.field, !!$event)">
                     </sd-switch>
-                    @if (row.note) {
-                      <span class="c-option-hint">{{ row.note | sdTranslate }}</span>
+                    @if (row.locked) {
+                      <span class="c-option-hint">{{ 'core.component.table.config.filter-required' | sdTranslate }}</span>
                     }
                   </div>
                 }

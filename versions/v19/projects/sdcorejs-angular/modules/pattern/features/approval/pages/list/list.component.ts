@@ -84,7 +84,7 @@ export class ListComponent extends ApprovalInbox {
     rowKey: 'id',
     items: (_, req) => firstValueFrom(this.#approvalService.list(req)),
     filter: {
-      quickSearch: { containFields: ['code', 'title', 'requester'], placeholder: 'Tìm theo mã, nội dung, người đề nghị' },
+      search: { containFields: ['code', 'title', 'requester'], placeholder: 'Tìm theo mã, nội dung, người đề nghị' },
     },
     paginate: { pageSize: 20, pages: [20, 50] },
     columns: [

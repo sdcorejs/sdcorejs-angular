@@ -29,68 +29,8 @@ describe('ColumnFilterComponent', () => {
     TestBed.configureTestingModule({ imports: [ColumnFilterComponent] });
   });
 
-  describe('onFilterChange', () => {
-    it('emits filterChange', () => {
-      bootstrap({ field: 'name', type: 'string', title: 'Name' } as SdTableColumn, { name: '' });
-      const spy = jasmine.createSpy('filterChange');
-      component.filterChange.subscribe(spy);
-
-      component.onFilterChange();
-
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-
-    it('does NOT emit filterCommit', () => {
-      bootstrap({ field: 'name', type: 'string' } as SdTableColumn, { name: '' });
-      const spy = jasmine.createSpy('filterCommit');
-      component.filterCommit.subscribe(spy);
-
-      component.onFilterChange();
-
-      expect(spy).not.toHaveBeenCalled();
-    });
-
-    it('calls column filter onChange once when committed value changed', () => {
-      const onChange = jasmine.createSpy('onChange');
-      const columnFilter = { name: '' };
-      const column = { field: 'name', type: 'string', title: 'Name', filter: { onChange } } as SdTableColumn;
-      bootstrap(column, columnFilter);
-
-      columnFilter.name = 'abc';
-      component.onFilterChange();
-
-      expect(onChange).toHaveBeenCalledOnceWith('abc', column, columnFilter);
-    });
-
-    it('does not call column filter onChange when value did not change', () => {
-      const onChange = jasmine.createSpy('onChange');
-      bootstrap({ field: 'name', type: 'string', title: 'Name', filter: { onChange } } as SdTableColumn, { name: '' });
-
-      component.onFilterChange();
-
-      expect(onChange).not.toHaveBeenCalled();
-    });
-  });
-
   describe('syncRevision', () => {
-    it('treats a value the table restored, and reported itself, as already reported', () => {
-      const onChange = jasmine.createSpy('onChange');
-      const columnFilter: Record<string, unknown> = { name: '' };
-      const column = { field: 'name', type: 'string', title: 'Name', filter: { onChange } } as SdTableColumn;
-      bootstrap(column, columnFilter);
-
-      columnFilter['name'] = 'saved';
-      fixture.componentRef.setInput('syncRevision', 1);
-      fixture.detectChanges();
-      component.onFilterCommit();
-      expect(onChange).not.toHaveBeenCalled();
-
-      columnFilter['name'] = 'typed';
-      component.onFilterCommit();
-      expect(onChange).toHaveBeenCalledOnceWith('typed', column, columnFilter);
-    });
-
-    it('gives a split filter its { from, to } back after the table restored an empty value', () => {
+    it('gives a split filter its { from, to } back after its value was replaced from outside by an empty one', () => {
       const columnFilter: Record<string, unknown> = { price: { from: 1, to: 2 } };
       bootstrap({ field: 'price', type: 'number', title: 'Price', filter: { type: 'split-number' } } as SdTableColumn, columnFilter);
 
@@ -98,41 +38,6 @@ describe('ColumnFilterComponent', () => {
       fixture.componentRef.setInput('syncRevision', 1);
       fixture.detectChanges();
       expect(columnFilter['price']).toEqual({ from: null, to: null });
-    });
-  });
-
-  describe('onFilterCommit', () => {
-    it('emits filterCommit', () => {
-      bootstrap({ field: 'name', type: 'string' } as SdTableColumn, { name: '' });
-      const spy = jasmine.createSpy('filterCommit');
-      component.filterCommit.subscribe(spy);
-
-      component.onFilterCommit();
-
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-
-    it('does NOT emit filterChange (blur không trigger reload)', () => {
-      bootstrap({ field: 'name', type: 'string' } as SdTableColumn, { name: '' });
-      const spy = jasmine.createSpy('filterChange');
-      component.filterChange.subscribe(spy);
-
-      component.onFilterCommit();
-
-      expect(spy).not.toHaveBeenCalled();
-    });
-
-    it('calls column filter onChange on blur commit when input value changed', () => {
-      const onChange = jasmine.createSpy('onChange');
-      const columnFilter = { name: '' };
-      const column = { field: 'name', type: 'string', title: 'Name', filter: { onChange } } as SdTableColumn;
-      bootstrap(column, columnFilter);
-
-      columnFilter.name = 'blurred';
-      component.onFilterCommit();
-      component.onFilterCommit();
-
-      expect(onChange).toHaveBeenCalledOnceWith('blurred', column, columnFilter);
     });
   });
 
@@ -170,73 +75,70 @@ describe('ColumnFilterComponent', () => {
       expectClearable('sd-date');
     });
 
-    it('binds (keyupEnter) sd-input → onFilterChange', () => {
-      bootstrap({ field: 'name', type: 'string' } as SdTableColumn, { name: '' });
-      const filterChangeSpy = jasmine.createSpy('filterChange');
-      const filterCommitSpy = jasmine.createSpy('filterCommit');
-      component.filterChange.subscribe(filterChangeSpy);
-      component.filterCommit.subscribe(filterCommitSpy);
+    const record = () => {
+      const seen: string[] = [];
+      component.filterInput.subscribe(() => seen.push('input'));
+      component.filterChange.subscribe(edit => seen.push(edit));
+      return seen;
+    };
 
-      const debugInput = fixture.debugElement.query(By.css('sd-input'));
-      expect(debugInput).withContext('sd-input rendered for type=string').toBeTruthy();
+    for (const [type, selector, value] of [
+      ['string', 'sd-input', 'abc'],
+      ['number', 'sd-input-number', 18],
+    ] as const) {
+      it(`${type}: typing writes the shared object; Enter, leaving the box and the clear button say how the user finished`, () => {
+        const onChange = jasmine.createSpy('onChange');
+        const columnFilter: Record<string, any> = {};
+        bootstrap({ field: 'f', type, title: 'F', filter: { onChange } } as SdTableColumn, columnFilter);
+        const seen = record();
+        const control = fixture.debugElement.query(By.css(selector));
+        control.triggerEventHandler('modelChange', value);
+        expect(columnFilter['f']).toBe(value);
+        expect(seen).toEqual(['input']);
+        control.triggerEventHandler('keyupEnter', null);
+        control.triggerEventHandler('sdBlur', null);
+        control.triggerEventHandler('cleared', null);
+        expect(seen).toEqual(['input', 'enter', 'blur', 'select']);
+        expect(onChange).withContext('the filter session runs the callbacks').not.toHaveBeenCalled();
+      });
+    }
 
-      debugInput.triggerEventHandler('keyupEnter', null);
+    for (const [name, column, selector, value] of [
+      ['boolean', { type: 'boolean' }, 'sd-select', '1'],
+      ['values', { type: 'values', option: { items: [], valueField: 'id', displayField: 'name' } }, 'sd-select', 'a'],
+      ['date', { type: 'date', filter: { type: 'date' } }, 'sd-date', '2026/01/02'],
+      ['daterange', { type: 'date' }, 'sd-date-range', { from: '2026/01/02', to: '2026/01/03' }],
+    ] as const) {
+      it(`${name}: choosing writes the shared object and finishes at once`, () => {
+        const columnFilter: Record<string, any> = {};
+        bootstrap({ field: 'f', title: 'F', ...column } as unknown as SdTableColumn, columnFilter);
+        const seen = record();
+        const control = fixture.debugElement.query(By.css(selector));
+        control.triggerEventHandler('modelChange', value);
+        control.triggerEventHandler('sdChange', value);
+        expect(columnFilter['f']).toEqual(value);
+        expect(seen).toEqual(['input', 'select']);
+      });
+    }
 
-      expect(filterChangeSpy).toHaveBeenCalledTimes(1);
-      expect(filterCommitSpy).not.toHaveBeenCalled();
+    it('split-number: every change finishes as in 3.14, and Enter in either box applies', () => {
+      const columnFilter: Record<string, any> = {};
+      bootstrap({ field: 'f', type: 'number', title: 'F', filter: { type: 'split-number' } } as SdTableColumn, columnFilter);
+      const seen = record();
+      for (const control of fixture.debugElement.queryAll(By.css('sd-input-number'))) {
+        control.triggerEventHandler('modelChange', 5);
+        control.triggerEventHandler('sdChange', 5);
+        control.triggerEventHandler('keyupEnter', null);
+      }
+      expect(columnFilter['f']).toEqual({ from: 5, to: 5 });
+      expect(seen).toEqual(['input', 'select', 'enter', 'input', 'select', 'enter']);
     });
 
-    it('binds (sdBlur) sd-input → onFilterCommit (không trigger filterChange)', () => {
-      bootstrap({ field: 'name', type: 'string' } as SdTableColumn, { name: '' });
-      const filterChangeSpy = jasmine.createSpy('filterChange');
-      const filterCommitSpy = jasmine.createSpy('filterCommit');
-      component.filterChange.subscribe(filterChangeSpy);
-      component.filterCommit.subscribe(filterCommitSpy);
-
-      const debugInput = fixture.debugElement.query(By.css('sd-input'));
-      debugInput.triggerEventHandler('sdBlur', null);
-
-      expect(filterCommitSpy).toHaveBeenCalledTimes(1);
-      expect(filterChangeSpy).not.toHaveBeenCalled();
-    });
-
-    it('binds (keyupEnter) sd-input-number → onFilterChange, (sdBlur) → onFilterCommit', () => {
-      bootstrap({ field: 'age', type: 'number' } as SdTableColumn, { age: null });
-      const filterChangeSpy = jasmine.createSpy('filterChange');
-      const filterCommitSpy = jasmine.createSpy('filterCommit');
-      component.filterChange.subscribe(filterChangeSpy);
-      component.filterCommit.subscribe(filterCommitSpy);
-
-      const debugInputNumber = fixture.debugElement.query(By.css('sd-input-number'));
-      expect(debugInputNumber).withContext('sd-input-number rendered for type=number').toBeTruthy();
-
-      debugInputNumber.triggerEventHandler('keyupEnter', null);
-      expect(filterChangeSpy).toHaveBeenCalledTimes(1);
-      expect(filterCommitSpy).not.toHaveBeenCalled();
-
-      debugInputNumber.triggerEventHandler('sdBlur', null);
-      expect(filterCommitSpy).toHaveBeenCalledTimes(1);
-      expect(filterChangeSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('calls column filter onChange for sd-input-number only on Enter or blur commit', () => {
-      const onChange = jasmine.createSpy('onChange');
-      const columnFilter: Record<string, any> = { age: null };
-      const column = { field: 'age', type: 'number', title: 'Age', filter: { onChange } } as SdTableColumn;
-      bootstrap(column, columnFilter);
-
-      const debugInputNumber = fixture.debugElement.query(By.css('sd-input-number'));
-      columnFilter['age'] = 18;
-      debugInputNumber.triggerEventHandler('keyupEnter', null);
-      debugInputNumber.triggerEventHandler('sdBlur', null);
-
-      expect(onChange).toHaveBeenCalledOnceWith(18, column, columnFilter);
-
-      columnFilter['age'] = 19;
-      debugInputNumber.triggerEventHandler('sdBlur', null);
-
-      expect(onChange).toHaveBeenCalledTimes(2);
-      expect(onChange).toHaveBeenCalledWith(19, column, columnFilter);
+    it('a column that cannot be filtered keeps its grey box', () => {
+      bootstrap({ field: 'f', type: 'string', title: 'F', filter: { disabled: true } } as SdTableColumn);
+      expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).disabled).toBeTrue();
+      bootstrap({ field: 'f', type: 'object', title: 'F' } as unknown as SdTableColumn);
+      expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).disabled).toBeTrue();
     });
   });
 

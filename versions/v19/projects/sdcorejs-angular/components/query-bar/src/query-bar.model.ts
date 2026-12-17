@@ -35,7 +35,7 @@ interface SdQueryFieldBase<T = unknown> {
   disabled?: boolean;
   /**
    * The chip is always on the bar: no remove button, left out of the field picker, and an empty
-   * chip reads "All". The host keeps one entry for the field in `filters`; the bar never adds it.
+   * chip reads "All". The bar shows the chip also while `filters` has no entry for the field.
    */
   pinned?: boolean;
   /**

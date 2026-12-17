@@ -411,16 +411,6 @@ export class SdQueryBar {
     this.#appliedParts.set(applied);
   }
 
-  /**
-   * The host says what is applied now. For `sd-table`, whose values can become applied without a write to the bar: they
-   * already equal the edit the user left there.
-   *
-   * Internal (`ɵ`): not part of the public API.
-   */
-  ɵmarkApplied(query: SdQuery): void {
-    this.#appliedParts.set(ɵsdQueryParts(query));
-  }
-
   readonly fieldByKey = computed<Record<string, SdQueryField>>(() => {
     const map: Record<string, SdQueryField> = {};
     for (const f of this.resolvedFields()) map[f.key as string] = f;

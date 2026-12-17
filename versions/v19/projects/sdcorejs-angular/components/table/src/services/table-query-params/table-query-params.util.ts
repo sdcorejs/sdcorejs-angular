@@ -1,19 +1,19 @@
 import type { Params } from '@angular/router';
 import type { Operator } from '@sdcorejs/utils/models';
-import type { SdTableQuickSearchValue } from '../table-filter/table-quick-search.model';
+import { withV314UrlFilters } from '../table-filter/table-filter-v314.util';
+import type { SdTableSearchValue } from '../table-filter/table-search.model';
 
 /**
  * State của `sd-table` được ghi lên query param `table-<autoId>` khi bật `syncQueryParams`. Nội bộ.
  *
  * Format JSON, khoá ngắn, thứ tự cố định, chỉ phần khác mặc định:
- * `{"q":{"t":term,"f":{field:value}},"c":{field:value},"o":{field:operator},"e":{field:value},"s":[field,"asc"|"desc"],"p":page(1-based),"z":pageSize}`.
+ * `{"q":{"t":term,"f":{field:value}},"c":{field:value},"o":{field:operator},"s":[field,"asc"|"desc"],"p":page(1-based),"z":pageSize}`.
  * Giá trị `null` nghĩa là "đã xoá" (khác mặc định). `Date` ghi ISO và được đọc lại thành `Date`.
  */
 export interface SdTableUrlState {
-  quickSearch?: SdTableQuickSearchValue;
+  search?: SdTableSearchValue;
   columnOperator: Record<string, Operator>;
   columnFilter: Record<string, unknown>;
-  externalFilter: Record<string, unknown>;
   sort: { active: string; direction: 'asc' | 'desc' | '' };
   /** 0-based. */
   pageIndex: number;
@@ -22,11 +22,10 @@ export interface SdTableUrlState {
 
 export interface SdTableUrlStateContext {
   defaults: {
-    /** `undefined` khi bảng không có quick search. */
-    quickSearch?: SdTableQuickSearchValue;
+    /** `undefined` khi bảng không khai `filter.search`. */
+    search?: SdTableSearchValue;
     columnOperator: Record<string, Operator>;
     columnFilter: Record<string, unknown>;
-    externalFilter: Record<string, unknown>;
     pageSize: number;
   };
   /** Field được phép đọc từ URL — URL là input không tin cậy, field lạ bị bỏ. */
@@ -35,8 +34,8 @@ export interface SdTableUrlStateContext {
     column: ReadonlySet<string>;
     /** Cột bật chọn operator → các operator của cột đó (`filter.operator.list`). */
     operator: ReadonlyMap<string, ReadonlySet<string>>;
-    external: ReadonlySet<string>;
-    quickSearch: ReadonlySet<string>;
+    /** Các ô của `search.filters`. */
+    search: ReadonlySet<string>;
     sort: ReadonlySet<string>;
   };
   pageSizes: readonly number[];
@@ -103,19 +102,17 @@ export const serializeTableQueryState = (
 ): string | null => {
   const defaults = context?.defaults;
   const encoded: Record<string, unknown> = {};
-  if (state.quickSearch && (!defaults || defaults.quickSearch)) {
-    const quick: Record<string, unknown> = {};
-    if (!same(state.quickSearch.term, defaults?.quickSearch?.term)) quick['t'] = canonical(state.quickSearch.term);
-    const filters = diff(state.quickSearch.filters || {}, defaults?.quickSearch?.filters || {});
-    if (filters) quick['f'] = filters;
-    if (Object.keys(quick).length) encoded['q'] = quick;
+  if (state.search && (!defaults || defaults.search)) {
+    const search: Record<string, unknown> = {};
+    if (!same(state.search.term, defaults?.search?.term)) search['t'] = canonical(state.search.term);
+    const filters = diff(state.search.filters || {}, defaults?.search?.filters || {});
+    if (filters) search['f'] = filters;
+    if (Object.keys(search).length) encoded['q'] = search;
   }
   const columnFilter = diff(state.columnFilter ?? {}, defaults?.columnFilter ?? {});
   if (columnFilter) encoded['c'] = columnFilter;
   const columnOperator = diff(state.columnOperator ?? {}, defaults?.columnOperator ?? {});
   if (columnOperator) encoded['o'] = columnOperator;
-  const externalFilter = diff(state.externalFilter ?? {}, defaults?.externalFilter ?? {});
-  if (externalFilter) encoded['e'] = externalFilter;
   if (state.sort?.active && state.sort.direction) encoded['s'] = [state.sort.active, state.sort.direction];
   if (context?.pageIndex && state.pageIndex !== undefined && state.pageIndex > 0) encoded['p'] = state.pageIndex + 1;
   if (state.pageSize !== undefined && state.pageSize !== defaults?.pageSize) encoded['z'] = state.pageSize;
@@ -126,19 +123,17 @@ export const serializeTableQueryState = (
 export function sdTableQueryParams(
   autoId: string,
   state: {
-    quickSearch?: string;
+    search?: { term?: string; filters?: Record<string, unknown> };
     columnFilter?: Record<string, unknown>;
     columnOperator?: Record<string, Operator>;
-    externalFilter?: Record<string, unknown>;
     sort?: { field: string; direction: 'asc' | 'desc' } | null;
     pageSize?: number;
   } = {}
 ): Params {
   const encoded = serializeTableQueryState({
-    quickSearch: state.quickSearch ? { term: state.quickSearch, filters: {} } : undefined,
+    search: state.search ? { term: state.search.term ?? '', filters: state.search.filters ?? {} } : undefined,
     columnFilter: state.columnFilter,
     columnOperator: state.columnOperator,
-    externalFilter: state.externalFilter,
     sort: state.sort ? { active: state.sort.field, direction: state.sort.direction } : undefined,
     pageSize: state.pageSize,
   });
@@ -185,14 +180,12 @@ export const parseTableQueryState = (raw: string, context: SdTableUrlStateContex
   if (!isPlainObject(encoded)) return undefined;
   const { defaults, fields } = context;
 
-  let quickSearch: SdTableQuickSearchValue | undefined;
-  if (defaults.quickSearch) {
-    quickSearch = clone(defaults.quickSearch);
-    const quick = encoded['q'];
-    if (isPlainObject(quick)) {
-      if (typeof quick['t'] === 'string') quickSearch.term = quick['t'];
-      pick(quick['f'], fields.quickSearch, isFilterValue, quickSearch.filters as Record<string, unknown>);
-    }
+  let search: SdTableSearchValue | undefined;
+  if (defaults.search) {
+    search = clone(defaults.search);
+    const { t: term, f: filters } = isPlainObject(encoded['q']) ? encoded['q'] : {};
+    if (typeof term === 'string') search.term = term;
+    pick(withV314UrlFilters(encoded, filters), fields.search, isFilterValue, search.filters);
   }
 
   const sort: SdTableUrlState['sort'] = { active: '', direction: '' };
@@ -211,7 +204,7 @@ export const parseTableQueryState = (raw: string, context: SdTableUrlStateContex
   const page = encoded['p'];
   const size = encoded['z'];
   return {
-    quickSearch,
+    search,
     columnFilter: pick(encoded['c'], fields.column, isFilterValue, clone(defaults.columnFilter)),
     columnOperator: pick(
       encoded['o'],
@@ -219,7 +212,6 @@ export const parseTableQueryState = (raw: string, context: SdTableUrlStateContex
       (value, key) => typeof value === 'string' && OPERATORS.has(value) && !!fields.operator.get(key)?.has(value),
       clone(defaults.columnOperator)
     ) as Record<string, Operator>,
-    externalFilter: pick(encoded['e'], fields.external, isFilterValue, clone(defaults.externalFilter)),
     sort,
     pageIndex: context.pageIndex && Number.isInteger(page) && (page as number) >= 1 ? (page as number) - 1 : 0,
     pageSize: Number.isInteger(size) && context.pageSizes.includes(size as number) ? (size as number) : defaults.pageSize,

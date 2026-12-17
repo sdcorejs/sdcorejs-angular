@@ -5,6 +5,10 @@
 // guess. Old option names appear here on purpose: this is how an application wrote its table for 3.14.
 // Do not edit the results by hand.
 
+import type { SdTableColumn } from '../../models/table-column.model';
+import type { TableFilterValue } from './table-filter.model';
+import type { SdTableOptionSearch, SdTableSearchFilter } from './table-search.model';
+
 /** A table option of 3.14, reduced to the parts that filter. */
 export interface V314Table {
   columns: Record<string, unknown>[];
@@ -738,7 +742,7 @@ export const V314_STORAGE_RESULTS: Record<string, V314StorageResult> = {
         '{"format":"sdcorejs.persistence-envelope","version":1,"kind":"value","identity":"bb89981a07eedf0b6aa544f3b3db5248b8d120061147eb780c35cb460a5298fc","serializer":"sdcorejs.graph@1","payload":"{\\"format\\":\\"sdcorejs.graph\\",\\"version\\":1,\\"root\\":{\\"$ref\\":0},\\"nodes\\":[{\\"type\\":\\"object\\",\\"prototype\\":\\"object\\",\\"entries\\":[[\\"createdOn\\",{\\"$ref\\":1}],[\\"data\\",{\\"$ref\\":2}]]},{\\"type\\":\\"date\\",\\"value\\":\\"2026-12-17T10:13:35.915Z\\"},{\\"type\\":\\"object\\",\\"prototype\\":\\"object\\",\\"entries\\":[[\\"inlineExternal\\",{\\"$ref\\":3}],[\\"mode\\",\\"default\\"]]},{\\"type\\":\\"object\\",\\"prototype\\":\\"object\\",\\"entries\\":[[\\"note\\",true],[\\"reason\\",false]]}]}"}',
     },
     value: { externalFilter: {}, columnFilter: { total: 10 }, columnOperator: { code: 'CONTAIN' } },
-    configuration: { inlineExternal: { note: false, reason: true } },
+    configuration: { inlineExternal: { note: true, reason: false }, mode: 'default' },
     filters: [{ field: 'total', operator: 'EQUAL', data: 10 }],
   },
   'record of a release before 1.4': {
@@ -893,3 +897,29 @@ export const V314_URL_RESULTS: Record<string, V314UrlResult> = {
     filters: [],
   },
 };
+
+/**
+ * The same table written for the current version, by the conversion table of the changelog: both lists become
+ * `search.filters`, `defaultShowing` becomes the opposite of `invisible`, and a table without `quickSearch` has no keyword.
+ */
+export const fromV314Table = (table: V314Table): { columns: SdTableColumn[]; search: SdTableOptionSearch } => {
+  const { filters, ...keyword } = table.quickSearch ?? { hideKeyword: true };
+  const shown = (table.externalFilters ?? []).map(({ defaultShowing, hidden: _hidden, ...item }) =>
+    defaultShowing ? item : { ...item, invisible: true }
+  );
+  return {
+    columns: table.columns as unknown as SdTableColumn[],
+    search: { ...keyword, filters: [...shown, ...(filters ?? [])] as unknown as SdTableSearchFilter[] },
+  };
+};
+
+/** Filter values of 3.14 in the current shape. */
+export const fromV314Value = (value: V314Value): TableFilterValue => ({
+  search: { term: value.quickSearch?.term ?? '', filters: { ...value.externalFilter, ...value.quickSearch?.filters } },
+  columnFilter: value.columnFilter ?? {},
+  columnOperator: (value.columnOperator ?? {}) as TableFilterValue['columnOperator'],
+});
+
+/** Conditions in one order: the current version sends the same set as 3.14, the keyword last. */
+export const sortedConditions = (filters: readonly unknown[] | undefined): string[] =>
+  (filters ?? []).map(item => JSON.stringify(item)).sort();
