@@ -12,13 +12,15 @@ schema_version: 1
 source_plan: ".sdcorejs/plans/angular/2026-12-17-16-40-sd-table-two-filter-modes.md"
 source_spec: ".sdcorejs/specs/angular/2026-12-17-15-40-sd-table-two-filter-modes.md"
 stack_profile: "core-ui-angular"
-status: "in-progress"
+status: "executed"
 track: "angular"
 ---
 
 # Execution record - sd-table: hai dạng lọc (Core UI)
 
-> Đang thực thi. Giai đoạn 1 đến 7 đã commit; giai đoạn 8 (đồng bộ v20–v22 và kiểm chứng cuối) chưa bắt đầu.
+> Đã thực thi đủ tám giai đoạn, tất cả commit cục bộ, chưa đẩy lên remote. Còn chờ người dùng: so ảnh với canvas (AC-030), thử
+> trình đọc màn hình và máy cảm ứng thật (AC-031), và các mục ở phần "Cần người dùng quyết định". Full test v19 có coverage chưa
+> chạy hết được trên Chrome 159 (xem "Kết quả kiểm tra").
 
 ## Contract
 
@@ -28,7 +30,7 @@ track: "angular"
 | Kiến trúc đã duyệt | `.sdcorejs/architecture/angular/2026-12-17-15-10-sd-table-two-filter-modes.md` |
 | Plan đã duyệt | `.sdcorejs/plans/angular/2026-12-17-16-40-sd-table-two-filter-modes.md` |
 | Nhánh | `feat/table-filter-row-query-bar`, chỉ commit cục bộ, chưa đẩy lên remote |
-| Cách chạy | Tuần tự; review độc lập sau giai đoạn 2-3 và sau giai đoạn 4-6 |
+| Cách chạy | Tuần tự; review độc lập sau giai đoạn 2-3, sau giai đoạn 4-6 và sau giai đoạn 7 |
 | Node | v24.22.1 bản portable, người dùng đã cho phép tải từ trước |
 
 ## Commit
@@ -41,7 +43,10 @@ track: "angular"
 | `60d41298d` | Giai đoạn 2: `sd-button` có menu |
 | `d694b108c` | Giai đoạn 3: query bar một ô nhập |
 | `8bc7bd3c7` | Giai đoạn 4 đến 6: dữ liệu lọc, giao diện bảng, consumer trong repo |
-| Commit kế tiếp | Giai đoạn 7: tài liệu, CHANGELOG, showcase, e2e, ứng dụng mẫu `inline-overlay-consumer` |
+| `9f3aea9b8` | Giai đoạn 7: tài liệu, CHANGELOG, showcase, e2e, ứng dụng mẫu `inline-overlay-consumer` |
+| `9ef000aae`, `8a71ac430`, `7768476fc` | Bản dẫn xuất v20, v21, v22 (197, 196, 196 file) |
+| `2001b2605` | Sửa ghi chú nâng cấp theo review cuối; đồng bộ hai file tài liệu sang v20 đến v22 |
+| Commit chứa file này | Execution record |
 
 ## Kết quả kiểm tra
 
@@ -50,27 +55,60 @@ track: "angular"
 | Full test v19 cuối giai đoạn 1 | 10952/10952 pass |
 | Full test v19 cuối giai đoạn 2 | 10992/10992 pass |
 | Full test v19 cuối giai đoạn 3 | 28 fail trên 11009: 25 ca dự kiến (spec của bảng cũ, sửa ở giai đoạn sau), 1 lỗi NG0100 có thật trong `SdQueryBar`, 2 ca `SdPreviewPdf` quá thời gian khi máy bận. Sửa NG0100 rồi chạy lại các spec liên quan: 817/817 |
-| Full test v19 cuối giai đoạn 6, có coverage | 11221/11221 pass. Statements 88.51%, branches 80.78%, functions 87.53%, lines 90.73% |
+| Full test v19 cuối giai đoạn 6, có coverage, Chrome 158 | 11221/11221 pass. Statements 88.51%, branches 80.78%, functions 87.53%, lines 90.73% |
 | Spec của table, query-bar, i18n sau khi sửa theo review | 2404/2404 pass |
 | Build thư viện v19 sau khi sửa theo review | Pass |
-| `check:i18n-parity` (v19) | Pass, 1762 key ở 5 ngôn ngữ |
 | eslint 105 file v19 đã đổi; Prettier các file đã sạch từ trước | Pass |
-| `npm run pattern:docs -- --check` | Pass |
-| `npm run test:showcase-changelog` | 10/10 pass |
 | Kiểm tra kiểu các file e2e bằng `tsc` | Chỉ còn một lỗi có sẵn ở `page-list.e2e.ts` (ca "browser Back") |
 | `generate:showcase` | Ghi lại changelog và 559 ví dụ; chỉ đổi `example-external-filters`, `example-quick-search` thành `example-search-bar`, `example-search-bar-voi-nut-tim-kiem` |
-| Build thư viện v19 sau giai đoạn 7, rồi `link:library` | Pass |
+| Build thư viện v19 sau giai đoạn 7, rồi `link:library` | Pass. Bản build có thay đổi code cuối cùng; các file `.md` không nằm trong bản build |
 | Build showcase | Pass; chỉ còn cảnh báo CommonJS có từ trước (`prismjs`, `exceljs`) |
 | Unit test showcase | 335 pass, 4 fail, đều có sẵn: thiếu bản tiếng Anh của `tree-detail`; `DocsCategoryComponent`; hai ca của `documentation registry` (spec ghi 558 ví dụ, manifest có 559 từ HEAD; trang `ai-chat` và `autoid-inspector` không có section). Các kiểm tra mới về `example-search-bar` pass. Chưa chạy lại trên bản sao của HEAD |
-| E2e table-filter-menus, query-bar, table-header-height, page-list (`asia-bangkok`) | Lần đầu 38/42; sửa 2 kỳ vọng sai của e2e (dưới đây), chạy lại các ca đỏ: pass |
-| E2e pattern customer và product, time-zone, date-panels (`asia-bangkok`) | 24/25; DP-01/02 hết 120 giây ở trang `forms/select` khi dev server còn biên dịch lần đầu, chạy riêng pass (1.5 phút) |
-| `npm run sync`, `check:sync`, build và test v20 đến v22, `test:scripts` | **Chưa chạy** |
+| `npm run sync`, `check:sync` | Pass. Mỗi bản dẫn xuất: sửa 144, tạo 31, xoá 21 file. 265 file v22 chỉ khác kiểu xuống dòng được trả lại |
+| `test:showcase-changelog` sau review cuối | 10/10 pass |
+| Full test v19 có coverage trên bản cuối, Chrome 159 | **Không chạy hết**: ba lần đều bị ngắt ("no message in 180000 ms") ở 10446, 6228 và 8185 trên 11228 test, nên không có số coverage. Ca đỏ ở `file-explorer`, `upload-file`, `editor-surface`, `inline-text`, `select` (virtual scroll), `tab-router`. Nhánh không sửa các thư mục này |
+| Hai file spec `file-explorer`, `inline-text` trên commit `55407d5b3` (chưa có thay đổi của nhánh), Chrome 159 | 11 ca đỏ cùng loại. Trên nhánh có thêm 5 ca đỏ trong hai file này, đều là hết giờ hoặc phần tử của ca trước còn sót, theo thứ tự chạy ngẫu nhiên |
+| Spec các vùng nhánh sửa ở v19: button, query-bar, table, entity-picker, generic, pattern, storage, i18n, view-tabs, layout (gồm page-list) | 3455/3455 pass |
+| `npm run test:scripts` | Pass |
+| `npm run pattern:docs -- --check`; `check:i18n-parity` | Pass; 1762 key ở 5 ngôn ngữ |
+| eslint 148 file `.ts`, `.html` v19 đã đổi so với `55407d5b3` | Pass, không có finding |
+| v22 tại chỗ: `lint`, `build`, spec các vùng trên | Pass; 3455/3455. Năm cảnh báo NG8113 và một cảnh báo eslint ở `file-explorer` đã có trong bản build v22 ngày 2026-12-16 |
+| v21 trong bản sao tạm: `lint`, `build`, spec các vùng trên | Pass; 3455/3455 |
+| v20 trong bản sao tạm: `lint`, `build`, spec các vùng trên | Lint và build pass. Lần 1 dừng ở 61/3455: một ca `sidebar-mobile-v2` hết giờ rồi lỗi trong `afterAll`; ca đó pass ở v19, v21, v22. Chạy lại: 3455/3455 |
+| Bản sao tạm của v20, v21 | Dùng lại bản cài ngày 2026-12-16 từ cache npm; `package.json` và lockfile giống HEAD; source chép từ HEAD bằng `git archive` |
+| `inline-overlay-consumer`: `build.mjs`, `verify.mjs` cho v22 và v21 | **Không chạy được.** Chạy với `npm_config_offline=true`: cache npm thiếu `qs@6.17.2` (v22) và `make-fetch-happen` (v21), vì ứng dụng mẫu không có lockfile. Không tải gì |
+| E2e đủ 30 file, `asia-bangkok` và `utc`, 3 worker | 435 pass, 9 fail, 112 bỏ qua theo thiết kế (ca không phụ thuộc múi giờ chỉ chạy ở `asia-bangkok`). Ca đỏ: `kanban` KAN-E-09 ở hai múi giờ (kéo 800 thẻ quá 60 giây), `view-tabs` 4 ca và `record-360` 1 ca (hết giờ khi tải trang, hoặc trạng thái đang tải không kịp thấy) |
+| Chạy lại `kanban`, `view-tabs`, `record-360`, hai múi giờ, 1 worker | 65 pass, 15 bỏ qua theo thiết kế |
+| Ảnh showcase để so với canvas | 13 ảnh: Search bar, Search bar có nút Tìm kiếm (mặc định, từ khoá chưa áp dụng, menu), Query bar, màn pattern Đơn hàng; sáng và tối; một ảnh điện thoại |
 
 Các lần chạy không dùng làm bằng chứng:
 
 - Lần đo gốc trước khi sửa code bị ngắt ở 10084/10946 vì chạy song song với Karma khác. Vì vậy không có số liệu gốc đầy đủ để so.
 - Một lần chạy giai đoạn 1 dừng vì lỗi của một tiện ích Chrome do công ty quản lý, một lần nữa dừng vì máy ngủ. Cả hai chỉ chạy lại, không đổi cấu hình trình duyệt.
 - Một script kiểm tra trong bản sao đã báo sai mã thoát 1; kết quả lấy theo log.
+- Ba lần full test v19 trên bản cuối. Giữa lần pass cuối giai đoạn 6 và ba lần này, Chrome tự cập nhật từ 158 lên 159. Log có lỗi của tiện ích Chrome do công ty quản lý (`DragEvent.preventDefault`) trong các spec kéo thả. Không đổi cấu hình trình duyệt.
+- E2e ghi đè 250 ảnh và file bằng chứng trong `.sdcorejs/handoff/`; đã trả về như HEAD.
+
+## Tiêu chí chấp nhận
+
+| AC | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| AC-001 đến AC-004 | Pass | `button-split-menu.spec.ts` |
+| AC-005 | Pass | `query-panel-button.directive.spec.ts` |
+| AC-006 đến AC-009 | Pass | `query-bar.input.spec.ts`, `term-chip.component.spec.ts`, `field-picker.component.spec.ts`, `table-query-bar.util.spec.ts`; e2e `query-bar.e2e.ts` |
+| AC-010 đến AC-014 | Pass | `filter-actions.component.spec.ts`, `table-filter-session.spec.ts`, `saved-filters-panel.component.spec.ts`, `table.component.search-bar.spec.ts`; e2e `table-filter-menus.e2e.ts` |
+| AC-015, AC-016 | Pass | `table-filter-session.spec.ts`, `table.component.filter-modes.spec.ts`, `table.component.saved-filters.spec.ts` |
+| AC-017 | Pass trong phạm vi plan | Thư viện build được; `table-filter.removed-options.spec.ts` báo lỗi biên dịch cho từng tên cũ. Tìm tên cũ trong v19, showcase và ứng dụng mẫu: chỉ còn ở phần đọc dữ liệu 3.14 (R-027), khoá `list.externalFilters` của schema generic (R-029), phần đọc cài đặt cũ của pattern và CHANGELOG. Vài tài liệu ngoài plan còn nhắc dạng lọc đã bỏ bằng lời (mục 2 ở dưới) |
+| AC-018 | Pass | `table-filter.model.spec.ts`, `table-local.util.spec.ts` |
+| AC-019 đến AC-024 | Pass | `search-bar.component.spec.ts`, `config.component.filter-tab.spec.ts`, `table.component.search-bar.spec.ts`, `table.component.filter-modes.spec.ts`, `table-query-bar.util.spec.ts`, `table.component.query-bar.spec.ts`, `table-filter-place.util.spec.ts` |
+| AC-025 | Pass | `table-header-height.e2e.ts`: 40px khi không có hàng lọc, 88px khi có (lấy phần nguyên, xem "Hạn chế có sẵn") |
+| AC-026 | Pass | `table-filter-v314.util.spec.ts`, `table.component.v314-data.spec.ts` |
+| AC-027 | Pass | `table.component.mobile-filter.spec.ts` |
+| AC-028 | Pass, trừ ứng dụng mẫu | Spec entity-picker, generic, page-list, pattern; `pattern:docs --check`; e2e các màn pattern, page-list. `inline-overlay-consumer` chưa chạy được vì thiếu gói trong cache npm |
+| AC-029 | Một phần | Build v19, `check:sync`, `test:scripts`, eslint, docs và CHANGELOG pass; lint, build và spec các vùng đã sửa pass ở v20, v21, v22. Full test v19 có coverage trên bản cuối chưa chạy hết vì Chrome 159; lần full test gần nhất pass (cuối giai đoạn 6) trên Chrome 158 |
+| AC-030 | Chờ người dùng | Ảnh showcase đã chụp |
+| AC-031 | Chờ người dùng | Trình đọc màn hình và máy cảm ứng thật |
+| AC-032 | Pass | `table-local.util.spec.ts`, `table.component.filter-modes.spec.ts` |
 
 ## Review độc lập
 
@@ -92,7 +130,28 @@ Không có lỗi chặn. Hai mục quan trọng và năm mục nhỏ:
 | Xoá bảy key i18n đã phát hành, trái API-012 | Đã trả lại, ghi rõ không còn dùng |
 | `SdTable` bỏ nhiều thành viên hơn API-013 liệt kê | Đã ghi đủ trong CHANGELOG |
 
-Đồng nhất API đã được đối chiếu ở cả hai lần. Lần cuối, sau khi đồng bộ v20 đến v22: **chưa làm**.
+### Giai đoạn 7, trước khi đồng bộ
+
+Không có lỗi chặn. Ba mục quan trọng và bốn mục nhỏ, đều ở CHANGELOG và tài liệu; đã sửa ở `2001b2605`:
+
+| Mục | Xử lý |
+| --- | --- |
+| Dòng chuyển đổi "external filter không có `defaultShowing`" thiếu `config: { visible: true }`, nên người dùng không bật lại được ô; câu "compiler báo mọi dòng trừ `hidden`" sai với dòng này | Đã sửa cả hai |
+| Thiếu đổi tên `TableFilterConfiguration.inlineExternal` thành `visible` (DAT-002) | Đã thêm vào "Before upgrading" và bảng chuyển đổi |
+| Bảng `data-autoid`: id cũ nằm trên `button` bên trong, id mới nằm trên `sd-button`; thiếu `-filter-options`; `-query-bar-saved-filters` nay là `-query-bar-options` | Đã sửa CHANGELOG, `sd-table.md`, `sd-query-bar.md` |
+| "Before upgrading" chỉ trỏ tới key i18n ở General, thiếu năm key của `preview-pdf` | Đã liệt kê đủ ở General |
+| "Before upgrading" thiếu `SdPageList.externalFilterCollapsed`, query bar một ô nhập và `visible` | Đã thêm |
+| `sd-table.md` nói sai khi nào bảng áp dụng ngay | Đã sửa: Search bar không có hàng thì áp dụng ngay, điện thoại cũng vậy; Query bar luôn theo `applyOn` |
+| Khối `diff` của Preview PDF và Query builder (từ #208, #209) chưa thụt dưới bullet | Đã thụt |
+
+### Đồng nhất API
+
+Review cuối đối chiếu: `invisible`, `hidden` với `SdTableColumn`; `hideKeyword` với các cờ `hide*`; `filter.search` với `SdQueryBarOption.search`; giá trị `applyOn`; dạng `savedFilters`; `mode` dạng kebab-case; tên directive `sdTable<Name>Def`; `openOnHover` dùng lại của `sd-button`. Kết luận: nhất quán. Hai điểm cần biết:
+
+- Từ khoá có ba tên: `hideKeyword`, `term`, `showSearch`. Đã duyệt theo R-019, nhưng nên chốt trước khi tag.
+- Id của nút menu đổi theo nơi đặt: `-filter-options`, `-query-bar-options`, `-saved-filters`.
+
+Đồng bộ: không sửa tay v20 đến v22. v20 và v21 chỉ khác v19 ở đúng hai file như trước khi làm; v22 chỉ khác bằng các phép đổi của script.
 
 ## Lựa chọn trong lúc làm, người dùng chưa xác nhận riêng
 
@@ -105,6 +164,7 @@ Không có lỗi chặn. Hai mục quan trọng và năm mục nhỏ:
 - Danh sách bộ lọc cũ của query bar không được đọc khi `filter.disabled`, nhưng vẫn được chép sang khoá mới khi mở trên điện thoại.
 - Entity picker luôn gửi từ khoá dạng chữ. Pattern đổi tên cài đặt thành `keyword` và `moreFilters`, vẫn đọc liên kết cũ; ô Kho xuất không còn phụ thuộc ô từ khoá.
 - `sd-page-list`, `sd-table` bỏ hẳn `externalFilterCollapsed`.
+- Search bar hẹp thì ô từ khoá xuống hàng dưới các ô lọc; khối nút giữ ở hàng đầu.
 
 ## Kỳ vọng test đã đổi
 
@@ -121,14 +181,20 @@ Không có lỗi chặn. Hai mục quan trọng và năm mục nhỏ:
 - Showcase cần `ng cache clean` sau khi chép lại thư viện cùng số phiên bản: Karma đọc bản cũ trong `.angular/cache`.
 - Bảng không có `option.key` băm cả option để lưu thiết lập cột. `TemplateRef` trong `search.filters[].filterDef` làm phép băm báo "maximum depth exceeded", như `externalFilters` ở 3.14. Đặt `key` thì không gặp.
 - Các ca liên kết của `GenericListPage` lúc được lúc không khi chạy riêng thư mục đó; có từ trước.
-- Cảnh báo build và eslint có từ trước ở `forms/select`, `desktop-cell/view`, `mobile-cards`.
+- Cảnh báo build và eslint có từ trước ở `forms/select`, `desktop-cell/view`, `mobile-cards`, `import-excel`, `file-explorer`.
+- Trên Chrome 159 của máy này, spec kéo thả và tải file (`file-explorer`, `upload-file`, `editor-surface`) đỏ cả trên commit trước khi sửa, và full test v19 bị ngắt giữa chừng.
+- E2e chạy 3 worker làm `kanban` KAN-E-09, vài ca `view-tabs` và `record-360` hết giờ; chạy 1 worker thì pass.
 
 ## Cần người dùng quyết định
 
 1. Với `applyOn: 'search'`, ô bắt buộc để trống khoá cả nút Tìm kiếm (R-002, R-013, AC-012), nên không mở được menu để chọn một bộ lọc đã lưu có giá trị cho ô đó. Ở 3.14 nút bộ lọc đã lưu là nút riêng và luôn bấm được.
 2. Vài tài liệu và comment ngoài danh sách file của plan còn nhắc dạng lọc đã bỏ: `modules/pattern/README.md` (dòng E6), `modules/pattern/core/pattern-shell/catalog/pattern-catalog.ts` (mô tả một màn mẫu), `assets/THEME.md`, `components/operator/sd-operator.md`, `components/section/sd-section.md`, comment trong `forms/directives/src/search-field.component.{ts,scss}`, `components/section/src/section.component.spec.ts`, `components/tree/src/tree.search.spec.ts`; `forms/date-range/sd-date-range.md` có ví dụ `sdTableFilterDef` sai từ trước.
+3. Chạy `inline-overlay-consumer` cần tải gói từ npm (cache thiếu `qs@6.17.2` cho v22, `make-fetch-happen` cho v21).
+4. Tên của từ khoá (`hideKeyword`, `term`, `showSearch`) nên chốt trước khi tag.
 
 ## Chưa kiểm được
 
 - AC-030: so showcase với canvas, cần người dùng xem.
 - AC-031: trình đọc màn hình và thiết bị cảm ứng thật.
+- Full test v19 có coverage trên bản cuối (Chrome 159).
+- `inline-overlay-consumer` với gói vừa build của v21, v22.
