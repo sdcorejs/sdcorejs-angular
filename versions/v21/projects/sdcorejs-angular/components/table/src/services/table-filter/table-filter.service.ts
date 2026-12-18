@@ -1,54 +1,43 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
-// import hash from 'object-hash';
 import { SdStorageService, SdStorageWithDefault } from '@sdcorejs/angular/services';
 import { Utilities } from '@sdcorejs/utils/fns';
 import { Operator } from '@sdcorejs/utils/models';
 import { map } from 'rxjs/operators';
-import { SdTableFilterDefDirective } from '../../directives/sd-table-filter-def.directive';
 import { SdTableColumnAnyRow } from '../../models/table-column.model';
-import {
-  SdTableExternalFilter,
-  SdTableOptionFilter,
-  SdTableOptionQuickSearch,
-  TableFilterConfiguration,
-  TableFilterRegister,
-  TableFilterValue,
-} from './table-filter.model';
-import { hasQuickSearchValue, initialQuickSearchValue } from './table-quick-search.util';
 import { leafColumns } from '../column-leaf.util';
-import { sdTableExternalShown } from '../config-custom.util';
+import { findV314FilterConfiguration, findV314FilterValue } from './table-filter-v314.util';
+import { isEmptyTableFilterValue } from './table-filter-value.util';
+import { SdTableOptionFilter, TableFilterConfiguration, TableFilterRegister, TableFilterValue } from './table-filter.model';
+import { SdTableOptionSearch } from './table-search.model';
+import { initialSearchValue } from './table-search.util';
 
-/** Giá trị `mode` hợp lệ của thiết lập bộ lọc; giá trị lạ trong storage (bản cũ, sửa tay) bị bỏ. */
-const isFilterMode = (value: unknown): value is NonNullable<SdTableOptionFilter['mode']> => value === 'default' || value === 'query-bar';
+/** Giá trị `mode` hợp lệ của thiết lập bộ lọc; giá trị lạ trong storage (sửa tay) bị bỏ. */
+const isFilterMode = (value: unknown): value is NonNullable<SdTableOptionFilter['mode']> => value === 'search-bar' || value === 'query-bar';
 
-/**
- * Cấu hình như nằm trong storage. `shownByDefault` đánh dấu bản ghi đã theo mặc định "external filter hiện sẵn": từ đó
- * `false` là do người dùng tự ẩn. Bản ghi cũ không có dấu này; `takenOver` là bản ghi cũ đã được chuyển sang khoá mới.
- */
-interface StoredFilterConfiguration extends TableFilterConfiguration {
-  shownByDefault?: true;
-  takenOver?: true;
+const hasOwn = (values: Record<string, unknown> | undefined, field: string): boolean =>
+  !!values && Object.prototype.hasOwnProperty.call(values, field);
+
+interface FilterArgs {
+  columns: SdTableColumnAnyRow[] | undefined;
+  search: SdTableOptionSearch | undefined;
+  /** Operator của từng cột khi mở bảng; bảng dùng chung object này và đọc lại operator mặc định từ nó. */
+  columnOperator: Record<string, Operator>;
 }
-
-const toStored = (configuration: TableFilterConfiguration): StoredFilterConfiguration => ({ ...configuration, shownByDefault: true });
-
-const fromStored = (stored: StoredFilterConfiguration): TableFilterConfiguration => {
-  const { shownByDefault: _, ...configuration } = stored;
-  return configuration;
-};
 
 @Injectable()
 export class SdTableFilterService {
   private storageService = inject(SdStorageService);
   readonly #destroyRef = inject(DestroyRef);
 
-  #filterConfiguration = 'GRID-FILTER-CONFIGURATION';
-  #filterValue = 'GRID-FILTER-VALUE';
+  // why: khoá gốc khác 3.14 (xem table-filter-v314.util.ts) — trùng khoá gốc thì SdStorageService tự chép bản ghi cũ, vốn có
+  // dạng khác, sang khoá này.
+  #filterConfiguration = 'SD-TABLE-FILTER-CONFIGURATION';
+  #filterValue = 'SD-TABLE-FILTER-VALUE';
   #cache: Record<string, TableFilterRegister> = {};
   readonly #storageHandles = new Map<
     string,
     {
-      configuration: SdStorageWithDefault<StoredFilterConfiguration>;
+      configuration: SdStorageWithDefault<TableFilterConfiguration>;
       value: SdStorageWithDefault<TableFilterValue>;
     }
   >();
@@ -61,30 +50,17 @@ export class SdTableFilterService {
     });
   }
 
-  #hasOwnValue = (values: Record<string, unknown> | undefined, field: string): boolean => {
-    return !!values && Object.prototype.hasOwnProperty.call(values, field);
-  };
-
-  #resolveKey = (
-    filter: SdTableOptionFilter | undefined,
-    args: {
-      id: string;
-      columns: SdTableColumnAnyRow[] | undefined;
-      externalFilters: SdTableExternalFilter[] | undefined;
-      quickSearch?: SdTableOptionQuickSearch;
-    }
-  ) => {
-    const { id, columns, externalFilters } = args;
+  #resolveKey = (filter: SdTableOptionFilter | undefined, args: FilterArgs & { id: string }) => {
+    const { id, columns, search } = args;
     const tempKey = Utilities.hash({
       id,
       columns: columns?.map(e => e.field).filter(field => !!field) || [],
-      externalFilters: externalFilters?.map(e => e.field).filter(field => !!field) || [],
-      ...(args.quickSearch
+      ...(search
         ? {
-            quickSearch: {
-              containFields: args.quickSearch.containFields,
-              equalFields: args.quickSearch.equalFields,
-              filters: args.quickSearch.filters?.map(item => item.field),
+            search: {
+              containFields: search.containFields,
+              equalFields: search.equalFields,
+              filters: search.filters?.map(item => item.field),
             },
           }
         : {}),
@@ -102,126 +78,109 @@ export class SdTableFilterService {
   // `SdTableColumn<unknown>` (T ở vị trí contravariant), nên đây là kiểu đúng thay vì quay lại `any`.
   register = (
     filter: SdTableOptionFilter | undefined,
-    args: {
+    option: {
       id: string;
       columns: SdTableColumnAnyRow[] | undefined;
-      externalFilters: SdTableExternalFilter[] | undefined;
-      filterDefs: SdTableFilterDefDirective[] | undefined;
       columnOperator?: Record<string, Operator>;
-      quickSearch?: SdTableOptionQuickSearch;
       force?: boolean;
     }
-  ) => {
-    args = { ...args, quickSearch: filter?.disabled ? undefined : (args.quickSearch ?? filter?.quickSearch) };
+  ): TableFilterRegister => {
+    const args: FilterArgs & { id: string } = {
+      id: option.id,
+      columns: option.columns,
+      search: filter?.disabled ? undefined : filter?.search,
+      columnOperator: option.columnOperator ?? {},
+    };
     const { key, tempKey, cacheSession } = this.#resolveKey(filter, args);
-    if (args.force) {
+    if (option.force) {
       this.#destroyStorageHandles(key);
       delete this.#cache[key];
     }
     if (!this.#cache[key]) {
-      // Setting của filter configuration
-      const filterConfiguration = this.#createConfiguration(key, this.#defaultConfiguration(args), cacheSession);
-      let filterValue: SdStorageWithDefault<TableFilterValue> | undefined;
+      const configuration = this.storageService.create<TableFilterConfiguration>(
+        { prefix: this.#filterConfiguration, key },
+        { default: { visible: {} }, type: cacheSession ? 'session' : undefined }
+      );
+      let value: SdStorageWithDefault<TableFilterValue> | undefined;
       try {
-        // Lấy giá trị configuration merge với mặc định của args nếu như args có thay đổi
-        const current = filterConfiguration.get();
         // why: không có `filter.key` thì khoá đổi theo từng lần mount, không có bản ghi cũ nào để tìm.
-        const stored = cacheSession ? current : this.#upgradeConfiguration(args.externalFilters || [], key, current);
-        filterConfiguration.set(toStored(this.#initConfiguration(args, stored)));
-        // Setting của filter value
-        filterValue = this.storageService.create<TableFilterValue>(
-          {
-            prefix: this.#filterValue,
-            key: !filter?.cacheable ? tempKey : key,
-          },
-          {
-            default: this.#defaultValue(args),
-            type: cacheSession || !filter?.cacheable ? 'session' : undefined,
-          }
+        const oldConfiguration =
+          cacheSession || configuration.has() ? undefined : findV314FilterConfiguration(this.storageService, { key, search: args.search });
+        configuration.set(this.#toConfiguration(oldConfiguration ?? configuration.get()));
+
+        const cacheable = !cacheSession && !!filter?.cacheable;
+        const defaults = this.#defaultValue(args);
+        value = this.storageService.create<TableFilterValue>(
+          { prefix: this.#filterValue, key: filter?.cacheable ? key : tempKey },
+          { default: defaults, type: cacheable ? undefined : 'session' }
         );
-        // Lấy giá trị value merge với giá trị default của args nếu như args có thay đổi
-        filterValue.set(this.#initValue(args, filterValue.get()));
+        const oldValue =
+          !cacheable || value.has()
+            ? undefined
+            : findV314FilterValue(this.storageService, {
+                key,
+                columns: args.columns,
+                search: args.search,
+                columnOperator: defaults.columnOperator ?? {},
+              });
+        // Giá trị đã lưu, gộp với mặc định của những ô và cột chưa có trong bản ghi.
+        value.set(this.#initialValue(args, oldValue ?? value.get()));
       } catch (error: unknown) {
-        filterValue?.destroy();
-        filterConfiguration.destroy();
+        value?.destroy();
+        configuration.destroy();
         throw error;
       }
-      const activeFilterValue = filterValue;
-      this.#storageHandles.set(key, { configuration: filterConfiguration, value: activeFilterValue });
-      this.#cache[key] = {
-        configuration: {
-          get: (): TableFilterConfiguration => {
-            return fromStored(filterConfiguration.get());
-          },
-          set: (configuration: Partial<TableFilterConfiguration>): TableFilterConfiguration => {
-            // why: mỗi nơi chỉ ghi phần của mình (external filter ghi inlineExternal, modal Thiết lập ghi mode) — phần
-            // không truyền giữ nguyên; `mode: undefined` truyền tường minh thì xoá lựa chọn.
-            const current = filterConfiguration.get();
-            const mode = 'mode' in configuration ? configuration.mode : current?.mode;
-            const next: TableFilterConfiguration = {
-              inlineExternal: configuration.inlineExternal ?? current?.inlineExternal ?? {},
-              ...(isFilterMode(mode) ? { mode } : {}),
-            };
-            filterConfiguration.set(toStored(next));
-            return next;
-          },
-          remove: () => {
-            filterConfiguration.set(toStored(this.#defaultConfiguration(args)));
-          },
-          observer: filterConfiguration.observer.pipe(
-            // Sử dụng mặc định nếu bị reset
-            map(configuration => (configuration ? fromStored(configuration) : this.#defaultConfiguration(args)))
-          ),
-        },
-        value: {
-          get: (): TableFilterValue => {
-            return activeFilterValue.get();
-          },
-          set: (value: Partial<TableFilterValue>): TableFilterValue => {
-            const keys = Object.keys(value || {});
-            const current = activeFilterValue.get();
-            const { columnOperator, columnFilter, externalFilter } = current;
-            const updatedFilter = {
-              // Filter column
-              columnOperator: keys.includes('columnOperator') ? value?.columnOperator || {} : columnOperator,
-              columnFilter: keys.includes('columnFilter') ? value?.columnFilter || {} : columnFilter,
-              // Filter external
-              externalFilter: keys.includes('externalFilter') ? value?.externalFilter || {} : externalFilter,
-              ...(args.quickSearch
-                ? {
-                    quickSearch: keys.includes('quickSearch')
-                      ? value.quickSearch || initialQuickSearchValue(args.quickSearch)
-                      : current.quickSearch,
-                  }
-                : {}),
-              // Force
-              notReload: !!value?.notReload,
-            };
-            activeFilterValue.set({
-              ...updatedFilter,
-              // Kiểm tra có đang lọc hay không
-              filtered: this.#filtered(updatedFilter),
-            });
-            return updatedFilter;
-          },
-          remove: () => {
-            activeFilterValue.set(this.#defaultValue(args));
-          },
-          default: () => {
-            const value = this.#defaultValue(args);
-            // why: `#defaultValue` trả về chính object `args.columnOperator` (dùng chung với bảng) — tách ra để người
-            // đọc không sửa nhầm vào đó.
-            return { ...value, columnOperator: { ...value.columnOperator } };
-          },
-          observer: activeFilterValue.observer.pipe(
-            // Sử dụng mặc định nếu bị reset
-            map(value => value || this.#defaultValue(args))
-          ),
-        },
-      };
+      this.#storageHandles.set(key, { configuration, value });
+      this.#cache[key] = this.#createRegister(args, configuration, value);
     }
     return this.#cache[key];
   };
+
+  #createRegister = (
+    args: FilterArgs,
+    configuration: SdStorageWithDefault<TableFilterConfiguration>,
+    value: SdStorageWithDefault<TableFilterValue>
+  ): TableFilterRegister => ({
+    configuration: {
+      get: () => this.#resolveConfiguration(args, configuration.get()),
+      set: next => {
+        // why: mỗi nơi chỉ ghi phần của mình — phần không truyền giữ nguyên; `mode: undefined` truyền tường minh thì xoá
+        // lựa chọn.
+        const current = configuration.get();
+        configuration.set(
+          this.#toConfiguration({
+            visible: next.visible ? this.#choices(args, next.visible) : current.visible,
+            mode: 'mode' in next ? next.mode : current.mode,
+          })
+        );
+        return this.#resolveConfiguration(args, configuration.get());
+      },
+      remove: () => configuration.set({ visible: {} }),
+      observer: configuration.observer.pipe(map(stored => this.#resolveConfiguration(args, stored))),
+    },
+    value: {
+      get: () => value.get(),
+      set: next => {
+        const current = value.get();
+        const search = args.search && {
+          term: next.search?.term ?? current.search?.term ?? '',
+          filters: next.search?.filters ?? current.search?.filters ?? {},
+        };
+        const updated: TableFilterValue = {
+          ...(search ? { search } : {}),
+          columnOperator: 'columnOperator' in next ? next.columnOperator || {} : current.columnOperator,
+          columnFilter: 'columnFilter' in next ? next.columnFilter || {} : current.columnFilter,
+          notReload: !!next.notReload,
+        };
+        value.set({ ...updated, filtered: this.#filtered(updated) });
+        return updated;
+      },
+      remove: () => value.set(this.#defaultValue(args)),
+      default: () => this.#defaultValue(args),
+      // Sử dụng mặc định nếu bị reset
+      observer: value.observer.pipe(map(stored => stored || this.#defaultValue(args))),
+    },
+  });
 
   #destroyStorageHandles = (key: string): void => {
     const handles = this.#storageHandles.get(key);
@@ -231,196 +190,55 @@ export class SdTableFilterService {
     handles.value.destroy();
   };
 
-  #filtered = (filterReq: Partial<TableFilterValue>): boolean => {
-    const { columnFilter, externalFilter } = filterReq;
-    if (filterReq.quickSearch?.term?.trim() || Object.values(filterReq.quickSearch?.filters || {}).some(hasQuickSearchValue)) return true;
-    if (
-      Object.values({ ...columnFilter, ...externalFilter }).some(val => {
-        // Nếu là mảng và mảng có phần tử thì xem như là có filter
-        if (Array.isArray(val)) {
-          return !!val.length;
-        }
-        // Nếu là object (date) và có from/to thì xem như là có filter
-        if (val && typeof val === 'object') {
-          if ('from' in val && !!val.from) {
-            return true;
-          }
-          if ('to' in val && !!val.to) {
-            return true;
-          }
-          return false;
-        }
-        return val !== undefined && val !== null && val !== '';
-      })
-    ) {
-      return true;
-    }
-    return false;
+  #filtered = ({ search, columnFilter }: TableFilterValue): boolean =>
+    !!search?.term?.trim() || Object.values({ ...columnFilter, ...search?.filters }).some(value => !isEmptyTableFilterValue(value));
+
+  /** Bản ghi chỉ giữ lựa chọn của người dùng: ứng dụng thêm ô hay đổi `invisible` về sau thì ô chưa ai chọn theo option mới. */
+  #toConfiguration = (configuration: TableFilterConfiguration): TableFilterConfiguration => ({
+    visible: configuration.visible ?? {},
+    ...(isFilterMode(configuration.mode) ? { mode: configuration.mode } : {}),
+  });
+
+  #choices = (args: FilterArgs, visible: Record<string, boolean>): Record<string, boolean> => {
+    const declared = new Map((args.search?.filters ?? []).map(item => [item.field, !item.invisible]));
+    return Object.fromEntries(Object.entries(visible).filter(([field, shown]) => shown !== declared.get(field)));
   };
 
-  #createConfiguration = (
-    key: string,
-    configuration: TableFilterConfiguration,
-    cacheSession = false
-  ): SdStorageWithDefault<StoredFilterConfiguration> =>
-    this.storageService.create<StoredFilterConfiguration>(
-      { prefix: this.#filterConfiguration, key },
-      { default: configuration, type: cacheSession ? 'session' : undefined }
-    );
-
-  /**
-   * Nâng cấu hình lưu từ lúc external filter còn ẩn sẵn, một lần cho mỗi bản ghi: mọi field về mặc định đang khai báo, chỉ
-   * giữ `mode` và field người dùng đã tự bật (`true` khác mặc định cũ).
-   * why: Thiết lập phải bật (`config.visible`) mới có; giữ `false` cũ thì có người không còn chỗ nào để hiện lại field.
-   */
-  #upgradeConfiguration = (
-    externalFilters: SdTableExternalFilter[],
-    key: string,
-    stored: StoredFilterConfiguration
-  ): TableFilterConfiguration => {
-    if (stored?.shownByDefault) return stored;
-    // why: option đổi thì khoá có thể quay về đúng bản ghi cũ đã chuyển; nội dung của nó đã dùng rồi nên bắt đầu từ mặc định.
-    const previous = this.#takePreviousConfiguration(externalFilters, key) ?? (stored?.takenOver ? undefined : stored);
-    const turnedOn = externalFilters.filter(item => !item.defaultShowing && previous?.inlineExternal?.[item.field]);
-    return { ...previous, inlineExternal: Object.fromEntries(turnedOn.map(item => [item.field, true])) };
-  };
-
-  /**
-   * why: storage tính `default` vào khoá, nên đổi mặc định là đổi khoá; thiết lập của người dùng cũ nằm ở khoá của mặc định
-   * cũ. Đọc xong thì đánh dấu bản ghi cũ để không nâng lại lần nữa; không xoá, để quay về bản thư viện cũ vẫn còn thiết lập.
-   */
-  #takePreviousConfiguration = (externalFilters: SdTableExternalFilter[], key: string): TableFilterConfiguration | undefined => {
-    if (externalFilters.every(item => !!item.defaultShowing === sdTableExternalShown(item))) return undefined;
-    const storage = this.#createConfiguration(key, {
-      inlineExternal: Object.fromEntries(externalFilters.map(item => [item.field, !!item.defaultShowing])),
-    });
-    try {
-      const previous = storage.has() ? storage.get() : undefined;
-      if (!previous || previous.shownByDefault || previous.takenOver) return undefined;
-      storage.set({ ...previous, takenOver: true });
-      return previous;
-    } finally {
-      storage.destroy();
-    }
-  };
-
-  #defaultConfiguration = (args: {
-    columns: SdTableColumnAnyRow[] | undefined;
-    externalFilters: SdTableExternalFilter[] | undefined;
-  }): TableFilterConfiguration => {
-    const { externalFilters } = args;
-    const inlineExternal: Record<string, boolean> = {};
-    // Filter external
-    for (const item of externalFilters || []) {
-      inlineExternal[item.field] = sdTableExternalShown(item);
-    }
+  /** Ô nào đang bật: lựa chọn của người dùng, rồi `invisible` của option. Ô `required` luôn bật. */
+  #resolveConfiguration = (args: FilterArgs, stored: TableFilterConfiguration | undefined): TableFilterConfiguration => {
+    const { visible, mode } = this.#toConfiguration(stored ?? { visible: {} });
     return {
-      // Filter external
-      inlineExternal,
+      visible: Object.fromEntries(
+        (args.search?.filters ?? []).map(item => [item.field, !!item.required || (visible[item.field] ?? !item.invisible)])
+      ),
+      ...(mode ? { mode } : {}),
     };
   };
 
-  #defaultValue = (args: {
-    columns: SdTableColumnAnyRow[] | undefined;
-    externalFilters: SdTableExternalFilter[] | undefined;
-    columnOperator?: Record<string, Operator>;
-    quickSearch?: SdTableOptionQuickSearch;
-  }): TableFilterValue => {
-    const columnFilter: Record<string, unknown> = {};
-    const externalFilter: Record<string, unknown> = {};
-    const columnOperator: Record<string, Operator> = args.columnOperator || {};
-    const { columns, externalFilters } = args;
-    // Filter column — cột lá, kể cả cột con của header nhóm.
-    for (const item of leafColumns(columns)) {
-      columnFilter[item.field] = item?.filter?.default;
-      if (item?.filter?.operator?.enable && item?.filter?.operator?.default) {
-        columnOperator[item.field] = item.filter.operator.default;
-      }
+  #defaultOperators = (args: FilterArgs): Record<string, Operator> => {
+    for (const item of leafColumns(args.columns)) {
+      if (item.filter?.operator?.enable && item.filter.operator.default) args.columnOperator[item.field] = item.filter.operator.default;
     }
-    // Filter external
-    for (const item of externalFilters || []) {
-      if (item.type === 'daterange') {
-        externalFilter[item.field] = {
-          from: item.default?.from,
-          to: item.default?.to,
-        };
-      } else {
-        externalFilter[item.field] = item?.default;
-      }
-      // externalFilter[item.field] = item?.default;
-    }
-    return {
-      columnFilter,
-      externalFilter,
-      columnOperator,
-      ...(args.quickSearch ? { quickSearch: initialQuickSearchValue(args.quickSearch) } : {}),
-    };
+    return { ...args.columnOperator };
   };
 
-  #initConfiguration = (
-    args: {
-      columns: SdTableColumnAnyRow[] | undefined;
-      externalFilters: SdTableExternalFilter[] | undefined;
-      filterDefs: SdTableFilterDefDirective[] | undefined;
-    },
-    configuration: TableFilterConfiguration
-  ): TableFilterConfiguration => {
-    const { externalFilters } = args;
-    const inlineExternal: Record<string, boolean> = {};
-    // Filter external
-    for (const item of externalFilters || []) {
-      // Field bắt buộc luôn hiện, kể cả khi bản ghi cũ ẩn nó.
-      inlineExternal[item.field] = !!item.required || (configuration?.inlineExternal?.[item.field] ?? sdTableExternalShown(item));
-    }
-    const mode = configuration?.mode;
-    return {
-      // Filter external
-      inlineExternal,
-      ...(isFilterMode(mode) ? { mode } : {}),
-    };
-  };
+  #defaultValue = (args: FilterArgs): TableFilterValue => ({
+    // Cột lá, kể cả cột con của header nhóm.
+    columnFilter: Object.fromEntries(leafColumns(args.columns).map(item => [item.field, item.filter?.default])),
+    columnOperator: this.#defaultOperators(args),
+    ...(args.search ? { search: initialSearchValue(args.search) } : {}),
+  });
 
-  #initValue = (
-    args: {
-      columns: SdTableColumnAnyRow[] | undefined;
-      externalFilters: SdTableExternalFilter[] | undefined;
-      filterDefs: SdTableFilterDefDirective[] | undefined;
-      columnOperator?: Record<string, Operator>;
-      quickSearch?: SdTableOptionQuickSearch;
-    },
-    value: TableFilterValue
-  ): TableFilterValue => {
-    const columnFilter: Record<string, unknown> = {};
-    const externalFilter: Record<string, unknown> = {};
-    const columnOperator: Record<string, Operator> = args.columnOperator || {};
-    const { columns, externalFilters } = args;
-    // Filter column — cột lá, kể cả cột con của header nhóm.
-    for (const item of leafColumns(columns)) {
-      // why: null is a deliberate cached clear from SD controls; only a missing key should fall back to default.
-      columnFilter[item.field] = this.#hasOwnValue(value?.columnFilter, item.field)
-        ? value?.columnFilter?.[item.field]
-        : item?.filter?.default;
-      if (item?.filter?.operator?.enable && item?.filter?.operator?.default) {
-        columnOperator[item.field] = item.filter.operator.default;
-      }
-    }
-    // Filter external
-    for (const item of externalFilters || []) {
-      const hasExternalValue = this.#hasOwnValue(value?.externalFilter, item.field);
-      if (item.type === 'daterange') {
-        externalFilter[item.field] = {
-          from: hasExternalValue ? value?.externalFilter?.[item.field]?.from : item.default?.from,
-          to: hasExternalValue ? value?.externalFilter?.[item.field]?.to : item.default?.to,
-        };
-      } else {
-        externalFilter[item.field] = hasExternalValue ? value?.externalFilter?.[item.field] : item?.default;
-      }
-    }
+  #initialValue = (args: FilterArgs, stored: TableFilterValue): TableFilterValue => {
+    const defaults = this.#defaultValue(args);
+    const cached = stored.columnFilter;
     return {
-      columnFilter,
-      externalFilter,
-      columnOperator,
-      ...(args.quickSearch ? { quickSearch: initialQuickSearchValue(args.quickSearch, value?.quickSearch) } : {}),
+      // why: null là người dùng cố ý xoá; chỉ khi không có khoá thì mới lấy mặc định.
+      columnFilter: Object.fromEntries(
+        Object.entries(defaults.columnFilter ?? {}).map(([field, value]) => [field, hasOwn(cached, field) ? cached![field] : value])
+      ),
+      columnOperator: defaults.columnOperator,
+      ...(args.search ? { search: initialSearchValue(args.search, stored.search) } : {}),
     };
   };
 }

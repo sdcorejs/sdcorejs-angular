@@ -12,6 +12,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { SdButton, SdButtonItem } from '@sdcorejs/angular/components/button';
 import { ɵSdQueryChipLabels, type SdQueryField } from '@sdcorejs/angular/components/query-bar';
 import { ɵsdOperatorResolver } from '@sdcorejs/angular/components/operator';
@@ -27,7 +28,7 @@ import type { Filter, Operator } from '@sdcorejs/utils/models';
 import type { SdTableMobileFilterItem } from '../../../services/table-filter/table-mobile-filter.util';
 import type { SdTableQueryContext } from '../../../services/table-filter/table-query-bar.util';
 import { sdTableQueryChipOf } from '../../../services/table-filter/table-query-bar.util';
-import type { TableFilterValue } from '../../../services/table-filter/table-filter.model';
+import { readTableFilterField, type TableFilterState } from '../../../services/table-filter/table-filter-place.util';
 import { ColumnFilterComponent } from '../column-filter/column-filter.component';
 
 /** Options of a values list shown before a search box appears. */
@@ -44,8 +45,8 @@ interface Option {
 
 /**
  * Controls of one filter on the phone (handoff table-mobile 4–5): the operator line, then a checkbox or radio list,
- * two date or number boxes, or one box. Edits the working copy in place (`value`) and emits `changed`; filters only
- * their own control can edit (`item.custom`) render that control.
+ * two date or number boxes, or one box. Edits the working copy in place (`value`) and emits `changed`; a filter only
+ * its own control can edit (a template, a time column) renders that control.
  */
 @Component({
   selector: 'sd-table-mobile-filter-field',
@@ -70,7 +71,7 @@ interface Option {
 export class SdTableMobileFilterFieldComponent {
   readonly item = input.required<SdTableMobileFilterItem>();
   /** Working copy; edited in place. */
-  readonly value = input.required<TableFilterValue>();
+  readonly value = input.required<TableFilterState>();
   readonly ctx = input.required<SdTableQueryContext>();
   /** Bumped by the owner when it changed the working copy (Clear, Clear all). */
   readonly revision = input(0);
@@ -78,6 +79,8 @@ export class SdTableMobileFilterFieldComponent {
   readonly labels = input<ɵSdQueryChipLabels>(new ɵSdQueryChipLabels());
   readonly autoId = input<string>();
   readonly changed = output<void>();
+  /** Template của ứng dụng đăng ký control của nó vào đây, như trên Search bar. */
+  protected readonly form = new FormGroup({});
 
   readonly #operators = ɵsdOperatorResolver();
   readonly #i18n = inject(I18nService);
@@ -103,17 +106,26 @@ export class SdTableMobileFilterFieldComponent {
   readonly operatorLabel = computed(() => this.#operators.label(this.operator()));
   readonly noData = computed(() => NO_DATA.includes(this.operator()!));
   readonly kind = computed<FieldKind>(() => {
-    const item = this.item();
-    const field = item.field;
-    if (item.custom || !field || !item.source) return 'custom';
+    const { field, filter, source } = this.item();
+    if (!field || !source) {
+      // why: ô ngày không có defaultOperator không lên Query bar được, nhưng giá trị của nó vẫn tới onFilter.
+      const type = filter?.kind === 'search' ? filter.type : undefined;
+      return type === 'date' || type === 'datetime' ? type : 'custom';
+    }
     if (field.type === 'values' || field.type === 'lazy-values') return 'options';
     if (field.type === 'boolean') return 'boolean';
-    if (item.source.shape === 'range') return field.type === 'number' ? 'number-range' : 'date-range';
+    if (source.shape === 'range') return field.type === 'number' ? 'number-range' : 'date-range';
     if (field.type === 'date') return 'date';
     if (field.type === 'datetime') return 'datetime';
     return field.type === 'number' ? 'number' : 'text';
   });
   readonly multiple = computed(() => this.item().source?.shape === 'multi');
+  readonly limits = computed<{ min?: string | Date; max?: string | Date }>(() => {
+    const { filter } = this.item();
+    if (filter?.kind !== 'search') return {};
+    const { minDate: min, maxDate: max } = filter.item as { minDate?: string | Date; maxDate?: string | Date };
+    return { min, max };
+  });
   readonly raw = computed<any>(() => {
     this.#tick();
     return this.#read();
@@ -204,35 +216,29 @@ export class SdTableMobileFilterFieldComponent {
   }
 
   setRaw(raw: unknown): void {
-    const item = this.item();
+    const { filter } = this.item();
     const value = this.value();
-    if (item.source?.source === 'external') (value.externalFilter ??= {})[item.source.field] = raw;
-    else if (item.source) (value.columnFilter ??= {})[item.source.field] = raw;
+    if (!filter) return;
+    (filter.kind === 'search' ? value.search.filters : value.columnFilter)[filter.field] = raw;
     this.#changed();
   }
 
   /** Operator menu. `NULL` / `NOT_NULL` clear the value; leaving them restores the column default. */
   setOperator(operator: Operator): void {
     const source = this.item().source;
-    if (!source || source.source !== 'column' || source.operatorMode === 'none') return;
-    const operators = (this.value().columnOperator ??= {});
-    const columns = (this.value().columnFilter ??= {});
+    if (source?.filter.kind !== 'column' || source.operatorMode === 'none') return;
+    const { field, column } = source.filter;
+    const { columnOperator, columnFilter } = this.value();
     if (NO_DATA.includes(operator)) {
-      operators[source.field] = operator;
-      columns[source.field] = source.shape === 'range' ? { from: null, to: null } : source.shape === 'multi' ? [] : null;
+      columnOperator[field] = operator;
+      columnFilter[field] = source.shape === 'range' ? { from: null, to: null } : source.shape === 'multi' ? [] : null;
     } else if (source.operatorMode === 'chip') {
-      operators[source.field] = operator;
+      columnOperator[field] = operator;
     } else {
-      const fallback = this.ctx().defaultColumnOperator?.[source.field] ?? source.column?.filter?.operator?.default;
-      if (fallback && !NO_DATA.includes(fallback)) operators[source.field] = fallback;
-      else delete operators[source.field];
+      const fallback = this.ctx().defaultColumnOperator?.[field] ?? column.filter?.operator?.default;
+      if (fallback && !NO_DATA.includes(fallback)) columnOperator[field] = fallback;
+      else delete columnOperator[field];
     }
-    this.#changed();
-  }
-
-  /** External date / datetime filter the bar leaves out: the raw value only. */
-  setExternal(field: string, raw: unknown): void {
-    (this.value().externalFilter ??= {})[field] = raw;
     this.#changed();
   }
 
@@ -249,11 +255,8 @@ export class SdTableMobileFilterFieldComponent {
   }
 
   #read(): any {
-    const item = this.item();
-    const value = this.value();
-    if (item.source?.source === 'external') return value.externalFilter?.[item.source.field];
-    if (item.source) return value.columnFilter?.[item.source.field];
-    return undefined;
+    const { filter } = this.item();
+    return filter && readTableFilterField(filter, this.value());
   }
 
   #changed(): void {

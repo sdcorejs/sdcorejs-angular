@@ -1,0 +1,22 @@
+@let _autoId = autoId();
+
+<span class="c-term" [class.c-term--selected]="selected()">
+  <button
+    type="button"
+    class="c-term-text"
+    [attr.aria-label]="editLabel()"
+    [attr.title]="term()"
+    [attr.data-autoid]="_autoId"
+    (click)="edit.emit()">
+    <sd-icon name="search" size="14px" aria-hidden="true"></sd-icon>
+    <span class="c-term-label">{{ term() }}</span>
+  </button>
+  <button
+    type="button"
+    class="c-term-remove"
+    [attr.aria-label]="removeLabel()"
+    [attr.data-autoid]="_autoId ? _autoId + '-clear' : null"
+    (click)="remove.emit()">
+    <sd-icon name="close" size="14px" aria-hidden="true"></sd-icon>
+  </button>
+</span>

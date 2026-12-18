@@ -12,8 +12,8 @@ bị destroy.
 
 Các thao tác tự động dùng chung một lịch đọc có thể hủy: paging/sort/cấu hình chờ
 200 ms; thay đổi filter giữ tổng thời gian chờ cũ 500 + 200 ms. Thay đổi liên tiếp
-thay thế lịch đang chờ. `notReload` chỉ commit giá trị; external filter với
-`filter.applyOn: 'search'` vẫn chờ nút Tìm kiếm. Required external filter/tenant chưa hợp lệ tiếp tục chặn loader.
+thay thế lịch đang chờ. `notReload` chỉ commit giá trị; với
+`filter.applyOn: 'search'`, mọi bộ lọc chờ nút Tìm kiếm. Ô `required` của `filter.search` (ví dụ tenant) còn trống thì tiếp tục chặn loader.
 
 `onFilter` chạy đồng bộ trong bước chuẩn bị request. Nếu hook hydrate URL/saved
 filter qua `setFilter()` hoặc `filterRegister.value.set(...)`, các giá trị đó
@@ -55,7 +55,7 @@ Dữ liệu và lỗi không bao giờ cùng hiển thị: lần đọc hiện h
 đúng snapshot đã lỗi. Không tạo response giả `{ items: [], total: 0 }`.
 
 Response thành công rỗng dùng empty mặc định 3 nhánh như bảng local: filter không có
-kết quả, chưa chọn external filter bắt buộc, hoặc chưa có dữ liệu — ảnh thay được qua
+kết quả, chưa chọn bộ lọc bắt buộc, hoặc chưa có dữ liệu — ảnh thay được qua
 `SD_TABLE_CONFIGURATION.images`. Khi consumer khai báo `sdDataStateTemplate`, empty
 đi qua template đó. Vùng empty chỉ hiện khi bảng không có dòng nào.
 `hideReadError` (boolean transform, default `false`) ẩn toàn bộ vùng lỗi, bao gồm
@@ -80,8 +80,8 @@ của bảng local vẫn giữ.
 
 ## Loading
 
-Nothing covers the table while it loads: the header, inline filters, sort, quick search,
-external filters, the paginator and the scrollbars stay usable, and the keyboard is never
+Nothing covers the table while it loads: the header, inline filters, sort, the
+Search bar or Query bar, the paginator and the scrollbars stay usable, and the keyboard is never
 blocked. What shows depends on whether rows are on screen:
 
 | `data-loading-view` | When | What shows |
@@ -148,7 +148,7 @@ readonly option: SdTableOption<AuditEvent> = {
     const max = paging.pageSize!;
     const first = paging.pageNumber! * max; // offset tăng theo pageSize, không theo số dòng lookahead
     // Lấy dư 1 dòng: có dòng thứ max+1 thì chắc chắn còn trang sau.
-    const rows = await firstValueFrom(this.api.events({ first, max: max + 1, type: filter.rawExternalFilter['type'] }));
+    const rows = await firstValueFrom(this.api.events({ first, max: max + 1, type: filter.search?.filters['type'] }));
     return { items: rows.slice(0, max), hasMore: rows.length > max };
   },
 };
@@ -183,7 +183,7 @@ thành công ghi. Vì vậy:
   paginator; range ẩn, không bao giờ có dòng trang 1 mang nhãn trang 2. Paginator đứng
   ở trang lỗi: Trước về trang liền trước nó, Sau khoá, page size vẫn đổi được.
   `retryRead()` gửi lại đúng filter/paging/sort đã lỗi.
-- Đổi filter, quick search hoặc sort: về trang đầu, giữ page size. Đổi page size: về
+- Đổi bộ lọc, từ khoá hoặc sort: về trang đầu, giữ page size. Đổi page size: về
   trang đầu với size mới. Paginator khoá ngay trong thời gian debounce nên không bấm
   được Sau của truy vấn cũ.
 - `items` dài hơn `pageSize`: table cắt về `pageSize` và coi là còn trang sau. Trang rỗng
@@ -227,7 +227,7 @@ dựng.
 
 ## One-line purpose
 
-The standard list/table component of SDCoreJS — renders tabular data with paging, sorting, inline column filters, external (toolbar) filters, multi-select with bulk actions, row commands, expansion, grouping, sticky columns, drag-and-drop row reorder, **drag-to-resize columns with persistence**, Excel/CSV export, and column-config persistence. Used on virtually every list page.
+The standard list/table component of SDCoreJS — renders tabular data with paging, sorting, a search bar or a one-input query bar, inline column filters, saved filters, multi-select with bulk actions, row commands, expansion, grouping, sticky columns, drag-and-drop row reorder, **drag-to-resize columns with persistence**, Excel/CSV export, and column-config persistence. Used on virtually every list page.
 
 ## When to use
 
@@ -258,7 +258,7 @@ Everything is configured via the `SdTableOption<T>` object passed to `[option]`.
 | `type`              | `'local' \| 'server'`                                            | yes          | Discriminator.                                                                                                                                                                                                                               |
 | `items` (local)     | `() => T[] \| Promise<T[]>`                                      | yes (local)  | Returns the full dataset. Filtering/sorting/paging done client-side.                                                                                                                                                                         |
 | `items` (server)    | `(filterReq, pagingReq) => Promise<{items: T[]; total: number}>` | yes (server) | Server fetches; both `SdTableFilterRequest` and `PagingReq` are passed. With `paginate.total: 'unknown'` it resolves `{ items, hasMore }` instead (`SdTableServerHasMoreResult<T>`).                                                       |
-| `onFilter` (server) | `(filterReq, { externalFilterValid }) => void`                   | no           | Called BEFORE each server fetch; useful to cancel / log / sync URL.                                                                                                                                                                          |
+| `onFilter` (server) | `(filterReq, { searchValid }) => void`                           | no           | Called BEFORE each server fetch; useful to cancel / log / sync URL. `searchValid` is `false` while a `required` field of `filter.search` is empty (the read is then skipped).                                                                  |
 | `columns`           | `SdTableColumn<T>[]`                                             | yes          | Column definitions (see schema below).                                                                                                                                                                                                       |
 | `key`               | `string`                                                         | no           | Storage key for persisted user column-config (visibility/order/width).                                                                                                                                                                       |
 | `configurationKey`  | `string`                                                         | no           | `key` of the `SD_TABLE_CONFIGURATION` entry applied to this table, laid over the portal default. See **Configurations by key**.                                                                                                              |
@@ -273,7 +273,7 @@ Everything is configured via the `SdTableOption<T>` object passed to `[option]`.
 | `loading`           | `SdTableOptionLoading`                                           | no           | `{ skeleton?, skeletonRows?, showDelay?, minDuration?, dim? }` — skeleton rows, progress bar delay and hold, dimming. Merged field by field over `SD_TABLE_CONFIGURATION.loading`. See **Loading**.                                     |
 | `export`            | `SdTableOptionExportDefault \| SdTableOptionExportCustom`        | no           | Excel/CSV/Custom export config.                                                                                                                                                                                                              |
 | `group`             | `{ fields: string[]; htmlTemplate: (rows) => string }`           | no           | Group rows by `fields` and render an HTML group header.                                                                                                                                                                                      |
-| `filter`            | `SdTableOptionFilter`                                            | no           | `{ externalFilters?, savedFilters?, applyOn?, quickSearch?, mode?, queryBar?, hideInlineFilter?, operatorChange?, … }`. See **Filter option**.                                                                                                  |
+| `filter`            | `SdTableOptionFilter`                                            | no           | `{ search?, mode?, applyOn?, savedFilters?, queryBar?, hideInlineFilter?, operatorChange?, onClearFilter?, … }`. See **Filter option**.                                                                                                       |
 | `commands`          | `SdTableCommand<T>[]`                                            | no           | Per-row action buttons.                                                                                                                                                                                                                      |
 | `command`           | `{ align?: 'left' \| 'right'; commands?: SdTableCommand<T>[] }`  | no           | Newer per-row commands API with alignment.                                                                                                                                                                                                   |
 | `style`             | `{ shadow?, maxHeight?, minHeight?, rowCss? }`                   | no           | Shadow toggle, scroll bounds, per-row CSS.                                                                                                                                                                                                   |
@@ -360,7 +360,9 @@ A discriminated union over `type`. All variants share `SdTableColumnBase`:
 
 Desktop inline filters belong to data columns. An empty custom filter template shows a disabled placeholder aligned with the other data filters. Selection, index, commands, expansion, row reorder and filler have no filter control. Utility labels and actions stay centered in their headers.
 
-**Grouped column headers:** `type: 'children'` uses a compact group title with a subtle background and divider above its child columns. Standalone titles are vertically centered across both title rows. Filters occupy a separate aligned sticky row; `filter.hideInlineFilter` (including `'auto'`) shows or hides that row consistently for all columns. No consumer CSS is required. Numeric child titles keep their configured alignment.
+**Grouped column headers:** `type: 'children'` uses a compact group title with a subtle background and divider above its child columns. Standalone titles are vertically centered across both title rows. Filters occupy a separate aligned sticky row; with the Search bar, `filter.hideInlineFilter` (including `'auto'`) shows or hides that row for all columns, and the Query bar never has it. No consumer CSS is required. Numeric child titles keep their configured alignment.
+
+**Header height:** 40px without the inline filter row (Query bar, `hideInlineFilter`, `filter.disabled`), 88px with it, filters included. Grouped titles take 32px per title row. A title on two lines makes its row taller.
 
 **Rendering convention:** status/state columns should use `useBadge` or a projected `<sd-badge>`. Do not hand-roll `.status-*`, `.pill-*`, or badge-like CSS classes for plain state display.
 
@@ -376,7 +378,7 @@ export interface TableOptionConfig {
 
 | Field       | Type                                  | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ----------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `visible`   | `boolean`                             | Shows the settings (⚙) button in the footer. The settings modal lets users show, hide, reorder (mouse or keyboard), rename, resize, fix and shorten columns, and pick the filter layout and the shown filters; the button carries a dot while the table uses custom settings. See **Settings modal**.                                                                                                                                                                                         |
+| `visible`   | `boolean`                             | Shows the settings (⚙) button in the footer. The settings modal lets users show, hide, reorder (mouse or keyboard), rename, resize, fix and shorten columns, and pick the filter form and the fields of the Search bar; the button carries a dot while the table uses custom settings. See **Settings modal**.                                                                                                                                                                                         |
 | `resizable` | `boolean`                             | When `true`, a 6px drag handle appears on the right edge of every **data** column header. Cursor switches to `col-resize` on hover; dragging updates the width live (mousemove updates inline style outside Angular zone for smoothness) and persists on mouseup. **Excluded from resize:** the special columns `sdSelection`, `sdCommand`, `sdGroup`, `sdSubInformation`, `sdReorder`, `sdIndex`, and `type: 'children'` parent header cells. |
 | `onResize`  | `(field, width, columnWidth) => void` | Fires once per resize, on `mouseup`; a click on the grip that does not change the width stores nothing and does not fire. `field` = column resized, `width` = new width (e.g. `'220px'`), `columnWidth` = snapshot `Record<field, width>` of **all** data columns that currently have a width set (including ones not resized this time). Useful for syncing width state to a remote profile or analytics.                                                                                                                                     |
 
@@ -389,19 +391,19 @@ export interface TableOptionConfig {
 - **Width:** a positive number is stored as `${n}px`, an empty field (or zero / a negative number) as `undefined` (the option width, or auto). A width in another unit (`%`, `rem`) is shown as written, without the px suffix; typing a number turns it into px. On blur and on Apply an edited width is rounded and kept within the column's px `minWidth` / `maxWidth`; a bound in another unit is ignored, and a width nobody edited is saved as it was.
 - **Toolbar:** wraps in a narrow modal. A find box above eight columns (current or original title, accent- and case-insensitive; a row it filters out closes), “Hiện {shown}/{total} cột” and **Hiện tất cả** (disabled when every column is shown). The hint under it (`core.component.table.config.drag-hint`) names both ways to reorder; while searching, reordering is off and the hint says so (`drag-disabled-search`).
 - **Reorder:** drag the handle (pressing the handle of the open row closes it first), or focus it and press Space / Enter to pick the row up, ↑ / ↓ to move it, Space / Enter to drop it, Escape to put the order back. Leaving the handle drops the row. While a row is held, Escape does not close the modal. A live region inside the modal reads each step (`reorder-picked`, `-moved`, `-dropped`, `-cancelled`).
-- **Bộ lọc tab:** shown on desktop when filtering is on (not `filter.disabled`) and the table has a filter (quick search, an external filter or a column filter), unless `filter.modeSelectable` is `false` and there is no external filter.
-  - **Kiểu lọc:** two radio cards, **Khung bộ lọc** (`'default'`) and **Thanh bộ lọc** (`'query-bar'`), checked from the stored choice, else `filter.mode` (`-config-mode-default` / `-config-mode-query-bar`). Hidden with `filter.modeSelectable: false`. **Thanh bộ lọc** is disabled, with a note naming them, while a `required` external filter cannot go on the bar (the bar would block the read with no place to fill it).
-  - **Bộ lọc hiển thị:** one switch row per external filter (`-config-filter-<field>`), stored in `TableFilterConfiguration.inlineExternal`. This is the only place where users turn an external filter on or off. With the panel the switch shows the filter in the row; with the bar it pins the filter as a chip. A `required` filter is locked (“Bắt buộc”, always pinned on the bar). On the bar, a filter the bar cannot show (`custom`, an `sdTableFilterDef` template, `queryBar.exclude`, a date without `defaultOperator` `GREATER_OR_EQUAL` / `LESS_OR_EQUAL`) is off and locked (“Không có trên thanh”) and keeps its panel choice; with `queryBar.pinned` the list follows it and is locked.
-  - With the bar picked and a filter the bar cannot show, a warning says such filters still filter by their value (`filters-off-bar-warning`).
+- **Bộ lọc tab:** shown on desktop when the table has a filter the user can change and `filter.disabled` is off. With `filter.modeSelectable: false` it is shown only when `search.filters` has a field.
+  - **Kiểu lọc:** two radio cards, **Thanh tìm kiếm** (`'search-bar'`) and **Thanh bộ lọc** (`'query-bar'`), checked from the stored choice, else `filter.mode` (`-config-mode-search-bar` / `-config-mode-query-bar`). Hidden with `filter.modeSelectable: false`. **Thanh bộ lọc** is disabled, with a note naming them, while a `required` field of `filter.search` cannot go on the Query bar (the read would be blocked with no place to fill it).
+  - **Bộ lọc hiển thị:** only while **Thanh tìm kiếm** is picked: one switch row per field of `search.filters` (`-config-filter-<field>`), stored in `TableFilterConfiguration.visible`. This is the only place where users turn a field of the Search bar on or off. A `required` field is locked on (“Bắt buộc”); a `hidden` field is not listed. The Query bar always offers every field, so it has no such list.
+  - Applying another filter form drops the conditions the new form cannot show, see **Switching forms**. A field turned off goes back to its default.
   - The tabs follow the APG tablist: only the selected tab has `aria-controls`, and the panel is focusable (`tabindex="0"`) for when every switch in it is locked.
-- **Footer:** **Khôi phục mặc định** on the left (`type="text"`, `restart_alt`), **Bỏ qua** (outline) and **Áp dụng** (filled) on the right, all `size="sm"`, for both tabs. Apply stores the columns when they changed and, when the **Bộ lọc** tab changed, the inline external filters and the filter kind (a kind equal to `filter.mode` is not stored, so the table keeps following the option). Restore defaults asks for confirmation (`config.confirm-reset`), removes the stored columns, puts the external filters back to their default (shown, unless `hidden`) and clears the stored filter kind. Skip drops the edits of both tabs.
-  - **Reads:** stored columns, and Restore defaults, make the table load its configuration again (with the `values` lookups of newly shown columns) and read the data once, dropping a read in flight. Apply with the same columns, a value set back to its original included, reads nothing: the **Bộ lọc** tab alone never reads, and a read in flight still renders.
+- **Footer:** **Khôi phục mặc định** on the left (`type="text"`, `restart_alt`), **Bỏ qua** (outline) and **Áp dụng** (filled) on the right, all `size="sm"`, for both tabs. Apply stores the columns when they changed and, when the **Bộ lọc** tab changed, the shown fields and the filter form (a form equal to `filter.mode` is not stored, so the table keeps following the option). Restore defaults asks for confirmation (`config.confirm-reset`), removes the stored columns, puts the fields of the Search bar back to their default (shown, unless `invisible`) and clears the stored filter form. Skip drops the edits of both tabs.
+  - **Reads:** stored columns, and Restore defaults, make the table load its configuration again (with the `values` lookups of newly shown columns) and read the data once, dropping a read in flight. Apply with the same columns, a value set back to its original included, reads nothing, and a read in flight still renders. The **Bộ lọc** tab reads once, and only when a condition was dropped or a field with a value was turned off.
 
 **Settings button indicator:** the footer settings button (`-config`) shows a red dot, labelled “Đang dùng thiết lập riêng” for screen readers (`indicatorLabel`), while the table uses custom settings:
 
 - the stored columns differ from the option in order, or from their stored original in visibility, title, width, fixed or truncate. A width dragged on the table counts (same storage entry);
-- the shown external filters differ from their default (shown, unless `hidden`);
-- the stored filter kind differs from `filter.mode` (while `filter.modeSelectable` is not `false`).
+- the shown fields of the Search bar differ from their default (shown, unless `invisible`);
+- the stored filter form differs from `filter.mode` (while `filter.modeSelectable` is not `false`).
 
 Columns added to or removed from the option since the settings were stored do not count, and neither does a title changed in code. Without `option.key` it follows the session storage. Restore defaults turns it off at once. Mobile shows no dot (the tools button is unchanged).
 
@@ -501,85 +503,57 @@ tree: {
 
 ### Filter option (`SdTableOptionFilter`)
 
-#### External filter row (`filter.externalFilters`)
+A table has two filter forms, picked with `filter.mode`. Both show the same values and send the same `pagingReq`:
 
-Filters for fields outside the columns, as one row inside the table card, under `[sdTableTop]`. The row has no title and does not collapse. Fields are 220px wide and wrap; the buttons form one block at the end of the first line. At a container width of 550px or less the fields stack at full width with the buttons under them. With `filter.quickSearch` both share one row: external fields, quick-search dropdowns, keyword, buttons, then the `sdTableQuickSearchRightDef` template, behind a 1px divider while a button is visible. There is no row while no field is shown and neither `applyOn: 'search'` nor `savedFilters` is set, with `filter.disabled`, or on a phone, where the filter sheet lists every external filter, `hidden` ones too.
+| | `'search-bar'` (default) | `'query-bar'` |
+| --- | --- | --- |
+| Top of the card | fields of `search.filters`, the keyword field, the buttons | one input: conditions and the keyword are chips |
+| Filters under the column titles | yes, unless `hideInlineFilter` | never; every filterable column is a condition of the input |
+| Phone | its own UI, see *Filters, sort and tools on phones* | same as `'search-bar'` |
 
 ```ts
 filter: {
-  applyOn: 'search',
+  mode: 'search-bar',              // or 'query-bar'
+  applyOn: 'commit',               // or 'search'
   savedFilters: { key: 'orders' },
-  externalFilters: [
-    { field: 'payment', title: 'Thanh toán', type: 'values', option: { items: PAYMENTS, valueField: 'id', displayField: 'name' } },
-    { field: 'deliveredAt', title: 'Ngày giao', type: 'daterange' },
-    { field: 'note', title: 'Ghi chú', type: 'string', hidden: true }, // off at first; users turn it on in the settings modal (config.visible)
-  ],
+  search: {
+    containFields: ['code', 'customer.name'],
+    placeholder: 'Mã đơn, khách hàng…',
+    filters: [
+      { field: 'payment', title: 'Thanh toán', type: 'values', option: { items: PAYMENTS, valueField: 'id', displayField: 'name' } },
+      { field: 'deliveredAt', title: 'Ngày giao', type: 'daterange' },
+      { field: 'note', title: 'Ghi chú', type: 'string', invisible: true }, // off at first; users turn it on in the settings modal
+    ],
+  },
 }
 ```
 
 | Option | Default | Effect |
 | --- | --- | --- |
-| `applyOn` | `'commit'` | `'commit'`: picking a value, or Enter in a text or number field, applies it at once. `'search'`: the row gets a Search button; values wait for the button or Enter. Passed to the bar in `mode: 'query-bar'`. A standalone `sd-query-bar` defaults to `'search'`, the table to `'commit'`. |
-| `savedFilters` | — | `{ key }` turns on saved filters: a menu with Clear, the saved filters and “Lưu bộ lọc hiện tại”. See **Saved filters of the row** below. |
+| `search` | — | The keyword and the fields above the table, for both forms. See **Search fields**. |
+| `mode` | `'search-bar'` | The filter form. `SD_TABLE_CONFIGURATION.filter.mode` sets it for every table; the option wins. |
+| `modeSelectable` | `true` | Lets the user pick the form in the settings modal. The choice is stored with the filter settings (`TableFilterConfiguration.mode`; with `filter.key` it survives reloads, without it it lasts until the table gets a new option object), wins over `mode`, turns on the dot of the settings button while it differs from `mode`, and is cleared by **Khôi phục mặc định**. `false` always uses `mode` and ignores a stored choice. `SD_TABLE_CONFIGURATION.filter.modeSelectable` sets it for every table; the option wins. |
+| `applyOn` | `'commit'` | When values start to filter. See **When values apply**. `SD_TABLE_CONFIGURATION.filter.applyOn` sets it for every table; the option wins. A stand-alone `sd-query-bar` defaults to `'search'`. |
+| `savedFilters` | — | `{ key }` turns on saved filters. See **Saved filters**. Read from the table option only: one shared key would mix the saved filters of every table. |
+| `queryBar` | — | `{ editor?, pinned?, exclude? }` for `'query-bar'`. See **Query bar**. `SD_TABLE_CONFIGURATION.filter.queryBar` is merged under it, field by field. |
+| `hideInlineFilter` | `false` | Search bar only: hides the filters under the column titles. `'auto'` hides them on a table of 10 rows or fewer. |
+| `key`, `cacheable` | — | Where the values and the choices of the settings modal are kept. |
+| `disabled` | `false` | No filter UI at all. |
+| `operatorChange`, `onClearFilter` | — | Callbacks: the user changed the operator of a column; the user pressed “Bỏ lọc” (after every filter is back to its default). |
 
-`SD_TABLE_CONFIGURATION.filter.applyOn` sets it for every table; the option wins. `savedFilters` is read from the table option only: one shared key would mix the saved filters of every table.
+**Filter placement rule for generated pages:** give each field one place. A field that is a filterable column stays a column; use `search.filters` for fields that are not columns, or whose column filter is disabled on purpose. When the same field is in both, the Query bar offers only the one of `search.filters`; the column shows up as a chip only while it has a value.
 
-**Buttons.** One block, without an option for each button:
-
-| | `applyOn: 'commit'` | `applyOn: 'search'` |
-| --- | --- | --- |
-| no `savedFilters` | Clear (`close`), only while there is something to clear | Clear, then Search (`search`) |
-| `savedFilters` | one menu button (`bookmark_border`) | Search, then the menu button (`keyboard_arrow_down`) |
-
-**Clear** (“Bỏ lọc”) puts every filter of the table back to its default — external filters, quick search and column filters with their operators — reads once and calls `filter.onClearFilter`. It shows while one of them differs from its default, values typed but not applied included; a default does not count as something to clear. While hidden it keeps its place, so no field moves. In the menu it is always listed, and disabled while there is nothing to clear. After a press, focus moves to Search, or to the first field of the row when there is no Search button or it is disabled.
-
-The `data-autoid` values are `components-button-<table autoId>-external-clear`, `-external-submit` and `-external-options`.
-
-Each filter has `field`, `title`, `type` (`'string' \| 'number' \| 'boolean' \| 'date' \| 'datetime' \| 'daterange' \| 'values' \| 'lazy-values' \| 'custom'`), `default?`, `defaultOperator?`, `onChange?` and:
-
-- `hidden?`: filters are shown by default; `true` hides one at first. Users can turn it on in the **Bộ lọc** tab of the settings modal, which needs `config.visible: true`, unlike `columns[].hidden`, which removes the column for good. In `mode: 'query-bar'` a shown filter is also pinned; a hidden one sits under `+`.
-- `required?`: blocks the read while empty. A required filter is always shown, `hidden` or not.
-
-**Pending values (`applyOn: 'search'`).** The Search button shows a red dot (“Có thay đổi chưa áp dụng” for screen readers) while the typed values differ from the applied ones, and is disabled while the form is invalid. A quick-search change, a column filter that applies, and Reload apply the pending values in the same read. Leaving a column filter field stores that column value without a read and keeps the external values pending. Clear and picking a saved filter read once and leave nothing pending.
-
-**Saved filters of the row** (`savedFilters: { key }`, desktop only). A saved filter holds the values on the row as they are typed — external filters, the quick-search keyword and dropdowns — and the column filters with their operators; not the sort, the columns, the page size or the page. They stay in this browser, under `sd-table:savedFilters:<key>` in `localStorage`. `mode: 'query-bar'` has its own list (`queryBar.savedFilters`): the two kinds of filter hold different data and are not shared.
-
-Give each table its own `key`. Tables or browser tabs with the same `key` use one list, but an open one does not show what another saves until it is created again. Saving, deleting and Undo work on the list stored at that moment, so they do not remove each other's filters.
-
-- **Save** is disabled while no filter has a value; a default counts as a value. The dialog asks for a name. Nothing on the table changes after a save.
-- **Picking** one fills the row, reads once from the first page, also with `applyOn: 'search'`, and calls `onChange` / `operatorChange` of the filters whose value changed. A filter the saved one has no value for becomes empty, not its default; a `required` one keeps its current value.
-- Fields the table no longer has are dropped. Filters users cannot change here keep their value and are never saved: `disabled` or `hidden` quick-search dropdowns and columns with `filter.disabled`.
-- Dates come back as `Date`. A default such as “the first day of this month” is saved as that day, not as a rule. Only single values, arrays of single values and `{ from, to }` ranges are saved. A `custom` filter that holds anything else (an object, a `File`) is left out, and picking the saved filter puts it back to its default. Text in the exact `Date.toJSON()` form (`2026-01-02T00:00:00.000Z`) also comes back as a `Date`.
-- **Deleting** (the red bin) asks nothing and offers Undo in a toast. Unreadable storage shows an error in the menu and the table keeps working; a failed write puts the list back and shows a toast.
-
-The menu is the one of `sd-query-bar` (keyboard, positions and `data-autoid` in `sd-query-bar.md`, *Saved filters*), with Clear above the list.
-
-**Stored visibility.** Settings stored by a version that hid external filters by default are upgraded once: fields the user had hidden come back, fields the user had turned on stay on, and later choices are kept. The old entry is found through the declared `defaultShowing` values, so keep the `defaultShowing: true` lines for that upgrade.
-
-**Deprecated, no effect:** `collapsible`, `externalFilterCollapsed`, `externalFilterPerRow`, and `defaultShowing` of the `sdTableFilterDef` directive. `defaultShowing: true` on an external filter has no effect either; an explicit `false` still reads as `hidden: true`, and `hidden` wins over it.
-
-**Filter placement rule for generated pages:** treat inline column filters and `filter.externalFilters` as mutually exclusive per field. If a field already has an enabled column filter, do not repeat that same field in `externalFilters`. Use `externalFilters` only for global search, fields that are not rendered as columns, or fields whose column filter is disabled/hidden intentionally.
-
-Built-in `filter.externalFilters` controls use `size="sm"` and `hideInlineError`. Custom filter templates own their control size and error presentation; keep them within the 220px field.
-
-#### Quick search (`filter.quickSearch`)
-
-Quick search and the paginator use a fixed white background, independent of `--sd-surface`, on desktop and mobile. Quick search has 12px vertical / 16px horizontal padding; its toolbar and the paginator have square corners, with no divider below the toolbar. At container widths of 550px or less, the controls stack while keeping the same outer inset. The table body retains its theme surface. The existing table scroll area, sticky headers and loading layer (skeleton rows, progress bar) remain scoped to the table body. Tables without quick search reserve no extra toolbar space.
-
-Optional row at the top of the table card: dropdowns on the left, one keyword input, and an optional consumer template on the right. External filters join the same row, see **External filter row**. No search button of its own; **Enter** commits the trimmed term. Typing or blurring does not submit it. Clearing the input removes only the term. The keyword input is the shared internal search field at size sm (32px, control border and focus ring, search icon, clear button while it holds a term, ↵ hint at the end). At container widths of 550px or less, or on a coarse pointer, it grows to 44px with 16px text and a 40px clear button. Table utilities stay in the footer. The row and its custom slot are absent when `quickSearch` is undefined or `filter.disabled` is true.
-
-The input uses its placeholder without a separate visible label. Hovering the Enter icon shows the submission hint; the input retains an accessible name and description for screen readers. A missing required dropdown value is explained in the empty block of the table, not below the row (see `required` below), so the row keeps its height.
+#### Search fields (`filter.search`)
 
 | Option | Type | Behavior |
 | --- | --- | --- |
-| `containFields` | `string[]` | Fields matched with `CONTAIN`. |
-| `equalFields` | `string[]` | Fields matched with `EQUAL`. |
-| `placeholder` | `string` | Explain the accepted keyword, e.g. name, complete phone number or code. |
-| `filters` | `SdTableQuickSearchFilter[]` | Only external-filter-style `values` and `lazy-values` dropdowns; use the same `option.items`, `valueField`, `displayField` and `selection` contracts. |
+| `containFields` | `string[]` | Fields matched with `CONTAIN` against the keyword. |
+| `equalFields` | `string[]` | Fields matched with `EQUAL` against the keyword. |
+| `placeholder` | `string` | What the keyword accepts, e.g. name, complete phone number or code. Both forms use it. |
+| `filters` | `SdTableSearchFilter[]` | The filter fields, joined with AND. |
+| `hideKeyword` | `boolean` | `true`: no keyword, only the fields. |
 
-The fields in both arrays form **one OR group**, ANDed with dropdowns and existing column/external filters. Paths can refer to fields absent from `columns`. Avoid putting the same field in both arrays: the OR would also allow partial matches. Dropdown scalars use `defaultOperator` (default `EQUAL`); arrays use `IN`. Local keyword matching is case-insensitive; server case sensitivity follows the backend's implementation of these operators.
-
-Both arrays are optional. With neither array populated, no automatic keyword condition is generated, but the applied value is still present in **`filterReq.quickSearch`**:
+**Keyword.** The fields in both arrays form **one OR group**, ANDed with the other filters. Paths can refer to fields absent from `columns`. Avoid putting the same field in both arrays: the OR would also allow partial matches. Local keyword matching is case-insensitive; server case sensitivity follows the backend. Both arrays are optional: without them no condition is generated, but the applied keyword is still in `filterReq.search`:
 
 ```ts
 {
@@ -588,16 +562,36 @@ Both arrays are optional. With neither array populated, no automatic keyword con
 }
 ```
 
-For server tables, `items(filterReq, pagingReq)` receives this state plus the generated `pagingReq.filters`. Consumers can implement custom keyword logic from `filterReq.quickSearch?.term`. When invoking `SdConvertToPagingReq` manually, pass the option as `{ quickSearch: option.filter?.quickSearch }`. Local tables automatically apply configured field/dropdown predicates before pagination; empty field arrays leave keyword handling to the consumer. Pagination, reload, retry and export use the **applied** term, never a draft still being typed.
+`items(filterReq, pagingReq)` gets this state plus the generated `pagingReq.filters`, in this order: the fields of `search.filters`, the columns, the keyword group. When calling `SdConvertToPagingReq` by hand, pass the option: `SdConvertToPagingReq(filterReq, { columns, search: option.filter?.search })`. Paging, sorting, reload and export use the **applied** values, never what is still being typed.
 
-Dropdowns apply on change using the table's existing reload debounce, independently of Enter and `applyOn`. They keep the previous applied term and preserve the input draft. Supported additions to the external-dropdown contract:
+**Fields.** Each entry of `filters` has `field`, `title`, `type` and these options:
 
-- `default?: SdTableQuickSearchFilterValue | Signal<SdTableQuickSearchFilterValue>`: a signal is read before the first request and stays reactive. Its latest value wins per-table cache, including `null` to clear. A plain default is used when no cached field exists; an explicitly cached clear remains cleared.
-- `hidden?: boolean | Signal<boolean>` and `disabled?: boolean | Signal<boolean>` control the UI. Hiding retains the value and required constraint. Consumers own permission checks and backend authorization.
-- `required?: boolean`: missing values block data loading and disable the keyword input, including when hidden. `0` and `false` are valid values. `onFilter` still receives the request with `context.quickSearchValid === false`. While a value is missing, the empty block of the table (where the rows will be) shows the filter-required image and `core.component.query-bar.required` with the titles of the missing filters ("Chọn Tenant để xem dữ liệu"), instead of `core.component.table.choose-filter-hint`; the status region reads the same text and the keyword input is described by it.
-- `onChange?: (value: SdTableQuickSearchFilterValue) => void`: fires once for a user change, after storing the dropdown value. Initialization, signal synchronization, `setFilter` and reset do not emit it. The table reads a signal default; the consumer writes shared state in this callback.
+| Option | Effect |
+| --- | --- |
+| `default` | Value at the start and after “Bỏ lọc”. A value, or a `Signal` for a value the application shares between screens: the signal is read before the first request, wins over the cached value (`null` included), and the table follows it whenever it changes. With a plain `default`, the cached value wins, also when it was cleared. |
+| `required` | Without a value the table does not read, and a local table shows no rows. The field is always shown; `0` and `false` are values. See **Required fields**. |
+| `invisible` | Hidden at first. Users turn it on in the settings modal, which needs `config.visible: true`. Search bar only: the Query bar lists every field. Same meaning as `columns[].invisible`. |
+| `hidden` | `boolean` or `Signal`. The field is gone and users cannot bring it back. Its value still filters, and `required` still applies. Same meaning as `columns[].hidden`. Permission checks stay with the application and the backend. |
+| `disabled` | `boolean` or `Signal`. Shown, but read-only. |
+| `defaultOperator` | Replaces the operator of the type (below). |
+| `onChange` | `(value) => void`, when the user has changed the value, without waiting for Search. Not called for values from the application, the cache, a link, “Bỏ lọc” or a change of form. Not called for `custom` fields, whose template has its own events. |
+| `data` | Anything the application wants to keep with the field. |
 
-For a tenant shared across screens, inject the same application-owned store into both consumers:
+| `type` | Value | Sent in `pagingReq.filters` |
+| --- | --- | --- |
+| `'string'` | `string` | `CONTAIN`, or `defaultOperator`. With `defaultOperator: 'EQUAL'`, commas split the text into `IN`. |
+| `'number'` | `number` | `EQUAL`, or `defaultOperator` |
+| `'boolean'` | `boolean`; labels in `option.displayOnTrue` / `displayOnFalse` | `EQUAL` |
+| `'date'`, `'datetime'` | `Date \| string` | needs `defaultOperator` `'GREATER_OR_EQUAL'` or `'LESS_OR_EQUAL'`; without it the field sends nothing. `date` compares whole days. |
+| `'daterange'` | `{ from, to }`, either end may be empty | `GREATER_OR_EQUAL` the first day and `LESS_THAN` the day after the last one |
+| `'values'`, `'lazy-values'` | one value, or an array with `option.selection: 'MULTIPLE'` | `EQUAL` (or `defaultOperator`); `IN` for an array |
+| `'custom'` | anything; `filterDef` is a template with the context `{ form, filters, autoId }` that writes `filters[field]`; `autoId` is the one for this field | one value: `EQUAL`, an array: `IN` |
+
+`option.items`, `valueField`, `displayField` and `selection` of `values` / `lazy-values` are the same as for columns; `lazy-values` takes an `SdSearch` loader.
+
+A field users cannot change here — `hidden` or `disabled`, and likewise a column with `hidden` or `filter.disabled` — belongs to the application: it does not count as filtering, “Bỏ lọc” and saved filters leave it alone, and it is never saved.
+
+**Shared tenant.** Inject the same application-owned store into both screens:
 
 ```ts
 import { Injectable, computed, inject, signal } from '@angular/core';
@@ -617,7 +611,7 @@ readonly option: SdTableOption<Customer> = {
   items: (filterReq, pagingReq) => this.api.search(pagingReq),
   columns: [{ field: 'name', title: 'Name', type: 'string' }],
   filter: {
-    quickSearch: {
+    search: {
       containFields: ['name', 'email'],
       equalFields: ['phone', 'code'],
       placeholder: 'Name, email, complete phone number or code…',
@@ -636,58 +630,113 @@ readonly option: SdTableOption<Customer> = {
 };
 ```
 
-Replace `Customer` and `this.api` with application types/services. A table on screen B resolves `tenant.id()` on creation, so a tenant selected on screen A is already selected. Keeping a screen mounted also follows later signal changes. For remote dropdowns, use `type: 'lazy-values'` and the existing `SdSearch` loader in `option.items`.
+Replace `Customer` and `this.api` with application types/services. A table on screen B resolves `tenant.id()` on creation, so a tenant selected on screen A is already selected. Keeping a screen mounted also follows later changes of the signal.
 
-Import **`SdTableQuickSearchRightDefDirective`** in the consumer's standalone `imports` to project optional controls. No wrapper is rendered when the template is absent; on narrow containers the custom UI wraps below the search controls.
+**Local tables** (`type: 'local'`) filter their rows by every type except `custom`, with the condition a server table would send. A row matches when its value satisfies that condition, so:
+
+- a row without the field never matches; a nested path (`customer.name`) is read like a column field;
+- a row value that is an array never matches; use a `values` column for such data;
+- dates on the row need a full date string or a `Date`: a timestamp number, or a text without a time zone that has fractions of a second, does not match;
+- a boolean stored as `1` / `0` does not match a `boolean` field.
+
+#### Search bar (`mode: 'search-bar'`)
+
+The first row of the table card, under `[sdTableTop]`: the fields of `search.filters` in the declared order, the keyword field, the buttons, then the `sdTableSearchRightDef` template behind a 1px divider (only while a button is visible). It is one landmark, `role="search"`. Fields are 220px wide and wrap; the buttons stay on the first line. At a container width of 550px or less the fields stack at full width with the buttons under them.
+
+The row is there while the keyword or a field is shown, or with `savedFilters`. It is absent with `filter.disabled`.
+
+- **Keyword field:** 32px high, with the search icon, a clear button while it holds text and an ↵ hint. Typing or leaving the field does not filter; Enter does, with the trimmed text. Its clear button removes the keyword only. At a container width of 550px or less, or on a coarse pointer, it is 44px high with 16px text.
+- **Fields turned off:** an `invisible` field, or one the user turned off, shows itself while its value differs from its default (set by the application, a link or a saved filter), so the table never filters by something the user cannot see. A `disabled` field the user turned off stays off: turning it off does not change its value, which belongs to the application.
+- Built-in controls use `size="sm"` and `hideInlineError`. A `custom` template owns the size and the errors of its control; keep it within the 220px field.
+
+Import **`SdTableSearchRightDefDirective`** in the consumer's standalone `imports` to add controls at the end of the row. In the Query bar they follow the input. No wrapper is rendered without the template; on a narrow container they wrap below the fields.
 
 ```html
 <sd-table [option]="option" autoId="customers">
-  <ng-template sdTableQuickSearchRightDef>
+  <ng-template sdTableSearchRightDef>
     <sd-checkbox label="Only active" size="sm" [model]="onlyActive()"
       (sdChange)="applyActiveFilter($event)" />
   </ng-template>
 </sd-table>
 ```
 
-The projected checkbox is consumer-owned; it does not automatically add a predicate. Also import `SdCheckbox` and implement its state/handler. Native keyword/clear controls expose `data-autoid="customers-quick-search-term"` and `customers-quick-search-clear`; dropdowns receive `autoId="customers-quick-search-<field>"`. The keyword has a label, placeholder, Enter hint and IME-safe submission.
+The checkbox belongs to the consumer and adds no condition on its own. Also import `SdCheckbox` and implement its state and handler.
 
-#### Query bar mode (`filter.mode: 'query-bar'`)
+#### When values apply (`filter.applyOn`)
 
-`filter.mode: 'query-bar'` replaces quick search, the external filter row and the column filter row with one `sd-query-bar` at the top of the table surface. It is a view only: the filter state is still `TableFilterValue`, so `items()`, `filterReq`, `pagingReq`, the cache, `required`, `default`, `applyOn`, `onFilter` and the filter callbacks behave as in the default mode. **The same edit sends the same `pagingReq` in both modes.** Switching modes, or the viewport, keeps the applied values. Users can switch modes themselves in the settings modal (**Bộ lọc** tab) unless `filter.modeSelectable` is `false`; their choice wins over `mode`.
+`applyOn` covers the whole table: the fields, the keyword and the filters under the columns, with their operators.
+
+| | `'commit'` (default) | `'search'` |
+| --- | --- | --- |
+| Picking a value or an operator | filters at once | waits for Search |
+| Enter in a text or number field | filters | applies everything, like Search |
+| Leaving a field | stores its value without a read | waits for Search |
+| Reload button | reads with what is in the fields, except unconfirmed keyword text | applies everything, then reads |
+| `reload()` | same as the Reload button | reads with the applied values |
+| “Bỏ lọc”, picking a saved filter | one read | one read; nothing stays pending |
+| Paging, sorting | applied values | applied values; what is typed keeps waiting |
+
+- The Reload button goes back to the first page when the filters have changed since the last read. `reload()` keeps the page.
+- A table without a row above it (no `filter.search`, no `savedFilters`) has no place for a Search button and always runs as `'commit'`. So does the phone.
+- `onChange` and `operatorChange` run when the user has finished a change, also while the value still waits for Search.
+- A field with an input error (an invalid date, a number out of range) is not applied. With `'search'` nothing is applied while a field has an error.
+
+#### The buttons
+
+One block of round 32px buttons at the end of the row, the same in both forms and without an option for each button.
+
+| | `applyOn: 'commit'` | `applyOn: 'search'` |
+| --- | --- | --- |
+| `savedFilters` | one button, `bookmark_border`, that opens the menu | Search (`search`), which also carries the menu |
+| no `savedFilters` | “Bỏ lọc” alone: `cleaning_services` on the Search bar, ✕ inside the input of the Query bar; only while there is something to clear | Search, with “Bỏ lọc” (`close`) joined at its left while there is something to clear |
+
+- The menu opens when the pointer rests on the button, or with ↓. On a device without hover, Search gets a small arrow (`keyboard_arrow_down`) that opens it. The menu holds “Bỏ lọc” (red), “Lưu bộ lọc hiện tại” and the saved filters; the first two are disabled while nothing is filtered.
+- **Red dot:** the table is filtering — some filter, applied or not, differs from its default. `required` fields and fields of the application do not count. Screen readers hear “Đang có bộ lọc”.
+- **Search turns solid** (`type="fill"`) while what is typed differs from what is applied (“Có thay đổi chưa áp dụng”). It is disabled while a `required` field is empty or a field has an error.
+- **“Bỏ lọc”** puts every filter of the table back to its default, keyword, columns and operators included, reads once and calls `filter.onClearFilter`, with `applyOn: 'search'` too. A `required` field keeps its value; a field of the application is not touched. After a press focus moves to Search, else to the first field.
+
+#### Saved filters (`filter.savedFilters`)
+
+`savedFilters: { key }` turns on saved filters on desktop; the phone has none. One list serves both forms, so a filter saved on the Search bar can be picked on the Query bar. A saved filter holds the keyword, the fields of `search.filters` and the column filters with their operators — not the sort, the columns, the page size or the page. It works on a table that only has column filters too.
+
+They stay in this browser, under `sd-table:savedFilters:<key>` in `localStorage`. Give each table its own `key`. Tables or browser tabs with the same `key` use one list, but an open one does not show what another saves until it is created again. Saving, deleting and Undo work on the list stored at that moment, so they do not remove each other's filters.
+
+- **Save** asks for a name. Nothing on the table changes after a save. At most 10 filters: then the item is disabled and reads “Đã đủ 10”. A longer list from an earlier version is kept and can still be picked.
+- **Picking** one fills the table, reads once from the first page, also with `applyOn: 'search'`, and calls `onChange` / `operatorChange` of the filters whose value changed. A filter that was empty when it was saved becomes empty, not its default. A `required` field keeps its value when the saved filter has none for it.
+- Fields the table no longer has are ignored. A condition the current form cannot show is dropped, see **Switching forms**.
+- Dates come back as `Date`. A default such as “the first day of this month” is saved as that day, not as a rule. Only single values, arrays of single values and `{ from, to }` ranges are saved; a `custom` field that holds anything else (an object, a `File`) is left out, and picking the saved filter puts it back to its default.
+- **Deleting** asks nothing and offers Undo in a toast. Unreadable storage shows an error in the menu and the table keeps working; a failed write puts the list back and shows a toast.
+
+The menu is the one of `sd-query-bar`; keyboard and `data-autoid` are in `sd-query-bar.md`, *Saved filters*. A stand-alone `sd-query-bar` keeps its own list (`[savedFiltersKey]`).
+
+#### Query bar (`mode: 'query-bar'`)
+
+One `sd-query-bar` at the top of the card replaces the fields, the keyword field and the filters under the columns. Every field of `search.filters` and every filterable column is a condition; text confirmed with Enter is the keyword, the last chip. How the input works (list of conditions, keys, chips) is in `sd-query-bar.md`, *The input*.
 
 ```ts
 filter: {
   mode: 'query-bar',
-  queryBar: { pinned: ['warehouseId', 'status'], exclude: ['internalCode'] },
-  quickSearch: { containFields: ['code', 'customer.name'], placeholder: 'Mã đơn, khách hàng…', filters: [/* … */] },
-  externalFilters: [/* … */],
+  queryBar: { pinned: ['warehouseId'], exclude: ['internalCode'] },
+  search: { containFields: ['code', 'customer.name'], placeholder: 'Mã đơn, khách hàng…', filters: [/* … */] },
 }
 ```
 
-| Option | Default | Effect |
+| `queryBar` option | Default | Effect |
 | --- | --- | --- |
-| `mode` | `'default'` | `'query-bar'` turns the mode on. `SD_TABLE_CONFIGURATION.filter.mode` sets it for every table; the option wins. |
-| `modeSelectable` | `true` | Lets the user pick the filter mode in the settings modal. The choice is stored with the filter settings (`TableFilterConfiguration.mode`; with `filter.key` it survives reloads, without it it lasts until the table gets a new option object), wins over `mode`, turns on the dot of the settings button while it differs from `mode`, and is cleared by **Khôi phục mặc định**. `false` always uses `mode` and ignores a stored choice. `SD_TABLE_CONFIGURATION.filter.modeSelectable` sets it for every table; the option wins. |
-| `queryBar.editor` | `'inline'` | `'inline'` edits the operator and value of each chip directly on the bar (`sd-query-bar` mode `'inline'`); `'popover'` edits a chip in its popover. A standalone `sd-query-bar` still defaults to `'popover'`. |
-| `queryBar.pinned` | visible quick filters + external filters that are shown (not `hidden`, or turned on by the user) or `required` | Replaces the default list of pinned chips. Items are `field`s of `quickSearch.filters`, `externalFilters` or `columns`. `required` fields are always pinned. |
-| `queryBar.exclude` | — | Fields left off the bar; their values are still sent. |
-| `queryBar.savedFilters` | — | `{ key }` turns on the saved filters of the bar (a menu button: `bookmark_border`, or `keyboard_arrow_down` joined to Search with `applyOn: 'search'`), stored in this browser under `sd-query-bar:savedFilters:sd-table:<key>`. See **Saved filters** below. |
+| `editor` | `'inline'` | `'inline'` edits the operator and value of a chip on the bar; `'popover'` edits them in a popover. A stand-alone `sd-query-bar` defaults to `'popover'`. |
+| `pinned` | — | `field`s of `search.filters` or `columns` that have a chip from the start, without a value. `required` fields always have one, listed here or not. |
+| `exclude` | — | `field`s that are not offered as conditions. |
 
-`SD_TABLE_CONFIGURATION.filter.queryBar` is merged field by field under `option.filter.queryBar`, except `savedFilters`: one shared key would mix the saved filters of every table, so it is read from the table option only. Mobile (`SdViewportService.isMobile()`) always renders the default controls, quick search and the mobile filter drawer included. `filter.disabled` renders no filter UI, as before.
+**Chips.** A `required` or pinned chip has no remove button; empty it reads `Tất cả`, or `Chọn giá trị` when it is `required`. The other conditions are added from the list, grouped “Bộ lọc” (`search.filters`) and “Cột”. Operators are limited to what the table can keep:
 
-**Layout.** The bar is flush inside the table card (padding `8px 12px`): search box (`sd-search-field` size `xs`, bound to `quickSearch.term`, with the quick-search `placeholder` as placeholder and accessible name, shown whenever `quickSearch` is set) │ pinned chips │ added chips │ the **Add condition** box (inline editor) or `+` (popover editor) … clear button │ saved filters (with `queryBar.savedFilters`) │ Search (with `applyOn: 'search'` only) │ the `sdTableQuickSearchRightDef` template. Chips wrap; the actions stay on the first row. The bar sits outside the loading layer, so it stays usable during `skeleton` and `refresh`. `role="search"`, `aria-label` = `core.component.table.filter`.
-
-**Chips.** Pinned chips (no remove button) read `Tất cả` when empty, `Chọn giá trị` when the field is `required`. Once a `required` chip has a value it cannot be emptied, and its operators exclude `NULL` / `NOT_NULL` (see `sd-query-bar.md`, *Required fields*). Other fields are under `+`, grouped "Bộ lọc" (quick + external) and "Cột"; ten fields or more get a find box. Operators are limited to what the raw record can hold:
-
-| Source | Bar field | Operators | Raw value |
+| Source | Bar field | Operators | Value in the table |
 | --- | --- | --- | --- |
-| `quickSearch.term` | search box | OR over `containFields` / `equalFields` | `quickSearch.term` |
-| `quickSearch.filters[]` | same type | `selection` containing `MULTIPLE` → `IN`; else `defaultOperator ?? EQUAL` | `quickSearch.filters[field]` |
-| external `string` / `number` | same type | `defaultOperator ?? CONTAIN` / `?? EQUAL` | `externalFilter[field]` (`EQUAL` + commas → `IN`, as before) |
-| external `boolean` | `boolean` (`displayOnTrue/False` labels) | `EQUAL` | `true` / `false` |
-| external `date` / `datetime` | same type | its `defaultOperator` (`GREATER_OR_EQUAL` / `LESS_OR_EQUAL`) | one date |
-| external `daterange` | `date` | `BETWEEN`, either end may stay empty | `{ from, to }` |
-| external `values` / `lazy-values` | same type | `MULTIPLE` → `IN`; else `defaultOperator ?? EQUAL` | value or array |
+| keyword | last chip | OR over `containFields` / `equalFields` | `search.term` |
+| field `string` / `number` | same type | `defaultOperator ?? CONTAIN` / `?? EQUAL` | `search.filters[field]` (`EQUAL` + commas → `IN`) |
+| field `boolean` | `boolean` (`displayOnTrue/False` labels) | `EQUAL` | `true` / `false` |
+| field `date` / `datetime` | same type | its `defaultOperator` | one date |
+| field `daterange` | `date` | `BETWEEN`, either end may stay empty | `{ from, to }` |
+| field `values` / `lazy-values` | same type | `MULTIPLE` → `IN`; else `defaultOperator ?? EQUAL` | value or array |
 | column `string` / `number` | same type | `operator.list` without `BETWEEN` / `IN` / `NOT_IN` when `operator.enable`; else `operator.default ?? CONTAIN / EQUAL` | `columnFilter[field]`, `columnOperator[field]` |
 | column `number` + `filter.type: 'split-number'` | `number` | `BETWEEN`, either end may stay empty | `{ from, to }` |
 | column `boolean` | `boolean` | `EQUAL` | `'1'` / `'0'` |
@@ -695,42 +744,60 @@ filter: {
 | column `date` / `datetime`, `filter.type: 'date'` | `date` | `EQUAL` (whole day) | one date |
 | column `date` / `datetime`, other filter types | `date` | `BETWEEN`, either end may stay empty | `{ from, to }` |
 
-Columns whose `operator.list` holds `NULL` / `NOT_NULL` (default controls) offer them too. Column `date` / `datetime` and external `daterange` use date-only pickers, as the default controls do, since the request covers whole days.
+Columns whose `operator.list` holds `NULL` / `NOT_NULL` (default controls) offer them too. Column `date` / `datetime` and `daterange` fields use date-only pickers, since the request covers whole days.
 
-**Not on the bar** (values still sent; a dev-mode `console.warn` lists them once per table): external `type: 'custom'`, fields with an `sdTableFilterDef` or `filter.filterDef` template, `time` columns, `hidden` columns, columns with `filter.disabled`, external `date` / `datetime` without `defaultOperator` `GREATER_OR_EQUAL` / `LESS_OR_EQUAL` (they send no condition in the default mode either), `queryBar.exclude`, and `hidden` quick filters (their value and `required` still apply). With `hideInlineFilter: true` no column goes on the bar; `'auto'` keeps them (they only sit under `+`). A column with the same field as an external filter is covered by it: only the external chip shows and the column value is always cleared. A column hidden through the table settings keeps its chip while it still filters. Children of grouped headers are offered like any other column.
+**Not on the bar** (a dev-mode `console.warn` lists them once per table): `custom` fields, fields and columns with an `sdTableFilterDef` or `filter.filterDef` template, `time` columns, `hidden` fields and columns, columns with `filter.disabled`, `date` / `datetime` fields without `defaultOperator` `GREATER_OR_EQUAL` / `LESS_OR_EQUAL`, and `queryBar.exclude`. `hideInlineFilter` has no effect here. A `disabled` field, a column with the same field as one of `search.filters`, and a column the user hid in the settings have a chip only while they have a value. Children of grouped headers are offered like any other column.
 
-**Applying.** With `applyOn: 'commit'` (the default), a chip popover that closes with a changed value or operator, removing a chip that had a value, an inline chip commit and Enter in the search box each apply once (the existing 700 ms read debounce). A popover that closes unchanged reads nothing; an added chip that closes empty is dropped. Changing the operator of an empty column is stored without a read, like the column filter. With `applyOn: 'search'` edits stay a draft, marked by a red dot on the Search button, until that button (disabled while a `required` field is empty) or Enter. Every apply writes the whole bar in one `filterRegister.value.set`; then column `filter.onChange(value, column, columnFilter)`, `filter.operatorChange(column, operator)`, external `onChange(value)` and quick-filter `onChange(value)` run for the fields the user changed — never on init or for changes from outside. Changes from outside (`setFilter`, a signal `default`, the cache) wait while a chip popover is open and never overwrite unapplied edits of other chips.
+**Applying.** With `applyOn: 'commit'`, a popover that closes with a change, an inline chip that is finished, removing a chip that had a value, and Enter each apply once (the 700 ms read debounce of the table). Changes from outside (`setFilter`, a signal `default`) wait while a chip is being edited and never overwrite other edits.
 
-**Required.** An empty `required` chip has the error look and `aria-invalid`. The read is blocked, so the empty block of the table shows the hint (`core.component.query-bar.required`, labels joined by commas; also hidden required quick filters and required external filters the bar cannot show) in place of "choose a filter", or of "no results" when other chips hold values; it is the chip's `aria-describedby` and the text of the status region. Nothing is added under the bar, so the table does not move when the value is chosen. An empty required external filter blocks a server read through its value (`onFilter` gets `externalFilterValid: false`); `requireFiltered` is unchanged.
+**Header icons.** Every leaf column that is a condition of the bar gets a 20 × 20 `button.sd-table-filter-trigger` (`filter_alt`) beside its title — after it, or before it for `align: 'right'`. It is invisible (still focusable) until the header cell is hovered or focused, or on a coarse pointer, and stays visible in `--sd-primary` while the field filters by an applied value. Clicking it opens that field's chip without sorting or resizing: with the inline editor it focuses the chip, or starts building one when the field has none; with `editor: 'popover'` it opens the chip popover (adding the chip when needed) and focus returns to the icon when the popover closes. `aria-label`: `core.component.table.filter-by` / `filtering-by` with the column title; `aria-haspopup` follows what opens: `dialog` with `editor: 'popover'` (the chip popover); with the inline editor nothing when the field has a chip (it only gets focus), else what building the chip opens: `menu` (operator menu), `listbox` (value picker) or `dialog` (date picker).
 
-**Clear.** “Bỏ lọc” — the ✕ button, or the first item of the menu with `queryBar.savedFilters` — resets to the defaults, calls `filter.onClearFilter` and reads once, except `required` quick filters and external filters (hidden ones included), which keep their value, as `SdQueryBar.clearAll()` keeps required chips. With `applyOn: 'search'` a required value that was not applied yet is applied with it. ✕ shows while the applied values, or the edits not applied yet, differ from the defaults; required values do not count.
+#### Required fields
 
-**Saved filters** (`queryBar.savedFilters`, query-bar mode on desktop only — the phone UI has none). A saved filter holds the chips, the AND/OR logic and the search term — not the sort, the columns or the page size. Applying one goes through the bar's usual apply and reads once; fields the table no longer has on the bar, and disabled ones, are dropped; a `required` or pinned field keeps its current value unless the saved filter has one for it. Deleting offers Undo in a toast. See `sd-query-bar.md`, *Saved filters*.
+While a `required` field is empty the table does not read. The empty block of the table, where the rows will be, shows the filter-required image and “Chọn Tenant để xem dữ liệu” (`core.component.query-bar.required` with the titles of every empty required field, `hidden` ones included) instead of `core.component.table.choose-filter-hint`. The status region reads the same text. Nothing is added under the row, so the table does not move when the value is chosen.
 
-**Header icons.** Every leaf column whose field is on the bar, or is covered by an external filter, gets a 20 × 20 `button.sd-table-filter-trigger` (`filter_alt`) beside its title — after it, or before it for `align: 'right'`. It is invisible (still focusable) until the header cell is hovered or focused, or on a coarse pointer, and stays visible in `--sd-primary` while the field filters by an applied value. Clicking it opens that field's chip without sorting or resizing: with the inline editor it focuses the chip, or starts building one when the field has none; with `editor: 'popover'` it opens the chip popover (adding the chip when needed) and focus returns to the icon when the popover closes. `aria-label`: `core.component.table.filter-by` / `filtering-by` with the column title; `aria-haspopup` follows what opens: `dialog` with `editor: 'popover'` (the chip popover); with the inline editor nothing when the field has a chip (it only gets focus), else what building the chip opens: `menu` (operator menu), `listbox` (value picker) or `dialog` (date picker).
+On the Search bar the keyword field is disabled meanwhile and described by that text. On the Query bar the empty chip has the error look, `aria-invalid` and the same description; once it has a value it cannot be emptied, and its operators exclude `NULL` / `NOT_NULL`.
 
-**Ignored in this mode:** `filter.savedFilters`; use `queryBar.savedFilters`.
+#### Switching forms
+
+The user switches in the settings modal, or the application changes `filter.mode`. Conditions the new form can show keep their value. A condition it cannot show goes back to its default, and one toast names what was dropped (`core.component.table.filters-dropped`), so the table never filters by something the user cannot see:
+
+- **to the Query bar:** what is listed under *Not on the bar*;
+- **to the Search bar:** columns, when `hideInlineFilter` is `true` or the column is hidden in the settings. Hiding a column in the settings while the Search bar is on does the same.
+
+`required` fields and fields of the application keep their value. The same check runs for the cached values and a link when the table opens, and for a saved filter. `setFilter()` is not checked: the application knows what it sets.
+
+#### Data stored by 3.14
+
+Users keep what they had; the table reads the old form and writes only the new one.
+
+- **Cached values and links:** values of `externalFilters` (key `e` in a link) are read into `search.filters` by `field`.
+- **Fields turned on or off:** kept. Keep the field names to keep the choices.
+- **Saved filters:** the list of the old query bar (`sd-query-bar:savedFilters:sd-table:<key>`) is copied once to `sd-table:savedFilters:<key>` when that list does not exist yet. The old list is not removed.
+- **Filter form:** a stored `'default'` is read as `'search-bar'`.
 
 #### Inline column filter — commit semantics
 
+Chỉ có với Search bar. Dưới đây là `applyOn: 'commit'` (mặc định); với `applyOn: 'search'` mọi giá trị và operator dưới cột chờ nút Tìm kiếm, xem **When values apply**.
+
 - **Enter** trên `sd-input` / `sd-input-number` → commit value vào `filterRegister` **và** trigger reload (debounce 500ms + 200ms).
-- **Blur** (focus rời input) → commit value vào `filterRegister` với `notReload: true` — **không** gọi API. Đảm bảo giá trị typed-but-not-entered không bị mất nếu user chuyển sang filter khác hoặc bấm Reload.
+- **Blur** (focus rời input) → lưu value mà **không** gọi API (`notReload: true`). Giá trị đã gõ nhưng chưa Enter không bị mất nếu user chuyển sang filter khác hoặc bấm Reload.
 - **Enter rồi Tab** trong lúc lần đọc filter còn chờ → blur không có giá trị mới nên không commit lại và **không** hủy lần đọc Enter vừa lên lịch. Nếu user sửa giá trị trước khi blur, commit `notReload` mới vẫn thay thế và hủy lần đọc đang chờ như cũ.
-- **Click nút Reload** (`reload()`) → table tự commit `this.columnFilter` snapshot vào `filterRegister` (notReload:true) trước khi build filter request — đảm bảo giá trị input vẫn còn focus cũng được gửi lên.
+- **Click nút Reload** hoặc gọi `reload()` → table lưu giá trị đang nhập trước khi build filter request, nên giá trị ở ô còn focus cũng được gửi lên. Với `applyOn: 'search'`, chỉ nút Reload làm vậy; `reload()` đọc bằng giá trị đã áp dụng.
 - **Empty result:** khi `reload.visible` là `true`, nút Reload vẫn enabled với `items.length === 0` hoặc `total === 0`; export và paginator vẫn giữ điều kiện hiển thị hiện tại.
 - **`sd-select` / `sd-date-range` / `sd-date`** vẫn dùng `(sdChange)` → commit + reload tức thì.
 - **Đổi operator** (chip trong ô hoặc `sd-operator`) khi ô đã có giá trị → commit + reload tức thì; ô trống chỉ lưu operator vào `filterRegister` (notReload:true). `filter.operatorChange` vẫn được gọi trước.
 - **Vị trí operator** (thiết kế đợt 2 · G): với control mặc định (`string`, `number`, `boolean`, `values`, `lazy-values`, `date`, `datetime`, `time`), operator là chip tiền tố bên trong ô — column-filter truyền `[operators]` và `[(operator)]` xuống control, không còn `<sd-operator class="mr-4">` đứng riêng. Cột có `filter.filterDef` (template custom), filter `split-number` / `split-date` (hai ô) và danh sách chỉ một operator vẫn giữ `sd-operator` riêng như cũ (control nhận một operator sẽ tự đặt nó và phát `operatorChange` lúc khởi tạo). `filter.operatorChange`, `filterChange`, `filterCommit` và thời điểm emit không đổi. Chọn `NULL` / `NOT_NULL` trong chip thì control xoá giá trị và khoá ô; `SdConvertToPagingReq` gửi `{ field, operator }` **không có `data`** (kể cả khi ô trống), bảng local giữ dòng có giá trị `null` / `undefined` (NULL) hoặc khác (NOT_NULL), và chọn hay rời khỏi hai operator này đều lọc lại ngay. Cột `filterDef` / split vẫn chỉ lọc khi có giá trị.
-- **Dense controls:** custom `sdTableFilterDef` templates, editable table-cell controls, external-filter custom templates, and dashboard/table toolbar controls must use `size="sm"` where supported and `hideInlineError` on SD form components (`sd-input`, `sd-select`, `sd-autocomplete`, `sd-date`, `sd-date-range`, `sd-datetime`, `sd-input-number`, `sd-textarea`, `sd-chip`, `sd-chip-calendar`, `sd-input-color`) so inputs do not inflate row/header/toolbar height or inject inline error text into dense surfaces.
+- **Dense controls:** custom `sdTableFilterDef` templates, editable table-cell controls, templates of `custom` fields in `filter.search`, and dashboard/table toolbar controls must use `size="sm"` where supported and `hideInlineError` on SD form components (`sd-input`, `sd-select`, `sd-autocomplete`, `sd-date`, `sd-date-range`, `sd-datetime`, `sd-input-number`, `sd-textarea`, `sd-chip`, `sd-chip-calendar`, `sd-input-color`) so inputs do not inflate row/header/toolbar height or inject inline error text into dense surfaces.
 
 #### Grouped headers and split filters
 
 - **Columns under a grouped header** (`type: 'children'`) filter like flat columns. `SdConvertToPagingReq`, local filtering and local sorting, `filter.default`, the cache and `SD_TABLE_CONFIGURATION.filter.operator` all work on leaf columns; the grouped header itself sends nothing. Before, only top-level `columns` were read, so a child column's filter was never sent, matched or restored. Passing `option.columns` to `SdConvertToPagingReq` by hand now includes the children too. The list of a child `values` column is loaded like a top-level one, for its cells, its filter and the export.
-- **Split filters survive a reset.** Clearing the filters (`clearFilter()`, the external filter's clear button, `setFilter` without the field) can drop the `{ from, to }` of a `split-number` / `split-date` column from the shared `columnFilter`. The column filter now shows both ends empty and recreates `{ from, to }` when one is typed; before, change detection threw `Cannot read properties of undefined (reading 'from')`.
+- **Split filters survive a reset.** Clearing the filters (`clearFilter()`, “Bỏ lọc”, `setFilter` without the field) can drop the `{ from, to }` of a `split-number` / `split-date` column from the shared `columnFilter`. The column filter now shows both ends empty and recreates `{ from, to }` when one is typed; before, change detection threw `Cannot read properties of undefined (reading 'from')`.
 
 #### Inline column filter — local matching semantics (`type: 'local'`)
 
-Client-side matching sống ở `matchesColumnFilter` (`services/table-local/table-local.util.ts`) và bám theo đúng operator mà `SdConvertToPagingReq` gửi lên server ở `type: 'server'`:
+Mục này nói về lọc dưới cột; các ô của `filter.search` theo luật ở **Search fields**, *Local tables*. Client-side matching sống ở `matchesColumnFilter` (`services/table-local/table-local.util.ts`) và bám theo đúng operator mà `SdConvertToPagingReq` gửi lên server ở `type: 'server'`:
 
 | Column `type`                      | Luật khớp                                                                                                                                                                                                                                                                            |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -825,18 +892,17 @@ A copied link opens the table with the same filters, sort and page.
 
   | Key | Content |
   | --- | --- |
-  | `q` | quick search: `t` keyword, `f` dropdown values by field |
+  | `q` | `filter.search`: `t` keyword, `f` values of the fields (`null` = cleared a field that has a default) |
   | `c` | filters under the columns, by field |
   | `o` | column operators that differ from the default operator |
-  | `e` | external filters, by field (`null` = cleared a filter that has a default) |
   | `s` | `[field, "asc" \| "desc"]` |
   | `p` | page, 1-based |
   | `z` | page size (only values in `paginate.pages`) |
 
-  A `Date` value is written as ISO text and read back as a `Date`.
+  A `Date` value is written as ISO text and read back as a `Date`. Links made by 3.14 still open: their `e` (external filters) is read into the fields of `filter.search`.
 - **Opening a link:** the URL wins over the cached filters (`filter.key` / `cacheable`) and goes into the first read — the table reads once. Without the param the table starts as before (cache included) and then writes its state if it is not the default, so the URL is right from the start.
 - **Changes:** every filter, sort, page or page-size change updates the URL with `replaceUrl` (no history entry per change); writes from several components in one turn go out as one navigation, and other query params and the fragment are kept.
-- **Param changed from outside** (another link, the back button): the table applies it and reads once. **Param removed** (a menu link to the same page without a query): the table keeps its state and writes the param again. A malformed value, an unknown field, a column whose filter is `disabled` (or every filter when `filter.disabled`), an operator outside the column's `filter.operator.list` and a page size outside `paginate.pages` are ignored — the URL is untrusted input, so a link can only set what the user could set on screen.
+- **Param changed from outside** (another link, the back button): the table applies it and reads once. **Param removed** (a menu link to the same page without a query): the table keeps its state and writes the param again. A malformed value, an unknown field, a column whose filter is `disabled` (or every filter when `filter.disabled`), an operator outside the column's `filter.operator.list` and a page size outside `paginate.pages` are ignored — the URL is untrusted input, so a link can only set what the user could set on screen. A condition the current filter form cannot show is dropped with a toast, see **Switching forms**.
 - **`paginate.total: 'unknown'`:** only the page size is restored; the page starts at 1 (without a total the table cannot know that page N exists).
 - **Not in the URL:** column setup (visible columns, order, widths), filter mode, selection, expanded rows.
 - **Inside `sd-tab-router-outlet`:** the same path with another query is the same tab, so writing the param never opens a new router tab, and a table in a background tab does not write over the URL of the open one.
@@ -859,7 +925,7 @@ readonly orderParams = sdTableQueryParams('orders', {
 <a routerLink="/orders" [queryParams]="orderParams">View customer orders</a>
 ```
 
-The helper also accepts `quickSearch` (keyword), `columnOperator`, `externalFilter` and `pageSize`. Both filter modes use the same URL format. Empty values are omitted. The destination validates fields, operators and page size against its own options.
+The helper also accepts `search: { term?, filters? }` (the keyword and the fields of `filter.search`), `columnOperator` and `pageSize`. Both filter forms use the same URL format. Empty values are omitted. The destination validates fields, operators and page size against its own options.
 
 ## Outputs
 
@@ -875,8 +941,8 @@ None. All callbacks live inside the `option` object (`onSelect`, `onReload`, `co
 - `tableRef.reloadFirstPage()` — read the first page again with the current filters and sort. Call it when a condition outside the table changes (status tabs, score cards): `reload()` keeps the current page.
 - `tableRef.dataItems: T[]` — current rendered rows (data only)
 - `tableRef.selectedItems: T[]` — current selection
-- `tableRef.clearFilter()` — resets column, external and quick-search filters to defaults; quick-search term becomes empty and signal defaults are read again
-- `tableRef.setFilter({ columnFilter?, externalFilter?, quickSearch? })` — programmatically set filter values; omitting `quickSearch` preserves its applied state
+- `tableRef.clearFilter()` — puts every filter back to its default, `required` fields included; the keyword becomes empty and signal defaults are read again. Unlike the “Bỏ lọc” button it does not call `filter.onClearFilter`.
+- `tableRef.setFilter({ columnFilter?, search? })` — set filter values from code and read once, whatever `applyOn` is. What you pass replaces the typed and the applied values. Omitting `columnFilter` clears the column filters; omitting `search`, or its `term` / `filters`, keeps that part. `search.filters` is the whole set: a field you leave out becomes empty. Values typed but not applied yet stay pending. Before the table is ready the call does nothing.
 - `tableRef.exportExcel(columns?)` / `exportCSV(columns?)` / `exportCustom()` — trigger export
 - `tableRef.onClearSelection(items?)` — clear selected rows (defaults to all)
 - `tableRef.detectChanges()` — force CD
@@ -1119,7 +1185,7 @@ Inside `sd-page-list`, the main table runs in **fill mode**: the page list provi
 - keeps the data area at least as tall as the header plus five 36px rows; when that does not fit, the host keeps its minimum and the page body scrolls instead of the table;
 - gives the footer at least 48px, so the paginator does not move between the paginator, the "Đang hiển thị" line and an empty footer.
 
-The minimum is measured from the rendered header and the fixed parts of the table (quick search, external filter, selection bar, footer). Tables outside `sd-page-list`, and other tables on a page list, keep their own height. See `modules/layout/components/page-list/sd-page-list.md`.
+The minimum is measured from the rendered header and the fixed parts of the table (Search bar or Query bar, selection bar, footer). Tables outside `sd-page-list`, and other tables on a page list, keep their own height. See `modules/layout/components/page-list/sd-page-list.md`.
 
 **Phone cards never fill.** While a phone shows cards the table drops fill mode, and the host (class `sd-table--cards`) gets `height: auto; overflow: visible`: the cards flow with the page and the page body (or the nearest scrolling parent) scrolls once. Before, the cards scrolled inside a short box between the page header and the paginator, and on a short screen the page scrolled around it too. The phone footer is at least 48px, so the 48px touch targets of ‹ › stay inside the table. `style.maxHeight` still applies to the card list when the option sets it.
 
@@ -1172,8 +1238,8 @@ timezone conversion; `SdExcelService` only writes the supplied values and format
 - `[sdTableCellDef]="'<field>'"` — custom cell template per column. Inside `<ng-template sdTableCellDef="fieldName" let-row>...</ng-template>`.
 - `[sdTableTitleDef]="'<field>'"` — custom header template per column.
 - `[sdTableFooterDef]="'<field>'"` — custom footer cell (totals row). Presence of any footer def turns on the footer row.
-- `[sdTableFilterDef]="'<field>'"` — custom inline-filter template per column.
-- `sdTableQuickSearchRightDef` — optional template to the right of `filter.quickSearch`; only rendered when quick search is enabled.
+- `[sdTableFilterDef]="'<field>'"` — a filter control drawn only in the filter sheet of the phone, with the context `{ form, filters, autoId }`; `filters` holds the values of the fields of `filter.search`. A field with such a template is not offered on the Query bar. For a control under a column title use `columns[].filter.filterDef`, a `TemplateRef` with the context `{ columnFilter, autoId }` (example 4); for a field of your own above the table, a `custom` field of `filter.search`.
+- `sdTableSearchRightDef` — optional template at the end of the Search bar or the Query bar; rendered only while the table has that row.
 - `[sdTableExpandDef]` — custom row-expansion (sub-information) template.
 - `[sdTableCommandHeaderDef]` — content for the **header cell of the command column**, which is otherwise empty. No field argument (there is only one command column). Use it for a table-level action — typically "add row" — so it sits directly above the per-row command buttons instead of needing its own strip below the table. Rendered centered; the cell stays 50px wide, so keep it to one icon button. Nothing is rendered (no wrapper element) when the template is absent.
 
@@ -1230,8 +1296,8 @@ import { SdFormatDatePipe, SdFormatDatetimePipe, SdFormatNumberPipe, SdViewPipe 
         {{ row.createdAt | sdFormatDatetime: 'dd/MM/yyyy HH:mm' | sdView }}
       </ng-template>
 
-      <ng-template sdTableFilterDef="keyword" let-filter let-update="update">
-        <sd-input size="sm" hideInlineError [(model)]="filter.keyword" (keyupEnter)="update()"></sd-input>
+      <ng-template sdTableFilterDef="keyword" let-filters="filters">
+        <sd-input size="sm" hideInlineError [(model)]="filters!['keyword']"></sd-input>
       </ng-template>
     </sd-table>
   `,
@@ -1255,7 +1321,7 @@ export class InvoiceListComponent {
 
 ### Dense editable controls inside table cells
 
-When rendering form controls inside cells, custom inline filters, external-filter templates, dashboard filter bars, or table toolbars, always use `size="sm"` where supported and `hideInlineError`. This keeps dense surfaces compact and uses the error icon/tooltip instead of expanding the row with inline error text.
+When rendering form controls inside cells, custom inline filters, `custom` fields of `filter.search`, dashboard filter bars, or table toolbars, always use `size="sm"` where supported and `hideInlineError`. This keeps dense surfaces compact and uses the error icon/tooltip instead of expanding the row with inline error text.
 
 **Quy tắc label, required và hướng dẫn trong cell:**
 
@@ -1316,11 +1382,11 @@ Prefer shared pipes instead of app-local formatting pipes or ad-hoc template exp
 
 ### Dense filter/cell controls
 
-When rendering SD form controls in `sdTableFilterDef`, editable cells, external-filter custom templates, dashboard filter bars, or compact table toolbars, use `size="sm"` where supported and `hideInlineError`. This prevents Material's inline error/subscript row from increasing header, row, or toolbar height; validation remains available through the compact error icon/tooltip.
+When rendering SD form controls in `sdTableFilterDef`, editable cells, `custom` fields of `filter.search`, dashboard filter bars, or compact table toolbars, use `size="sm"` where supported and `hideInlineError`. This prevents Material's inline error/subscript row from increasing header, row, or toolbar height; validation remains available through the compact error icon/tooltip.
 
 ```html
-<ng-template sdTableFilterDef="keyword" let-filter let-update="update">
-  <sd-input size="sm" hideInlineError [(model)]="filter.keyword" (keyupEnter)="update()"></sd-input>
+<ng-template #keywordFilter let-columnFilter="columnFilter">
+  <sd-input size="sm" hideInlineError [(model)]="columnFilter.keyword" (keyupEnter)="table.reload()"></sd-input>
 </ng-template>
 ```
 
@@ -1332,16 +1398,16 @@ Colours come from the theme (see `assets/THEME.md`, "Table tokens"): the header 
 
 The desktop table uses subtle 6px outer corners: the existing scroll area rounds the top corners and the paginator rounds the bottom corners. No additional clipping or scroll container is introduced, preserving sticky headers and columns. Mobile cards retain their existing shape.
 
-- **Filter row** (top of the card): external filters, quick search and their buttons in one row.
+- **Search bar** (top of the card, `filter.mode: 'search-bar'`): filter fields, the keyword field and one block of round buttons at the end. A red dot on the block means the table is filtering; a solid Search button means there are changes not applied yet.
 - **Toolbar**: reload button, column-config gear, export menu, selection-action bar (when rows selected).
-- **Query bar** (`filter.mode: 'query-bar'`, desktop): one chip row flush at the top of the table card instead of quick search, external filter and the filter row; a funnel icon appears beside a filterable column title on hover and stays blue while that column filters.
-- **Header row**: column titles, sort arrows on sortable columns, inline filter row beneath header (input/select/daterange depending on column `type`). Sticky on scroll.
+- **Query bar** (`filter.mode: 'query-bar'`, desktop): one input (icon `filter_alt`, chips, text) at the top of the card instead of the Search bar and the filters under the columns; a funnel icon appears beside a filterable column title on hover and stays blue while that column filters.
+- **Header row**: column titles, sort arrows on sortable columns, and with the Search bar an inline filter row beneath (input/select/daterange depending on column `type`). 40px high without that row, 88px with it. Sticky on scroll.
 - **Body rows**: standard row height, hover highlight, per-row commands cell on the **right** (default) or `command.align='left'`. Tree expand toggle (`chevron_right` collapsed / `expand_more` expanded, light hover bg) is **embedded in the first column** — the `sdIndex` cell when `index.enabled`, otherwise the first data column — indented per depth (no separate toggle column). Expand caret for master-detail when `expand` configured.
 - **Selection column**: leftmost checkbox column when `selector.visible`. Header checkbox toggles select-all.
 - **Selection-action bar** (`<selector-action>`, contained; the same bar as `sd-tree`, with a primary icon cell; it stacks below 600px of its own width, not of the viewport): opens only when rows are selected **and** `selector.actions` resolves to at least one action the selection is allowed to run. A table with `selector.visible` but no `actions` never opens the bar — it would restate the checkbox state with `×` as its only control; deselect through the checkboxes instead. The per-row allow-list still applies, so a selection mixing rows with different permitted actions can resolve to zero and keep the bar closed.
 - **Sticky columns**: any column with `fixed: true` stays pinned while horizontal scroll happens; rendered with a subtle box-shadow on the boundary (via `StickyShadowDirective`).
 - **Group rows**: spanning row with HTML rendered from `group.htmlTemplate`, separating sub-sections.
-- **Empty state**: one of three illustrated messages, for local and server tables alike — filter/search returned nothing (`images.filterEmpty`), a required external filter is still empty (`images.filterRequired`), or there is no data yet (`images.dataEmpty`). A projected `sdDataStateTemplate` replaces it for server reads. It only renders when the table has no rows. A failed read, local or server, shows the `sd-data-state` error block with a retry button.
+- **Empty state**: one of three illustrated messages, for local and server tables alike — filter/search returned nothing (`images.filterEmpty`), a required filter is still empty (`images.filterRequired`), or there is no data yet (`images.dataEmpty`). A projected `sdDataStateTemplate` replaces it for server reads. It only renders when the table has no rows. A failed read, local or server, shows the `sd-data-state` error block with a retry button.
 - **Loading**: no overlay. Without rows: grey skeleton bars under the real header (mobile: skeleton cards). With rows, after 300 ms: the table body fades to 55% and a 2px bar runs under the last header row. A tree chevron or expand button that is loading shows a small spinner in place of its icon. See **Loading**.
 - **Pagination bar** (bottom): "Đang hiển thị 1-50/1.234" + page-size selector + first/prev/next/last buttons. Vietnamese labels via `SdTablePaginatorIntl`. With `paginate.total: 'unknown'`: page-size selector + loaded range only (`26-32`, no total) + prev/next (first when `showFirstLastButtons`), never a last button; automation ids `<autoId>-paginator`, `-paginator-previous`, `-paginator-next`, `-paginator-first`, `-paginator-page-size`.
 - **Drag handle** (when `rowReorder.enabled`): leftmost icon column `sdReorder` with the configured icon (default `drag_indicator`); rows can be reordered within the same group.
@@ -1355,10 +1421,10 @@ provide: SD_TABLE_CONFIGURATION,
 useValue: {
   paginate: { pageSize: 50, pages: [10, 25, 50, 100], showFirstLastButtons: true },
   filter: { hideInlineFilter: false, operator: { default: { string: 'CONTAIN', ... }, list: { ... } } },
-  // Giao diện lọc mặc định cho mọi bảng (option.filter.mode thắng); queryBar gộp theo từng field.
+  // Dạng lọc mặc định cho mọi bảng (option.filter.mode thắng); queryBar gộp theo từng field.
   // modeSelectable: false giữ cố định mode — người dùng không đổi được trong Thiết lập › Bộ lọc.
   // filter: { mode: 'query-bar', modeSelectable: false, queryBar: { editor: 'popover' } },
-  // Hàng external filter của mọi bảng: chờ nút Tìm kiếm. savedFilters chỉ đặt ở option của từng bảng.
+  // Mọi bảng chờ nút Tìm kiếm mới lọc. savedFilters chỉ đặt ở option của từng bảng.
   // filter: { applyOn: 'search' },
   // Ảnh thay cho 3 trạng thái empty mặc định (bỏ trống thì dùng ảnh của core).
   images: { dataEmpty: 'assets/empty.svg', filterEmpty: 'assets/no-results.svg', filterRequired: 'assets/choose-filter.svg' },
@@ -1525,10 +1591,12 @@ tableOption: SdTableOption<Employee> = {
   ],
 
   filter: {
-    externalFilters: [
-      // Global search only. Do not repeat `status` here because it already has an inline column filter.
-      { field: 'q', type: 'string', defaultOperator: 'CONTAIN' },
-    ],
+    search: {
+      containFields: ['name', 'code'],
+      placeholder: 'Tên, mã nhân viên…',
+      // Do not repeat `status` here: it already has a filter under its column.
+      filters: [{ field: 'probationEndAt', title: 'Hết thử việc', type: 'daterange' }],
+    },
   },
 
   selector: {
@@ -1619,12 +1687,25 @@ tableOption: SdTableOption<Order> = {
 
 ### 4. Custom inline filter for a column
 
+The template goes in `columns[].filter.filterDef`. It edits `columnFilter[field]` in place, then calls `reload()`, which applies the value with `applyOn: 'commit'`. With `applyOn: 'search'` the value waits for the Search button, so leave `reload()` out.
+
 ```html
-<sd-table [option]="tableOption">
-  <ng-template sdTableFilterDef="customField" let-filter let-update="update">
-    <sd-input size="sm" hideInlineError [(model)]="filter.customField" (modelChange)="update()"></sd-input>
-  </ng-template>
-</sd-table>
+<sd-table #table [option]="tableOption"></sd-table>
+
+<ng-template #scoreFilter let-columnFilter="columnFilter">
+  <sd-input-number size="sm" hideInlineError [(model)]="columnFilter.score" (keyupEnter)="table.reload()"></sd-input-number>
+</ng-template>
+```
+
+```ts
+@ViewChild('scoreFilter', { static: true }) scoreFilter!: TemplateRef<unknown>;
+
+ngOnInit() {
+  this.tableOption = {
+    // …
+    columns: [{ field: 'score', title: 'Điểm', type: 'number', filter: { filterDef: this.scoreFilter } }],
+  };
+}
 ```
 
 ### 5. Resizable columns with min/max constraints and remote profile sync
@@ -1682,14 +1763,14 @@ The drag handle hides automatically for columns excluded from resize. Widths rel
 - ❌ Rendering statuses with custom pill CSS inside cells — use `useBadge` or a projected `<sd-badge>`.
 - ❌ Placing default `md`/`lg` form controls inside table filters or editable cells — use `size="sm"` for dense table UI.
 - ❌ Repeating a column title as the visible label of every cell editor, writing “(bắt buộc)” in the title, or repeating long guide text in cells — use a label-free editor, a `text-error` asterisk after the header title, and a header info icon with tooltip.
-- Built-in inline column filters and external filters opt their input/number/date/datetime controls into `clearable`, so users can clear an active filter even though those controls default `clearable` to `false` elsewhere.
+- Built-in inline column filters and the fields of the Search bar opt their input/number/date/datetime controls into `clearable`, so users can clear an active filter even though those controls default `clearable` to `false` elsewhere.
 
 - ❌ Forgetting to import projected-template directives (`SdTableCellDefDirective`, `SdTableFilterDefDirective`, `SdTableTitleDefDirective`, `SdTableFooterDefDirective`, `SdTableExpandDefDirective`) in a standalone host component.
 - ❌ Rendering SD form controls inside table cells without `hideInlineError`; inline `<mat-error>` text expands rows and makes table density unstable.
 - ❌ Creating custom number/date/datetime pipes for table cells; use `sdFormatNumber`, `sdFormatDate`, `sdFormatDatetime`, then `sdView`.
 - ❌ Writing `{{ value || '--' }}` in cells; it hides valid `0`/`false` values. Use `sdView`.
 
-- Avoid duplicating the same field in both `columns[].filter` and `filter.externalFilters`; generated list pages should choose one filter surface per field. Prefer the column filter when the field is already visible as a column; reserve external filters for global search or non-column criteria.
+- Avoid duplicating the same field in both `columns[].filter` and `filter.search.filters`; generated list pages should choose one place per field. Prefer the column filter when the field is already visible as a column; use `search.filters` for criteria that are not columns.
 
 ## E2E test attributes
 
@@ -1698,9 +1779,9 @@ Rendered directly on the `<sd-table>` host element:
 | Attribute      | Value                       | Source                                                        |
 | -------------- | --------------------------- | ------------------------------------------------------------- |
 | `data-autoid`  | `components-table-<autoId>` | input `autoId`                                                |
-| `data-loading` | `"true"` / `"false"`        | `loading` signal (toggled by paging + external-filter submit) |
+| `data-loading` | `"true"` / `"false"`        | `loading` signal (toggled by every read)                       |
 | `data-loading-view` | `"none"` / `"skeleton"` / `"refresh"` | what the loading layer draws (see **Loading**). `skeleton` shows at once and also while `data-loading` is `"false"` (before the configuration, during the first read's debounce); `refresh` starts `showDelay` after `data-loading` and can stay `minDuration` after it |
-| `data-filter-mode` | `"default"` / `"query-bar"` | filter UI on screen: `filter.mode`, except that mobile always renders `"default"` |
+| `data-filter-mode` | `"search-bar"` / `"query-bar"` | filter form on screen: the user's choice or `filter.mode`, except that mobile always has `"search-bar"` |
 
 Selector example:
 
@@ -1733,11 +1814,13 @@ All interactive children derive their autoId from the table base `components-tab
 | Selector-action: clear-selection (×)                  | `components-button-<B>-clear-selection`                                                                      |
 | Config modal: skip / reset / apply                    | `components-button-<B>-config-skip` / `-config-reset` / `-config-apply`                                      |
 | Config modal: find box / show all                     | `forms-input-<B>-config-find` / `components-button-<B>-config-show-all`                                      |
-| External filter: clear / submit / options menu        | `components-button-<B>-external-clear` / `…-submit` / `…-options`                                            |
-| Query bar (`filter.mode: 'query-bar'`)                | host `<B>-query-bar`; inner controls use it as the `sd-query-bar` autoId prefix                              |
+| Search bar: keyword / its clear button                | `<B>-search-term` (native `input`) / `<B>-search-clear`                                                      |
+| Search bar: a filter field                            | the control of the field with `autoId="<B>-search-<field>"`, e.g. `forms-select-<B>-search-<field>`          |
+| Search bar: Search / menu / Clear                     | `<B>-filter-submit` / `<B>-filter-options` / `<B>-filter-clear` (the `sd-button` host or the menu item); with a menu, the arrow of Search on a device without hover is `components-button-<B>-filter-submit-menu` |
+| Query bar (`filter.mode: 'query-bar'`)                | host `<B>-query-bar`; inner controls use it as the `sd-query-bar` autoId prefix, e.g. `<B>-query-bar-search`, `-submit`, `-clear` |
 | Header filter icon (query-bar mode)                   | `<B>-filter-trigger-<field>`                                                                                 |
 
-`<rowId>` / `groupKey` come from `SdTableItem.meta.id` / `meta.group.key`, guaranteeing uniqueness per row/group. **Set `option.rowKey` if you want `<rowId>` to be a readable, deterministic value** (e.g. `…-expand-42`) — without it the id is an internally generated `sd-row-<n>` that changes between page loads and is unusable as a stable E2E selector. See **Row identity** above. Group toggles use `meta.group.key` (a hash of the group field values) and stay deterministic regardless. The base autoId is passed down to `external-filter`, `mobile-filter`, `column-filter`, `desktop-command`, `selector-action`, and `config` via their `[autoId]` input.
+`<rowId>` / `groupKey` come from `SdTableItem.meta.id` / `meta.group.key`, guaranteeing uniqueness per row/group. **Set `option.rowKey` if you want `<rowId>` to be a readable, deterministic value** (e.g. `…-expand-42`) — without it the id is an internally generated `sd-row-<n>` that changes between page loads and is unusable as a stable E2E selector. See **Row identity** above. Group toggles use `meta.group.key` (a hash of the group field values) and stay deterministic regardless. The base autoId is passed down to the Search bar, `mobile-filter`, `column-filter`, `desktop-command`, `selector-action`, and `config` via their `[autoId]` input.
 
 > Not yet covered: `popup-export` (export-template modal) — its buttons have no autoId (follow-up).
 
@@ -1749,7 +1832,7 @@ All interactive children derive their autoId from the table base `components-tab
 - **Empty state is announced.** When a read ends without rows, `span.sd-table-live` reads the title of the empty block: `core.component.table.no-results` (filtered), `choose-filter-hint` (a required filter is missing) or `no-data`, also after a read faster than `showDelay` and under a custom `sdDataStateTemplate`. The block itself has no live role, because text inserted together with its region is often not read.
 - **Row commands are named.** The per-row command buttons (`desktop-command`) dropped `aria-hidden="true"` — they are real `<button>`s that still took tab focus while announcing nothing, because they render an icon with no text. They now expose `aria-label` from the command title, plus `aria-haspopup="menu"` on the submenu trigger.
 - **Clickable HTML cells are keyboard reachable.** A cell whose display config supplies `click` renders as `role="button"` + `tabindex="0"` with Enter/Space mirroring the click (it previously carried `aria-hidden="true"`). The handler ignores key events bubbling from consumer-supplied markup inside the cell, so nested controls do not double-fire.
-- **Settings modal from the keyboard.** Tab runs the selected tab (← → / Home / End switch **Cột** and **Bộ lọc**) → find box → **Hiện tất cả** → per row handle, **Hiện**, open button → the details of the open row → footer. The handle reorders with Space / Enter, ↑ / ↓ and Escape, and a live region inside the modal (`aria-live="assertive"`) reads each step; one outside an `aria-modal` dialog can be skipped by screen readers. Each handle is named “Kéo để đổi thứ tự cột: {title}” and each **Hiện** checkbox “Hiển thị: {title}” (a visually hidden label); the fixed / shortened flags are named for screen readers. On **Bộ lọc**, the two kinds are one radio group (arrow keys change the pick) named by the card title and described by its text, and each filter switch is named by the filter title. The settings button dot is described by `indicatorLabel`.
+- **Settings modal from the keyboard.** Tab runs the selected tab (← → / Home / End switch **Cột** and **Bộ lọc**) → find box → **Hiện tất cả** → per row handle, **Hiện**, open button → the details of the open row → footer. The handle reorders with Space / Enter, ↑ / ↓ and Escape, and a live region inside the modal (`aria-live="assertive"`) reads each step; one outside an `aria-modal` dialog can be skipped by screen readers. Each handle is named “Kéo để đổi thứ tự cột: {title}” and each **Hiện** checkbox “Hiển thị: {title}” (a visually hidden label); the fixed / shortened flags are named for screen readers. On **Bộ lọc**, the two filter forms are one radio group (arrow keys change the pick) named by the card title and described by its text, and each filter switch is named by the filter title. The settings button dot is described by `indicatorLabel`.
 
 ## Related
 
@@ -1916,15 +1999,15 @@ Slots (`SdTableMobileCardData<T>`):
 
 ### Filters, sort and tools on phones
 
-With cards, the top of the table is one row: the table search (`filter.quickSearch`), then the sort button (`swap_vert`, only without a chip row) and **⋮** (Tools). Under it, when the table has a filter, a scrolling chip row:
+The phone does not use `filter.mode`, `applyOn`, `savedFilters` or `filter.queryBar`: it has its own filter UI, which applies at once. With cards, the top of the table is one row: the keyword field of `filter.search`, its `required` `values` / `lazy-values` fields, the `sdTableSearchRightDef` template, then the sort button (`swap_vert`, only without a chip row) and **⋮** (Tools). Under it, when the table has a filter, a scrolling chip row:
 
 - **Bộ lọc** (`tune`) with the number of active filters opens the filter sheet. Its name reads "Bộ lọc, {n} đang lọc".
 - **Sort chip**: only an icon while the table is not sorted; the column and an arrow once it is. It opens the sort sheet.
-- One chip per filter, in a fixed order (external filters, then columns). A filtering chip is tinted and reads "{name}: {summary}" — the same string as the query bar chip: one value → its label, several → "first +n", ranges → "01/10 – 31/10/2026", "From x" / "To y", a string or number with its operator. Chips are 32px (44px touch area) and at most 240px wide.
+- One chip per filter, in a fixed order (fields of `filter.search`, then columns). A filtering chip is tinted and reads "{name}: {summary}" — the same string as the query bar chip: one value → its label, several → "first +n", ranges → "01/10 – 31/10/2026", "From x" / "To y", a string or number with its operator. Chips are 32px (44px touch area) and at most 240px wide.
 
-The **filter sheet** (bottom sheet, viewport height less 40px) replaces the side drawer. Its list shows every filter with its summary ("Tất cả" when not filtering); a row opens the filter's page (← back, **Bỏ chọn**, **Xong**). The list has no ✕: **Hủy** closes it. Controls are 44px and the two boxes of a range carry floating labels (**Từ ngày** / **Đến ngày**); the operator is a text button. `values` show a checkbox list (a radio list for single selection) with a search box above 8 options; `lazy-values` always search. Templates (`sdTableFilterDef`, external `custom` with a `filterDef`), `time` columns and external `date` / `datetime` filters the query bar leaves out have a row whose page shows their own control. A column hidden through the settings keeps its row and chip while it still filters. The sheet works on a copy: **Áp dụng** writes every filter and reads once; on the list, **Hủy**, the scrim, a swipe down and Back drop the copy; on a page, ←, **Xong**, Escape and Back return to the list with the edits kept; **Xóa tất cả** clears the copy only. A chip opens the same controls for one filter (**Bỏ chọn**, **Hủy**, **Áp dụng**).
+The **filter sheet** (bottom sheet, viewport height less 40px) replaces the side drawer. Its list shows every filter with its summary ("Tất cả" when not filtering); a row opens the filter's page (← back, **Bỏ chọn**, **Xong**). The list has no ✕: **Hủy** closes it. Controls are 44px and the two boxes of a range carry floating labels (**Từ ngày** / **Đến ngày**); the operator is a text button. `values` show a checkbox list (a radio list for single selection) with a search box above 8 options; `lazy-values` always search. Templates (`sdTableFilterDef`, `custom` fields with a `filterDef`) and `time` columns have a row whose page shows their own control. A column hidden through the settings, or one with the same field as a field of `filter.search`, has its row and chip only while it filters. A `disabled` field is listed read-only while it has a value; a `hidden` one is not listed. The sheet works on a copy: **Áp dụng** writes every filter and reads once; on the list, **Hủy**, the scrim, a swipe down and Back drop the copy; on a page, ←, **Xong**, Escape and Back return to the list with the edits kept; **Xóa tất cả** clears the copy only, and keeps `required` fields. A chip opens the same controls for one filter (**Bỏ chọn**, **Hủy**, **Áp dụng**).
 
-**Callbacks on the phone.** The sheet controls edit the copy, so the filter callbacks run on **Áp dụng** (filter sheet or one-filter chip sheet), once per filter whose value changed and after the write — the same set as the query bar: column `filter.onChange(value, column, columnFilter)`, `filter.operatorChange(column, operator)` and external `onChange(value)`. Closing without applying calls nothing, an untouched `default` is not a change, external `custom` filters are skipped, and a `time` column (edited through the column filter, which calls `filter.onChange` while editing) is not called twice. The copy keeps `Date` values (a `Date` default stays a `Date`).
+**Callbacks on the phone.** The sheet controls edit the copy, so the filter callbacks run on **Áp dụng** (filter sheet or one-filter chip sheet), once per filter whose value changed and after the write — the same set as the query bar: column `filter.onChange(value, column, columnFilter)`, `filter.operatorChange(column, operator)` and `onChange(value)` of the fields of `filter.search`. Closing without applying calls nothing, an untouched `default` is not a change, `custom` fields are skipped, and a `time` column (edited through the column filter, which calls `filter.onChange` while editing) is not called twice. The copy keeps `Date` values (a `Date` default stays a `Date`).
 
 The **sort sheet** lists the sortable columns, `invisible` and settings-hidden ones included (not `hidden: true`), under an **Ascending | Descending** switch. A pick sorts at once and closes; changing the direction re-sorts and stays open; **Bỏ sắp xếp** returns to no sort. Phones sort by one column; the old ascending → descending → clear cycle is gone.
 
@@ -1978,7 +2061,7 @@ The consumer owns error reporting, retries and `defaultSelected` predicates; upd
 | Feature / slot | Card view |
 | --- | --- |
 | Columns, `sdTableCellDef`, `sdTableTitleDef` | Columns continue to define filters, sort, configuration and export. The mobile row template supplies the body instead of desktop cell templates. Custom titles remain in footer/configuration; the sort menu uses column title text. |
-| `sdTableFilterDef`, inline filters | Filter chips under the search and the two-level filter sheet, sharing the same filter register and operators. External filters move there too; there is no separate filter form above the card list. Templates and `time` columns open their own control from the sheet. |
+| `sdTableFilterDef`, inline filters | Filter chips under the search and the two-level filter sheet, sharing the same values and operators. The fields of `filter.search` are there too, except the keyword and the `required` selects, which stay in the row above the cards. Templates and `time` columns open their own control from the sheet. |
 | Sort | The sort sheet (sort chip, or `swap_vert` in the top row without a chip row) sets one column and a direction through the same `MatSort` and request fields. Sortable leaf columns are listed, `invisible` and settings-hidden ones included. |
 | Pagination, reload, configuration, export | Paginator below the list; ⋮ in the top row opens export and configuration; pull to refresh reloads. Export uses business rows and configured columns, never card DOM. |
 | `sdTableCommandHeaderDef` | Centered above the card list. |

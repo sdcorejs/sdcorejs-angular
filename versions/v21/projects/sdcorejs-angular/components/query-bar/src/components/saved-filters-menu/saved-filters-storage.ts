@@ -1,6 +1,9 @@
 /** localStorage key of the saved filters of `key` — unchanged since the first release, so old lists still load. */
 export const ɵsdSavedFiltersStorageKey = (key: string): string => `sd-query-bar:savedFilters:${key}`;
 
+/** Nhiều nhất bao nhiêu bộ lọc trong một danh sách. Danh sách cũ dài hơn vẫn đọc và chọn được, chỉ không lưu thêm. */
+export const ɵSD_SAVED_FILTERS_MAX = 10;
+
 // why: chép từ `components/table/src/services/table-query-params/table-query-params.util.ts` (ISO_DATE + reviver).
 // query-bar không được import components/table (sai chiều phụ thuộc) và @sdcorejs/utils chưa có helper tương đương.
 // Chỉ đúng định dạng `Date#toJSON` mới đọc lại thành `Date`; chuỗi ngày người dùng gõ (`2026-11-09`) giữ là chuỗi.

@@ -71,10 +71,12 @@ describe('SdTable settings Apply with asynchronous reads', () => {
     config: { visible: true },
     columns: columns(statusShown),
     filter: {
-      externalFilters: [
-        { field: 'code', title: 'Mã đơn', type: 'string' },
-        { field: 'note', title: 'Ghi chú', type: 'string', hidden: true },
-      ],
+      search: {
+        filters: [
+          { field: 'code', title: 'Mã đơn', type: 'string' },
+          { field: 'note', title: 'Ghi chú', type: 'string', invisible: true },
+        ],
+      },
     },
   });
 
@@ -160,9 +162,9 @@ describe('SdTable settings Apply with asynchronous reads', () => {
       mount(buildOption());
       apply(component => {
         component.selectTab('filters');
-        component.setInline('note', true);
+        component.setFilterShown('note', true);
       });
-      expect(table.filterRegister!.configuration.get().inlineExternal).toEqual(jasmine.objectContaining({ note: true }));
+      expect(table.filterRegister!.configuration.get().visible).toEqual(jasmine.objectContaining({ note: true }));
       expect(loader).toHaveBeenCalledTimes(1);
       answer(0, [row('DH-1')]);
       expect(codes()).toEqual(['DH-1']);

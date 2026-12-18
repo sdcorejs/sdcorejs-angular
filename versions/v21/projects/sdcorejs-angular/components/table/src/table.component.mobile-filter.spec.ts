@@ -43,7 +43,7 @@ class FilterHost {
     rowKey: 'id',
     items: this.fetch,
     filter: {
-      externalFilters: [{ field: 'customer', type: 'string', title: 'Khách hàng' }],
+      search: { filters: [{ field: 'customer', type: 'string', title: 'Khách hàng' }] },
     },
     columns: [
       { field: 'code', type: 'string', title: 'Mã', filter: { operator: { enable: true, list: ['CONTAIN', 'EQUAL'] } } },
@@ -135,7 +135,7 @@ describe('SdTable mobile filter chips', () => {
       expect(chipRow()).toBeNull();
     }));
 
-    it('keeps the order Filters → divider → external filters → columns, filtering or not', fakeAsync(() => {
+    it('keeps the order Filters → divider → filters of the search bar → columns, filtering or not', fakeAsync(() => {
       create();
       const order = () => chips().map(button => button.getAttribute('data-autoid')!.replace(/^.*-mobile-filter-?/, '') || 'filters');
       expect(order()).toEqual(['filters', 'customer', 'code', 'status', 'warehouse', 'total', 'createdAt']);
@@ -149,7 +149,7 @@ describe('SdTable mobile filter chips', () => {
       const filters = chip('');
       expect(element().querySelector('.sd-mobile-chip-count')).toBeNull();
       expect(element().querySelector('[data-autoid$="-mobile-filter"]')!.getAttribute('aria-label')).toContain('0');
-      apply({ columnFilter: { status: ['s2'], total: { from: 5, to: null } }, externalFilter: { customer: 'An' } });
+      apply({ columnFilter: { status: ['s2'], total: { from: 5, to: null } }, search: { term: '', filters: { customer: 'An' } } });
       expect(element().querySelector('.sd-mobile-chip-count')?.textContent?.trim()).toBe('3');
       expect(filters).toBeDefined();
     }));
@@ -177,7 +177,7 @@ describe('SdTable mobile filter chips', () => {
 
     it('cuts a chip wider than 240px with an ellipsis', fakeAsync(() => {
       create();
-      apply({ externalFilter: { customer: 'A very long customer name that does not fit on one chip at all' } });
+      apply({ search: { term: '', filters: { customer: 'A very long customer name that does not fit on one chip at all' } } });
       const button = chip('customer');
       expect(button.getBoundingClientRect().width).toBeLessThanOrEqual(240);
       expect(getComputedStyle(button.querySelector('.sd-mobile-chip-text')!).textOverflow).toBe('ellipsis');
@@ -262,7 +262,7 @@ describe('SdTable mobile filter chips', () => {
 
     it('writes the value and operator of its own filter only', fakeAsync(() => {
       create();
-      apply({ columnFilter: { status: ['s2'] }, externalFilter: { customer: 'An' } });
+      apply({ columnFilter: { status: ['s2'] }, search: { term: '', filters: { customer: 'An' } } });
       chip('code').click();
       settle();
       overlay().querySelector<HTMLButtonElement>('[data-autoid$="-mobile-filter-code-operator"] button')!.click();
@@ -279,7 +279,7 @@ describe('SdTable mobile filter chips', () => {
       expect(value.columnFilter?.['code']).toBe('DH');
       expect(value.columnOperator?.['code']).toBe('EQUAL');
       expect(value.columnFilter?.['status']).toEqual(['s2']);
-      expect(value.externalFilter?.['customer']).toBe('An');
+      expect(value.search?.filters['customer']).toBe('An');
     }));
 
     it('drops the operator of its filter when Clear took a NULL operator back', fakeAsync(() => {
@@ -389,7 +389,7 @@ describe('SdTable mobile filter chips', () => {
 
     it('shows "{n} đang lọc", enables Clear all only with a filter, and Clear all + Apply empties everything in one read', fakeAsync(() => {
       create();
-      apply({ columnFilter: { status: ['s1'], warehouse: 'HN' }, externalFilter: { customer: 'An' } });
+      apply({ columnFilter: { status: ['s1'], warehouse: 'HN' }, search: { term: '', filters: { customer: 'An' } } });
       openAll();
       expect(overlay().querySelector('.sd-mobile-sheet-subtitle')?.textContent).toContain('3');
       expect(button('clear-all').disabled).toBeFalse();
@@ -405,7 +405,7 @@ describe('SdTable mobile filter chips', () => {
       const value = table.filterRegister!.value.get();
       expect(value.columnFilter?.['status']).toEqual([]);
       expect(value.columnFilter?.['warehouse']).toBeNull();
-      expect(value.externalFilter?.['customer']).toBeNull();
+      expect(value.search?.filters['customer']).toBeNull();
     }));
 
     it('goes back from a page with Escape and Back, then Back closes the sheet', fakeAsync(() => {
@@ -556,7 +556,7 @@ describe('SdTable mobile filter chips', () => {
         operatorChange = jasmine.createSpy('operatorChange');
         h.option.filter = {
           operatorChange,
-          externalFilters: [{ field: 'customer', type: 'string', title: 'Khách hàng', default: 'An', onChange: customerChange }],
+          search: { filters: [{ field: 'customer', type: 'string', title: 'Khách hàng', default: 'An', onChange: customerChange }] },
         };
         h.option.columns[1] = { ...h.option.columns[1], filter: { onChange: statusChange } } as (typeof h.option.columns)[number];
       });
@@ -572,9 +572,9 @@ describe('SdTable mobile filter chips', () => {
         `[data-autoid$="-mobile-filter-${suffix}"] button, button[data-autoid$="-mobile-filter-${suffix}"]`
       )!;
 
-    it('sheet of one filter: Apply calls the external onChange with the new value, after the write', fakeAsync(() => {
+    it('sheet of one filter: Apply calls the onChange of the filter with the new value, after the write', fakeAsync(() => {
       createWithCallbacks();
-      customerChange.and.callFake(() => expect(table.filterRegister!.value.get().externalFilter?.['customer']).toBe('Bình'));
+      customerChange.and.callFake(() => expect(table.filterRegister!.value.get().search?.filters['customer']).toBe('Bình'));
       chip('customer').click();
       settle();
       type('Bình');
@@ -620,7 +620,7 @@ describe('SdTable mobile filter chips', () => {
       sheetButton('apply').click();
       settle();
       expect(customerChange).not.toHaveBeenCalled();
-      expect(table.filterRegister!.value.get().externalFilter?.['customer']).toBe('An');
+      expect(table.filterRegister!.value.get().search?.filters['customer']).toBe('An');
     }));
 
     it('full sheet: Apply calls the callbacks of every filter that changed, Cancel calls none', fakeAsync(() => {
@@ -667,8 +667,8 @@ describe('SdTable mobile filter chips', () => {
       <ng-template [sdTableRowMobileDef]="option" let-row="item"
         ><span>{{ row.code }}</span></ng-template
       >
-      <ng-template sdTableFilterDef="note" let-externalFilter="externalFilter">
-        <input class="note-input" [value]="externalFilter.note ?? ''" (input)="externalFilter.note = $any($event.target).value" />
+      <ng-template sdTableFilterDef="note" let-filters="filters">
+        <input class="note-input" [value]="filters.note ?? ''" (input)="filters.note = $any($event.target).value" />
       </ng-template>
     </sd-table>
   `,
@@ -679,10 +679,12 @@ class CustomFilterHost {
     rowKey: 'id',
     items: () => [{ id: 1, code: 'DH-1', at: '10:00' }],
     filter: {
-      externalFilters: [
-        { field: 'note', type: 'custom', title: 'Ghi chú' },
-        { field: 'day', type: 'date', title: 'Ngày' },
-      ],
+      search: {
+        filters: [
+          { field: 'note', type: 'custom', title: 'Ghi chú' },
+          { field: 'day', type: 'date', title: 'Ngày' },
+        ],
+      },
     },
     columns: [
       { field: 'code', type: 'string', title: 'Mã' },
@@ -760,12 +762,12 @@ describe('SdTable mobile filter sheet with custom filters', () => {
     expect(overlay().querySelector('.sd-mobile-sheet-subtitle')).toBeNull();
     button('apply')!.click();
     settle();
-    expect(table.filterRegister!.value.get().externalFilter?.['note']).toBe('urgent');
+    expect(table.filterRegister!.value.get().search?.filters['note']).toBe('urgent');
   }));
 
-  it('shows a box for a date external filter off the bar, counts it and clears it from its page', fakeAsync(() => {
+  it('shows a box for a date filter, counts it and clears it from its page', fakeAsync(() => {
     create();
-    table.filterRegister!.value.set({ externalFilter: { day: '2026/10/01' } });
+    table.filterRegister!.value.set({ search: { term: '', filters: { day: '2026/10/01' } } });
     settle();
     openAll();
     expect(overlay().querySelector('.sd-mobile-sheet-subtitle')?.textContent).toContain('1');
@@ -779,7 +781,7 @@ describe('SdTable mobile filter sheet with custom filters', () => {
     expect(overlay().querySelector('.sd-mobile-sheet-subtitle')).toBeNull();
     button('apply')!.click();
     settle();
-    expect(table.filterRegister!.value.get().externalFilter?.['day'] ?? null).toBeNull();
+    expect(table.filterRegister!.value.get().search?.filters['day'] ?? null).toBeNull();
   }));
 
   it('counts a custom column with a value, shows its column filter and clears it', fakeAsync(() => {

@@ -80,7 +80,7 @@ export class ListComponent {
     },
     sort: { enable: true },
     filter: {
-      quickSearch: { containFields: ['code', 'name', 'phone'], placeholder: 'Tìm theo mã, tên hoặc số điện thoại' },
+      search: { containFields: ['code', 'name', 'phone'], placeholder: 'Tìm theo mã, tên hoặc số điện thoại' },
     },
     columns: [
       { field: 'code', title: 'Mã khách hàng', type: 'string', width: '150px', sortable: true },

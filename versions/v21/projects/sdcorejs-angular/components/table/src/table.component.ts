@@ -6,6 +6,7 @@ import {
   ChangeDetectorRef,
   Component,
   Directive,
+  DoCheck,
   ElementRef,
   Injectable,
   Injector,
@@ -21,7 +22,6 @@ import {
   inject,
   input,
   isDevMode,
-  isSignal,
   output,
   signal,
   TemplateRef,
@@ -41,35 +41,29 @@ import { SdTableFilterDefDirective } from './directives/sd-table-filter-def.dire
 import { SdMaterialFooterDefDirective } from './directives/sd-table-footer-def.directive';
 import { SdTableTitleDefDirective } from './directives/sd-table-title-def.directive';
 import { SdTableCommandHeaderDefDirective } from './directives/sd-table-command-header-def.directive';
-import { SdTableQuickSearchRightDefDirective } from './directives/sd-table-quick-search-right-def.directive';
-import { TableQuickSearchComponent } from './components/filter/quick-search/quick-search.component';
-import { SdTableQuickSearchFilterValue, SdTableQuickSearchValue } from './services/table-filter/table-quick-search.model';
-import { hasQuickSearchValue, quickSearchValid, sameQuickSearchValue } from './services/table-filter/table-quick-search.util';
-import { runTableFilterCallbacks } from './services/table-filter/table-filter-callbacks.util';
-import { isEmptyTableFilterValue, sameTableFilterValue, sameTableFilterValues } from './services/table-filter/table-filter-value.util';
+import { SdTableSearchRightDefDirective } from './directives/sd-table-search-right-def.directive';
+import { TableSearchBarComponent } from './components/filter/search-bar/search-bar.component';
 import {
-  isTableFilterRowChanged,
-  isTableFilterRowFilled,
-  readTableSavedFilter,
-  serializeTableSavedFilter,
-  tableFilterRowFields,
-  TableFilterRowState,
-  tableSavedFiltersStorageKey,
-  withUnchangedFrom,
-} from './services/table-saved-filters/table-saved-filters.util';
-import { SdQuery, SdQueryBar, SdQueryBarOption } from '@sdcorejs/angular/components/query-bar';
+  isTableFilterFieldActive,
+  TableFilterField,
+  TableFilterView,
+  tableFilterState,
+} from './services/table-filter/table-filter-place.util';
+import { SdTableFilterSession } from './services/table-filter/table-filter-session';
+import { isEmptyTableFilterValue } from './services/table-filter/table-filter-value.util';
+import { SdTableSearchValue } from './services/table-filter/table-search.model';
+import { isSearchValueComplete } from './services/table-filter/table-search.util';
+import { SdQueryBar, SdQueryBarOption } from '@sdcorejs/angular/components/query-bar';
 import {
-  mergeQueryDraft,
-  queryToTableFilter,
-  SdTableQueryChange,
+  editTableFilterByQuery,
   SdTableQueryContext,
   sdTableActiveQueryKeys,
-  sdTableExternalOffBar,
   sdTableQueryFields,
   sdTableQueryTriggerPopup,
+  sdTableShownQueryFields,
   tableFilterToQuery,
 } from './services/table-filter/table-query-bar.util';
-import { type SdTableMobileFilterItem, sdTableMobileFilterItems } from './services/table-filter/table-mobile-filter.util';
+import { type SdTableMobileFilterModel, sdTableMobileFilterModel } from './services/table-filter/table-mobile-filter.util';
 import { SdTableMobileFilterChipsComponent } from './components/mobile-toolbar/mobile-filter-chips.component';
 import { SdTablePullRefreshComponent } from './components/mobile-toolbar/pull-refresh.component';
 import { SdTableMobileToolsSheetComponent } from './components/mobile-toolbar/mobile-tools-sheet.component';
@@ -111,10 +105,8 @@ import {
   SdConvertToPagingReq,
   SdTableFilterRequest,
   SdTableOptionFilter,
-  SdTableOptionFilterQueryBar,
   TableFilterConfiguration,
   TableFilterRegister,
-  TableFilterValue,
 } from './services/table-filter/table-filter.model';
 
 import { CdkColumnDef } from '@angular/cdk/table';
@@ -140,8 +132,7 @@ import { Filter, Operator } from '@sdcorejs/utils/models';
 import { Utilities } from '@sdcorejs/utils/fns';
 import { ArrayUtilities, NumberUtilities } from '@sdcorejs/utils/fns';
 
-import { ColumnFilterComponent, ColumnTitleComponent, ExternalFilterComponent, MobileFilterComponent } from './components';
-import { ExternalFilterRow } from './components/filter/external-filter/external-filter.component';
+import { ColumnFilterComponent, ColumnTitleComponent, MobileFilterComponent } from './components';
 import { ConfigComponent, ConfigFilterSetup } from './components/config/config.component';
 import { DesktopCellComponent } from './components/desktop-cell/desktop-cell.component';
 import { DesktopCommand } from './components/command/desktop-command.component';
@@ -172,8 +163,7 @@ import {
   serializeTableQueryState,
 } from './services/table-query-params/table-query-params.util';
 import { ɵsdQueryParamState } from '@sdcorejs/angular/services/query-params';
-import { filterLocalItems, hasActiveColumnFilter } from './services/table-local/table-local.util';
-import { isNoDataColumnOperator } from './services/table-filter/table-filter-operator.util';
+import { filterLocalItems } from './services/table-local/table-local.util';
 import { canSortReorder, isReorderDisabled as isReorderItemDisabled, reorderTableItems } from './services/table-reorder/table-reorder.util';
 import {
   applyDefaultSelected,
@@ -273,18 +263,6 @@ interface ScheduledTableRead {
   source: 'filter' | 'read';
 }
 
-/** A raw filter value that filters something — the rule of `#isFiltered`: a non-empty array, a range with an end, a value. */
-const isRawFilterSet = (value: unknown): boolean => {
-  if (Array.isArray(value)) return value.length > 0;
-  if (value && typeof value === 'object' && ('from' in value || 'to' in value)) {
-    const range = value as { from?: unknown; to?: unknown };
-    return !!range.from || !!range.to;
-  }
-  return value !== undefined && value !== null && value !== '';
-};
-
-const isNoDataOperator = (operator: Operator | undefined): boolean => operator === 'NULL' || operator === 'NOT_NULL';
-
 @Injectable()
 export class SdTablePaginatorIntl extends MatPaginatorIntl {
   // i18n labels resolved at construction. Reads VI/EN from I18nService.
@@ -361,8 +339,7 @@ const EMPTY_COMMANDS: SdTableCommand[] = [];
     DesktopCommand,
     DesktopCellComponent,
     ColumnTitleComponent,
-    ExternalFilterComponent,
-    TableQuickSearchComponent,
+    TableSearchBarComponent,
     SdQueryBar,
     ConfigComponent,
     ColumnFilterComponent,
@@ -388,7 +365,7 @@ const EMPTY_COMMANDS: SdTableCommand[] = [];
     SdTableUnknownTotalPaginator,
   ],
 })
-export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
+export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
   // ... (Giữ nguyên toàn bộ phần khai báo biến, constructor, lifecycle hooks và các hàm filter, load, export, v.v...)
   // ==========================================
   // 1. SIGNAL INPUTS
@@ -399,7 +376,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   /** Hide the integrated error region while retaining read state, events and retry. */
   readonly hideReadError = input(false, { transform: booleanAttribute });
   /**
-   * Ghi filter (quick search, filter dưới cột + operator, external filter), sort và trang lên query param
+   * Ghi bộ lọc (từ khoá, các ô của `filter.search`, lọc dưới cột và operator), sort và trang lên query param
    * `table-<autoId>`, rồi đọc lại khi mở link — copy link giữ đúng bảng đang xem. Cần `autoId`. State mặc định thì param
    * bị xoá. Mặc định tắt.
    */
@@ -424,15 +401,6 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   sdPopupExport = viewChild(SdPopupExport);
   scroll = viewChild(SdScrollDirective);
   quickAction = viewChild(SdQuickAction);
-  externalFilter = viewChild(ExternalFilterComponent);
-  /**
-   * `externalFilter` khi hàng lọc có gì để hiện (đứng riêng hoặc gộp vào quick search), ngược lại `undefined`: lúc đó card
-   * bảng trông như không có external filter.
-   */
-  protected readonly externalFilterRow = computed(() => {
-    const filter = this.externalFilter();
-    return filter?.rowVisible() ? filter : undefined;
-  });
   mobileFilter = viewChild(MobileFilterComponent);
   paginator = viewChild(MatPaginator);
   sort = viewChild(MatSort);
@@ -442,7 +410,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   sdCellDefs = contentChildren(SdTableCellDefDirective);
   /** Nội dung tuỳ chọn cho ô header của cột command (mặc định ô này để trống). */
   sdCommandHeaderDef = contentChild(SdTableCommandHeaderDefDirective);
-  readonly sdQuickSearchRightDef = contentChild(SdTableQuickSearchRightDefDirective);
+  readonly sdSearchRightDef = contentChild(SdTableSearchRightDefDirective);
   sdFooterDefs = contentChildren(SdMaterialFooterDefDirective);
   sdFilterDefs = contentChildren(SdTableFilterDefDirective);
   sdTitleDefs = contentChildren(SdTableTitleDefDirective);
@@ -477,15 +445,14 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   readonly mobileCards = computed(() => this.isMobile() && !!this.mobileBody());
   /**
    * The footer settings button carries a dot while the table uses a setup of its own: stored columns that differ from
-   * the option (settings modal or a resize on the table), inline external filters that differ from their default (`hidden`), or
-   * a stored filter mode that differs from `filter.mode`.
+   * the option (settings modal or a resize on the table), filters of the search bar turned on or off against their
+   * `invisible`, or a stored filter mode that differs from `filter.mode`.
    */
   readonly hasCustomSetup = computed(() =>
     sdTableHasCustomSetup({
       option: this.tableOption(),
       configuration: this.#configuredTable(),
-      inlineExternal: this.#inlineExternalSetup(),
-      filterMode: this.#filterModeSetup(),
+      filterConfiguration: this.filterSession.configuration(),
     })
   );
 
@@ -806,118 +773,95 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
 
   #tableId = Utilities.generateUuid();
   filterRegister!: TableFilterRegister;
-  readonly quickSearchOption = computed(() => (this.tableOption()?.filter?.disabled ? undefined : this.tableOption()?.filter?.quickSearch));
-  readonly quickSearchValue = signal<SdTableQuickSearchValue>({ term: '', filters: {} });
-  private readonly quickSearchControl = viewChild(TableQuickSearchComponent);
-  readonly quickSearchValid = computed(() => quickSearchValid(this.quickSearchOption(), this.quickSearchValue()));
-  readonly #filterRegisterRevision = signal(0);
 
   // ==========================================
-  // HÀNG LỌC (external filter + quick search + lọc dưới cột): Bỏ lọc và bộ lọc đã lưu
-  // ==========================================
-  /** Báo cho các ô lọc dưới cột rằng bảng vừa tự đổi giá trị (chọn bộ lọc đã lưu, Bỏ lọc) và đã tự lo `onChange`. */
-  protected readonly columnFilterRevision = signal(0);
-  /** Các filter người dùng đổi được ở hàng lọc và dưới cột; chỉ những filter này được so sánh, lưu và ghi đè. */
-  readonly #filterRowFields = computed(() => {
-    const option = this.tableOption();
-    return tableFilterRowFields({ filter: option?.filter, columns: option?.columns });
-  });
-  readonly #filterRowDefaults = computed<TableFilterRowState | undefined>(() => {
-    this.#filterRegisterRevision();
-    const defaults = this.filterRegister?.value.default?.();
-    return defaults && this.#toFilterRowState(defaults);
-  });
-  /** Giá trị đang có trên hàng: external filter và từ khoá theo chữ đang nhập, phần còn lại theo giá trị đã áp dụng. */
-  readonly #filterRowState = computed<TableFilterRowState | undefined>(() => {
-    const applied = this.#appliedFilter();
-    const externalFilter = this.externalFilter();
-    return applied && externalFilter && this.#toFilterRowState(applied, externalFilter.draft(), this.quickSearchControl()?.term());
-  });
-  protected readonly filterRow: ExternalFilterRow = {
-    changed: computed(() => {
-      const state = this.#filterRowState();
-      const defaults = this.#filterRowDefaults();
-      return !!state && !!defaults && isTableFilterRowChanged(state, defaults, this.#filterRowFields(), this.#dateTime);
-    }),
-    filled: computed(() => {
-      const state = this.#filterRowState();
-      return !!state && isTableFilterRowFilled(state, this.#filterRowFields());
-    }),
-    storageKey: computed(() => {
-      const key = this.tableOption()?.filter?.savedFilters?.key;
-      return key ? tableSavedFiltersStorageKey(key) : undefined;
-    }),
-    clear: () => {
-      this.clearFilter();
-      this.columnFilterRevision.update(revision => revision + 1);
-      this.tableOption()?.filter?.onClearFilter?.();
-    },
-    snapshot: () => {
-      const state = this.#currentFilterRowState();
-      return state ? serializeTableSavedFilter(state, this.#filterRowFields()) : '{}';
-    },
-    apply: value => this.#applySavedFilter(value),
-  };
-
-  // ==========================================
-  // QUERY BAR (`filter.mode: 'query-bar'`) — một lớp hiển thị trên cùng TableFilterValue (handoff table-query-bar)
+  // LỌC: một phiên lọc cho Search bar, lọc dưới cột, Query bar, Thiết lập và giao diện điện thoại
   // ==========================================
   /**
-   * Tab "Bộ lọc" của modal Thiết lập: kiểu lọc và external filter hiện ở khung / ghim trên thanh. Không có tab khi
-   * `filter.disabled`, trên mobile (luôn dùng giao diện mặc định), khi bảng không có bộ lọc nào, hoặc khi không chọn
-   * được kiểu lọc mà cũng không có external filter. `barBlockedBy`: external filter bắt buộc mà thanh không hiển thị
-   * được — thanh sẽ chặn đọc dữ liệu mà người dùng không có chỗ nhập, nên modal không cho chọn thanh.
+   * Dạng lọc đã chọn: lựa chọn đã lưu của người dùng (trừ khi `filter.modeSelectable` là `false`), rồi `filter.mode` sau
+   * khi gộp `SD_TABLE_CONFIGURATION.filter.mode`.
+   */
+  readonly filterMode = computed<NonNullable<SdTableOptionFilter['mode']>>(() => {
+    const filter = this.tableOption()?.filter;
+    return (filter?.modeSelectable !== false ? this.filterSession.configuration()?.mode : undefined) ?? filter?.mode ?? 'search-bar';
+  });
+  /** Dạng lọc đang hiển thị: điện thoại không có Query bar. */
+  readonly effectiveFilterMode = computed<NonNullable<SdTableOptionFilter['mode']>>(() =>
+    this.isMobile() ? 'search-bar' : this.filterMode()
+  );
+  /** Query bar thay Search bar và lọc dưới cột. */
+  readonly queryBarMode = computed<boolean>(() => this.effectiveFilterMode() === 'query-bar' && !this.tableOption()?.filter?.disabled);
+  /** Field của các cột lá đang hiện, theo thứ tự trên bảng; `undefined` khi chưa có cấu hình cột. */
+  readonly #shownColumns = computed<ReadonlySet<string> | undefined>(
+    () => {
+      const config = this.configuration();
+      return config && new Set(leafColumns([...config.firstColumns, ...config.secondColumns]).map(column => column.field));
+    },
+    // why: đổi độ rộng cột cũng phát cấu hình mới; danh sách cột y nguyên thì điều kiện trên thanh không phải dựng lại.
+    { equal: (a, b) => a === b || (!!a && !!b && [...a].join('\n') === [...b].join('\n')) }
+  );
+  readonly #shownColumn = computed(() => {
+    const shown = this.#shownColumns();
+    return (field: string): boolean => !shown || shown.has(field);
+  });
+  /** Nơi duy nhất giữ phần đang nhập và ghi vào `filterRegister`. */
+  protected readonly filterSession: SdTableFilterSession = new SdTableFilterSession({
+    filter: computed(() => this.tableOption()?.filter),
+    columns: computed(() => this.tableOption()?.columns),
+    view: computed<TableFilterView>(() => (this.isMobile() ? 'mobile' : this.effectiveFilterMode())),
+    shownColumn: this.#shownColumn,
+    filterDefs: computed(() => new Set(this.sdFilterDefs().map(def => def.sdTableFilterDef()))),
+    dates: inject(SdDateTimeService),
+    onDropped: titles => this.#notifyService.info(this.#i18n.t('core.component.table.filters-dropped', { titles: titles.join(', ') })),
+  });
+  /** Giá trị đang nhập ở các ô lọc dưới cột; luôn là một object, ô lọc và template sửa tại chỗ. */
+  readonly columnFilter: Record<string, any> = this.filterSession.values.columnFilter;
+  readonly columnOperator: Record<string, Operator> = this.filterSession.values.columnOperator;
+
+  /** Hàng đầu trên điện thoại có gì để hiện: ô từ khoá, ô chọn bắt buộc, hoặc slot phải. */
+  protected readonly mobileSearchRow = computed(
+    () =>
+      this.isMobile() &&
+      !!this.filterSession.searchOption() &&
+      (this.filterSession.keyword() || !!this.filterSession.rowFields().length || !!this.sdSearchRightDef())
+  );
+  /** Card có một hàng lọc nằm liền trên bảng: hàng đó mang góc bo trên của card thay cho bảng. */
+  protected readonly filterRowVisible = computed(() =>
+    this.queryBarMode() ? !!this.queryBarOption() : this.filterSession.row() || (this.mobileSearchRow() && !this.mobileCards())
+  );
+
+  /**
+   * Tab "Bộ lọc" của modal Thiết lập: dạng lọc và những ô hiện trên Search bar. Không có tab khi `filter.disabled`, trên
+   * điện thoại, khi bảng không có bộ lọc nào, hoặc khi không chọn được dạng lọc mà cũng không có ô nào. `barBlockedBy`: ô
+   * bắt buộc mà Query bar không hiện được; chọn Query bar thì bảng không đọc được dữ liệu mà người dùng không có chỗ nhập.
    */
   protected readonly configFilter = computed<ConfigFilterSetup | undefined>(() => {
-    const option = this.tableOption();
-    const filter = option?.filter;
-    if (!option || !filter || filter.disabled || this.isMobile()) return undefined;
-    const externals = filter.externalFilters ?? [];
-    const columnFilters =
-      filter.hideInlineFilter !== true && leafColumns(option.columns).some(column => !column.hidden && !column.filter?.disabled);
-    if (!this.quickSearchOption() && !externals.length && !columnFilters) return undefined;
+    const filter = this.tableOption()?.filter;
+    if (!filter || filter.disabled || this.isMobile()) return undefined;
+    const session = this.filterSession;
+    const filters = session.searchFields();
+    if (!session.searchOption() && session.fields().every(field => field.appOwned)) return undefined;
     const modeSelectable = filter.modeSelectable !== false;
-    if (!modeSelectable && !externals.length) return undefined;
-    const exclude = new Set(filter.queryBar?.exclude ?? []);
-    const filterDefs = new Set(this.sdFilterDefs().map(def => def.sdTableFilterDef()));
-    const externalFilters = externals.map(item => ({
-      field: item.field,
-      title: item.title,
-      required: !!item.required,
-      offBar: !!sdTableExternalOffBar(item, { exclude, filterDefs }),
-    }));
+    if (!modeSelectable && !filters.length) return undefined;
     return {
-      mode: filter.mode ?? 'default',
-      storedMode: this.#filterModeSetup(),
+      mode: filter.mode ?? 'search-bar',
+      storedMode: session.configuration()?.mode,
       modeSelectable,
-      inlineExternal: this.#inlineExternal(),
-      externalFilters,
-      pinned: filter.queryBar?.pinned,
-      barBlockedBy: externalFilters.filter(item => item.required && item.offBar).map(item => item.title),
+      filters: filters.map(({ field: { field, title, required }, shown }) => ({ field, title, required, shown })),
+      barBlockedBy: filters.filter(({ field }) => field.required && !field.appOwned && !!field.offBar).map(({ field }) => field.title),
     };
   });
-  /** Giao diện lọc người dùng đã lưu (modal Thiết lập), theo lần phát gần nhất của thiết lập bộ lọc. */
-  readonly #filterModeSetup = signal<SdTableOptionFilter['mode']>(undefined);
-  /**
-   * Giao diện lọc đã chọn: lựa chọn đã lưu của người dùng (trừ khi `filter.modeSelectable` là `false`), rồi
-   * `filter.mode` sau khi gộp `SD_TABLE_CONFIGURATION.filter.mode`.
-   */
-  readonly filterMode = computed(() => {
-    const filter = this.tableOption()?.filter;
-    return (filter?.modeSelectable !== false ? this.#filterModeSetup() : undefined) ?? filter?.mode ?? 'default';
-  });
-  /** Giao diện lọc đang hiển thị: mobile luôn dùng giao diện mặc định; giá trị lọc không đổi khi đổi viewport. */
-  readonly effectiveFilterMode = computed(() => (this.isMobile() ? 'default' : this.filterMode()));
-  /** Thanh query bar thay quick search, external filter và filter dưới cột. */
-  readonly queryBarMode = computed(() => this.effectiveFilterMode() === 'query-bar' && !this.tableOption()?.filter?.disabled);
+
   readonly queryBar = viewChild(SdQueryBar);
-  /** Chip trên thanh (nháp của thanh) và ô tìm — gắn hai chiều với `sd-query-bar`. */
+  /** Chip và từ khoá trên thanh: bản chiếu của phần đang nhập trong phiên lọc, cộng những chip còn trống. */
   readonly barFilters = signal<Filter[]>([]);
   readonly barSearch = signal('');
-  /** Id of the required hint in the empty block; `aria-describedby` of empty required chips and of the quick search input. */
+  /** Chip trên thanh đang theo phiên bản nào của phiên lọc; `undefined` là chưa dựng. */
+  #barSynced?: { ctx: SdTableQueryContext; rebuilt: number };
+  #barWarned = false;
+  /** Id of the required hint in the empty block; `aria-describedby` of empty required chips and of the keyword box. */
   readonly requiredHintId = `sd-table-${Utilities.generateUuid()}-required-hint`;
-  /** Giá trị lọc đã áp dụng, theo lần phát gần nhất của filter register. */
-  readonly #appliedFilter = signal<TableFilterValue | undefined>(undefined);
+
   // syncQueryParams: bật sau khi cấu hình + filter register sẵn sàng và state từ URL đã áp cho lần đọc đầu.
   readonly #queryReady = signal(false);
   readonly #queryParamState = ɵsdQueryParamState({
@@ -927,8 +871,8 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     autoId: this.autoIdInput,
     ready: this.#queryReady,
     state: () => {
-      // why: filter register và paginator không phải signal; các signal dưới đây phát mỗi lần chúng đổi.
-      this.#appliedFilter();
+      // why: paginator không phải signal; các signal dưới đây phát mỗi lần bộ lọc, sort hoặc trang đổi.
+      this.filterSession.applied();
       this.sortState();
       this.pageRevision();
       this.#pageTarget();
@@ -936,170 +880,58 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
       const context = this.#queryContext();
       return context ? serializeTableQueryState(this.#currentQueryState(), context) : null;
     },
-    apply: value => this.#applyQueryState(value, false),
+    apply: value => this.#applyQueryState(value),
   });
-  readonly #inlineExternal = signal<Record<string, boolean>>({});
-  // why: tách khỏi #inlineExternal (mặc định {}) — trước khi filter register phát lần đầu thì chưa biết, không được
-  // coi là "khác mặc định" mà bật chấm trên nút Thiết lập.
-  readonly #inlineExternalSetup = signal<Record<string, boolean> | undefined>(undefined);
   /** Column setup the table reads from storage; the settings button dot compares it with the option. */
   readonly #configuredTable = signal<ConfiguredTable | undefined>(undefined);
   #configStorage?: { get: () => ConfiguredTable };
-  #filterConfigurationSubscription?: Subscription;
-  /** Chip dựng từ giá trị đã áp dụng ở lần đồng bộ trước — để phân biệt nháp với giá trị đã áp dụng. */
-  #barDerived: Filter[] = [];
-  /** Mảng ghi vào `barFilters` lần cuối; khác mảng đang có nghĩa là người dùng đã sửa thanh. */
-  #barWritten: Filter[] = this.barFilters();
-  #barTerm?: string;
-  #barActive = false;
-  #barPending = false;
-  #barApplying = false;
-  /** The last bar apply left out the search text being typed (a chip change): keep that text in the box. */
-  #barKeepSearch = false;
-  #barWarned = false;
 
-  /** Cột bị ẩn qua cấu hình mà vẫn còn giá trị lọc: chip của nó ở lại thanh tới khi bị xoá. */
-  readonly #hiddenFilteredColumns = computed(
+  readonly #filterLabels = computed(() => ({
+    filters: this.#i18n.t('core.component.table.query-bar.filters'),
+    columns: this.#i18n.t('core.component.table.query-bar.columns'),
+  }));
+
+  /** Điều kiện của Query bar và bảng tra nguồn; `undefined` khi bảng không dùng Query bar. */
+  readonly queryBarModel = computed<SdTableQueryContext | undefined>(() => {
+    const shown = this.#shownColumns();
+    if (!this.queryBarMode() || !shown) return undefined;
+    // why: thứ tự của danh sách điều kiện là các ô, rồi các cột như trên bảng; cột người dùng đã ẩn đứng cuối.
+    const order = new Map([...shown].map((field, index) => [field, index]));
+    const rank = ({ kind, field }: TableFilterField): number => (kind === 'search' ? -1 : (order.get(field) ?? order.size));
+    return sdTableQueryFields({
+      filters: [...this.filterSession.fields()].sort((a, b) => rank(a) - rank(b)),
+      search: this.filterSession.searchOption(),
+      shownColumn: this.#shownColumn(),
+      queryBar: this.tableOption()?.filter?.queryBar,
+      labels: this.#filterLabels(),
+      cacheValues: this.cacheValues,
+      defaultColumnOperator: this.filterSession.defaults().columnOperator,
+    });
+  });
+  readonly #queryBarFields = computed(
     () => {
-      const config = this.configuration();
-      const value = this.#appliedFilter();
-      const option = this.tableOption();
-      if (!config || !value || !option || !this.queryBarMode()) return [] as string[];
-      const shown = new Set(leafColumns([...config.firstColumns, ...config.secondColumns]).map(column => column.field));
-      return leafColumns(option.columns)
-        .filter(
-          column =>
-            !column.hidden &&
-            !shown.has(column.field) &&
-            (isRawFilterSet(value.columnFilter?.[column.field]) || isNoDataOperator(value.columnOperator?.[column.field]))
-        )
-        .map(column => column.field);
+      const ctx = this.queryBarModel();
+      if (!ctx) return [];
+      const shown = new Set(sdTableShownQueryFields(ctx, this.filterSession.draft()));
+      // why: người dùng vừa xoá trắng chip của một cột đang ẩn thì chip đó còn trên thanh cho tới khi được gỡ.
+      const chips = new Set(this.barFilters().map(filter => (filter as { field?: string }).field));
+      return ctx.fields.filter(field => shown.has(field) || chips.has(field.key as string));
     },
     { equal: (a, b) => a.length === b.length && a.every((field, index) => field === b[index]) }
   );
-
-  /** Field của thanh và bảng tra nguồn; `undefined` khi không ở mode query-bar. */
-  readonly queryBarModel = computed<SdTableQueryContext | undefined>(() => {
-    if (!this.queryBarMode()) return undefined;
-    const option = this.tableOption();
-    const config = this.configuration();
-    if (!option || !config) return undefined;
-    this.#filterRegisterRevision();
-    const filter = option.filter ?? {};
-    const hidden = new Set(this.#hiddenFilteredColumns());
-    const fields = sdTableQueryFields({
-      columns: [...config.firstColumns, ...leafColumns(option.columns).filter(column => hidden.has(column.field))],
-      externalFilters: filter.externalFilters,
-      quickSearch: this.quickSearchOption(),
-      inlineExternal: this.#inlineExternal(),
-      queryBar: filter.queryBar,
-      hideColumns: filter.hideInlineFilter === true,
-      labels: {
-        filters: this.#i18n.t('core.component.table.query-bar.filters'),
-        columns: this.#i18n.t('core.component.table.query-bar.columns'),
-      },
-      filterDefs: this.sdFilterDefs().map(def => def.sdTableFilterDef()),
-      cacheValues: this.cacheValues,
-    });
-    return { ...fields, defaultColumnOperator: untracked(() => this.filterRegister?.value.default?.().columnOperator) };
-  });
-
-  /** Columns hidden through the settings that still filter: the phone keeps their filter, as the query bar its chip. */
-  readonly #mobileHiddenFiltered = computed(
-    () => {
-      const value = this.#appliedFilter();
-      if (!value || !this.isMobile()) return [] as SdTableColumnNormal<T>[];
-      const shown = new Set(this.mobileColumns().map(column => column.field));
-      return leafColumns(this.tableOption()?.columns ?? []).filter(
-        column =>
-          !column.hidden &&
-          !shown.has(column.field) &&
-          (isRawFilterSet(value.columnFilter?.[column.field]) || isNoDataOperator(value.columnOperator?.[column.field]))
-      );
-    },
-    { equal: (a, b) => a.length === b.length && a.every((column, index) => column === b[index]) }
-  );
-
-  /**
-   * Filters of the phone UI (chip row and filter sheets), in the fixed order external → `sdTableFilterDef` → columns.
-   * `undefined` on desktop, with `filter.disabled`, or before the configuration is known.
-   */
-  protected readonly mobileFilterModel = computed<{ ctx: SdTableQueryContext; items: SdTableMobileFilterItem[] } | undefined>(() => {
-    if (!this.isMobile()) return undefined;
-    const option = this.tableOption();
-    const config = this.configuration();
-    if (!option || !config || option.filter?.disabled) return undefined;
-    this.#filterRegisterRevision();
-    const columns = [...this.mobileColumns(), ...this.#mobileHiddenFiltered()];
-    const externalFilters = option.filter?.externalFilters;
-    const filterDefs = this.sdFilterDefs();
-    const fields = sdTableQueryFields({
-      columns,
-      externalFilters,
-      inlineExternal: {},
-      hideColumns: false,
-      labels: {
-        filters: this.#i18n.t('core.component.table.query-bar.filters'),
-        columns: this.#i18n.t('core.component.table.query-bar.columns'),
-      },
-      filterDefs: filterDefs.map(def => def.sdTableFilterDef()),
-      cacheValues: this.cacheValues,
-    });
-    const ctx = { ...fields, defaultColumnOperator: untracked(() => this.filterRegister?.value.default?.().columnOperator) };
-    return { ctx, items: sdTableMobileFilterItems({ ctx, columns, externalFilters, filterDefs }) };
-  });
-  /** Applied filter value (last emission of the filter register); the phone chips summarise it. */
-  protected readonly mobileFilterValue = computed(() => this.#appliedFilter());
-
-  /** Những gì đang có trên thanh, kể cả phần chưa áp dụng. */
-  readonly #barQuery = computed<SdQuery>(() => ({ filters: this.barFilters(), logic: 'AND', search: this.barSearch() }));
-
-  /**
-   * Có gì để Bỏ lọc: giá trị đã áp dụng khác default (so trên các field của thanh), hoặc thanh đang có chip, chữ ở ô tìm
-   * chưa áp dụng. Field bắt buộc không tính: Bỏ lọc giữ giá trị của chúng (handoff query bar mục 6.2).
-   */
-  readonly #queryBarDirty = computed(() => {
-    const ctx = this.queryBarModel();
-    const value = this.#appliedFilter();
-    const defaults = this.filterRegister?.value.default?.();
-    if (!ctx || !value || !defaults) return false;
-    const required = new Set(ctx.fields.filter(field => field.required).map(field => field.key as string));
-    const term = value.quickSearch?.term ?? '';
-    const draft = queryToTableFilter(this.#barQuery(), ctx, value);
-    if (draft.changed.some(change => !required.has(change.key)) || (draft.patch.quickSearch?.term ?? term) !== term) return true;
-    const snapshot = (input: TableFilterValue): string => {
-      const query = tableFilterToQuery(input, ctx);
-      return Utilities.canonicalStringify({
-        filters: query.filters
-          .filter(filter => !required.has((filter as { field: string }).field))
-          .map(filter => [(filter as { field: string }).field, filter.operator, (filter as { data?: unknown }).data]),
-        search: query.search ?? '',
-      });
-    };
-    return snapshot(value) !== snapshot(defaults);
-  });
-
   readonly queryBarOption = computed<SdQueryBarOption | undefined>(() => {
     const ctx = this.queryBarModel();
-    const filter = this.tableOption()?.filter;
-    if (!ctx || !filter) return undefined;
+    if (!ctx) return undefined;
     const autoId = this.autoId();
-    const savedFiltersKey = filter.queryBar?.savedFilters?.key;
     return {
       autoId: autoId ? `${autoId}-query-bar` : undefined,
-      // Bộ lọc đã lưu của thanh: áp đi qua (apply) → onQueryBarApply như mọi thay đổi của thanh, đọc một lần.
-      ...(savedFiltersKey ? { showSavedFilters: true, savedFiltersKey: `sd-table:${savedFiltersKey}` } : {}),
-      fields: ctx.fields,
-      mode: filter.queryBar?.editor ?? 'inline',
+      fields: this.#queryBarFields(),
+      mode: this.tableOption()?.filter?.queryBar?.editor ?? 'inline',
       density: 'compact',
       showSearch: ctx.search,
-      searchPlaceholder: this.quickSearchOption()?.placeholder,
+      searchPlaceholder: this.filterSession.searchOption()?.placeholder,
       showOperatorOnChip: 'auto',
-      // why: mặc định của bảng là 'commit' (giữ hành vi cũ), khác sd-query-bar đứng riêng mặc định 'search'.
-      applyOn: filter.applyOn ?? 'commit',
       appearance: 'flush',
-      onClearAll: this.#clearQueryBar,
-      clearDisabled: !this.#queryBarDirty(),
       invalidHintId: this.requiredHintId,
     };
   });
@@ -1107,8 +939,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   /** Khoá thanh của các field đang lọc theo giá trị đã áp dụng — icon lọc ở header của chúng luôn hiện. */
   readonly queryBarActiveKeys = computed(() => {
     const ctx = this.queryBarModel();
-    const value = this.#appliedFilter();
-    return ctx && value ? sdTableActiveQueryKeys(value, ctx) : new Set<string>();
+    return ctx ? sdTableActiveQueryKeys(this.filterSession.applied(), ctx) : new Set<string>();
   });
 
   /** `aria-haspopup` của icon lọc ở header, theo khoá thanh: cái mà mở field trên thanh sẽ hiện ra. */
@@ -1132,37 +963,62 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     this.queryBar()?.openField(key, trigger instanceof HTMLElement ? trigger : undefined);
   }
 
+  /** Chip trên thanh vừa đổi. Đang Tìm kiếm hoặc Enter thì phiên chờ `submit()` mà thanh gọi ngay sau đó. */
+  onQueryBarFilters(filters: Filter[]): void {
+    const previous = this.barFilters();
+    this.barFilters.set(filters);
+    const ctx = this.queryBarModel();
+    if (!ctx) return;
+    this.filterSession.replace(editTableFilterByQuery(previous, filters, ctx, this.filterSession.values), {
+      wait: this.queryBar()?.ɵsubmitting,
+    });
+  }
+
+  onQueryBarSearch(term: string): void {
+    this.barSearch.set(term);
+    const { values } = this.filterSession;
+    this.filterSession.replace({ ...values, search: { ...values.search, term } }, { wait: this.queryBar()?.ɵsubmitting });
+  }
+
   /**
-   * "Chọn {label} để xem dữ liệu" for the required fields that are still empty, or `''`. The empty block of the body
-   * shows it in place of `choose-filter-hint` (the read is blocked, so that block is on screen): a line under the
-   * filter row would push the table down and back up once the value is chosen.
-   * - Query-bar mode: empty required chips, hidden required quick filters, and required external filters the bar
-   *   cannot show (custom, filterDef, exclude…), which still block the read.
-   * - Quick search: empty required quick filters, hidden ones included.
-   * The external filter panel of the default mode marks its own required fields.
+   * Filters of the phone UI (filter sheet, and the chip row with cards): those that are not in the first row, in the fixed
+   * order filters, `sdTableFilterDef`, columns. `undefined` on desktop, with `filter.disabled`, or before the configuration
+   * is known.
+   */
+  protected readonly mobileFilterModel = computed<SdTableMobileFilterModel | undefined>(() => {
+    const option = this.tableOption();
+    const shown = this.#shownColumns();
+    if (!this.isMobile() || !option || !shown || option.filter?.disabled) return undefined;
+    return sdTableMobileFilterModel({
+      filter: option.filter,
+      columns: option.columns,
+      shownColumn: this.#shownColumn(),
+      columnOrder: [...shown],
+      filterDefs: this.sdFilterDefs(),
+      value: this.filterSession.applied(),
+      onRow: new Set(this.filterSession.rowFields().map(field => field.key)),
+      labels: this.#filterLabels(),
+      cacheValues: this.cacheValues,
+      defaultColumnOperator: this.filterSession.defaults().columnOperator,
+    });
+  });
+
+  /**
+   * "Chọn {label} để xem dữ liệu" for the required filters that are still empty, hidden ones included, or `''`. The empty
+   * block of the body shows it in place of `choose-filter-hint` (the read is blocked, so that block is on screen): a line
+   * under the filter row would push the table down and back up once the value is chosen.
    */
   readonly requiredHint = computed(() => {
-    const bar = this.queryBarMode();
-    const labels = bar ? (this.queryBar()?.invalidFields() ?? []).map(field => field.label) : [];
-    const value = this.quickSearchValue();
-    for (const item of this.quickSearchOption()?.filters ?? []) {
-      const hidden = isSignal(item.hidden) ? item.hidden() : item.hidden;
-      // The bar lists its own chips; a visible quick filter is one of them.
-      if (item.required && (!bar || hidden) && !hasQuickSearchValue(value.filters?.[item.field])) labels.push(item.title);
-    }
-    const sources = bar ? this.queryBarModel()?.sources : undefined;
-    const external = this.#appliedFilter()?.externalFilter;
-    for (const item of this.tableOption()?.filter?.externalFilters ?? []) {
-      if (item.required && sources && !sources.has(`external:${item.field}`) && !isRawFilterSet(external?.[item.field])) {
-        labels.push(item.title);
-      }
-    }
+    const { filters } = this.filterSession.applied().search;
+    const labels = (this.filterSession.searchOption()?.filters ?? [])
+      .filter(item => item.required && isEmptyTableFilterValue(filters[item.field]))
+      .map(item => item.title);
     return labels.length ? this.#i18n.t('core.component.query-bar.required', { label: labels.join(', ') }) : '';
   });
   key = Utilities.generateUuid();
 
-  columnOperator: Record<string, Operator> = {};
-  columnFilter?: NonNullable<TableFilterValue['columnFilter']> = {};
+  /** Operator mặc định của từng cột theo option đang dùng. */
+  #defaultColumnOperator: Record<string, Operator> = {};
 
   #localItems: SdTableItem<T>[] = [];
   #subscription = new Subscription();
@@ -1176,6 +1032,8 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   #hydration?: Promise<void>;
   #retryConfiguration?: () => Promise<void>;
   #pendingReload?: ScheduledTableRead;
+  /** Bộ lọc đã áp dụng có thay đổi mà chưa lần đọc nào dùng: rời ô chữ, hoặc áp dụng ngay trước khi đọc. */
+  #filterUnread = false;
   #reload = new Subject<ScheduledTableRead | undefined>();
   #loadCompleted = false;
 
@@ -1282,7 +1140,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
 
   constructor() {
     // why: ở chế độ fill bảng co theo chỗ còn lại nhưng vùng dữ liệu giữ tối thiểu header + 5 dòng. Header cao khác
-    // nhau (hàng filter dưới cột, header nhóm) và phần cố định của bảng (external filter, quick search, thanh chọn,
+    // nhau (hàng filter dưới cột, header nhóm) và phần cố định của bảng (Search bar, Query bar, thanh chọn,
     // footer) đổi theo cấu hình, nên đo lại mỗi khi DOM của bảng đổi. min-height: auto không dùng được: nó lấy chiều
     // cao của toàn bộ dòng đang có chứ không phải 5 dòng.
     effect(onCleanup => {
@@ -1399,54 +1257,39 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
       }
     });
 
-    effect(() => {
-      this.#filterRegisterRevision();
-      const values = (this.quickSearchOption()?.filters || [])
-        .filter(item => isSignal(item.default))
-        .map(item => ({ field: item.field, value: isSignal(item.default) ? item.default() : undefined }));
-      untracked(() => {
-        if (!this.filterRegister || !values.length) return;
-        const current = this.filterRegister.value.get().quickSearch || { term: '', filters: {} };
-        const changed = values.filter(item => !sameQuickSearchValue(current.filters[item.field], item.value));
-        if (!changed.length) return;
-        const filters = { ...current.filters };
-        for (const item of changed) filters[item.field] = Array.isArray(item.value) ? [...item.value] : item.value;
-        // why: đồng bộ từ store không phát onChange, tránh vòng lặp giữa hai màn dùng chung tenant.
-        this.#keepExternalDraft(() => this.filterRegister.value.set({ quickSearch: { ...current, filters } }));
-      });
-    });
-
-    // Query bar: field đổi (cột, inlineExternal, ngôn ngữ) thì đồng bộ lại; vừa vào mode (desktop) thì dựng lại từ raw.
+    // Query bar: dựng lại chip khi vừa vào dạng này, khi điều kiện đổi (cột, ngôn ngữ) và khi phần đang nhập đổi mà không
+    // phải do người dùng sửa trên thanh (Bỏ lọc, bộ lọc đã lưu, setFilter…). Đang nhập dở một chip thì chờ nhập xong.
     effect(() => {
       const ctx = this.queryBarModel();
-      untracked(() => {
-        if (!ctx) {
-          this.#barActive = false;
-          return;
-        }
-        if (!this.filterRegister) return;
-        const rebuild = !this.#barActive;
-        this.#barActive = true;
-        this.#syncQueryBar(this.filterRegister.value.get(), rebuild);
-      });
-    });
-
-    // Query bar: raw đổi trong lúc popover đang mở / chip đang dựng thì hoãn; đóng xong mới đồng bộ.
-    effect(() => {
+      const rebuilt = this.filterSession.rebuilt();
       const bar = this.queryBar();
+      if (!ctx) {
+        this.#barSynced = undefined;
+        return;
+      }
       if (bar && (bar.editingIndex() !== null || bar.building())) return;
+      if (this.#barSynced?.ctx === ctx && this.#barSynced.rebuilt === rebuilt) return;
+      this.#barSynced = { ctx, rebuilt };
       untracked(() => {
-        if (this.#barPending && this.filterRegister) this.#syncQueryBar(this.filterRegister.value.get(), false);
+        const chips = this.barFilters();
+        const query = tableFilterToQuery(this.filterSession.draft(), ctx, chips);
+        if (query.filters.length !== chips.length || query.filters.some((filter, index) => filter !== chips[index])) {
+          this.barFilters.set(query.filters);
+        }
+        this.barSearch.set(query.search ?? '');
       });
     });
 
-    // Query bar: field không lên được thanh vẫn gửi giá trị — báo cho dev một lần mỗi bảng.
+    // Query bar: bộ lọc không lên được thanh vẫn gửi giá trị — báo cho dev một lần mỗi bảng.
     effect(() => {
-      const excluded = this.queryBarModel()?.excluded;
-      if (!excluded?.length || this.#barWarned || !isDevMode()) return;
+      const ctx = this.queryBarModel();
+      if (!ctx?.excluded.length || this.#barWarned || !isDevMode()) return;
+      const appOwned = new Set(this.filterSession.fields().flatMap(field => (field.appOwned ? [field.key] : [])));
+      const excluded = ctx.excluded.filter(({ field }) => !appOwned.has(field));
+      if (!excluded.length) return;
       this.#barWarned = true;
       console.warn(
-        '[sd-table] filter.mode "query-bar": these filters are not on the query bar. Their values are still sent; keep filter.mode "default" if users must edit them.',
+        '[sd-table] filter.mode "query-bar": these filters are not on the query bar. Their values are still sent; keep filter.mode "search-bar" if users must edit them.',
         excluded
       );
     });
@@ -1530,7 +1373,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
                     const result = await this.#load(filterInfo, !this.#loadCompleted || data.force);
                     if (data.revision !== this.#optionRevision || !result) return undefined;
                     // why: a blocked initial local read must still load its source after required values arrive.
-                    if (quickSearchValid(this.quickSearchOption(), filterInfo.quickSearch)) this.#loadCompleted = true;
+                    if (isSearchValueComplete(this.filterSession.searchOption(), filterInfo.search)) this.#loadCompleted = true;
                     return { result, revision: data.revision };
                   })
                 )
@@ -1542,6 +1385,11 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
           this.#render(loadResult.result);
         })
     );
+  }
+
+  ngDoCheck() {
+    // why: template lọc của ứng dụng sửa giá trị tại chỗ mà không báo.
+    this.filterSession.checkTemplates();
   }
 
   ngOnDestroy() {
@@ -1593,13 +1441,15 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   }
 
   // --- GIỮ NGUYÊN TẤT CẢ CÁC HÀM FILTER VÀ EXPORT CŨ CỦA BẠN ---
+  /** Phần lọc của request: giá trị đã áp dụng. */
+  #requestFilter = (): Pick<SdTableFilterRequest, 'columnOperator' | 'rawColumnFilter' | 'search'> => {
+    const { columnOperator, columnFilter, search } = tableFilterState(this.filterRegister.value.get());
+    return { columnOperator, rawColumnFilter: columnFilter, ...(this.filterSession.searchOption() ? { search } : {}) };
+  };
+
   #filterExportInfo = (pageNumber: number, pageSize: number): SdTableFilterRequest => {
-    const { columnOperator, columnFilter, externalFilter, quickSearch } = this.filterRegister.value.get();
     return {
-      columnOperator: columnOperator || {},
-      rawColumnFilter: columnFilter || {},
-      rawExternalFilter: externalFilter || {},
-      ...(this.quickSearchOption() ? { quickSearch: quickSearch || { term: '', filters: {} } } : {}),
+      ...this.#requestFilter(),
       orderBy: this.sort()?.active || '',
       orderDirection: this.sort()?.direction === 'asc' ? 'ASC' : this.sort()?.direction === 'desc' ? 'DESC' : undefined,
       pageNumber,
@@ -1632,7 +1482,12 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   #unknownTarget = (): SdTablePagePosition =>
     this.#pageTarget() ?? { pageIndex: 0, pageSize: this.tableOption()?.paginate?.pageSize || 50 };
 
-  /** Filter, quick search and sort changes restart unknown-total paging at the first page, keeping the page size. */
+  #toFirstPage = () => {
+    if (this.paginator()) this.paginator()!.pageIndex = 0;
+    this.#resetUnknownTotalPage();
+  };
+
+  /** Filter and sort changes restart unknown-total paging at the first page, keeping the page size. */
   #resetUnknownTotalPage = () => {
     if (!this.unknownTotal()) return;
     this.#pageTarget.set({ pageIndex: 0, pageSize: this.#unknownTarget().pageSize });
@@ -1689,21 +1544,10 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     this.#configurationSubscription = undefined;
     this.#filterRegisterSubscription?.unsubscribe();
     this.#filterRegisterSubscription = undefined;
-    this.#filterConfigurationSubscription?.unsubscribe();
-    this.#filterConfigurationSubscription = undefined;
     this.filterRegister = undefined!;
-    this.quickSearchValue.set({ term: '', filters: {} });
-    this.#appliedFilter.set(undefined);
-    this.#inlineExternal.set({});
-    this.#inlineExternalSetup.set(undefined);
-    this.#filterModeSetup.set(undefined);
-    this.#barDerived = [];
+    this.filterSession.disconnect();
     this.barFilters.set([]);
-    this.#barWritten = this.barFilters();
     this.barSearch.set('');
-    this.#barTerm = undefined;
-    this.#barActive = false;
-    this.#barPending = false;
 
     this.#tableId = Utilities.generateUuid();
     this.key = Utilities.generateUuid();
@@ -1725,8 +1569,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     this.isFiltered.set(false);
     this.requireFiltered.set(false);
 
-    this.columnOperator = {};
-    this.#syncColumnFilterInPlace({});
+    this.#defaultColumnOperator = {};
     this.#localItems = [];
     this.cacheValues = {};
     this.#cacheObjValues = {};
@@ -1770,11 +1613,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
       option.filter.modeSelectable = filterConfiguration.modeSelectable;
     }
     if (filterConfiguration?.queryBar) {
-      // why: savedFilters không lấy từ cấu hình chung (kể cả khi bị ép kiểu) — một khoá chung sẽ trộn bộ lọc đã lưu của mọi
-      // bảng (handoff query bar panels, Bước 0 điểm 4).
-      const shared: SdTableOptionFilterQueryBar = { ...filterConfiguration.queryBar };
-      delete shared.savedFilters;
-      option.filter.queryBar = { ...shared, ...option.filter.queryBar };
+      option.filter.queryBar = { ...filterConfiguration.queryBar, ...option.filter.queryBar };
     }
     // why: cột con của header nhóm cũng có filter và operator riêng.
     for (const column of leafColumns(option.columns)) {
@@ -1785,10 +1624,10 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
 
         const defaultOperator = typeOperators.default;
         if (defaultOperator) {
-          this.columnOperator[column.field] = defaultOperator;
+          this.#defaultColumnOperator[column.field] = defaultOperator;
         }
         if (column.filter.operator.default && column.filter.operator.list?.some(el => el === column.filter?.operator?.default)) {
-          this.columnOperator[column.field] = column.filter.operator.default;
+          this.#defaultColumnOperator[column.field] = column.filter.operator.default;
         }
       }
     }
@@ -1819,13 +1658,12 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
       this.cacheValues = values;
       this.#cacheObjValues = objectValues;
       this.configuration.set(result);
-      this.#loadFilterRegister();
+      // syncQueryParams: state trên URL thắng cache và vào ngay lần đọc đầu — không đọc hai lần.
+      const url = this.#loadFilterRegister();
       // why: form/required controls phải nhận snapshot đã hydrate trước khi cho phép đọc.
       this.#ref.detectChanges();
       if (!valid()) return;
-      // syncQueryParams: state trên URL thắng cache và vào ngay lần đọc đầu — không đọc hai lần.
-      const queryValue = this.#queryParamState.value();
-      if (queryValue) this.#applyQueryState(queryValue, true);
+      if (url) this.#placeQueryState(url);
       this.#configurationReady = true;
       this.#queryReady.set(true);
       this.#requestReload(true);
@@ -1845,20 +1683,20 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   #queryContext = (): SdTableUrlStateContext | undefined => {
     const option = this.tableOption();
     if (!option || !this.filterRegister) return undefined;
-    const defaults: TableFilterValue = this.filterRegister.value.default?.() ?? {};
+    const defaults = tableFilterState(this.filterRegister.value.default?.());
     const columns = leafColumns(option.columns);
-    const quickSearch = this.quickSearchOption();
+    const search = this.filterSession.searchOption();
     const filterEnabled = !option.filter?.disabled;
     return {
       defaults: {
-        quickSearch: quickSearch ? (defaults.quickSearch ?? { term: '', filters: {} }) : undefined,
-        columnOperator: defaults.columnOperator || {},
-        columnFilter: defaults.columnFilter || {},
-        externalFilter: defaults.externalFilter || {},
+        search: search ? defaults.search : undefined,
+        columnOperator: defaults.columnOperator,
+        columnFilter: defaults.columnFilter,
         pageSize: option.paginate?.pageSize || 50,
       },
-      // why: URL là input không tin cậy — chỉ nhận field người dùng tự lọc được trên màn hình (filter cột không bị
-      // `disabled`, bảng không tắt filter) và operator nằm trong danh sách của chính cột đó.
+      // why: URL là input không tin cậy — chỉ nhận field có khai trong option, cột không bị `filter.disabled`, bảng không tắt
+      // filter, và operator nằm trong danh sách của chính cột đó. Ô `hidden` hay `disabled` của `filter.search` vẫn nhận, vì ứng
+      // dụng tạo liên kết mang giá trị của chúng bằng `sdTableQueryParams()`.
       fields: {
         column: new Set(filterEnabled ? columns.filter(column => !column.filter?.disabled).map(column => column.field) : []),
         operator: new Map(
@@ -1868,8 +1706,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
                 .map(column => [column.field, new Set<string>(column.filter?.operator?.list ?? [])] as const)
             : []
         ),
-        external: new Set(filterEnabled ? (option.filter?.externalFilters || []).map(filter => filter.field) : []),
-        quickSearch: new Set((quickSearch?.filters || []).map(filter => filter.field)),
+        search: new Set((search?.filters ?? []).map(filter => filter.field)),
         sort: new Set(option.sort?.enable ? columns.filter(column => column.sortable).map(column => column.field) : []),
       },
       pageSizes: option.paginate?.pages || [],
@@ -1878,15 +1715,14 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   };
 
   #currentQueryState = (): SdTableUrlState => {
-    const value = this.filterRegister.value.get();
+    const { search, columnOperator, columnFilter } = tableFilterState(this.filterRegister.value.get());
     const target = this.unknownTotal() ? this.#unknownTarget() : undefined;
     const paginator = this.paginator();
     const { active, direction } = this.sortState();
     return {
-      quickSearch: this.quickSearchOption() ? value.quickSearch || { term: '', filters: {} } : undefined,
-      columnOperator: value.columnOperator || {},
-      columnFilter: value.columnFilter || {},
-      externalFilter: value.externalFilter || {},
+      search: this.filterSession.searchOption() ? search : undefined,
+      columnOperator,
+      columnFilter,
       sort: { active, direction },
       pageIndex: target ? target.pageIndex : paginator?.pageIndex || 0,
       pageSize: target ? target.pageSize : paginator?.pageSize || this.tableOption()?.paginate?.pageSize || 50,
@@ -1894,80 +1730,67 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   };
 
   /**
-   * Áp state từ query param `table-<autoId>`. `initial`: trước lần đọc đầu (lần đọc đó dùng luôn state này); sau đó thì
-   * đọc lại đúng một lần. Giá trị hỏng hoặc trùng state hiện tại thì không làm gì.
+   * Query param `table-<autoId>` đổi sau khi bảng đã mở: nhận state đó rồi đọc lại đúng một lần. Giá trị hỏng hoặc trùng
+   * state hiện tại thì không làm gì.
    */
-  #applyQueryState = (raw: string, initial: boolean): void => {
+  #applyQueryState = (raw: string): void => {
     const context = this.#queryContext();
     const parsed = context && parseTableQueryState(raw, context);
     if (!context || !parsed) return;
-    if (serializeTableQueryState(parsed, context) === serializeTableQueryState(this.#currentQueryState(), context)) return;
+    const filter = tableFilterState(parsed);
+    // why: so với phần bảng hiện được. Liên kết có điều kiện không hiện được thì lúc mở đã bỏ và báo rồi; so cả liên kết thì
+    // luôn khác, nên sẽ áp và báo thêm lần nữa.
+    const next = { ...parsed, ...this.filterSession.placed(filter) };
+    if (serializeTableQueryState(next, context) === serializeTableQueryState(this.#currentQueryState(), context)) return;
+    this.filterSession.restore(filter);
+    this.#placeQueryState(parsed);
+    this.#ref.markForCheck();
+    this.#requestReload(false);
+  };
 
-    // Giữ reference ổn định cho column-filter (xem #syncColumnFilterInPlace).
-    this.#syncColumnFilterInPlace(parsed.columnFilter);
-    this.filterRegister.value.set({
-      columnOperator: parsed.columnOperator,
-      columnFilter: parsed.columnFilter,
-      externalFilter: parsed.externalFilter,
-      ...(parsed.quickSearch ? { quickSearch: parsed.quickSearch } : {}),
-      // why: lần đọc do hàm này lên lịch (hoặc lần đọc đầu) — không để filter register tự hẹn thêm một lần đọc và về trang 1.
-      notReload: true,
-    });
-    if (parsed.quickSearch) this.quickSearchControl()?.term.set(parsed.quickSearch.term || '');
-
+  /** Sort và trang của state trên URL; bộ lọc thì phiên lọc đã nhận. */
+  #placeQueryState = (state: SdTableUrlState): void => {
     const sort = this.sort();
     if (sort) {
-      sort.active = parsed.sort.active;
-      sort.direction = parsed.sort.direction;
+      sort.active = state.sort.active;
+      sort.direction = state.sort.direction;
     }
-    this.sortState.set({ ...parsed.sort });
+    this.sortState.set({ ...state.sort });
 
     if (this.unknownTotal()) {
-      this.#pageTarget.set({ pageIndex: 0, pageSize: parsed.pageSize });
+      this.#pageTarget.set({ pageIndex: 0, pageSize: state.pageSize });
     } else {
       const paginator = this.paginator();
       if (paginator) {
-        paginator.pageSize = parsed.pageSize;
-        paginator.pageIndex = parsed.pageIndex;
+        paginator.pageSize = state.pageSize;
+        paginator.pageIndex = state.pageIndex;
       }
     }
     this.pageRevision.update(n => n + 1);
-    this.#ref.markForCheck();
-    if (!initial) this.#requestReload(false);
   };
 
-  #loadFilterRegister = () => {
-    const opt = this.tableOption();
-    if (!opt || this.filterRegister) return;
+  /**
+   * Lần đầu: nối phiên lọc vào filter register, lấy bộ lọc từ URL hoặc cache; trả về state của URL nếu có. Những lần sau là
+   * người dùng vừa đổi cột ở Thiết lập: chỉ bỏ điều kiện của cột họ vừa ẩn.
+   */
+  #loadFilterRegister = (): SdTableUrlState | undefined => {
+    const option = this.tableOption();
+    if (!option) return undefined;
+    if (this.filterRegister) {
+      this.filterSession.settle();
+      return undefined;
+    }
 
-    this.filterRegister = this.#gridFilterService.register(opt?.filter, {
+    this.filterRegister = this.#gridFilterService.register(option.filter, {
       id: this.#tableId,
-      columns: opt?.columns,
-      externalFilters: opt?.filter?.externalFilters,
-      quickSearch: this.quickSearchOption(),
-      filterDefs: [...this.sdFilterDefs()],
-      columnOperator: this.columnOperator,
+      columns: option.columns,
+      columnOperator: this.#defaultColumnOperator,
       force: true,
     });
-
-    // Query bar: chip ghim theo inlineExternal (người dùng đổi ở mode default). Đăng ký trước value để lần đồng bộ đầu
-    // đã có giá trị này.
-    this.#filterConfigurationSubscription?.unsubscribe();
-    this.#filterConfigurationSubscription = this.filterRegister.configuration.observer.subscribe(configuration => {
-      this.#inlineExternal.set(configuration.inlineExternal || {});
-      this.#inlineExternalSetup.set(configuration.inlineExternal || {});
-      this.#filterModeSetup.set(configuration.mode);
-    });
-    this.#subscription.add(this.#filterConfigurationSubscription);
+    this.filterSession.connect(this.filterRegister);
 
     this.#filterRegisterSubscription?.unsubscribe();
     this.#filterRegisterSubscription = this.filterRegister.value.observer.subscribe(value => {
-      this.quickSearchValue.set(value.quickSearch || { term: '', filters: {} });
-      this.columnOperator = value.columnOperator || {};
-      this.#syncColumnFilterInPlace(value.columnFilter || {});
-      this.#appliedFilter.set(value);
-      // why: lần phát do thanh áp dụng thì dựng lại thanh từ raw (nháp đã nằm trong raw); lần phát từ ngoài thì giữ nháp.
-      this.#syncQueryBar(value, this.#barApplying);
       // why: hydrate ban đầu và onFilter chuẩn bị chính request hiện tại; không phát lịch đọc tự hủy nhánh đang chờ render.
       if (!this.#configurationReady) return;
       if (this.#preparingFilterRequest) {
@@ -1975,6 +1798,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
         return;
       }
       if (value.notReload) {
+        this.#filterUnread = true;
         if (this.#pendingReload?.source === 'filter' && !this.#pendingReload.force) {
           this.#cancelReload();
           // why: the cancelled filter read had moved the target to the first page; without a read the
@@ -1983,25 +1807,17 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
         }
         return;
       }
-      if (this.paginator()) this.paginator()!.pageIndex = 0;
-      this.#resetUnknownTotalPage();
+      this.#toFirstPage();
       // Giữ thời gian chờ tương tác cũ: filter 500ms + reload 200ms, trên cùng một lịch có thể hủy.
       this.#requestReload(false, 700, 'filter');
     });
     this.#subscription.add(this.#filterRegisterSubscription);
-    this.#filterRegisterRevision.update(value => value + 1);
-  };
 
-  // Đồng bộ this.columnFilter với `next` mà GIỮ NGUYÊN reference object.
-  // column-filter chia sẻ ref này qua [columnFilter] — reassign clone mới sẽ
-  // orphan ref cũ (cf vẫn ghi vào đó do CD lag) khiến clear/giá trị stale.
-  #syncColumnFilterInPlace = (next: NonNullable<TableFilterValue['columnFilter']>) => {
-    const cur = this.columnFilter ?? (this.columnFilter = {});
-    if (cur === next) return;
-    for (const key of Object.keys(cur)) {
-      if (!(key in next)) delete cur[key];
-    }
-    Object.assign(cur, next);
+    const raw = this.#queryParamState.value();
+    const context = raw ? this.#queryContext() : undefined;
+    const url = raw && context ? parseTableQueryState(raw, context) : undefined;
+    this.filterSession.restore(url ? tableFilterState(url) : undefined);
+    return url ?? undefined;
   };
 
   #filterLocal = <TItem extends SdTableItem<T> | T>(localItems: TItem[], filterInfo: SdTableFilterRequest<T>) => {
@@ -2015,13 +1831,9 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
   };
 
   getFilterRequest = (): SdTableFilterRequest => {
-    const { columnOperator, columnFilter, externalFilter, quickSearch } = this.filterRegister.value.get();
     const target = this.unknownTotal() ? this.#unknownTarget() : undefined;
     return {
-      columnOperator: columnOperator || {},
-      rawColumnFilter: columnFilter || {},
-      rawExternalFilter: externalFilter || {},
-      ...(this.quickSearchOption() ? { quickSearch: quickSearch || { term: '', filters: {} } } : {}),
+      ...this.#requestFilter(),
       orderBy: this.sort()?.active || '',
       orderDirection: this.sort()?.direction === 'asc' ? 'ASC' : this.sort()?.direction === 'desc' ? 'DESC' : undefined,
       pageNumber: target ? target.pageIndex : this.paginator()?.pageIndex || 0,
@@ -2030,70 +1842,23 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     };
   };
 
-  #isFiltered = (filterReq: SdTableFilterRequest) => {
-    if (filterReq.quickSearch?.term?.trim() || Object.values(filterReq.quickSearch?.filters || {}).some(hasQuickSearchValue)) return true;
-    const { pageNumber, rawColumnFilter, rawExternalFilter } = filterReq;
-    if (pageNumber !== 0) {
-      return true;
-    }
-    if (
-      Object.values({ ...rawColumnFilter }).some(val => {
-        if (Array.isArray(val)) {
-          return !!val.length;
-        }
-        if (val && typeof val === 'object') {
-          if ('from' in val && !!val.from) {
-            return true;
-          }
-          if ('to' in val && !!val.to) {
-            return true;
-          }
-          return false;
-        }
-        return val !== undefined && val !== null && val !== '';
-      })
-    ) {
-      return true;
-    }
-    if (
-      Object.values({ ...rawExternalFilter }).some(val => {
-        if (Array.isArray(val)) {
-          return !!val.length;
-        }
-        if (val && typeof val === 'object') {
-          if ('from' in val && !!val.from) {
-            return true;
-          }
-          if ('to' in val && !!val.to) {
-            return true;
-          }
-          return false;
-        }
-        return val !== undefined && val !== null && val !== '';
-      })
-    ) {
-      return true;
-    }
-    return false;
-  };
-
-  /**
-   * External filter `required` có giá trị chưa. Mode default đọc form của `ExternalFilterComponent` như trước; mode
-   * query-bar không có form đó nên kiểm tra trên giá trị đã áp dụng.
-   */
-  #externalFilterValid = (filterReq: SdTableFilterRequest): boolean => {
-    if (!this.queryBarMode()) return !this.externalFilter()?.form?.invalid;
-    return (this.tableOption()?.filter?.externalFilters ?? []).every(
-      item => !item.required || isRawFilterSet(filterReq.rawExternalFilter?.[item.field])
+  #isFiltered = ({ pageNumber, search, rawColumnFilter, columnOperator }: SdTableFilterRequest): boolean => {
+    const state = tableFilterState({ search, columnFilter: rawColumnFilter, columnOperator });
+    return (
+      pageNumber !== 0 ||
+      !!state.search.term.trim() ||
+      Object.values(state.columnFilter).some(value => !isEmptyTableFilterValue(value)) ||
+      this.filterSession.fields().some(field => isTableFilterFieldActive(field, state))
     );
   };
 
   #checkFilter = (filterReq: SdTableFilterRequest) => {
     this.isFiltered.set(this.#isFiltered(filterReq));
-    this.requireFiltered.set(!!this.tableOption()?.filter?.externalFilters?.some(e => e.required) || !this.quickSearchValid());
+    this.requireFiltered.set(!isSearchValueComplete(this.filterSession.searchOption(), filterReq.search));
   };
 
   #load = async (filterReq: SdTableFilterRequest, force = true): Promise<TableReadResult<T> | undefined> => {
+    this.#filterUnread = false;
     this.#clearAggregate();
     this.loading.set(true);
     if (force || this.tableOption()?.type === 'server') this.loadError.set(false);
@@ -2101,8 +1866,8 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     this.#checkFilter(filterReq);
 
     const opt = this.tableOption()!;
-    let validQuickSearch = quickSearchValid(this.quickSearchOption(), filterReq.quickSearch);
-    if (opt.type === 'local' && !validQuickSearch) {
+    const search = this.filterSession.searchOption();
+    if (opt.type === 'local' && !isSearchValueComplete(search, filterReq.search)) {
       this.loading.set(false);
       return { items: [], total: 0, aggregateComplete: false };
     }
@@ -2110,23 +1875,15 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
       const { items, onFilter } = opt;
       this.#preparingFilterRequest = filterReq;
       try {
-        try {
-          onFilter?.(filterReq, {
-            externalFilterValid: this.#externalFilterValid(filterReq),
-            quickSearchValid: validQuickSearch,
-          });
-        } catch (err) {
-          console.error(err);
-        }
-        // why: form phải nhận model vừa hydrate trước khi kiểm tra required; emission từ control vẫn thuộc request này.
-        if (onFilter) this.#ref.detectChanges();
+        onFilter?.(filterReq, { searchValid: isSearchValueComplete(search, filterReq.search) });
+      } catch (err) {
+        console.error(err);
       } finally {
         this.#preparingFilterRequest = undefined;
       }
-      // why: onFilter có thể hydrate tenant/filter từ URL trước khi chụp snapshot; kiểm tra giá trị đã áp dụng.
-      validQuickSearch = quickSearchValid(this.quickSearchOption(), filterReq.quickSearch);
       this.#checkFilter(filterReq);
-      if (!this.#externalFilterValid(filterReq) || !validQuickSearch) {
+      // why: onFilter có thể hydrate tenant/filter từ URL trước khi chụp snapshot; kiểm tra giá trị đã áp dụng.
+      if (!isSearchValueComplete(search, filterReq.search)) {
         this.#read.invalidate();
         this.#failedRead = undefined;
         this.loading.set(false);
@@ -2141,8 +1898,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
       const snapshot = cloneReadRequest(filterReq);
       const pagingReq = SdConvertToPagingReq(snapshot, {
         columns: opt.columns,
-        externalFilters: opt.filter?.externalFilters,
-        quickSearch: this.quickSearchOption(),
+        search,
         dateTime: this.#dateTime,
       });
       const optionRevision = this.#optionRevision;
@@ -2333,7 +2089,15 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     }, 0);
   };
 
-  reload = async (force = true, scrollTop = true) => {
+  /** Đọc lại theo giá trị đã áp dụng. Với `filter.applyOn: 'search'`, phần người dùng đang nhập vẫn chờ Tìm kiếm. */
+  reload = (force = true, scrollTop = true): Promise<void> => this.#readAgain(force, scrollTop, false);
+
+  /** Nút Tải lại, và kéo để tải lại trên điện thoại: áp dụng cả phần đang nhập rồi đọc. */
+  protected onReload(): void {
+    void this.#readAgain(true, true, true);
+  }
+
+  #readAgain = async (force: boolean, scrollTop: boolean, byUser: boolean): Promise<void> => {
     if (this.#destroyed) return;
     const optionRevision = this.#optionRevision;
     const sourceOption = this.option();
@@ -2353,23 +2117,17 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     }
     if (this.#destroyed || optionRevision !== this.#optionRevision || sourceOption !== this.option() || !this.#configurationReady) return;
     this.#cancelReload();
-    const columnFilter = { ...this.columnFilter };
-    const columnOperator = { ...this.columnOperator };
-    this.externalFilter()?.updateFilter?.();
-    // Commit pending column filter value (input/input-number gõ dở chưa enter/blur)
-    // vào filterRegister trước khi đọc filter request — tránh storage stale.
-    this.filterRegister?.value.set({
-      columnOperator,
-      columnFilter,
-      notReload: true,
-    });
+    // Giá trị gõ dở chưa Enter, chưa rời ô phải vào filterRegister trước khi dựng request.
+    this.filterSession.flush(byUser);
+    // why: trang đang xem là trang của bộ lọc cũ; bộ lọc mới có thể không có tới trang đó và bảng sẽ trống trơn.
+    if (byUser && this.#filterUnread) this.#toFirstPage();
     const data = await this.#load(this.getFilterRequest(), force);
     await this.#render(data, scrollTop, { fromSource: 'RELOAD' });
   };
 
   #exportedItems = async (pageNumber = 0, pageSize = 100) => {
     const opt = this.tableOption()!;
-    if (!this.quickSearchValid()) return { items: [], total: 0 };
+    if (!this.filterSession.searchValid()) return { items: [], total: 0 };
     if (opt.export?.type === 'default' && opt.export?.items) {
       let result = opt.export?.items(this.#filterExportInfo(pageNumber, pageSize));
       if (Array.isArray(result)) {
@@ -2387,8 +2145,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
       if (opt.type === 'server') {
         const pagingReq = SdConvertToPagingReq(filterReq, {
           columns: opt.columns,
-          externalFilters: opt.filter?.externalFilters,
-          quickSearch: this.quickSearchOption(),
+          search: this.filterSession.searchOption(),
           dateTime: this.#dateTime,
         });
         const result = await opt.items(filterReq, pagingReq);
@@ -2431,8 +2188,7 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
    * tabs, score cards above the table): changing it must restart paging, as a filter of the table does.
    */
   reloadFirstPage = async (): Promise<void> => {
-    if (this.paginator()) this.paginator()!.pageIndex = 0;
-    this.#resetUnknownTotalPage();
+    this.#toFirstPage();
     await this.reload(true, true);
   };
 
@@ -2545,262 +2301,6 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
       this.#syncSelectAllState();
       this.#ref.markForCheck();
     }
-  };
-
-  onFilterChange = () => {
-    const columnFilter = { ...this.columnFilter };
-    const columnOperator = { ...this.columnOperator };
-    this.externalFilter()?.updateFilter?.();
-    this.filterRegister.value.set({
-      columnOperator,
-      columnFilter,
-    });
-  };
-
-  #toFilterRowState = (value: TableFilterValue, externalFilter = value.externalFilter, term?: string): TableFilterRowState => ({
-    ...(this.quickSearchOption()
-      ? { quickSearch: { term: term ?? value.quickSearch?.term ?? '', filters: value.quickSearch?.filters ?? {} } }
-      : {}),
-    columnOperator: value.columnOperator ?? {},
-    columnFilter: value.columnFilter ?? {},
-    externalFilter: externalFilter ?? {},
-  });
-
-  /** Như `#filterRowState`, đọc thẳng giá trị đang nhập: ô `custom` có thể đổi giá trị mà form không phát. */
-  #currentFilterRowState = (): TableFilterRowState | undefined => {
-    const state = untracked(this.#filterRowState);
-    const externalFilter = untracked(() => this.externalFilter()?.externalFilter());
-    return state && { ...state, externalFilter: { ...externalFilter } };
-  };
-
-  /**
-   * Chọn một bộ lọc đã lưu: ghi một lần vào filterRegister (đọc lại một lần, về trang đầu) rồi gọi callback của những
-   * filter vừa đổi so với giá trị đang có trên hàng. Không đụng sắp xếp, cột và số dòng.
-   */
-  #applySavedFilter = (raw: string): void => {
-    const option = this.tableOption();
-    const current = this.#currentFilterRowState();
-    const defaults = untracked(this.#filterRowDefaults);
-    if (!option || !current || !defaults) return;
-    const fields = untracked(this.#filterRowFields);
-    const next = readTableSavedFilter(raw, { fields, defaults, current });
-    if (!next) return;
-    const previous = withUnchangedFrom(current, next, fields, this.#dateTime);
-
-    this.filterRegister.value.set(next);
-    this.quickSearchControl()?.term.set(next.quickSearch?.term ?? '');
-    this.columnFilterRevision.update(revision => revision + 1);
-
-    runTableFilterCallbacks({
-      previous,
-      next: { ...next, columnFilter: this.columnFilter },
-      externalFilters: option.filter?.externalFilters,
-      columns: [...fields.columns.values()],
-      operatorChange: option.filter?.operatorChange,
-      columnOnChange: () => true,
-    });
-    for (const [field, filter] of fields.quick) {
-      const value = next.quickSearch?.filters[field];
-      if (!sameTableFilterValue(previous.quickSearch?.filters[field], value)) filter.onChange?.(value);
-    }
-    this.#ref.markForCheck();
-  };
-
-  onQuickSearchChange = (value: SdTableQuickSearchValue): void => {
-    // why: register phát lại là ô external filter nhận giá trị đã áp dụng; ghi kèm giá trị đang nhập để không mất nó và để cả
-    // hai áp dụng trong cùng một lần đọc.
-    const externalFilter = this.externalFilter();
-    this.filterRegister.value.set({
-      quickSearch: value,
-      ...(externalFilter ? { externalFilter: externalFilter.externalFilter() } : {}),
-    });
-  };
-
-  /** Ghi vào filterRegister mà người dùng không yêu cầu áp dụng: giá trị đang nhập dở ở external filter vẫn ở ô, chưa áp dụng. */
-  #keepExternalDraft = (write: () => void): void => {
-    const externalFilter = this.externalFilter();
-    if (externalFilter) externalFilter.keepDraft(write);
-    else write();
-  };
-
-  /**
-   * Query bar `(apply)`: ghi cả thanh vào filter register trong một lần `value.set`, rồi gọi callback của các filter
-   * vừa đổi như control mặc định. Reload, cache, `filtered` đi đường cũ.
-   */
-  onQueryBarApply = (query: SdQuery): void => {
-    const ctx = this.queryBarModel();
-    if (!ctx || !this.filterRegister) return;
-    const current = this.filterRegister.value.get();
-    // why: lần áp dụng do đổi chip bỏ qua chữ đang gõ dở trong ô tìm (thanh gửi từ khoá cũ) — giữ từ khoá đã áp dụng, như
-    // quick search ở mode mặc định, và để nguyên chữ đang gõ trong ô.
-    const typing = ctx.search && (query.search ?? '') !== untracked(() => this.barSearch());
-    const applied = typing ? { ...query, search: current.quickSearch?.term ?? '' } : query;
-    const { patch, changed } = queryToTableFilter(applied, ctx, current);
-    const termChanged = (patch.quickSearch?.term ?? '') !== (current.quickSearch?.term ?? '');
-    // why: như column-filter — đổi toán tử của cột đang trống (không phải NULL / NOT_NULL) chỉ lưu, không đọc lại.
-    const silent =
-      !termChanged &&
-      changed.length > 0 &&
-      changed.every(change => {
-        const field = ctx.sources.get(change.key)?.field ?? '';
-        return (
-          !change.valueChanged &&
-          !isNoDataOperator(change.operator) &&
-          !isNoDataOperator(current.columnOperator?.[field]) &&
-          !isRawFilterSet(change.value)
-        );
-      });
-    this.#barApplying = true;
-    this.#barKeepSearch = !!typing;
-    try {
-      this.filterRegister.value.set(silent ? { ...patch, notReload: true } : patch);
-    } finally {
-      this.#barApplying = false;
-      this.#barKeepSearch = false;
-    }
-    this.#runQueryBarCallbacks(changed, ctx);
-  };
-
-  /** `filter.onChange` / `operatorChange` của cột, `onChange` của external và quick filter — chỉ khi người dùng đổi. */
-  #runQueryBarCallbacks = (changed: SdTableQueryChange[], ctx: SdTableQueryContext): void => {
-    const filter = this.tableOption()?.filter;
-    for (const change of changed) {
-      const source = ctx.sources.get(change.key);
-      if (!source) continue;
-      if (source.column) {
-        if (change.operator) filter?.operatorChange?.(source.column, change.operator);
-        if (change.valueChanged) source.column.filter?.onChange?.(change.value, source.column, this.columnFilter);
-      } else if (change.valueChanged) {
-        if (source.external) source.external.onChange?.(change.value);
-        else source.quick?.onChange?.(change.value as SdTableQuickSearchFilterValue);
-      }
-    }
-  };
-
-  /**
-   * Bỏ lọc của thanh: về giá trị default như nút xoá của external filter, đọc lại một lần — trừ quick filter và external
-   * filter bắt buộc, giữ nguyên giá trị như `SdQueryBar.clearAll()` giữ chip bắt buộc (handoff query bar mục 6.2). Cột
-   * không có cờ bắt buộc.
-   */
-  #clearQueryBar = (): void => {
-    const ctx = this.queryBarModel();
-    if (!ctx || !this.filterRegister) return;
-    const { kept, changed } = this.#requiredFilterValues(ctx);
-    const defaults = this.filterRegister.value.default?.();
-    this.#barApplying = true;
-    try {
-      if (!kept || !defaults) this.clearFilter();
-      else {
-        // why: một lần set (không remove rồi set) — observer của filter register chỉ phát một lần nên chỉ đọc lại một lần.
-        this.filterRegister.value.set({
-          columnOperator: defaults.columnOperator,
-          columnFilter: defaults.columnFilter,
-          externalFilter: { ...defaults.externalFilter, ...kept.external },
-          ...(defaults.quickSearch
-            ? { quickSearch: { ...defaults.quickSearch, term: '', filters: { ...defaults.quickSearch.filters, ...kept.quick } } }
-            : {}),
-        });
-        this.quickSearchControl()?.term.set('');
-      }
-    } finally {
-      this.#barApplying = false;
-    }
-    this.#runQueryBarCallbacks(changed, ctx);
-    this.tableOption()?.filter?.onClearFilter?.();
-  };
-
-  /**
-   * Giá trị của quick filter và external filter bắt buộc (kể cả quick filter ẩn) mà Bỏ lọc giữ lại; `kept` là `undefined`
-   * khi không có. `changed`: những giá trị trong đó người dùng đã đổi trên thanh mà chưa áp dụng.
-   */
-  #requiredFilterValues = (
-    ctx: SdTableQueryContext
-  ): {
-    kept?: { quick: Record<string, SdTableQuickSearchFilterValue>; external: Record<string, unknown> };
-    changed: SdTableQueryChange[];
-  } => {
-    const filter = this.tableOption()?.filter;
-    const applied = this.filterRegister.value.get();
-    // why: người dùng thấy giá trị trên chip bắt buộc được giữ, nên lấy theo thanh; chip đang trống thì giữ giá trị đã áp dụng.
-    const changed = queryToTableFilter(untracked(this.#barQuery), ctx, applied).changed.filter(change => {
-      const source = ctx.sources.get(change.key);
-      return !!(source?.external ?? source?.quick)?.required && !isEmptyTableFilterValue(change.value);
-    });
-    const current = {
-      quickSearch: { filters: { ...applied.quickSearch?.filters } },
-      externalFilter: { ...applied.externalFilter },
-    };
-    for (const { key, value } of changed) {
-      const source = ctx.sources.get(key)!;
-      if (source.external) current.externalFilter[source.field] = value;
-      else current.quickSearch.filters[source.field] = value as SdTableQuickSearchFilterValue;
-    }
-    const quick: Record<string, SdTableQuickSearchFilterValue> = {};
-    const external: Record<string, unknown> = {};
-    for (const item of filter?.quickSearch?.filters ?? []) {
-      if (item.required && item.field in current.quickSearch.filters) {
-        quick[item.field] = current.quickSearch.filters[item.field];
-      }
-    }
-    for (const item of filter?.externalFilters ?? []) {
-      if (item.required && item.field in current.externalFilter) external[item.field] = current.externalFilter[item.field];
-    }
-    return { kept: Object.keys(quick).length || Object.keys(external).length ? { quick, external } : undefined, changed };
-  };
-
-  /**
-   * Raw → thanh. Không đặt lại `barFilters` khi kết quả y hệt (chip giữ identity, không vòng lặp: thanh chỉ phát
-   * `apply` khi người dùng thao tác). Đang mở popover / dựng chip thì hoãn tới khi đóng.
-   */
-  #syncQueryBar = (value: TableFilterValue, rebuild: boolean): void => {
-    const ctx = untracked(() => this.queryBarModel());
-    if (!ctx) return;
-    const bar = untracked(() => this.queryBar());
-    if (bar && untracked(() => bar.editingIndex() !== null || !!bar.building())) {
-      this.#barPending = true;
-      return;
-    }
-    this.#barPending = false;
-    const draft = untracked(() => this.barFilters());
-    const derived = tableFilterToQuery(value, ctx, draft).filters;
-    // why: thanh còn nháp (applyOn 'search', hoặc chip sửa trong lúc raw đổi từ ngoài) thì chỉ field đổi từ ngoài mới lấy raw.
-    const next = !rebuild && draft !== this.#barWritten ? mergeQueryDraft(draft, this.#barDerived, derived) : derived;
-    this.#barDerived = derived;
-    if (next.length !== draft.length || next.some((filter, index) => filter !== draft[index])) this.barFilters.set(next);
-    this.#barWritten = untracked(() => this.barFilters());
-    const term = value.quickSearch?.term ?? '';
-    // why: giá trị vừa áp dụng có thể trùng đúng phần nháp trên thanh; khi đó không có gì ghi xuống nên thanh không tự biết.
-    bar?.ɵmarkApplied({ filters: derived, logic: 'AND', search: ctx.search ? term : '' });
-    // why: chỉ đẩy từ khoá khi từ khoá đã áp dụng đổi — không xoá phần đang gõ dở khi chip khác đổi.
-    if ((rebuild && !this.#barKeepSearch) || term !== this.#barTerm) {
-      this.#barTerm = term;
-      this.barSearch.set(term);
-    }
-  };
-
-  // Blur input filter: chỉ commit giá trị vào filterRegister, KHÔNG trigger reload.
-  // Reload chỉ chạy khi user enter hoặc bấm nút tải lại.
-  onFilterCommit = () => {
-    if (!this.filterRegister) return;
-    const columnOperator = this.columnOperator || {};
-    // why: Tab ngay sau Enter không có gì mới để commit; set notReload lúc đó sẽ hủy lần đọc user vừa yêu cầu.
-    if (this.#isColumnFilterCommitted(columnOperator, this.columnFilter)) return;
-    this.#keepExternalDraft(() =>
-      this.filterRegister.value.set({
-        columnOperator,
-        columnFilter: this.columnFilter,
-        notReload: true,
-      })
-    );
-  };
-
-  // why: ô lọc khoảng giữ { from: null, to: null } khi giá trị áp dụng là null hay chưa có — cùng là trống, không có gì để commit.
-  #isColumnFilterCommitted = (columnOperator: Record<string, Operator>, columnFilter: TableFilterValue['columnFilter']): boolean => {
-    const committed = this.filterRegister.value.get();
-    return (
-      Utilities.canonicalStringify(committed.columnOperator || {}) === Utilities.canonicalStringify(columnOperator) &&
-      sameTableFilterValues(committed.columnFilter, columnFilter)
-    );
   };
 
   onExpand = async (row: SdTableItem<T>) => {
@@ -3075,24 +2575,14 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     this.#ref.detectChanges();
   };
 
-  clearFilter = () => {
-    this.filterRegister.value.remove();
-    this.quickSearchControl()?.term.set('');
-  };
+  /** Đưa mọi bộ lọc về mặc định, kể cả ô bắt buộc, rồi đọc lại. */
+  clearFilter = (): void => this.filterSession.reset();
 
-  setFilter = (args?: Pick<TableFilterValue, 'columnFilter' | 'externalFilter' | 'quickSearch'>) => {
-    const { columnFilter, externalFilter } = args || {};
-    if (columnFilter) {
-      // Giữ reference ổn định cho column-filter (xem #syncColumnFilterInPlace).
-      this.#syncColumnFilterInPlace(columnFilter);
-    }
-    this.filterRegister.value.set({
-      columnFilter,
-      externalFilter,
-      ...(args && 'quickSearch' in args ? { quickSearch: args.quickSearch } : {}),
-    });
-    if (args && 'quickSearch' in args) this.quickSearchControl()?.term.set(args.quickSearch?.term || '');
-  };
+  /**
+   * Đặt bộ lọc rồi đọc lại; ghi đè cả phần người dùng đang nhập. Bỏ trống `columnFilter` thì lọc dưới cột về trống, bỏ trống
+   * `search` (hoặc một phần của nó) thì phần đó giữ nguyên. `search.filters` thay cả bộ: ô không nêu thì trống.
+   */
+  setFilter = (value?: { columnFilter?: Record<string, any>; search?: Partial<SdTableSearchValue> }): void => this.filterSession.set(value);
 
   get dataItems(): T[] {
     return this.items().map(item => item.data);
@@ -3109,18 +2599,14 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     this.#syncSelectAllState();
   };
 
-  /**
-   * Restore defaults in the settings modal also puts the inline external filters back to their default (`hidden`) and clears the
-   * stored filter mode.
-   */
+  /** "Về mặc định" in the settings modal also forgets the filter form and the filters of the search bar the user chose. */
   onConfigDefaultsRestored = () => {
     this.filterRegister?.configuration.remove();
+    this.filterSession.settle();
   };
 
-  /** Apply in the settings modal with a changed "Bộ lọc" tab: store the filter kind and the inline external filters. */
-  onConfigFilterApplied = (configuration: Partial<TableFilterConfiguration>) => {
-    this.filterRegister?.configuration.set(configuration);
-  };
+  /** Apply in the settings modal with a changed "Bộ lọc" tab. */
+  onConfigFilterApplied = (configuration: Partial<TableFilterConfiguration>) => this.filterSession.configure(configuration);
 
   onColumnResize = (field: string, width: string) => {
     // persistColumnWidth ghi storage (silent) và emit widthChange$,
@@ -3138,17 +2624,6 @@ export class SdTable<T = unknown> implements AfterViewInit, OnDestroy {
     if (sort.direction === 'asc') return 'ascending';
     if (sort.direction === 'desc') return 'descending';
     return 'none';
-  };
-
-  onOperatorChange = (column: SdTableColumn, operator: Operator | undefined) => {
-    if (operator == null) return;
-    this.tableOption()?.filter?.operatorChange?.(column, operator);
-    // why: operator mới đổi nghĩa của giá trị đang có nên lọc lại ngay; ô trống thì chỉ lưu operator. NULL / NOT_NULL
-    // lọc không cần giá trị, và rời khỏi NULL / NOT_NULL (operator đã commit trước đó) thì filter đó mất — cả hai lọc lại.
-    const committed = this.filterRegister?.value.get().columnOperator?.[column.field] ?? column.filter?.operator?.default;
-    const leftNoData = committed !== operator && isNoDataColumnOperator(column, committed);
-    if (leftNoData || hasActiveColumnFilter(this.columnFilter, [column], { [column.field]: operator })) this.onFilterChange();
-    else this.onFilterCommit();
   };
 
   trackBy = (index: number, item: SdTableItem) => {

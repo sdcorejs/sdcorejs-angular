@@ -19,31 +19,24 @@ import { SdModal } from '@sdcorejs/angular/components/modal';
 import { ɵSdQueryChipLabels } from '@sdcorejs/angular/components/query-bar';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
-import { Operator } from '@sdcorejs/utils/models';
-import { SdTableFilterDefDirective } from '../../../directives/sd-table-filter-def.directive';
-import { SdTableColumn } from '../../../models/table-column.model';
+import type { TableFilterState } from '../../../services/table-filter/table-filter-place.util';
+import type { SdTableFilterSession } from '../../../services/table-filter/table-filter-session';
+import { cloneTableFilterValue } from '../../../services/table-filter/table-filter-value.util';
 import {
   sdTableMobileFilterActive,
   sdTableMobileFilterClear,
+  sdTableMobileFilterClearable,
   type SdTableMobileFilterItem,
+  type SdTableMobileFilterModel,
 } from '../../../services/table-filter/table-mobile-filter.util';
-import type { SdTableQueryContext } from '../../../services/table-filter/table-query-bar.util';
-import {
-  SdTableExternalFilter,
-  SdTableOptionFilter,
-  TableFilterRegister,
-  TableFilterValue,
-} from '../../../services/table-filter/table-filter.model';
-import { cloneTableFilterValue, runTableFilterCallbacks } from '../../../services/table-filter/table-filter-callbacks.util';
 import { SdTableSheetHistory, sdTableSheetSwipe } from '../../mobile-sheet/mobile-sheet';
 import { SdTableMobileFilterFieldComponent } from './mobile-filter-field.component';
 import { sdTableMobileFilterSummary } from './mobile-filter-summary';
 
 /**
  * Filter sheet of the phone (handoff table-mobile 5): one `sd-modal` bottom sheet with two levels — the list of
- * filters with their summary, and the page of one filter. Works on a copy of the filter register: Done keeps the page's
+ * filters with their summary, and the page of one filter. Works on a copy of the filter values: Done keeps the page's
  * edits in the copy, Apply writes every filter and reads once, Cancel / close / a swipe down / the scrim drop the copy.
- * Order: external filters → `sdTableFilterDef` templates → columns.
  */
 @Component({
   selector: 'mobile-filter',
@@ -58,14 +51,10 @@ export class MobileFilterComponent {
   // 1. SIGNAL INPUTS
   // ==========================================
   autoIdInput = input<string | null | undefined>(undefined, { alias: 'autoId' });
-  filter = input<SdTableOptionFilter | undefined>(undefined);
-  externalFilters = input<SdTableExternalFilter[] | null | undefined>([]);
-  columns = input<SdTableColumn[] | null | undefined>([]);
-  filterDefs = input<readonly SdTableFilterDefDirective[] | null | undefined>([]);
-  filterRegister = input<TableFilterRegister | undefined>(undefined);
+  session = input.required<SdTableFilterSession>();
   cacheValues = input<Record<string, any[]> | undefined>(undefined);
   /** Filters and the query model, from the table. */
-  model = input<{ ctx: SdTableQueryContext; items: SdTableMobileFilterItem[] } | undefined>(undefined);
+  model = input<SdTableMobileFilterModel | undefined>(undefined);
 
   // ==========================================
   // 2. VIEW QUERY
@@ -75,11 +64,10 @@ export class MobileFilterComponent {
   protected readonly body = viewChild<ElementRef<HTMLElement>>('body');
 
   // ==========================================
-  // 3. STATE — local working copies; chỉ flush khi Apply.
+  // 3. STATE — bản sao đang sửa; chỉ ghi khi Áp dụng.
   // ==========================================
-  workingColumnFilter = signal<Record<string, any>>({});
-  workingColumnOperator = signal<Record<string, Operator>>({});
-  workingExternalFilter = signal<Record<string, any>>({});
+  /** The copy; edited in place by the field pages. */
+  readonly working = signal<TableFilterState>({ search: { term: '', filters: {} }, columnFilter: {}, columnOperator: {} });
   /** Filter whose page is open; `undefined` on the list. */
   readonly page = signal<SdTableMobileFilterItem | undefined>(undefined);
   /** Bumped when the copy changes in place, so summaries and counts follow. */
@@ -98,30 +86,22 @@ export class MobileFilterComponent {
     return base ? `${base}-mobile-filter-` : '';
   });
 
-  externalFilterItems = computed(() => this.externalFilters() || []);
-  columnItems = computed(() => this.columns() || []);
-  filterDefItems = computed(() => this.filterDefs() || []);
-
-  /** The copy as one record; its parts are the working signals' objects, edited in place by the field pages. */
-  readonly working = computed<TableFilterValue>(() => ({
-    columnFilter: this.workingColumnFilter(),
-    columnOperator: this.workingColumnOperator(),
-    externalFilter: this.workingExternalFilter(),
-  }));
   readonly rows = computed(() => {
     this.revision();
     const value = this.working();
     const all = this.#i18n.t('core.component.query-bar.all');
     return (this.model()?.items ?? []).map(item => {
       const summary = item.source ? this.#summary(item, value, this.labels) : '';
-      return { item, summary: summary || (item.source ? all : ''), active: !!summary, field: item.key.slice(item.key.indexOf(':') + 1) };
+      return { item, summary: summary || (item.source ? all : ''), active: !!summary };
     });
   });
-  readonly activeCount = computed(() => {
+  readonly #active = computed(() => {
     this.revision();
     const value = this.working();
-    return (this.model()?.items ?? []).filter(item => sdTableMobileFilterActive(item, value)).length;
+    return (this.model()?.items ?? []).filter(item => sdTableMobileFilterActive(item, value));
   });
+  readonly activeCount = computed(() => this.#active().length);
+  readonly canClearAll = computed(() => this.#active().some(sdTableMobileFilterClearable));
 
   constructor() {
     effect(onCleanup => {
@@ -143,12 +123,7 @@ export class MobileFilterComponent {
   // 5. PUBLIC API
   // ==========================================
   open = () => {
-    const reg = this.filterRegister();
-    const val = reg?.value.get();
-    // why: copy giữ `Date` — bản JSON biến default kiểu ngày thành chuỗi và làm lệch so sánh khi Áp dụng.
-    this.workingColumnFilter.set(cloneTableFilterValue(val?.columnFilter));
-    this.workingColumnOperator.set(cloneTableFilterValue(val?.columnOperator));
-    this.workingExternalFilter.set(cloneTableFilterValue(val?.externalFilter));
+    this.working.set(cloneTableFilterValue(this.session().values));
     this.page.set(undefined);
     this.revision.update(value => value + 1);
     this.sheet().open();
@@ -163,6 +138,7 @@ export class MobileFilterComponent {
   // ==========================================
   /** Opens the page of a filter; Back returns to the list. */
   enter(item: SdTableMobileFilterItem): void {
+    if (item.disabled) return;
     this.page.set(item);
     this.#history.push(() => this.#leave(item));
     this.#focus('.sd-mobile-sheet-title');
@@ -177,24 +153,8 @@ export class MobileFilterComponent {
   }
 
   onApply = () => {
-    const register = this.filterRegister();
-    const previous = cloneTableFilterValue(register?.value.get());
-    const next = this.working();
-    register?.value.set(next);
     this.sheet().close();
-    // why: control của sheet chỉ sửa bản nháp nên không gọi callback như query bar; gọi một lần cho mỗi filter đã đổi,
-    // sau khi ghi. Cột custom dùng column-filter, đã tự gọi `filter.onChange` lúc sửa — không gọi lần hai.
-    const customColumns = new Set(
-      (this.model()?.items ?? []).flatMap(item => (item.custom?.kind === 'column' ? [item.custom.column.field] : []))
-    );
-    runTableFilterCallbacks({
-      previous,
-      next,
-      externalFilters: this.externalFilterItems(),
-      columns: this.columnItems(),
-      operatorChange: this.filter()?.operatorChange,
-      columnOnChange: column => !customColumns.has(column.field),
-    });
+    this.session().applySheet(this.working());
   };
 
   onCancel = () => {
@@ -202,28 +162,15 @@ export class MobileFilterComponent {
     this.sheet().close();
   };
 
-  /** "Clear all": empties every filter of the copy; Apply still writes it. */
+  /** "Clear all": empties every filter of the copy that is not required; Apply still writes it. */
   clearAll(): void {
-    const ctx = this.model()?.ctx;
-    if (!ctx) return;
-    let value = this.working();
-    for (const item of this.model()?.items ?? []) value = sdTableMobileFilterClear(item, value, ctx);
-    this.workingColumnFilter.set(value.columnFilter ?? {});
-    this.workingColumnOperator.set(value.columnOperator ?? {});
-    this.workingExternalFilter.set(value.externalFilter ?? {});
-    this.revision.update(revision => revision + 1);
+    this.#clear((this.model()?.items ?? []).filter(sdTableMobileFilterClearable));
   }
 
   /** "Clear" on a page: that filter only. */
   clearPage(): void {
     const item = this.page();
-    const ctx = this.model()?.ctx;
-    if (!item || !ctx) return;
-    const value = sdTableMobileFilterClear(item, this.working(), ctx);
-    this.workingColumnFilter.set(value.columnFilter ?? {});
-    this.workingColumnOperator.set(value.columnOperator ?? {});
-    this.workingExternalFilter.set(value.externalFilter ?? {});
-    this.revision.update(revision => revision + 1);
+    if (item) this.#clear([item]);
   }
 
   onChanged(): void {
@@ -242,6 +189,13 @@ export class MobileFilterComponent {
   onClosed(): void {
     this.#history.release();
     this.page.set(undefined);
+  }
+
+  #clear(items: readonly SdTableMobileFilterItem[]): void {
+    const ctx = this.model()?.ctx;
+    if (!ctx) return;
+    this.working.set(items.reduce((value, item) => sdTableMobileFilterClear(item, value, ctx), this.working()));
+    this.revision.update(revision => revision + 1);
   }
 
   #leave(item: SdTableMobileFilterItem): void {

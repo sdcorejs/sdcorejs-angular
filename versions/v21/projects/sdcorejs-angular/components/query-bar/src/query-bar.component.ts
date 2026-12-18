@@ -17,21 +17,23 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { ɵSdSearchField, ɵSdSearchFieldInputDirective } from '@sdcorejs/angular/forms/directives';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdDateTimeService } from '@sdcorejs/angular/services/date-time';
 import { Utilities } from '@sdcorejs/utils/fns';
 import { Filter, Operator } from '@sdcorejs/utils/models';
 
-import { SdQueryActionsBar } from './components/actions-bar/actions-bar.component';
 import { SdQueryBuildChip } from './components/build-chip/build-chip.component';
 import { SdQueryChipPopover } from './components/chip-popover/chip-popover.component';
 import { SdQueryFieldPicker } from './components/field-picker/field-picker.component';
+import { ɵSdFilterActions } from './components/filter-actions/filter-actions.component';
+import type { ɵSdFilterActionsHost, ɵSdSavedFiltersSource } from './components/filter-actions/filter-actions.model';
 import { SdQueryInlineChip } from './components/inline-chip/inline-chip.component';
 import { SdQueryInlineValueChip } from './components/inline-value-chip/inline-value-chip.component';
 import { SdQueryPopoverChip } from './components/popover-chip/popover-chip.component';
-import { ɵSdQueryPanelGroup, ɵSdQueryPanelTriggerDirective } from './components/panel/query-panel';
+import { ɵSdQueryPanelGroup } from './components/panel/query-panel';
+import { ɵsdIsSavedQuery, ɵsdSavedFiltersStorageKey } from './components/saved-filters-menu/saved-filters-storage';
+import { SdQueryTermChip } from './components/term-chip/term-chip.component';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { ɵSdQueryChipLabels, ɵsdQueryChipValueText } from './query-bar-chip-text';
 import { ɵsdQueryFilterActive, ɵSdQueryParts, ɵsdQueryParts, ɵsdSameQueryParts } from './query-bar-filter';
@@ -59,6 +61,9 @@ interface Range {
 /** Shared empty array — stable reference so template bindings don't churn change detection. */
 const EMPTY_ARRAY: any[] = [];
 
+/** Where a chip is edited inside the bar itself (inline mode). */
+const VALUE_EDITOR = 'sd-query-inline-value-chip .c-seamless__input, sd-query-inline-chip .c-token-value-edit, sd-query-build-chip';
+
 @Component({
   selector: 'sd-query-bar',
   templateUrl: './query-bar.component.html',
@@ -68,26 +73,26 @@ const EMPTY_ARRAY: any[] = [];
   // why: ba panel của thanh (field picker, chip popover, bộ lọc đã lưu) dùng chung một nhóm — mở panel này thì panel kia
   // đóng (handoff mục 2.2).
   providers: [ɵSdQueryPanelGroup],
-  // why: bấm vào chỗ trống của vùng chip (mode inline) mở danh sách field của ô Thêm điều kiện (handoff mục 8); Backspace /
-  // Delete trên chip đang được trỏ từ ô đó thì xoá chip. Nghe trên host — vùng chip chỉ là khung, không nhận focus.
+  // why: nghe trên host — khung của ô nhập chỉ là khung, không nhận focus: bấm vào chỗ trống của nó thì đưa focus vào ô và
+  // mở danh sách điều kiện; focus ra khỏi thanh thì bỏ phần đang sửa của chip từ khoá.
   host: {
     '(click)': 'onMainClick($event)',
-    '(keydown)': 'onMainKeydown($event)',
+    '(pointerdown)': 'onPointerDown()',
+    '(focusin)': 'onFocusIn($event)',
+    '(focusout)': 'onFocusOut($event)',
   },
   imports: [
     SdIcon,
     CommonModule,
     MatTooltipModule,
-    ɵSdQueryPanelTriggerDirective,
-    ɵSdSearchField,
-    ɵSdSearchFieldInputDirective,
-    SdQueryActionsBar,
+    ɵSdFilterActions,
     SdQueryBuildChip,
     SdQueryChipPopover,
     SdQueryFieldPicker,
     SdQueryInlineChip,
     SdQueryInlineValueChip,
     SdQueryPopoverChip,
+    SdQueryTermChip,
   ],
 })
 export class SdQueryBar {
@@ -151,11 +156,11 @@ export class SdQueryBar {
    */
   readonly logic = model<SdQueryLogic>('AND');
 
-  /** Free-text search string. Two-way bindable via `[(search)]`. Only shown when `showSearch=true`. */
+  /**
+   * The search term, shown as the last chip. Two-way bindable via `[(search)]`. Only used when `showSearch=true`. It changes
+   * when the term is entered (Enter, or Search with text left in the input), edited or removed, not while the user types.
+   */
   readonly search = model<string>('');
-  // why: chữ trong ô tìm trước khi người dùng bắt đầu gõ — đổi chip ở applyOn 'commit' áp dụng giá trị này, không áp
-  // dụng phần đang gõ dở. `null`: không có gì đang gõ.
-  #searchBase: string | null = null;
 
   /**
    * Editing mode:
@@ -174,22 +179,35 @@ export class SdQueryBar {
     transform: (v): Density => v || 'compact',
   });
 
-  /** Show free-text search input on the left. */
+  /** Text entered in the input can become a search term. Without it the input only finds conditions. */
   readonly showSearch = input(false, { transform: booleanAttribute });
 
-  /** Show the saved-filters menu button on the right. Needs `[savedFiltersKey]`: without it there is no button. */
+  /** Offer saved filters in the menu of the buttons on the right. Needs `[savedFiltersKey]`: without it there is no menu. */
   readonly showSavedFilters = input(false, { transform: booleanAttribute });
 
   /**
    * Namespace key for persisting saved filters to `localStorage`. When set, the saved-filters
-   * dropdown loads/saves under `sd-query-bar:savedFilters:<key>`. Leave undefined to disable.
+   * menu loads/saves under `sd-query-bar:savedFilters:<key>`. Leave undefined to disable.
    */
   readonly savedFiltersKey = input<string | undefined>(undefined);
 
   /**
-   * Snapshot of the current query — fed into `<sd-query-saved-filters-menu [query]>` so
-   * saving a filter captures live filters/logic/search.
+   * The table's own values behind the Search, Clear and saved-filters buttons. With it the bar only writes its models and
+   * calls `submit()` / `clear()`: `applyOn`, `showSavedFilters`, `savedFiltersKey`, `showClearAll`, `clearDisabled` and
+   * `onClearAll` of the option are not used, and `(apply)` / `(queryChange)` never fire.
+   *
+   * Internal (`ɵ`): not part of the public API.
    */
+  readonly ɵactions = input<ɵSdFilterActionsHost | undefined>(undefined);
+
+  /**
+   * Search or Enter is being handled: what the bar writes to its models now is followed by one `submit()`.
+   *
+   * Internal (`ɵ`): not part of the public API.
+   */
+  ɵsubmitting = false;
+
+  /** Snapshot of the current query: the chips, AND/OR and the term. Text still being typed is not part of it. */
   readonly currentQuery = computed<SdQuery>(() => this.#buildQuery());
 
   readonly #parts = computed(() => ɵsdQueryParts(this.currentQuery()), { equal: ɵsdSameQueryParts });
@@ -201,7 +219,7 @@ export class SdQueryBar {
   #chipsAtHostClear: Filter[] | null = null;
 
   /**
-   * The bar holds changes that were not applied yet: the dot on Search. A value the host writes (`filters`, `logic`,
+   * The bar holds changes that were not applied yet: Search turns solid. A value the host writes (`filters`, `logic`,
    * `search`, or the same members of `option`) counts as applied, field by field, so it leaves the user's other edits pending.
    */
   readonly pending = computed(() => !ɵsdSameQueryParts(this.#parts(), this.#appliedParts()));
@@ -213,6 +231,7 @@ export class SdQueryBar {
    * first, in field order.
    */
   onApplyFilter(saved: SdSavedFilter): void {
+    this.#dropDrafts();
     const fields = this.fieldByKey();
     const keyOf = (filter: Filter): string => ('field' in filter ? (filter.field as string) : '');
     const usable = (saved.query.filters ?? []).filter(filter => {
@@ -237,7 +256,7 @@ export class SdQueryBar {
   /** Show AND/OR segmented toggle (renders only when there are ≥2 filters). */
   readonly showLogicToggle = input(false, { transform: booleanAttribute });
 
-  /** Offer Clear: the ✕ button, or the first item of the menu when there are saved filters. */
+  /** Offer Clear: its own button, or the first item of the menu when there are saved filters. */
   readonly showClearAll = input(true, { transform: booleanAttribute });
 
   /**
@@ -270,24 +289,22 @@ export class SdQueryBar {
   // nên computed tự invalidate khi `I18nService.setLanguage()` chạy.
   // ---------------------------------------------------------------------------
 
-  /** Placeholder của ô tìm kiếm tự do bên trái; `option.searchPlaceholder` thắng i18n. */
-  readonly searchPlaceholder = computed(
-    () => this.option()?.searchPlaceholder ?? this.#i18n.t('core.component.query-bar.search-placeholder')
+  /** Tên của ô nhập; cũng là placeholder khi ô chưa có chip. `option.searchPlaceholder` thắng i18n. */
+  readonly inputLabel = computed(
+    () =>
+      this.option()?.searchPlaceholder ??
+      this.#i18n.t(
+        this.resolvedShowSearch() ? 'core.component.query-bar.placeholder.search-or-add' : 'core.component.query-bar.placeholder.add'
+      )
   );
-  /** Tên của ô tìm cho trình đọc màn hình: `option.searchPlaceholder` nếu host đặt, không thì key `search`. */
-  readonly searchLabel = computed(() => this.option()?.searchPlaceholder ?? this.#i18n.t('core.component.query-bar.search'));
-  /** Nhãn nút xoá của ô tìm. */
-  readonly searchClearLabel = computed(() => this.#i18n.t('core.component.query-bar.search-clear'));
-  /** Nhãn và placeholder của ô Thêm điều kiện (mode inline). */
-  readonly addConditionLabel = computed(() => this.#i18n.t('core.component.query-bar.add-condition'));
+  readonly clearLabel = computed(() => this.#i18n.t('core.component.query-bar.clear-all'));
+  readonly logicGroupLabel = computed(() => this.#i18n.t('core.component.query-bar.logic-operator'));
   /** Chữ trên chip ghim đang rỗng. */
   readonly allLabel = computed(() => this.#i18n.t('core.component.query-bar.all'));
   /** Chữ trên chip bắt buộc đang rỗng — "Tất cả" sai nghĩa khi field không cho phép bỏ trống. */
   readonly selectValueLabel = computed(() => this.#i18n.t('core.component.query-bar.placeholder.select-value'));
-  /** Tooltip nút "+" khi consumer chưa khai `fields`. */
+  /** Tooltip của ô nhập khi consumer chưa khai `fields` và thanh cũng không có ô tìm. */
   readonly noFieldsLabel = computed(() => this.#i18n.t('core.component.query-bar.no-fields'));
-  /** Tooltip nút "+" ở trạng thái bình thường. */
-  readonly addFilterLabel = computed(() => this.#i18n.t('core.component.query-bar.add-filter'));
 
   /** Map of `field.key` → `SdQueryField` for fast lookup from filters[]. */
   readonly resolvedAutoId = computed(() => this.option()?.autoId ?? this.autoIdInput() ?? undefined);
@@ -300,17 +317,10 @@ export class SdQueryBar {
   readonly resolvedShowLogicToggle = computed(() => this.option()?.showLogicToggle ?? this.showLogicToggle());
   readonly resolvedShowClearAll = computed(() => this.option()?.showClearAll ?? this.showClearAll());
   readonly resolvedShowOperatorOnChip = computed(() => this.option()?.showOperatorOnChip ?? this.showOperatorOnChip());
-  readonly resolvedApplyOn = computed(() => this.option()?.applyOn ?? 'search');
+  readonly resolvedApplyOn = computed(() => this.ɵactions()?.applyOn() ?? this.option()?.applyOn ?? 'search');
   readonly resolvedAppearance = computed(() => this.option()?.appearance ?? 'default');
-  /**
-   * Nothing to clear. With the built-in clearAll(): no chip but required ones has a value (handoff B2), or the host says
-   * so. With `onClearAll` the host knows what it clears: its `clearDisabled` decides, or any chip without it.
-   */
-  readonly resolvedClearDisabled = computed(() => {
-    const option = this.option();
-    if (option?.onClearAll) return option.clearDisabled ?? this.filters().length === 0;
-    return !!option?.clearDisabled || this.activeCount() === 0;
-  });
+  /** Nothing to clear: no term and no chip but required ones has a value, entered or applied, or the host says so. */
+  readonly resolvedClearDisabled = computed(() => !this.#active() || !!this.option()?.clearDisabled);
   readonly resolvedInvalidHintId = computed(() => this.option()?.invalidHintId);
 
   constructor() {
@@ -330,9 +340,14 @@ export class SdQueryBar {
       untracked(() => this.#takeHostParts(parts, filters));
     });
 
-    // why: ✕ ẩn đi khi không còn gì để bỏ. Theo dõi chính lúc đó vì `onClearAll` có thể xoá muộn (hỏi xác nhận, gọi API).
+    // why: ✕ trong ô ẩn đi khi không còn gì để bỏ. Theo dõi chính lúc đó vì `onClearAll` có thể xoá muộn (hỏi xác nhận, gọi API).
     effect(() => {
-      if (this.resolvedClearDisabled()) untracked(() => this.#passClearFocusOn());
+      if (this.clearInBox() && !this.actions().canClear()) untracked(() => this.#passClearFocusOn());
+    });
+
+    // why: sửa hết chữ trong lúc danh sách mở, hoặc thêm điều kiện cuối cùng: danh sách không còn gì để hiện.
+    effect(() => {
+      if (!this.listable()) untracked(() => this.picker()?.panel().close('switch'));
     });
 
     // why: B1 — field bắt buộc hoặc ghim luôn có chip. Thiếu thì thêm chip rỗng ngay trong lượt cập nhật filters này
@@ -389,22 +404,11 @@ export class SdQueryBar {
     for (const part of new Set([...parts.keys(), ...this.#knownParts.keys(), ...applied.keys()])) {
       const text = parts.get(part);
       if (text === this.#knownParts.get(part) && !(cleared && part !== 'search')) continue;
-      if (part === 'search') this.#searchBase = null;
       if (text === undefined) applied.delete(part);
       else applied.set(part, text);
     }
     this.#knownParts = parts;
     this.#appliedParts.set(applied);
-  }
-
-  /**
-   * The host says what is applied now. For `sd-table`, whose values can become applied without a write to the bar: they
-   * already equal the edit the user left there.
-   *
-   * Internal (`ɵ`): not part of the public API.
-   */
-  ɵmarkApplied(query: SdQuery): void {
-    this.#appliedParts.set(ɵsdQueryParts(query));
   }
 
   readonly fieldByKey = computed<Record<string, SdQueryField>>(() => {
@@ -413,27 +417,10 @@ export class SdQueryBar {
     return map;
   });
 
-  /** Field keys already chained on a chip — the picker greys these out. */
-  readonly usedFieldKeys = computed<Set<string>>(() => {
-    const set = new Set<string>();
-    for (const f of this.filters()) {
-      if ('field' in f && typeof f.field === 'string') set.add(f.field);
-    }
-    return set;
-  });
-
-  /** Fields the user can add: pinned and required fields always have their chip, so the picker leaves them out. */
+  /** Fields that can still be added: without a chip, and not pinned or required (those always have their chip). */
   readonly pickerFields = computed<SdQueryField[]>(() => {
-    const fields = this.resolvedFields();
-    // why: giữ nguyên ref khi không có field ghim / bắt buộc để picker (OnPush) không bị dirty vô cớ.
-    return fields.some(field => this.isLocked(field)) ? fields.filter(field => !this.isLocked(field)) : fields;
-  });
-
-  /** "+" is disabled when nothing is left to add. */
-  readonly addDisabled = computed(() => {
-    const fields = this.pickerFields();
-    const used = this.usedFieldKeys();
-    return fields.length === 0 || fields.every(field => used.has(field.key as string));
+    const used = new Set(this.filters().map(filter => ('field' in filter ? (filter.field as string) : '')));
+    return this.resolvedFields().filter(field => !this.isLocked(field) && !used.has(field.key as string));
   });
 
   /** Required fields without a chip value. The host renders the explanation from this list. */
@@ -453,19 +440,83 @@ export class SdQueryBar {
     () => this.filters().filter(filter => !this.fieldOf(filter)?.required && this.isFilterActive(filter)).length
   );
 
+  /** A term or a chip with a value, entered or applied. Values of required fields do not count. */
+  readonly #active = computed(() => {
+    const fields = this.fieldByKey();
+    return [...this.#parts().keys(), ...this.#appliedParts().keys()].some(
+      part => part === 'search' || (part.startsWith('field:') && !fields[part.slice('field:'.length)]?.required)
+    );
+  });
+
   /** Render the global AND/OR connector text between chips when `logic === 'OR'`. */
   readonly showOrConnector = computed(() => this.resolvedShowLogicToggle() && this.logic() === 'OR' && this.filters().length >= 2);
 
-  /**
-   * "Save current filter" needs something to save: a chip with a value (required chips included — Bước 0, decision 2)
-   * or text in the search box.
-   */
-  readonly canSaveFilter = computed(
-    () => this.filters().some(filter => this.isFilterActive(filter)) || (this.resolvedShowSearch() && this.search().trim().length > 0)
-  );
+  /** "Save current filter" is enabled: there is a term or a chip with a value, entered or applied (required chips not counted). */
+  readonly canSaveFilter = computed(() => this.#active());
 
   /** Search is locked only while a required field is empty: an emptied bar must stay applicable. */
   readonly canSearch = computed(() => this.invalidFields().length === 0);
+
+  // ---------------------------------------------------------------------------
+  // Buttons at the end of the bar — `<sd-filter-actions>` draws them from one object
+  // ---------------------------------------------------------------------------
+
+  readonly #ownSaved = computed<ɵSdSavedFiltersSource<SdSavedFilter> | undefined>(() => {
+    const key = this.resolvedShowSavedFilters() ? this.resolvedSavedFiltersKey() : undefined;
+    if (!key) return undefined;
+    return {
+      storageKey: ɵsdSavedFiltersStorageKey(key),
+      isRecord: ɵsdIsSavedQuery,
+      content: () => ({ query: this.currentQuery() }),
+      apply: record => this.onApplyFilter(record),
+    };
+  });
+
+  readonly #own: ɵSdFilterActionsHost = {
+    applyOn: this.resolvedApplyOn,
+    active: this.#active,
+    canClear: computed(() => !this.resolvedClearDisabled()),
+    pending: this.pending,
+    valid: this.canSearch,
+    clearable: this.resolvedShowClearAll,
+    saved: this.#ownSaved,
+    submit: () => this.applySearch(),
+    clear: () => this.onClearClick(),
+  };
+
+  /** What the buttons read and call. Text being typed and a half built chip are known to the bar only, so it wraps the table's object. */
+  readonly actions = computed<ɵSdFilterActionsHost>(() => {
+    const host = this.ɵactions();
+    if (!host) return this.#own;
+    return { ...host, submit: this.#own.submit, clear: this.#own.clear, saved: this.#hostSaved };
+  });
+
+  /** In a table the menu button is named like on the search bar; on its own the bar keeps the released name. */
+  readonly menuRole = computed(() => (this.ɵactions() ? 'options' : 'saved-filters'));
+
+  readonly #hostSaved = computed<ɵSdSavedFiltersSource | undefined>(() => {
+    const source = this.ɵactions()?.saved();
+    if (!source) return undefined;
+    return {
+      storageKey: source.storageKey,
+      isRecord: value => source.isRecord(value),
+      content: () => source.content(),
+      apply: record => {
+        this.#dropDrafts();
+        source.apply(record);
+      },
+    };
+  });
+
+  /** Clear is the ✕ at the end of the input: the bar applies every edit at once and has no menu, so it has no other button. */
+  readonly clearInBox = computed(() => {
+    const actions = this.actions();
+    return actions.clearable() && actions.applyOn() === 'commit' && !actions.saved();
+  });
+
+  /** `false` while a chip is being edited: closing its editor confirms it, so hovering a button must not do that. */
+  readonly menuOnHover = computed(() => this.editingIndex() === null && !this.building() && !this.#editorFocused());
+  readonly #editorFocused = signal(false);
 
   // ---------------------------------------------------------------------------
   // Chip popover state — only `editingIndex` lives on the parent; the
@@ -650,7 +701,7 @@ export class SdQueryBar {
     }
     const next = { field: field.key as any, operator, data } as Filter;
     this.filters.set([...this.filters(), next]);
-    if (this.resolvedApplyOn() === 'commit' && this.isFilterActive(next)) this.#applyChipChange();
+    if (this.resolvedApplyOn() === 'commit' && this.isFilterActive(next)) this.#applyChange();
   }
 
   /** Value committed by a completed inline chip (seamless input, picker, boolean toggle). */
@@ -703,7 +754,7 @@ export class SdQueryBar {
     if (SD_QUERY_NO_DATA_OPERATORS.includes(operator)) {
       this.#pushComplete(field, operator, null);
       this.#building.set(null);
-      this.#returnToAddInput();
+      this.#returnToInput();
       return;
     }
     this.#building.set({ field, operator, step: 'value' });
@@ -717,7 +768,7 @@ export class SdQueryBar {
     if (SD_QUERY_NO_DATA_OPERATORS.includes(op)) {
       this.#pushComplete(b.field, op, null);
       this.#building.set(null);
-      this.#returnToAddInput();
+      this.#returnToInput();
       return;
     }
     this.#building.set({ ...b, operator: op, step: 'value' });
@@ -735,7 +786,7 @@ export class SdQueryBar {
     }
     this.#pushComplete(b.field, b.operator, value);
     this.#building.set(null);
-    this.#returnToAddInput();
+    this.#returnToInput();
   }
 
   /**
@@ -755,81 +806,119 @@ export class SdQueryBar {
   /** Abandon the in-progress chip. */
   cancelBuild(): void {
     this.#building.set(null);
-    this.#returnToAddInput();
+    this.#returnToInput();
   }
 
   // ---------------------------------------------------------------------------
-  // Inline mode — "Add condition" combobox (handoff section 8)
+  // The input — a combobox over one list: Find “text”, then the conditions that can be added
   // ---------------------------------------------------------------------------
 
-  /** The "Add condition" input (inline mode). */
-  private readonly addInput = viewChild<ElementRef<HTMLInputElement>>('addInput');
-  /** The field picker the box drives. */
-  private readonly addPicker = viewChild(SdQueryFieldPicker);
-  /** Text typed in the box — filters the field list. */
-  readonly addQuery = signal('');
-  /** The chip the first Backspace on an empty box moved focus to; a second Backspace removes it. */
-  #pendingRemove: { element: HTMLElement; index: number } | null = null;
+  private readonly textInput = viewChild<ElementRef<HTMLInputElement>>('textInput');
+  /** The list under the input. */
+  readonly picker = viewChild(SdQueryFieldPicker);
 
-  /** A field was picked in the field picker: inline builds a chip from it, popover adds a chip and opens it. */
+  /** Text being typed. It becomes the term on Enter or Search; until then it is not part of the query. */
+  readonly text = signal('');
+  /** The term chip is being edited: its text is in the input and the chip is hidden. */
+  readonly #editingTerm = signal(false);
+  /** The chip the first Backspace on an empty input selected; the second one removes it. Focus stays in the input. */
+  readonly #selected = signal<Filter | 'term' | null>(null);
+  /** The pointer went down inside the bar, so a focus change that follows does not leave it. */
+  #pressing = false;
+
+  /** Text of the term chip; empty when there is none. */
+  readonly term = computed(() => (this.resolvedShowSearch() && !this.#editingTerm() ? this.search().trim() : ''));
+  readonly selectedIndex = computed(() => {
+    const selected = this.#selected();
+    return selected && selected !== 'term' ? this.filters().indexOf(selected) : -1;
+  });
+  readonly termSelected = computed(() => this.#selected() === 'term' && !!this.term());
+  /** Read to the user when Backspace selects a chip. */
+  readonly selectedStatus = computed(() => {
+    const filter = this.filters()[this.selectedIndex()];
+    const label = filter ? this.#labelOf(filter) : this.termSelected() ? this.term() : '';
+    return label ? this.#i18n.t('core.component.query-bar.chip-selected', { label }) : '';
+  });
+  readonly placeholder = computed(() =>
+    this.term() || this.#editingTerm() || this.building() || this.#lastChip() >= 0 ? '' : this.inputLabel()
+  );
+  /** The list has something to show: conditions, or an answer to the text. */
+  readonly listable = computed(() => this.pickerFields().length > 0 || !!this.text().trim());
+  /** Nothing can be typed: no conditions at all and no search. */
+  readonly inputDisabled = computed(() => !this.resolvedShowSearch() && this.resolvedFields().length === 0);
+
+  #labelOf(filter: Filter): string {
+    return this.fieldOf(filter)?.label ?? ('field' in filter ? (filter.field as string) : '');
+  }
+
+  /** Index of the last chip that is drawn. Inline mode draws no chip for a field the bar does not know. */
+  readonly #lastChip = computed(() => {
+    const filters = this.filters();
+    const inline = this.resolvedMode() === 'inline';
+    for (let index = filters.length - 1; index >= 0; index--) if (!inline || this.fieldOf(filters[index])) return index;
+    return -1;
+  });
+
+  focusInput(): void {
+    afterNextRender(() => this.textInput()?.nativeElement.focus(), { injector: this.#injector });
+  }
+
+  /** A condition was picked in the list: inline builds a chip from it, popover adds a chip and opens it. */
   onPick(field: SdQueryField): void {
-    if (this.resolvedMode() !== 'inline') {
-      this.addFilter(field);
-      return;
-    }
-    this.addQuery.set('');
-    this.beginBuild(field);
+    this.text.set('');
+    this.#editingTerm.set(false);
+    if (this.resolvedMode() === 'inline') this.beginBuild(field);
+    else this.#addFilter(field, this.textInput()?.nativeElement);
   }
 
-  /** Opens the field list under the box, keeping focus in the box (combobox). */
-  openAddList(): void {
-    const input = this.addInput()?.nativeElement;
-    const picker = this.addPicker();
-    if (!input || !picker || input.disabled || picker.panel().isOpen()) return;
-    picker.setQuery(this.addQuery());
+  /** Opens the list under the input, keeping focus in the input. */
+  openList(): void {
+    const input = this.textInput()?.nativeElement;
+    const picker = this.picker();
+    if (!input || !picker || input.disabled || !this.listable() || picker.panel().isOpen()) return;
+    picker.setQuery(this.text());
     picker.panel().open(input, { focus: false });
   }
 
-  /** Typing filters the list and opens it; the first enabled match is pointed at. */
-  onAddInput(text: string): void {
-    this.addQuery.set(text);
-    this.addPicker()?.setQuery(text);
-    this.openAddList();
+  onInput(text: string): void {
+    this.#selected.set(null);
+    this.text.set(text);
+    this.picker()?.setQuery(text);
+    this.openList();
   }
 
-  onAddKeydown(event: KeyboardEvent): void {
-    const picker = this.addPicker();
-    if (!picker) return;
+  onInputKeydown(event: KeyboardEvent): void {
+    const picker = this.picker();
+    // why: đang soạn bằng bộ gõ (tiếng Việt, Nhật, Hàn, Trung) thì Enter, mũi tên, Backspace là của bộ gõ. Safari phát Enter kết
+    // thúc soạn với `isComposing` đã false nhưng keyCode vẫn 229.
+    if (!picker || event.isComposing || event.keyCode === 229) return;
     const open = picker.panel().isOpen();
+    const selected = this.#selected();
+    if (event.key !== 'Backspace' && event.key !== 'Delete' && event.key !== 'Shift') this.#selected.set(null);
     switch (event.key) {
       case 'ArrowDown':
-        if (!open) {
-          this.openAddList();
-          // Alt+ArrowDown only opens; ArrowDown also points at the first option.
-          if (!event.altKey) picker.move(1);
-        } else picker.move(1);
+        this.openList();
+        // Alt+ArrowDown only opens; ArrowDown also points at a row.
+        if (open || !event.altKey) picker.move(1);
         break;
       case 'ArrowUp':
         if (!open) return;
         picker.move(-1);
         break;
       case 'Enter':
-        if (open) {
-          if (!picker.pickActive()) return;
-        } else if (!this.addQuery()) {
-          // why: ô rỗng, danh sách đóng — Enter là "Tìm kiếm" của thanh, bị chặn khi còn field bắt buộc rỗng.
-          this.applySearch();
-        } else return;
+        this.#enter(picker, open);
         break;
       case 'Escape':
-        if (!open && !this.addQuery()) return;
         if (open) picker.panel().close('escape');
-        this.addQuery.set('');
+        else if (this.text() || this.#editingTerm()) this.#restoreTerm();
+        else if (!selected) return;
         event.stopPropagation();
         break;
       case 'Backspace':
-        if (this.addQuery()) return;
-        this.#focusLastChip();
+      case 'Delete':
+        if (this.text() || (event.key === 'Delete' && !selected)) return;
+        // why: giữ phím để xoá hết chữ thì không xoá lan sang chip.
+        if (!event.repeat) this.#removeBackwards(selected);
         break;
       case 'Tab':
         if (open) picker.panel().close('tab');
@@ -840,65 +929,124 @@ export class SdQueryBar {
     event.preventDefault();
   }
 
-  /** A click on the empty part of the chip area (inline mode) focuses the box and opens the list. */
-  onMainClick(event: MouseEvent): void {
-    const target = event.target as Element | null;
-    if (this.resolvedMode() !== 'inline' || !target?.classList.contains('c-query-bar__main')) return;
-    this.addInput()?.nativeElement.focus();
-    this.openAddList();
+  /** Enter: the row the list points at; with no text, Search. With the list closed the text still means what its first row says. */
+  #enter(picker: SdQueryFieldPicker, open: boolean): void {
+    const text = this.text().trim();
+    if (!open && text) picker.setQuery(text);
+    if ((open || text) && picker.pickActive()) return;
+    // why: không có ô tìm thì chữ chỉ để lọc điều kiện; không khớp điều kiện nào thì Enter không làm gì.
+    if (text && !this.resolvedShowSearch()) return;
+    picker.panel().close('select');
+    this.applySearch();
   }
 
-  /** Backspace / Delete on the chip the box pointed at removes it — never a required or pinned chip. */
-  onMainKeydown(event: KeyboardEvent): void {
-    const pending = this.#pendingRemove;
-    if (!pending || event.target !== pending.element) return;
-    if (event.key !== 'Backspace' && event.key !== 'Delete') {
-      this.#pendingRemove = null;
+  /** Backspace on an empty input: first selects the last chip, then removes it. Pinned, required and disabled chips stay. */
+  #removeBackwards(selected: Filter | 'term' | null): void {
+    const index = this.#lastChip();
+    const last = this.term() ? 'term' : (this.filters()[index] ?? null);
+    if (!last || (last !== 'term' && (this.isPinned(last) || this.fieldOf(last)?.disabled))) return;
+    if (selected !== last) {
+      this.#selected.set(last);
       return;
     }
-    event.preventDefault();
-    const filter = this.filters()[pending.index];
-    if (!filter || this.isPinned(filter) || this.fieldOf(filter)?.disabled) return;
-    this.#pendingRemove = null;
-    this.removeFilter(pending.index);
-    afterNextRender(() => this.addInput()?.nativeElement.focus(), { injector: this.#injector });
+    this.#selected.set(null);
+    if (last === 'term') this.removeTerm();
+    else this.removeFilter(index);
   }
 
-  /** First Backspace on an empty box: focus the last chip so a second Backspace removes it. */
-  #focusLastChip(): void {
-    const rendered = this.#chipElements();
-    const last = rendered[rendered.length - 1];
-    if (!last) return;
-    if (!last.element.hasAttribute('tabindex')) last.element.tabIndex = -1;
-    last.element.focus();
-    this.#pendingRemove = last;
-  }
-
-  /** The focusable wrapper of each rendered inline chip, with the index of its filter. */
-  #chipElements(): { element: HTMLElement; index: number }[] {
-    const elements = Array.from(
-      this.#host.nativeElement.querySelectorAll<HTMLElement>(
-        '.c-query-bar__main > sd-query-inline-value-chip .c-seamless, .c-query-bar__main > sd-query-inline-chip .c-token, .c-query-bar__main > sd-query-popover-chip .c-chip'
-      )
+  /** The term chip was clicked: its text goes back into the input. Escape, or leaving the bar, gives the chip back. */
+  editTerm(): void {
+    this.#selected.set(null);
+    this.text.set(this.search());
+    this.#editingTerm.set(true);
+    afterNextRender(
+      () => {
+        const input = this.textInput()?.nativeElement;
+        input?.focus();
+        input?.setSelectionRange(input.value.length, input.value.length);
+      },
+      { injector: this.#injector }
     );
-    // why: @for chỉ vẽ chip của field thanh biết — ghép phần tử thứ n với filter thứ n có field.
-    const indexes = this.filters()
-      .map((filter, index) => (this.fieldOf(filter) ? index : -1))
-      .filter(index => index >= 0);
-    return elements.map((element, position) => ({ element, index: indexes[position] })).filter(entry => entry.index !== undefined);
+  }
+
+  /** × of the term chip. Waits for Search, or applies at once with `applyOn: 'commit'`. */
+  removeTerm(): void {
+    this.setSearch('');
+    if (this.resolvedApplyOn() === 'commit' && this.actions().valid()) this.#applyChange();
+    this.focusInput();
+  }
+
+  /** Drops the text being typed; the term chip it came from shows again. */
+  #restoreTerm(): void {
+    this.text.set('');
+    this.#editingTerm.set(false);
+  }
+
+  /** The text being typed becomes the term. Emptied while editing the term: no term any more. */
+  #takeText(): void {
+    if (!this.resolvedShowSearch()) return;
+    const text = this.text().trim();
+    if (text || this.#editingTerm()) this.setSearch(text);
+    this.#restoreTerm();
+  }
+
+  /** Closes the editor of a chip, which confirms it. */
+  #confirmEditor(): void {
+    const editing = this.editingIndex();
+    if (editing !== null) this.popoverChips()[editing]?.closeMenu();
+    // why: chip inline xác nhận khi rời ô; bấm nút bằng script hoặc trên Safari không làm ô mất focus.
+    const active = this.#host.nativeElement.ownerDocument.activeElement;
+    if (active instanceof HTMLElement && this.#host.nativeElement.contains(active) && active.closest(VALUE_EDITOR)) active.blur();
+  }
+
+  /** A click on the empty part of the box focuses the input and opens the list. */
+  onMainClick(event: MouseEvent): void {
+    this.#pressing = false;
+    const target = event.target as Element | null;
+    if (!target?.matches('.c-query-bar__box, .c-query-bar__main, .c-query-bar__icon, .c-query-bar__icon *')) return;
+    this.textInput()?.nativeElement.focus();
+    this.openList();
+  }
+
+  onPointerDown(): void {
+    this.#pressing = true;
+    // why: thả chuột ở ngoài thanh thì không có click nào ở đây. Focus đã đổi xong từ lúc nhấn xuống.
+    const listening = new AbortController();
+    const release = (): void => {
+      this.#pressing = false;
+      listening.abort();
+    };
+    for (const type of ['pointerup', 'pointercancel']) {
+      this.#host.nativeElement.ownerDocument.addEventListener(type, release, { capture: true, signal: listening.signal });
+    }
+  }
+
+  onFocusIn(event: FocusEvent): void {
+    this.#pressing = false;
+    this.#editorFocused.set(!!(event.target as Element).closest(VALUE_EDITOR));
+  }
+
+  onFocusOut(event: FocusEvent): void {
+    this.#selected.set(null);
+    this.#editorFocused.set(false);
+    // why: bấm Tìm kiếm cũng làm ô mất focus, và chữ đang sửa phải còn đó để nút lấy. Cửa sổ mất focus thì ô vẫn là activeElement.
+    const stays = event.target === this.#host.nativeElement.ownerDocument.activeElement;
+    if (this.#pressing || stays || this.#host.nativeElement.contains(event.relatedTarget as Node | null)) return;
+    if (this.#editingTerm()) this.#restoreTerm();
   }
 
   /**
-   * After a chip is finished (value committed, build cancelled) focus goes back to the box, without opening the list —
+   * After a chip is finished (value committed, build cancelled) focus goes back to the input, without opening the list —
    * unless the user has moved focus somewhere else meanwhile.
    */
-  #returnToAddInput(): void {
+  #returnToInput(): void {
     if (this.resolvedMode() !== 'inline') return;
     afterNextRender(
       () => {
-        const active = document.activeElement;
-        if (active && active !== document.body && !this.#host.nativeElement.contains(active)) return;
-        this.addInput()?.nativeElement.focus();
+        const host = this.#host.nativeElement;
+        const active = host.ownerDocument.activeElement;
+        if (active && active !== host.ownerDocument.body && !host.querySelector('.c-query-bar__main')?.contains(active)) return;
+        this.textInput()?.nativeElement.focus();
       },
       { injector: this.#injector }
     );
@@ -960,18 +1108,18 @@ export class SdQueryBar {
   }
 
   /**
-   * Clear: the host's `onClearAll` when given, else the built-in clearAll(), which applies once when it emptied a chip
-   * that had a value (R2 G-10) — also with `applyOn: 'search'`, where the host would otherwise keep filtering by chips
-   * that are gone. Like Search, it does not apply there while a required field is empty. A chip that is half built or
-   * being edited is dropped first.
+   * Clear: the host's `onClearAll` when given, else the built-in clearAll() plus the term, which applies once when there
+   * was something to clear — also with `applyOn: 'search'`, where the host would otherwise keep filtering by chips that are
+   * gone. Like Search, it does not apply there while a required field is empty. Text being typed and a chip that is half
+   * built or being edited are dropped first.
    */
   onClearClick(): void {
     // why: bảng hoãn cập nhật thanh khi còn chip đang dựng hoặc đang sửa; không đóng trước thì Bỏ lọc để lại chip cũ.
-    this.#building.set(null);
-    const editing = this.editingIndex();
-    if (editing !== null) {
-      this.editingIndex.set(null);
-      this.popoverChips()[editing]?.closeMenu();
+    this.#dropDrafts();
+    const host = this.ɵactions();
+    if (host) {
+      host.clear();
+      return;
     }
     const onClearAll = this.option()?.onClearAll;
     if (onClearAll) {
@@ -979,26 +1127,30 @@ export class SdQueryBar {
       onClearAll();
       return;
     }
-    // why: activeCount đếm đúng các chip có giá trị mà clearAll sẽ làm rỗng hoặc bỏ (chip bắt buộc giữ nguyên) — bằng 0
-    // thì clearAll không đổi điều kiện lọc nào nên không áp dụng.
-    const changed = this.activeCount() > 0;
+    const changed = this.#active();
     this.clearAll();
-    if (changed && (this.resolvedApplyOn() === 'commit' || this.canSearch())) this.#applyChipChange();
+    if (this.resolvedShowSearch()) this.setSearch('');
+    if (changed && (this.resolvedApplyOn() === 'commit' || this.canSearch())) this.triggerApply();
   }
 
-  /** ✕ is about to hide because nothing is left to clear: its focus goes to Search, or to the first control of the bar. */
+  /** Forgets what is not in the models yet: the text being typed, a half built chip, and the chip being edited (not confirmed). */
+  #dropDrafts(): void {
+    this.text.set('');
+    this.#editingTerm.set(false);
+    this.#selected.set(null);
+    this.#building.set(null);
+    const editing = this.editingIndex();
+    if (editing === null) return;
+    // why: null trước rồi mới đóng — commit mà popover phát khi đóng phải bị bỏ qua.
+    this.editingIndex.set(null);
+    this.popoverChips()[editing]?.closeMenu();
+  }
+
+  /** ✕ in the box is about to hide because nothing is left to clear: its focus goes to the input. */
   #passClearFocusOn(): void {
     const host = this.#host.nativeElement;
-    if (!host.querySelector('.c-clear-all')?.contains(host.ownerDocument.activeElement)) return;
-    afterNextRender(
-      () => {
-        const find = (selector: string) => host.querySelector<HTMLElement>(selector);
-        (
-          find('.c-search-trigger button:not(:disabled)') ?? find('.c-query-bar__main :is(input, button, [tabindex="0"]):not(:disabled)')
-        )?.focus();
-      },
-      { injector: this.#injector }
-    );
+    if (!host.querySelector('.c-query-bar__clear')?.contains(host.ownerDocument.activeElement)) return;
+    this.focusInput();
   }
 
   /** Swap the field of an existing chip — reset operator + value to the new field's defaults. */
@@ -1049,9 +1201,22 @@ export class SdQueryBar {
         this.editingIndex.set(editing - 1);
       }
     }
+    const focusInside = this.#host.nativeElement.contains(this.#host.nativeElement.ownerDocument.activeElement);
     list.splice(index, 1);
     this.filters.set(list);
-    if (this.resolvedApplyOn() === 'commit' && this.isFilterActive(removed)) this.#applyChipChange();
+    if (focusInside) this.#focusAfterRemoval();
+    if (this.resolvedApplyOn() === 'commit' && this.isFilterActive(removed)) this.#applyChange();
+  }
+
+  /** The chip took the focused × away with it: focus goes to the input, as after removing the term. */
+  #focusAfterRemoval(): void {
+    afterNextRender(
+      () => {
+        const { activeElement, body } = this.#host.nativeElement.ownerDocument;
+        if (!activeElement || activeElement === body) this.focusInput();
+      },
+      { injector: this.#injector }
+    );
   }
 
   /**
@@ -1104,43 +1269,44 @@ export class SdQueryBar {
     this.logic.set(value);
   }
 
+  /** Sets the term without applying it. */
   setSearch(value: string): void {
     if (this.search() === value) return;
-    if (this.#searchBase === null) this.#searchBase = this.search();
     this.search.set(value);
   }
 
-  /** Clear button of the search box: empties the text and applies once (handoff 7.2). */
-  clearSearch(): void {
-    this.setSearch('');
-    this.applySearch();
-  }
-
-  /** Escape in the search box: like the clear button when there is text; nothing on an empty box. */
-  onSearchEscape(event: Event): void {
-    if (!this.search()) return;
-    event.preventDefault();
-    this.clearSearch();
-  }
-
-  /** Enter in the search box: applies the typed text too, unless a required field is still empty. */
+  /**
+   * Search, or Enter in the input: confirms the chip being edited, turns the text being typed into the term, then applies
+   * once — unless a required field is still empty, where everything stays entered and waits.
+   */
   applySearch(): void {
-    if (this.invalidFields().length) return;
-    this.triggerApply();
+    this.ɵsubmitting = true;
+    try {
+      this.#confirmEditor();
+      this.#takeText();
+    } finally {
+      this.ɵsubmitting = false;
+    }
+    this.#apply();
   }
 
+  /** Emits `(queryChange)` and `(apply)` with what the bar holds. Text still being typed is not part of it. */
   triggerApply(): void {
-    this.#searchBase = null;
+    if (this.ɵactions()) return;
     this.#emitApply(this.#buildQuery());
   }
 
-  /**
-   * A chip change applied at once: every one with `applyOn: 'commit'`, and Clear in both modes. It keeps the search text
-   * applied last: the text still being typed is applied by Enter or Search, like the quick search of sd-table.
-   */
-  #applyChipChange(): void {
-    const query = this.#buildQuery();
-    this.#emitApply(this.#searchBase !== null && 'search' in query ? { ...query, search: this.#searchBase } : query);
+  /** Applies once, unless a required field is empty. */
+  #apply(): void {
+    if (!this.actions().valid()) return;
+    const host = this.ɵactions();
+    if (host) host.submit();
+    else this.triggerApply();
+  }
+
+  /** A chip, or the term chip, changed and `applyOn` is `'commit'`. In a table the write itself tells the table. */
+  #applyChange(): void {
+    if (!this.ɵsubmitting) this.triggerApply();
   }
 
   #emitApply(q: SdQuery): void {
@@ -1185,7 +1351,7 @@ export class SdQueryBar {
       list.splice(idx, 1);
       this.filters.set(list);
       this.editingIndex.set(null);
-      if (this.isFilterActive(previous)) this.#applyChipChange();
+      if (this.isFilterActive(previous)) this.#applyChange();
       return;
     }
     // why: popover chỉ đổi operator + value của CHÍNH chip đó → giữ track key, nếu không chip sẽ
@@ -1194,7 +1360,7 @@ export class SdQueryBar {
     list[idx] = next;
     this.filters.set(list);
     this.editingIndex.set(null);
-    if (commit && this.#changed(previous, next)) this.#applyChipChange();
+    if (commit && this.#changed(previous, next)) this.#applyChange();
   }
 
   // ---------------------------------------------------------------------------
@@ -1223,7 +1389,7 @@ export class SdQueryBar {
   }
 
   #applyIfChanged(previous: Filter | undefined, next: Filter | undefined): void {
-    if (this.resolvedApplyOn() === 'commit' && previous && next && this.#changed(previous, next)) this.#applyChipChange();
+    if (this.resolvedApplyOn() === 'commit' && previous && next && this.#changed(previous, next)) this.#applyChange();
   }
 
   /** Focus the first control of the inline chip at `index` (chips render in `filters` order). */

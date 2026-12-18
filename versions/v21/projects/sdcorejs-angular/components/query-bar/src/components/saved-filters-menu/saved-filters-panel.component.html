@@ -1,5 +1,5 @@
-<!-- Panel theo khung Action Popover (handoff mục 5.2): [mục đầu, đường kẻ], tiêu đề, hàng [nút áp | nút xoá], đường kẻ, "Lưu
-     bộ lọc hiện tại".
+<!-- Panel theo khung Action Popover: Bỏ lọc (nếu nơi dùng có), "Lưu bộ lọc hiện tại", đường kẻ, tiêu đề kèm số đếm, rồi mỗi
+     bộ lọc một hàng [nút áp | nút xoá].
      why: nút xoá là button thường đặt CẠNH nút áp (không lồng trong nhau, ngoài vòng mũi tên của menu). -->
 <ng-template sdQueryPanel="menu" sdQueryPanelAlign="end" #panel="sdQueryPanel">
   @let _lead = lead();
@@ -25,9 +25,27 @@
         <sd-icon [name]="_lead.icon" size="18px" aria-hidden="true"></sd-icon>
         <span>{{ _lead.label }}</span>
       </button>
-      <div class="c-sf-divider" role="separator"></div>
     }
-    <div class="c-sf-heading" [id]="headingId">{{ headingLabel() }}</div>
+    <button
+      type="button"
+      role="menuitem"
+      tabindex="-1"
+      class="c-sf-save"
+      [disabled]="!storageKey() || !canSave() || full()"
+      [attr.data-autoid]="autoIdOf('saved-filters-save')"
+      (click)="onSave()">
+      <sd-icon name="bookmark_add" size="18px" aria-hidden="true"></sd-icon>
+      <span>{{ saveLabel() }}</span>
+      @if (full()) {
+        <span class="c-sf-full">{{ fullLabel() }}</span>
+      }
+    </button>
+    <div class="c-sf-divider" role="separator"></div>
+    <div class="c-sf-heading" [id]="headingId">
+      <span>{{ headingLabel() }}</span>
+      <span class="c-sf-count" aria-hidden="true">{{ countLabel() }}</span>
+      <span class="c-sf-count-text">{{ countText() }}</span>
+    </div>
     @if (readError()) {
       <div class="c-sf-state c-sf-state--error">
         <sd-icon name="error" size="16px" aria-hidden="true"></sd-icon>
@@ -64,17 +82,5 @@
         <div class="c-sf-state">{{ emptyLabel() }}</div>
       }
     }
-    <div class="c-sf-divider" role="separator"></div>
-    <button
-      type="button"
-      role="menuitem"
-      tabindex="-1"
-      class="c-sf-save"
-      [disabled]="!storageKey() || !canSave()"
-      [attr.data-autoid]="autoIdOf('saved-filters-save')"
-      (click)="onSave()">
-      <sd-icon name="bookmark_add" size="18px" aria-hidden="true"></sd-icon>
-      <span>{{ saveLabel() }}</span>
-    </button>
   </div>
 </ng-template>

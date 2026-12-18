@@ -79,6 +79,14 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
     fixture.detectChanges();
   }
 
+  /** The user edits a field, then presses Enter in it or leaves it. */
+  function edit(kind: 'search' | 'column', field: string, value: unknown, how: 'enter' | 'blur') {
+    const session = table['filterSession'];
+    (kind === 'column' ? session.values.columnFilter : session.values.search.filters)[field] = value;
+    session.change(`${kind}:${field}`, how);
+    fixture.detectChanges();
+  }
+
   function initial() {
     start();
     tick(250);
@@ -92,7 +100,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
     for (const saved of [false, true]) {
       it(`renders the first ${transport} response after onFilter restores ${saved ? 'saved' : 'empty'} URL state`, fakeAsync(() => {
         prepare(transport);
-        option.filter = { quickSearch: { containFields: ['name'], filters: [] } };
+        option.filter = { search: { containFields: ['name'], filters: [] } };
         let pendingQuery = true;
         option.onFilter = request => {
           if (!pendingQuery) return;
@@ -100,8 +108,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
           // Enterprise Console restores its tenant URL before Core captures the request.
           table.setFilter({
             columnFilter: saved ? { name: 'Saved tenant' } : {},
-            externalFilter: {},
-            quickSearch: { term: saved ? 'Saved search' : '', filters: {} },
+            search: { term: saved ? 'Saved search' : '', filters: {} },
           });
           table.filterRegister.value.set({ columnOperator: {}, notReload: true });
           table.paginator()!.pageIndex = saved ? 2 : 0;
@@ -112,7 +119,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
         const request = paging();
         expect(request.request.body.pageNumber).toBe(saved ? 2 : 0);
         expect(loader.calls.first().args[0].rawColumnFilter['name']).toBe(saved ? 'Saved tenant' : undefined);
-        expect(loader.calls.first().args[0].quickSearch?.term).toBe(saved ? 'Saved search' : '');
+        expect(loader.calls.first().args[0].search?.term).toBe(saved ? 'Saved search' : '');
         respond(request, 'Visible tenant');
         tick(1500);
         expect(loadValues).toHaveBeenCalledTimes(1);
@@ -196,7 +203,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
   it('checks required tenant validity after onFilter hydrates the current request', fakeAsync(() => {
     prepare();
     option.filter = {
-      quickSearch: {
+      search: {
         filters: [
           {
             field: 'tenantId',
@@ -209,7 +216,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
       },
     };
     option.onFilter = request => {
-      table.setFilter({ quickSearch: { term: '', filters: { tenantId: 'Current tenant' } } });
+      table.setFilter({ search: { filters: { tenantId: 'Current tenant' } } });
       table.filterRegister.value.set({ notReload: true });
       Object.assign(request, table.getFilterRequest());
     };
@@ -245,21 +252,26 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
   }));
 
   for (const valid of [false, true]) {
-    it(`validates the external form after onFilter ${valid ? 'restores' : 'clears'} a required tenant`, fakeAsync(() => {
+    it(`validates the required filters after onFilter ${valid ? 'restores' : 'clears'} a required tenant`, fakeAsync(() => {
       prepare();
       option.filter = {
-        externalFilters: [
-          {
-            field: 'tenantId',
-            title: 'Tenant',
-            type: 'string',
-            required: true,
-            default: valid ? undefined : 'Previous tenant',
-          },
-        ],
+        search: {
+          filters: [
+            {
+              field: 'tenantId',
+              title: 'Tenant',
+              type: 'string',
+              required: true,
+              default: valid ? undefined : 'Previous tenant',
+            },
+          ],
+        },
       };
       option.onFilter = () => {
-        table.filterRegister.value.set({ externalFilter: { tenantId: valid ? 'Current tenant' : undefined }, notReload: true });
+        table.filterRegister.value.set({
+          search: { term: '', filters: { tenantId: valid ? 'Current tenant' : undefined } },
+          notReload: true,
+        });
       };
       start();
       tick(1000);
@@ -271,7 +283,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
         respond(request, 'Current tenant');
       }
       tick(1000);
-      expect(table.externalFilter()!.form.valid).toBe(valid);
+      expect(table.requireFiltered()).toBe(!valid);
       expect(table.dataItems.length).toBe(valid ? 1 : 0);
       expect(table.loading()).toBeFalse();
       http.expectNone('/table/paging');
@@ -499,27 +511,23 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
       option.filter = {
         key: `initial-filter-${Math.random()}`,
         cacheable: true,
-        externalFilters: [{ field: 'region', title: 'Region', type: 'string', default: 'URL region' }],
-        quickSearch: { containFields: ['name'], filters: [] },
+        search: { containFields: ['name'], filters: [{ field: 'region', title: 'Region', type: 'string', default: 'URL region' }] },
       };
       if (saved) {
         const register = fixture.debugElement.injector.get(SdTableFilterService).register(option.filter, {
           id: 'previous-instance',
           columns: option.columns,
-          externalFilters: option.filter.externalFilters,
-          filterDefs: [],
         });
         register.value.set({
           columnFilter: { name: 'Saved name' },
-          externalFilter: { region: 'Saved region' },
-          quickSearch: { term: 'Saved term', filters: {} },
+          search: { term: 'Saved term', filters: { region: 'Saved region' } },
         });
       }
       initial();
       const request = loader.calls.first().args[0];
       expect(request.rawColumnFilter['name']).toBe(saved ? 'Saved name' : 'URL name');
-      expect(request.rawExternalFilter['region']).toBe(saved ? 'Saved region' : 'URL region');
-      expect(request.quickSearch?.term).toBe(saved ? 'Saved term' : '');
+      expect(request.search?.filters['region']).toBe(saved ? 'Saved region' : 'URL region');
+      expect(request.search?.term).toBe(saved ? 'Saved term' : '');
     }));
   }
 
@@ -556,51 +564,49 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
     expect(loader).toHaveBeenCalledTimes(1);
   }));
 
-  it('blocks a required external filter until it has a valid applied value', fakeAsync(() => {
+  it('blocks a required filter until it has an applied value', fakeAsync(() => {
     prepare();
-    option.filter = { externalFilters: [{ field: 'tenantId', title: 'Tenant', type: 'string', required: true }] };
+    option.filter = { search: { filters: [{ field: 'tenantId', title: 'Tenant', type: 'string', required: true }] } };
     start();
     tick(1000);
     expect(loader).not.toHaveBeenCalled();
-    table.externalFilter()!.externalFilter.set({ tenantId: 'Valid tenant' });
-    fixture.detectChanges();
-    table.externalFilter()!.onSubmit();
+    edit('search', 'tenantId', 'Valid tenant', 'enter');
     tick(1000);
     respond(paging());
     expect(loader).toHaveBeenCalledTimes(1);
   }));
 
-  it('keeps manual drafts and notReload commits silent, then submits and resets normally', fakeAsync(() => {
+  it('keeps drafts silent with applyOn search, then submits all of them and resets normally', fakeAsync(() => {
     prepare();
-    option.filter = { applyOn: 'search', externalFilters: [{ field: 'region', title: 'Region', type: 'string', default: 'Default' }] };
+    option.filter = {
+      applyOn: 'search',
+      search: { filters: [{ field: 'region', title: 'Region', type: 'string', default: 'Default' }] },
+    };
     initial();
-    const external = table.externalFilter()!;
-    table.columnFilter!['name'] = 'Inline draft';
-    table.onFilterCommit();
-    external.externalFilter.set({ region: 'Draft' });
-    external.onFilter(option.filter.externalFilters![0]);
+    edit('column', 'name', 'Inline draft', 'blur');
+    edit('search', 'region', 'Draft', 'blur');
     tick(1000);
     expect(loader).toHaveBeenCalledTimes(1);
     http.expectNone('/table/paging');
-    external.onSubmit();
+    table['filterSession'].submit();
     tick(1000);
     respond(paging());
-    expect(loader.calls.mostRecent().args[0].rawExternalFilter['region']).toBe('Draft');
+    expect(loader.calls.mostRecent().args[0].search?.filters['region']).toBe('Draft');
+    expect(loader.calls.mostRecent().args[0].rawColumnFilter['name']).toBe('Inline draft');
     table.filterRegister.value.remove();
     tick(1000);
     respond(paging());
-    expect(loader.calls.mostRecent().args[0].rawExternalFilter['region']).toBe('Default');
+    expect(loader.calls.mostRecent().args[0].search?.filters['region']).toBe('Default');
     expect(loader).toHaveBeenCalledTimes(3);
   }));
 
   it('keeps an Enter search when the inline filter blurs before the read starts', fakeAsync(() => {
     prepare();
     initial();
-    table.columnFilter!['name'] = 'Entered';
-    table.onFilterChange();
+    edit('column', 'name', 'Entered', 'enter');
     tick(300);
     // Tab right after Enter: the blur has nothing new to commit.
-    table.onFilterCommit();
+    edit('column', 'name', 'Entered', 'blur');
     tick(1000);
     const request = paging();
     expect(request.request.body.filters).toContain(jasmine.objectContaining({ field: 'name', data: 'Entered' }));
@@ -613,11 +619,9 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
   it('lets a blur that commits a newer inline value cancel the pending Enter search', fakeAsync(() => {
     prepare();
     initial();
-    table.columnFilter!['name'] = 'Entered';
-    table.onFilterChange();
+    edit('column', 'name', 'Entered', 'enter');
     tick(300);
-    table.columnFilter!['name'] = 'Edited';
-    table.onFilterCommit();
+    edit('column', 'name', 'Edited', 'blur');
     tick(1000);
     http.expectNone('/table/paging');
     expect(loader).toHaveBeenCalledTimes(1);
@@ -640,7 +644,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
     prepare();
     const tenant = signal<number | null>(null);
     option.filter = {
-      quickSearch: {
+      search: {
         filters: [
           {
             field: 'tenantId',
@@ -785,7 +789,7 @@ describe('SdTable initial read lifecycle with real HTTP loaders', () => {
     prepare();
     initial();
     const service = fixture.debugElement.injector.get(SdTableFilterService);
-    const register = service.register(undefined, { id: 'single-snapshot', columns: [], externalFilters: [], filterDefs: [] });
+    const register = service.register(undefined, { id: 'single-snapshot', columns: [] });
     const values = jasmine.createSpy('values');
     const configuration = jasmine.createSpy('configuration');
     const valueSub = register.value.observer.subscribe(values);

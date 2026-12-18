@@ -2,44 +2,38 @@
 //
 // why: the seamless string/number branch renders <sd-query-inline-value-chip> directly
 // (no extra wrapper here), so :host needs `display: contents` to vanish from the parent
-// flex row. The dashed `.c-token.c-token-building` branch is owned by THIS file —
+// flex row. The `.c-token.c-token-building` branch is owned by THIS file —
 // styles are duplicated locally (mirror of query-bar.component.scss) instead of
 // reaching into the parent stylesheet, because component-scoped (Emulated) styles
 // don't cross host boundaries.
 //
-// All density-aware rules read `:host-context(.c-density-*)` from the parent's
-// `.c-query-bar` (mirrors popover-chip.component.scss pattern).
+// The bar sets the chip height (`--qb-chip-height`) per density.
 
 // Local tokens — kept in sync with query-bar.component.scss.
 $qb-primary:        var(--sd-primary);
-$qb-primary-light:  var(--sd-primary-light);
-$qb-primary-faint:  var(--sd-primary-light);
-$qb-border:         var(--sd-query-bar-border, #d6d8db);
 $qb-text-secondary: var(--sd-query-bar-text-secondary, #5f6368);
-$qb-text-muted:     var(--sd-query-bar-text-muted, #7a7a7a);
-$qb-radius-chip:    999px;
+$qb-radius-chip:    var(--sd-radius-6, 6px);
 
 :host { display: contents; }
 
 .c-token {
-  // Shared visual language with completed inline chips (`.c-token` in parent SCSS).
+  // Same shape as completed inline chips; white with a primary border while it is being built.
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 0 0 0 12px;
-  border: 1px solid $qb-primary-light;
+  box-sizing: border-box;
+  height: var(--qb-chip-height, 24px);
+  padding: 0 0 0 7px; // + viền 1px
+  border: 1px solid $qb-primary;
   border-radius: $qb-radius-chip;
-  background: $qb-primary-faint;
+  background: var(--sd-query-bar-bg, #ffffff);
   font-size: var(--sd-font-size-13, 13px);
   color: $qb-text-secondary;
   white-space: nowrap;
   overflow: hidden;
-
-  :host-context(.c-density-compact) & { height: 28px; }
-  :host-context(.c-density-comfortable) & { height: 32px; }
 }
 
-.c-token-field { font-weight: var(--sd-font-weight-medium, 500); line-height: 1; }
+.c-token-field { line-height: 1; }
 
 .c-token-op {
   display: inline-flex;
@@ -112,10 +106,8 @@ $qb-radius-chip:    999px;
   vertical-align: bottom;
 }
 
-.c-token-building { border-style: dashed; }
-
 // Boolean true/false toggle — pill native buttons (NOT sd-button).
-// why: mat-button MDC 36px baseline không thu nhỏ chuẩn để vừa chip 28/32px.
+// why: mat-button MDC 36px baseline không thu nhỏ chuẩn để vừa chip 24/28px.
 // Tự vẽ pill native, scope hẹp, ăn khớp chip.
 .c-bool-toggle {
   display: inline-flex;
@@ -154,22 +146,19 @@ $qb-radius-chip:    999px;
 .c-bool-btn:hover:not(.c-bool-active).c-bool-true  { background: var(--sd-success-light); }
 .c-bool-btn:hover:not(.c-bool-active).c-bool-false { background: var(--sd-warning-light); }
 
-// × cancel — square segment with a faint left divider (mirror .c-token-remove in parent).
+// × segment — flush with the chip edge.
 .c-token-remove {
   align-self: stretch;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 24px;
+  padding: 0;
   border: none;
-  border-left: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 0;
   background: transparent;
   cursor: pointer;
   color: inherit;
 
-  :host-context(.c-density-compact) & { width: 26px; }
-  :host-context(.c-density-comfortable) & { width: 28px; }
-
-  sd-icon { font-size: var(--sd-font-size-14, 14px); width: 14px; height: 14px; }
-  &:hover { background: rgba(0, 0, 0, 0.05); }
+  &:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 }

@@ -4,31 +4,39 @@
 @let _prefixIcon = prefixIcon();
 @let _suffixIcon = suffixIcon();
 @let _fontSet = fontSet();
-@let _hasActions = hasActions();
-@let _htmlType = _hasActions ? 'button' : htmlType();
-@let _opened = popover.opened();
+@let _menuOnly = menuOnly();
+@let _split = split();
+@let _triggerHasMenu = triggerHasMenu();
+@let _opened = menuOpened();
+@let _menuControls = menuControls();
+@let _htmlType = _menuOnly ? 'button' : htmlType();
 @let _disabled = disabled();
 @let _color = color();
 @let _autoId = autoId();
 @let _width = width();
 @let _tooltip = tooltip();
 @let _ariaLabel = ariaLabel();
-@let _describedBy = indicatorDescribedBy();
+@let _describedBy = describedBy();
+@let _indicatorLabelId = indicatorDescribedBy();
+@let _menuHint = menuHint();
 @let _indicator = indicatorView();
 
-@if (_type === 'fill') {
+<!-- why: `light` và `fill` là cùng một thẻ: đổi qua lại lúc đang dùng (nút Tìm kiếm của sd-table) không mất tiêu điểm. -->
+@if (_type === 'fill' || _type === 'light') {
   <button
     #trigger
-    [attr.aria-haspopup]="_hasActions ? 'menu' : null"
-    [attr.aria-expanded]="_hasActions ? _opened : null"
-    [attr.aria-controls]="_opened ? popover.id : null"
+    [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
+    [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
+    [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
     [attr.aria-label]="_ariaLabel"
     [attr.aria-describedby]="_describedBy"
     (keydown)="onTriggerKeydown($event)"
     (pointerenter)="onTriggerPointerEnter($event)"
-    (pointerleave)="popover.scheduleHoverClose()"
+    (pointerleave)="onTriggerPointerLeave()"
     mat-flat-button
-    class="c-button c-fill"
+    class="c-button"
+    [class.c-fill]="_type === 'fill'"
+    [class.c-light]="_type === 'light'"
     [type]="_htmlType"
     [ngClass]="buttonClasses()"
     [disabled]="_disabled"
@@ -38,47 +46,45 @@
     [attr.data-loading]="_loading ? 'true' : 'false'"
     [style.width]="_width"
     [matTooltip]="_tooltip || ''"
+    [matTooltipDisabled]="_opened"
     matTooltipPosition="above"
     (click)="onInternalClick($event)">
     <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
   </button>
-} @else if (_type === 'light') {
-  <button
-    #trigger
-    [attr.aria-haspopup]="_hasActions ? 'menu' : null"
-    [attr.aria-expanded]="_hasActions ? _opened : null"
-    [attr.aria-controls]="_opened ? popover.id : null"
-    [attr.aria-label]="_ariaLabel"
-    [attr.aria-describedby]="_describedBy"
-    (keydown)="onTriggerKeydown($event)"
-    (pointerenter)="onTriggerPointerEnter($event)"
-    (pointerleave)="popover.scheduleHoverClose()"
-    mat-flat-button
-    class="c-button c-light"
-    [type]="_htmlType"
-    [ngClass]="buttonClasses()"
-    [disabled]="_disabled"
-    [color]="_color"
-    [attr.data-autoId]="_autoId"
-    [attr.data-disabled]="_disabled ? 'true' : 'false'"
-    [attr.data-loading]="_loading ? 'true' : 'false'"
-    [style.width]="_width"
-    [matTooltip]="_tooltip || ''"
-    matTooltipPosition="above"
-    (click)="onInternalClick($event)">
-    <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
-  </button>
+  @if (_split) {
+    <button
+      #arrow
+      type="button"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="_opened"
+      [attr.aria-controls]="_menuControls"
+      [attr.aria-label]="arrowLabel()"
+      (keydown)="onTriggerKeydown($event)"
+      mat-flat-button
+      class="c-button c-arrow"
+      [class.c-fill]="_type === 'fill'"
+      [class.c-light]="_type === 'light'"
+      [ngClass]="arrowClasses()"
+      [disabled]="_disabled"
+      [color]="_color"
+      [attr.data-autoId]="arrowAutoId()"
+      [attr.data-disabled]="_disabled ? 'true' : 'false'"
+      [attr.data-loading]="_loading ? 'true' : 'false'"
+      (click)="onArrowClick($event)">
+      <sd-icon name="keyboard_arrow_down" aria-hidden="true" />
+    </button>
+  }
 } @else if (_type === 'outline') {
   <button
     #trigger
-    [attr.aria-haspopup]="_hasActions ? 'menu' : null"
-    [attr.aria-expanded]="_hasActions ? _opened : null"
-    [attr.aria-controls]="_opened ? popover.id : null"
+    [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
+    [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
+    [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
     [attr.aria-label]="_ariaLabel"
     [attr.aria-describedby]="_describedBy"
     (keydown)="onTriggerKeydown($event)"
     (pointerenter)="onTriggerPointerEnter($event)"
-    (pointerleave)="popover.scheduleHoverClose()"
+    (pointerleave)="onTriggerPointerLeave()"
     mat-stroked-button
     class="c-button c-outline"
     [type]="_htmlType"
@@ -90,21 +96,43 @@
     [attr.data-loading]="_loading ? 'true' : 'false'"
     [style.width]="_width"
     [matTooltip]="_tooltip || ''"
+    [matTooltipDisabled]="_opened"
     matTooltipPosition="above"
     (click)="onInternalClick($event)">
     <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
   </button>
+  @if (_split) {
+    <button
+      #arrow
+      type="button"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="_opened"
+      [attr.aria-controls]="_menuControls"
+      [attr.aria-label]="arrowLabel()"
+      (keydown)="onTriggerKeydown($event)"
+      mat-stroked-button
+      class="c-button c-arrow c-outline"
+      [ngClass]="arrowClasses()"
+      [disabled]="_disabled"
+      [color]="_color"
+      [attr.data-autoId]="arrowAutoId()"
+      [attr.data-disabled]="_disabled ? 'true' : 'false'"
+      [attr.data-loading]="_loading ? 'true' : 'false'"
+      (click)="onArrowClick($event)">
+      <sd-icon name="keyboard_arrow_down" aria-hidden="true" />
+    </button>
+  }
 } @else if (_type === 'text') {
   <button
     #trigger
-    [attr.aria-haspopup]="_hasActions ? 'menu' : null"
-    [attr.aria-expanded]="_hasActions ? _opened : null"
-    [attr.aria-controls]="_opened ? popover.id : null"
+    [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
+    [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
+    [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
     [attr.aria-label]="_ariaLabel"
     [attr.aria-describedby]="_describedBy"
     (keydown)="onTriggerKeydown($event)"
     (pointerenter)="onTriggerPointerEnter($event)"
-    (pointerleave)="popover.scheduleHoverClose()"
+    (pointerleave)="onTriggerPointerLeave()"
     mat-button
     class="c-button c-text"
     [type]="_htmlType"
@@ -116,10 +144,32 @@
     [attr.data-loading]="_loading ? 'true' : 'false'"
     [style.width]="_width"
     [matTooltip]="_tooltip || ''"
+    [matTooltipDisabled]="_opened"
     matTooltipPosition="above"
     (click)="onInternalClick($event)">
     <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
   </button>
+  @if (_split) {
+    <button
+      #arrow
+      type="button"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="_opened"
+      [attr.aria-controls]="_menuControls"
+      [attr.aria-label]="arrowLabel()"
+      (keydown)="onTriggerKeydown($event)"
+      mat-button
+      class="c-button c-arrow c-text"
+      [ngClass]="arrowClasses()"
+      [disabled]="_disabled"
+      [color]="_color"
+      [attr.data-autoId]="arrowAutoId()"
+      [attr.data-disabled]="_disabled ? 'true' : 'false'"
+      [attr.data-loading]="_loading ? 'true' : 'false'"
+      (click)="onArrowClick($event)">
+      <sd-icon name="keyboard_arrow_down" aria-hidden="true" />
+    </button>
+  }
 }
 
 <!-- Indicator (thiết kế đợt 2 · F): anh em của nút gốc, không nằm trong nút, để ripple và overflow không cắt nó. -->
@@ -133,9 +183,12 @@
     [attr.data-color]="indicatorColor()"
     >{{ _indicator.text }}</span
   >
-  @if (_describedBy) {
-    <span class="sd-button__indicator-label" [id]="_describedBy">{{ indicatorLabel() }}</span>
+  @if (_indicatorLabelId) {
+    <span class="sd-button__indicator-label" [id]="_indicatorLabelId">{{ indicatorLabel() }}</span>
   }
+}
+@if (_menuHint) {
+  <span class="sd-button__menu-hint" [id]="menuHintId">{{ _menuHint }}</span>
 }
 
 <ng-template #contentTpl>
@@ -158,7 +211,7 @@
       <sd-icon [name]="_suffixIcon" [fontSet]="_fontSet" [size]="size()" class="c-icon-suffix"></sd-icon>
     }
 
-    @if (_hasActions && !isIconOnly() && !_suffixIcon) {
+    @if (_menuOnly && !isIconOnly() && !_suffixIcon) {
       <sd-icon name="expand_more" fontSet="material-icons-outlined" class="c-action-indicator" aria-hidden="true" />
     }
   </div>
@@ -172,9 +225,9 @@
     tabindex="-1"
     [id]="popover.id"
     [attr.aria-label]="_title || _tooltip || null"
-    (pointerenter)="popover.cancelHoverClose()"
-    (pointerleave)="popover.scheduleHoverClose()"
-    (focusin)="popover.retainForKeyboard()"
+    (pointerenter)="onMenuPointer(true)"
+    (pointerleave)="onMenuPointer(false)"
+    (focusin)="onMenuFocus()"
     (keydown)="popover.keydown($event)">
     @for (entry of entries(); track entry) {
       @if (entry.kind === 'divider') {

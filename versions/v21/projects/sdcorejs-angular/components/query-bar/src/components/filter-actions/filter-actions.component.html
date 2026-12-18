@@ -1,0 +1,73 @@
+@let _actions = actions();
+@let _saved = saved();
+@let _searchable = searchable();
+@let _canClear = _actions.canClear();
+
+@if (ownClear()) {
+  <!-- why: chưa có gì để bỏ thì chỉ ẩn nút, vẫn giữ chỗ, nên lúc nó hiện ra các ô lọc không bị xô. -->
+  <sd-button
+    class="c-clear"
+    [class.c-clear--hidden]="!_canClear"
+    [class.c-joined-end]="_searchable"
+    type="light"
+    color="primary"
+    [prefixIcon]="_searchable ? 'close' : 'cleaning_services'"
+    [tooltip]="clearLabel()"
+    [attr.data-autoid]="autoIdOf('clear')"
+    (click)="_actions.clear()" />
+}
+@if (_saved) {
+  <sd-saved-filters-panel
+    #filters
+    [storageKey]="_saved.storageKey"
+    [isRecord]="isRecord"
+    [content]="$any(content)"
+    [canSave]="_actions.active()"
+    [lead]="clearItem()"
+    [autoId]="autoId()"
+    (apply)="_saved.apply($event)"
+    (clear)="_actions.clear()" />
+  @if (_searchable) {
+    <sd-button
+      class="c-search"
+      [type]="searchType()"
+      color="primary"
+      prefixIcon="search"
+      [tooltip]="searchLabel()"
+      [disabled]="!_actions.valid()"
+      [indicator]="_actions.active()"
+      [indicatorLabel]="stateLabel()"
+      openOnHover
+      [sdQueryPanelButton]="filters.panel()"
+      [sdQueryPanelButtonHover]="menuOnHover()"
+      [autoId]="autoIdOf('submit')"
+      [attr.data-autoid]="autoIdOf('submit')"
+      (click)="_actions.submit()" />
+  } @else {
+    <sd-button
+      class="c-menu"
+      type="light"
+      color="primary"
+      prefixIcon="bookmark_border"
+      [tooltip]="menuLabel()"
+      [indicator]="_actions.active()"
+      [indicatorLabel]="stateLabel()"
+      openOnHover
+      [sdQueryPanelButton]="filters.panel()"
+      [sdQueryPanelButtonHover]="menuOnHover()"
+      [attr.data-autoid]="autoIdOf(menuRole())" />
+  }
+} @else if (_searchable) {
+  <sd-button
+    class="c-search"
+    [class.c-joined-start]="ownClear() && _canClear"
+    [type]="searchType()"
+    color="primary"
+    prefixIcon="search"
+    [tooltip]="searchLabel()"
+    [disabled]="!_actions.valid()"
+    [indicator]="_actions.active()"
+    [indicatorLabel]="stateLabel()"
+    [attr.data-autoid]="autoIdOf('submit')"
+    (click)="_actions.submit()" />
+}

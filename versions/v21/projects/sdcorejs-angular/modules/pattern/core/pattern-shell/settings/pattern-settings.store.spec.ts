@@ -49,6 +49,22 @@ describe('PatternSettingsStore', () => {
     expect(store.settings().applyOn).toBe('commit');
   });
 
+  it('reads the quick search and the external filters kept by an older build as parts of the search bar', () => {
+    sessionStorage.setItem(KEY, JSON.stringify({ quickSearch: false, warehouse: true, externalFilter: true }));
+    expect(create().settings()).toEqual({ ...PATTERN_ORDER_SETTINGS_DEFAULTS, keyword: false, warehouse: false, moreFilters: true });
+
+    TestBed.resetTestingModule();
+    openWith({ quickSearch: true, externalFilter: false });
+    expect(create().settings())
+      .withContext('an old link still overrides what the tab kept')
+      .toEqual({ ...PATTERN_ORDER_SETTINGS_DEFAULTS, keyword: true, warehouse: false, moreFilters: false });
+
+    TestBed.resetTestingModule();
+    sessionStorage.removeItem(KEY);
+    openWith({ quickSearch: false, keyword: true, externalFilter: true, moreFilters: false });
+    expect(create().settings()).withContext('a current key wins').toEqual(PATTERN_ORDER_SETTINGS_DEFAULTS);
+  });
+
   it('starts from the defaults when the kept value or the link is not an object', () => {
     for (const value of [null, 'search', 3, [{ tabs: true }]]) {
       TestBed.resetTestingModule();
@@ -76,11 +92,11 @@ describe('PatternSettingsStore', () => {
   it('keeps a change for the tab, forces the read state on the mock API and goes back to the defaults', () => {
     const store = create();
     store.set('read', 'error');
-    store.set('externalFilter', true);
+    store.set('moreFilters', true);
     store.set('applyOn', 'search');
     expect(setReadOverride).toHaveBeenCalledWith('orders', { limit: 128, mode: 'error' });
     expect(JSON.parse(sessionStorage.getItem(KEY)!)).toEqual(
-      jasmine.objectContaining({ read: 'error', externalFilter: true, applyOn: 'search' })
+      jasmine.objectContaining({ read: 'error', moreFilters: true, applyOn: 'search' })
     );
 
     store.reset();
