@@ -1,5 +1,5 @@
 import type { SdGenericSchema } from '../models';
-import { sdGenericExternalFilters, sdGenericTableColumns, type SdGenericColumnDeps } from './generic-columns';
+import { sdGenericSearchFilters, sdGenericTableColumns, type SdGenericColumnDeps } from './generic-columns';
 
 const schema = (extra: Partial<SdGenericSchema> = {}): SdGenericSchema => ({
   version: 1,
@@ -73,8 +73,8 @@ describe('generic table columns', () => {
     expect((columns[1] as any).transform({ a: 1 }, {})).toBe('{"a":1}');
   });
 
-  it('builds external filters with their default value and operator (AC-013)', () => {
-    const filters = sdGenericExternalFilters(
+  it('builds the search filters from list.externalFilters, with their default value and operator (AC-013)', () => {
+    const filters = sdGenericSearchFilters(
       schema({
         list: {
           externalFilters: [
@@ -98,8 +98,8 @@ describe('generic table columns', () => {
     ]);
     expect(filters[0]).toEqual(jasmine.objectContaining({ title: 'Code', default: 'SO', defaultOperator: 'EQUAL', required: true }));
     expect(filters[2]).toEqual(jasmine.objectContaining({ default: ['NEW'] }));
-    expect(filters.some(filter => filter.hidden || filter.defaultShowing === false))
-      .withContext('configured filters show without the toolbar')
+    expect(filters.some(filter => filter.hidden || filter.invisible))
+      .withContext('configured filters show at once')
       .toBeFalse();
   });
 

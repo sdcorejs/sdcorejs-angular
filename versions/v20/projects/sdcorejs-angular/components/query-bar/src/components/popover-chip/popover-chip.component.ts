@@ -6,7 +6,7 @@ import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdOperator } from '@sdcorejs/angular/components/operator';
 import { Filter, Operator } from '@sdcorejs/utils/models';
 
-import { SdQueryField, sdQueryFieldIcon } from '../../query-bar.model';
+import { SdQueryField } from '../../query-bar.model';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { ɵSdQueryPanelDirective, ɵSdQueryPanelTriggerDirective } from '../panel/query-panel';
 
@@ -64,8 +64,6 @@ export class SdQueryPopoverChip {
   readonly open = output<void>();
   /** Fired when the user clicks the × removal icon. */
   readonly remove = output<void>();
-
-  readonly iconFor = sdQueryFieldIcon;
 
   readonly #i18n = inject(I18nService);
   /** `aria-label` of the × — names the field, in the current language. */

@@ -38,6 +38,8 @@ export interface ɵSdQueryPanelOpenOptions {
   returnFocusTo?: HTMLElement | null;
   /** Opened from the keyboard: a list without a find box focuses its first option instead of the panel. */
   keyboard?: boolean;
+  /** With `keyboard`: start at the last option instead of the first (opened with ↑). */
+  last?: boolean;
   /**
    * `false`: focus stays on the trigger — a combobox input that keeps typing and drives the list through
    * `aria-activedescendant` (the "Add condition" box of the inline bar).
@@ -51,7 +53,7 @@ const TABBABLE = 'a[href], button, input, select, textarea, [tabindex], [content
 // A layer stacked above the panel holding one of these is the popup of a control (sd-select panel, date picker,
 // sd-operator menu): Escape belongs to it. A tooltip holds none of them.
 const INTERACTIVE = `${TABBABLE}, [role="listbox"], [role="menu"], [role="dialog"], [role="grid"], [role="tree"]`;
-const FIRST_OPTION = '[role="option"]:not([aria-disabled="true"]), [role="menuitem"]:not(:disabled):not([aria-disabled="true"])';
+const ENABLED_OPTION = '[role="option"]:not([aria-disabled="true"]), [role="menuitem"]:not(:disabled):not([aria-disabled="true"])';
 
 /**
  * One open panel per query bar: opening a panel closes the other one first (handoff section 2.2, "Nhiều panel").
@@ -136,6 +138,8 @@ export class ɵSdQueryPanelDirective {
   #ref?: OverlayRef;
   #root?: HTMLElement;
   #returnFocusTo?: HTMLElement;
+  /** Opened without taking focus (hover). */
+  #quiet = false;
   #teardown: (() => void)[] = [];
   #destroyed = false;
 
@@ -164,6 +168,7 @@ export class ɵSdQueryPanelDirective {
     this.close('switch');
     this.#group?.activate(this);
     this.#returnFocusTo = options.returnFocusTo ?? undefined;
+    this.#quiet = options.focus === false;
     this.#origin.set(origin);
     // why: phát trước khi gắn nội dung — chip popover seed field/giá trị ở đây, nên nội dung vẽ lần đầu và focus đầu
     // tiên đã đúng field (không vẽ field cũ rồi đổi).
@@ -194,17 +199,22 @@ export class ɵSdQueryPanelDirective {
     }
     this.#listen(ref, origin);
 
-    const keyboard = !!options.keyboard;
+    const option = options.keyboard ? (options.last ? 'last' : 'first') : undefined;
     // why: nội dung chưa vẽ xong (binding của cha chưa chạy) thì thử lại sau lượt render kế tiếp.
-    if (options.focus !== false && !this.#focusInitial(keyboard)) {
+    if (options.focus !== false && !this.#focusInitial(option)) {
       afterNextRender(
         () => {
-          if (this.#ref === ref) this.#focusInitial(keyboard, true);
+          if (this.#ref === ref) this.#focusInitial(option, true);
         },
         { injector: this.#injector }
       );
     }
     this.opened.emit();
+  }
+
+  /** Moves focus into the open list: its find box when there is one, else the first or last enabled option. */
+  focusOption(option: 'first' | 'last'): void {
+    this.#focusInitial(option, true);
   }
 
   /** Closes the panel. Focus returns to `returnFocusTo` or the trigger, except as described for each reason. */
@@ -218,11 +228,12 @@ export class ɵSdQueryPanelDirective {
     if (!ref || !origin) return;
     const active = this.#document.activeElement;
     // why: bấm ra ngoài vào một phần tử nhận focus thì focus đã ở đó — không kéo về; bấm vào chỗ trống thì focus còn
-    // trong panel (hoặc rơi về body) nên trả về trigger như Esc. `focusMoved`: focus đang chuyển sang phần tử khác.
+    // trong panel (hoặc rơi về body) nên trả về trigger như Esc. `focusMoved`: focus đang chuyển sang phần tử khác. Panel
+    // mở do rê chuột không lấy focus, nên Esc cũng không được kéo focus khỏi chỗ người dùng đang gõ.
     const restore =
       reason === 'switch' || reason === 'detach' || focusMoved
         ? false
-        : reason === 'outside'
+        : reason === 'outside' || (reason === 'escape' && this.#quiet)
           ? !active || active === this.#document.body || ref.overlayElement.contains(active)
           : true;
     const returnTo = this.#returnFocusTo ?? origin;
@@ -313,17 +324,18 @@ export class ɵSdQueryPanelDirective {
     return event.shiftKey ? target === tabbables[0] || target === root : target === tabbables[tabbables.length - 1];
   }
 
-  #focusInitial(keyboard: boolean, last = false): boolean {
+  /** `force`: the content is drawn, so a panel without a place to start focuses its root. */
+  #focusInitial(option: 'first' | 'last' | undefined, force = false): boolean {
     const root = this.#root;
     if (!root) return false;
     let target: HTMLElement | null | undefined;
     if (this.#kind() === 'form') {
       const marked = root.querySelector<HTMLElement>('[data-sd-query-panel-initial]');
       target = marked ? this.#tabbables(marked)[0] : this.#tabbables(root)[0];
-      if (!target && !last) return false;
+      if (!target && !force) return false;
     } else {
       target = root.querySelector<HTMLElement>('input:not([disabled])');
-      if (!target && keyboard) target = root.querySelector<HTMLElement>(FIRST_OPTION);
+      if (!target && option) target = Array.from(root.querySelectorAll<HTMLElement>(ENABLED_OPTION)).at(option === 'last' ? -1 : 0);
     }
     (target ?? root).focus();
     return true;

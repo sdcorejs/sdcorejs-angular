@@ -192,9 +192,8 @@ describe('SdQueryInlineValueChip', () => {
   // Spec đo distance giữa `:` separator và input đầu tiên, assert ≤ 6px
   // (4px gap + tolerance), không double-padded.
   describe('label ↔ value spacing', () => {
-    it('puts a single 4px gap between the ":" separator and the input (no double-padding) [compact]', () => {
+    it('puts a single 4px gap between the ":" separator and the input (no double-padding)', () => {
       setup(stringField, 'abc');
-      fixture.componentRef.setInput('density', 'compact');
       fixture.detectChanges();
       const sep = fixture.nativeElement.querySelector('.c-seamless__sep') as HTMLElement;
       const input = fixture.nativeElement.querySelector('sd-inline-text') as HTMLElement;
@@ -204,20 +203,6 @@ describe('SdQueryInlineValueChip', () => {
       // why: 4px gap from input padding-left + small font sub-pixel tolerance
       expect(gap).toBeGreaterThanOrEqual(2);
       expect(gap).toBeLessThanOrEqual(6);
-    });
-
-    it("matches the label's internal gap so spacing reads uniformly across the chip [compact]", () => {
-      setup(stringField, 'abc');
-      fixture.componentRef.setInput('density', 'compact');
-      fixture.detectChanges();
-      const icon = fixture.nativeElement.querySelector('.c-seamless__icon') as HTMLElement;
-      const fieldEl = fixture.nativeElement.querySelector('.c-seamless__field') as HTMLElement;
-      const sep = fixture.nativeElement.querySelector('.c-seamless__sep') as HTMLElement;
-      const input = fixture.nativeElement.querySelector('sd-inline-text') as HTMLElement;
-      const iconToField = fieldEl.getBoundingClientRect().left - icon.getBoundingClientRect().right;
-      const sepToInput = input.getBoundingClientRect().left - sep.getBoundingClientRect().right;
-      // why: cùng là 4px, sai số <= 2px do sub-pixel rendering.
-      expect(Math.abs(iconToField - sepToInput)).toBeLessThanOrEqual(2);
     });
   });
 

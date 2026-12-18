@@ -112,6 +112,12 @@
           }
         }
 
+        // Không có hàng lọc dưới cột: hàng tiêu đề thấp lại (24px + đệm 8px trên dưới), tiêu đề dài thì tự cao lên.
+        &.sd-table-titles-only .c-header-title {
+          height: auto;
+          min-height: 24px;
+        }
+
         tr.c-detail-row {
           height: 0;
         }
@@ -725,22 +731,20 @@
   clip-path: inset(50%);
 }
 
-:host .sd-table-surface--quick-search > .c-container:not(.sd-table-mobile),
-:host .sd-table-surface--external-filter > .c-container:not(.sd-table-mobile),
-:host .sd-table-surface--query-bar > .c-container:not(.sd-table-mobile) {
+:host .sd-table-surface--filter-row > .c-container:not(.sd-table-mobile) {
   > .c-table {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
   }
 }
 
-// Hàng lọc đứng riêng là phần trên cùng của card nên mang góc bo của card; nền đặc của nó che góc bo của .sd-table-surface.
-:host .sd-table-surface > external-filter {
+// Hàng lọc là phần trên cùng của card nên mang góc bo của card; nền đặc của nó che góc bo của .sd-table-surface.
+:host .sd-table-surface > sd-table-search-bar {
   border-top-left-radius: var(--sd-radius-6, 6px);
   border-top-right-radius: var(--sd-radius-6, 6px);
 }
 
-// Query bar (filter.mode 'query-bar'): thanh flush nằm liền trong card bảng, nền trắng cố định như quick search; viền
+// Query bar (filter.mode 'query-bar'): thanh flush nằm liền trong card bảng, nền trắng cố định như Search bar; viền
 // ngăn với bảng là viền trên sẵn có của .c-table. Đệm 8px 12px thuộc appearance 'flush' của sd-query-bar.
 :host .sd-table-query-bar {
   display: block;

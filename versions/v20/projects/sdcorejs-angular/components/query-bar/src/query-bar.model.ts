@@ -35,7 +35,7 @@ interface SdQueryFieldBase<T = unknown> {
   disabled?: boolean;
   /**
    * The chip is always on the bar: no remove button, left out of the field picker, and an empty
-   * chip reads "All". The host keeps one entry for the field in `filters`; the bar never adds it.
+   * chip reads "All". The bar shows the chip also while `filters` has no entry for the field.
    */
   pinned?: boolean;
   /**
@@ -128,7 +128,7 @@ export interface SdQuery<T = unknown> {
   filters: Filter<T>[];
   /** Global connector between filters. Defaults to `'AND'`. */
   logic?: SdQueryLogic;
-  /** Free-text search box (only present when `showSearch=true`). */
+  /** The search term (only present when `showSearch=true`). */
   search?: string;
 }
 
@@ -141,7 +141,7 @@ export interface SdQueryBarOption<T = unknown> {
   filters?: Filter<T>[];
   /** Initial global connector between filters. */
   logic?: SdQueryLogic;
-  /** Initial free-text search string. */
+  /** Initial search term. */
   search?: string;
   mode?: 'popover' | 'inline';
   density?: 'compact' | 'comfortable';
@@ -159,10 +159,10 @@ export interface SdQueryBarOption<T = unknown> {
   onApply?: (query: SdQuery<T>) => void;
   /**
    * When chip edits fire `apply`.
-   * - `'search'` (default): edits stay a draft until the Search button or Enter in the search box. Clear and a saved
+   * - `'search'` (default): edits stay a draft until the Search button or Enter in the input. Clear and a saved
    *   filter apply at once here too.
    * - `'commit'`: a popover that closes with a changed operator or value, an inline commit, removing
-   *   a chip that had a value, and Enter in the search box apply at once; the Search button is hidden.
+   *   a chip that had a value or the search term, and Enter in the input apply at once; there is no Search button.
    *   An added chip that closes empty is dropped without applying.
    * @defaultValue 'search'
    */
@@ -177,9 +177,12 @@ export interface SdQueryBarOption<T = unknown> {
    * The host resets its values and reloads itself: no `apply` follows.
    */
   onClearAll?: () => void;
-  /** There is nothing to clear: hides ✕, or disables the menu item. For a host that knows nothing differs from its defaults. */
+  /**
+   * There is nothing to clear: hides ✕, or disables the menu item. For a host that knows nothing differs from its
+   * defaults. It only takes Clear away: a bar that is not filtering has nothing to clear whatever this says.
+   */
   clearDisabled?: boolean;
-  /** Placeholder of the free-text search box; overrides `core.component.query-bar.search-placeholder`. */
+  /** Placeholder of the input; overrides `core.component.query-bar.placeholder.search-or-add` and `.add`. */
   searchPlaceholder?: string;
   /** Id of the host element explaining missing required values; set as `aria-describedby` on empty required chips. */
   invalidHintId?: string;

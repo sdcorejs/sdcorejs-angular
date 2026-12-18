@@ -21,33 +21,20 @@ export interface ISdTableConfiguration {
     showFirstLastButtons?: SdTableOptionPaginate['showFirstLastButtons'];
   };
   filter?: {
-    /** Ẩn bộ lọc dưới cột, nếu không cấu hình thì giá trị mặc định là false */
+    /** Ẩn hàng lọc dưới tiêu đề cột; `option.filter.hideInlineFilter` thắng. Mặc định là `false`. */
     hideInlineFilter?: SdTableOptionFilter['hideInlineFilter'];
 
-    /**
-     * Số lượng external filter mỗi dòng.
-     * @deprecated Không còn tác dụng: external filter là một hàng ô rộng cố định, tự xuống dòng. Sẽ bị bỏ ở một release
-     * BREAKING sau.
-     */
-    externalFilterPerRow?: SdTableOptionFilter['externalFilterPerRow'];
-
-    /**
-     * Khi nào giá trị lọc được áp dụng cho mọi bảng (external filter và `sd-query-bar` của mode `'query-bar'`);
-     * `option.filter.applyOn` thắng. Mặc định là `'commit'`.
-     */
+    /** Khi nào giá trị lọc được áp dụng; `option.filter.applyOn` thắng. Mặc định là `'commit'`. */
     applyOn?: SdTableOptionFilter['applyOn'];
 
-    /** Giao diện lọc mặc định cho mọi bảng; `option.filter.mode` thắng. Mặc định là `'default'`. */
+    /** Giao diện lọc của mọi bảng; `option.filter.mode` thắng. Mặc định là `'search-bar'`. */
     mode?: SdTableOptionFilter['mode'];
 
     /** Cho người dùng chọn giao diện lọc trong modal Thiết lập; `option.filter.modeSelectable` thắng. Mặc định là `true`. */
     modeSelectable?: SdTableOptionFilter['modeSelectable'];
 
-    /**
-     * Tuỳ chọn mặc định của mode `'query-bar'`; gộp theo từng field với `option.filter.queryBar`. Không có `savedFilters`:
-     * khoá bộ lọc đã lưu phải riêng từng bảng.
-     */
-    queryBar?: Omit<NonNullable<SdTableOptionFilter['queryBar']>, 'savedFilters'>;
+    /** Tuỳ chọn mặc định của mode `'query-bar'`; gộp theo từng field với `option.filter.queryBar`. */
+    queryBar?: SdTableOptionFilter['queryBar'];
 
     /**
      * Operator của ô lọc theo cột, theo `type` của cột; chỉ áp cho cột bật `filter.operator.enable`.

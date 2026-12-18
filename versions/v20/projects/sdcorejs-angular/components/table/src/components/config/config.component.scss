@@ -210,21 +210,6 @@
   line-height: var(--sd-line-height-16);
 }
 
-.c-filter-warning {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0 0 4px;
-  color: var(--sd-text);
-  font-size: var(--sd-font-size-12);
-  line-height: var(--sd-line-height-16);
-
-  sd-icon {
-    flex: none;
-    color: var(--sd-warning);
-  }
-}
-
 .c-filter-list {
   display: flex;
   flex-direction: column;

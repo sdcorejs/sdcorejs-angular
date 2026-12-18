@@ -16,11 +16,11 @@ import { SdButton } from '@sdcorejs/angular/components/button';
 import { SdModal } from '@sdcorejs/angular/components/modal';
 import { ɵSdQueryChipLabels } from '@sdcorejs/angular/components/query-bar';
 import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
-import type { SdTable } from '../../../table.component';
 import { sdTableMobileFilterClear, type SdTableMobileFilterItem } from '../../../services/table-filter/table-mobile-filter.util';
-import type { TableFilterValue } from '../../../services/table-filter/table-filter.model';
+import { copyTableFilterField, copyTableFilterState, type TableFilterState } from '../../../services/table-filter/table-filter-place.util';
+import type { SdTableFilterSession } from '../../../services/table-filter/table-filter-session';
 import type { SdTableQueryContext } from '../../../services/table-filter/table-query-bar.util';
-import { cloneTableFilterValue, runTableFilterCallbacks } from '../../../services/table-filter/table-filter-callbacks.util';
+import { cloneTableFilterValue } from '../../../services/table-filter/table-filter-value.util';
 import { SdTableSheetHistory, sdTableSheetSwipe } from '../../mobile-sheet/mobile-sheet';
 import { SdTableMobileFilterFieldComponent } from './mobile-filter-field.component';
 
@@ -35,20 +35,22 @@ import { SdTableMobileFilterFieldComponent } from './mobile-filter-field.compone
   templateUrl: './mobile-field-sheet.component.html',
   styleUrl: './mobile-field-sheet.component.scss',
 })
-export class SdTableMobileFieldSheetComponent<T = unknown> {
-  readonly table = input.required<SdTable<T>>();
+export class SdTableMobileFieldSheetComponent {
+  readonly session = input.required<SdTableFilterSession>();
+  readonly autoIdInput = input<string | null | undefined>(undefined, { alias: 'autoId' });
+  readonly cacheValues = input<Record<string, any[]> | undefined>(undefined);
   readonly labels = input<ɵSdQueryChipLabels>(new ɵSdQueryChipLabels());
   readonly sheet = viewChild.required<SdModal>('sheet');
   protected readonly head = viewChild<ElementRef<HTMLElement>>('head');
   readonly item = signal<SdTableMobileFilterItem | undefined>(undefined);
-  readonly working = signal<TableFilterValue | undefined>(undefined);
+  readonly working = signal<TableFilterState | undefined>(undefined);
   readonly revision = signal(0);
   readonly #changes = inject(ChangeDetectorRef);
   readonly #history = new SdTableSheetHistory(inject(DOCUMENT).defaultView, inject(ElementRef).nativeElement);
   readonly ctx = input<SdTableQueryContext>();
   readonly autoId = computed(() => {
-    const base = this.table().autoId();
-    const field = this.item()?.source?.field;
+    const base = this.autoIdInput();
+    const field = this.item()?.name;
     return base && field ? `${base}-mobile-filter-${field}` : undefined;
   });
   constructor() {
@@ -60,10 +62,8 @@ export class SdTableMobileFieldSheetComponent<T = unknown> {
   }
 
   open(item: SdTableMobileFilterItem): void {
-    const register = this.table().filterRegister;
-    if (!register || !item.source) return;
     this.item.set(item);
-    this.working.set(cloneTableFilterValue(register.value.get()));
+    this.working.set(cloneTableFilterValue(this.session().values));
     this.revision.update(value => value + 1);
     // why: render the title first; Material puts the focus on the title (cdkFocusInitial) as soon as the sheet attaches.
     this.#changes.detectChanges();
@@ -87,34 +87,13 @@ export class SdTableMobileFieldSheetComponent<T = unknown> {
   }
 
   apply(): void {
-    const register = this.table().filterRegister;
-    const source = this.item()?.source;
+    const filter = this.item()?.filter;
     const working = this.working();
-    if (!register || !source || !working) return;
-    const current = register.value.get();
-    const next: TableFilterValue = {
-      columnFilter: { ...current.columnFilter },
-      columnOperator: { ...current.columnOperator },
-      externalFilter: { ...current.externalFilter },
-    };
-    if (source.source === 'external') next.externalFilter![source.field] = working.externalFilter?.[source.field];
-    else {
-      next.columnFilter![source.field] = working.columnFilter?.[source.field];
-      const operator = working.columnOperator?.[source.field];
-      if (operator) next.columnOperator![source.field] = operator;
-      else delete next.columnOperator![source.field];
-    }
+    if (!filter || !working) return;
+    const next = copyTableFilterState(this.session().values);
+    copyTableFilterField(filter, next, working);
     this.sheet().close();
-    register.value.set(next);
-    // why: control của sheet sửa bản nháp nên không gọi callback; gọi cho đúng filter này nếu nó đã đổi, sau khi ghi.
-    runTableFilterCallbacks({
-      previous: current,
-      next,
-      externalFilters: source.external ? [source.external] : [],
-      columns: source.column ? [source.column] : [],
-      operatorChange: this.table().tableOption()?.filter?.operatorChange,
-      columnOnChange: () => true,
-    });
+    this.session().applySheet(next);
   }
 
   /** Every close path ends here: drop the history entry the sheet pushed and the copy. */

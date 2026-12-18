@@ -1,0 +1,65 @@
+:host {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+// Nền xám để phân biệt với chip điều kiện (nền primary nhạt).
+.c-term {
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 0;
+  height: var(--qb-chip-height, 24px);
+  border-radius: var(--sd-radius-6, 6px);
+  background: var(--sd-query-bar-border-soft, #e2e4e7);
+  color: var(--sd-query-bar-text, #212121);
+  font-size: var(--sd-font-size-13, 13px);
+  line-height: var(--sd-line-height-20, 20px);
+}
+
+// Backspace ở ô nhập vừa chọn chip này; tiêu điểm vẫn ở ô nhập.
+.c-term--selected {
+  outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, var(--sd-primary));
+}
+
+.c-term-text,
+.c-term-remove {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  sd-icon {
+    color: var(--sd-query-bar-text-secondary, #5f6368);
+  }
+}
+
+.c-term-text {
+  gap: 4px;
+  min-width: 0;
+  padding: 0 2px 0 6px;
+  border-radius: var(--sd-radius-6, 6px) 0 0 var(--sd-radius-6, 6px);
+  font-weight: var(--sd-font-weight-medium, 500);
+}
+
+.c-term-label {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c-term-remove {
+  flex: 0 0 24px;
+  justify-content: center;
+  width: 24px;
+  padding: 0;
+  border-radius: 0 var(--sd-radius-6, 6px) var(--sd-radius-6, 6px) 0;
+}
