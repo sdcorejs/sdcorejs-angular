@@ -1,10 +1,17 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { SD_CORE_CONFIGURATION } from '@sdcorejs/angular/configurations';
+import { SdDateTimeService } from '@sdcorejs/angular/services/date-time';
 import { Filter, PagingReq } from '@sdcorejs/utils/models';
-import { SdConvertToPagingReq, SdTableExternalFilter, SdTableFilterRequest } from './table-filter.model';
+import { SdConvertToPagingReq, SdTableSearchFilter, SdTableFilterRequest } from './table-filter.model';
 import { SdTableColumn } from '../../models/table-column.model';
+import { fromV314Table, fromV314Value, sortedConditions, V314_PAGING_CASES, V314_PAGING_RESULTS } from './table-filter-v314.testing';
+import { SdTableOptionSearch } from './table-search.model';
+import { initialSearchValue, isSearchValueComplete } from './table-search.util';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Unit tests for the pure mapper SdConvertToPagingReq(filterRequest, args) -> PagingReq.
-// Covers: external + column branches per field type, fieldMapping, orders, and the
+// Covers: search filter + column branches per field type, fieldMapping, orders, and the
 // empty-value skip. Date branches assert operator + field + that `data` is the
 // expected shape (ISO string / { from, to }) without pinning the exact timestamp,
 // since DateUtilities.begin/end resolve to local-midnight → UTC (timezone-dependent).
@@ -15,7 +22,7 @@ function makeReq(partial: Partial<SdTableFilterRequest> = {}): SdTableFilterRequ
   return {
     columnOperator: {} as any,
     rawColumnFilter: {} as any,
-    rawExternalFilter: {},
+    search: { term: '', filters: {} },
     pageNumber: 0,
     pageSize: 20,
     ...partial,
@@ -53,26 +60,24 @@ describe('table-filter.model › SdConvertToPagingReq', () => {
     expect(b.orders).toEqual([]);
   });
 
-  // ── external filters ───────────────────────────────────────────────────────
-
-  describe('external filters', () => {
-    const ext = (f: Partial<SdTableExternalFilter>): SdTableExternalFilter => ({ title: '', ...(f as any) });
+  describe('search filters', () => {
+    const ext = (f: Partial<SdTableSearchFilter>): SdTableSearchFilter => ({ title: '', ...(f as any) });
 
     it('string → CONTAIN by default, defaultOperator overrides', () => {
-      const r1 = SdConvertToPagingReq(makeReq({ rawExternalFilter: { name: 'abc' } }), {
-        externalFilters: [ext({ field: 'name', type: 'string' })],
+      const r1 = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { name: 'abc' } } }), {
+        search: { filters: [ext({ field: 'name', type: 'string' })] },
       });
       expect(byField(r1, 'name')[0]).toEqual({ field: 'name', operator: 'CONTAIN', data: 'abc' });
 
-      const r2 = SdConvertToPagingReq(makeReq({ rawExternalFilter: { code: 'X1' } }), {
-        externalFilters: [ext({ field: 'code', type: 'string', defaultOperator: 'EQUAL' })],
+      const r2 = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { code: 'X1' } } }), {
+        search: { filters: [ext({ field: 'code', type: 'string', defaultOperator: 'EQUAL' })] },
       });
       expect(byField(r2, 'code')[0]).toEqual({ field: 'code', operator: 'EQUAL', data: 'X1' });
     });
 
     it('string EQUAL with comma-separated value → IN list, matching the table component mapper', () => {
-      const req = SdConvertToPagingReq(makeReq({ rawExternalFilter: { code: 'A, B,C' } }), {
-        externalFilters: [ext({ field: 'code', type: 'string', defaultOperator: 'EQUAL' })],
+      const req = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { code: 'A, B,C' } } }), {
+        search: { filters: [ext({ field: 'code', type: 'string', defaultOperator: 'EQUAL' })] },
       });
 
       expect(byField(req, 'code')[0]).toEqual({ field: 'code', operator: 'IN', data: ['A', 'B', 'C'] });
@@ -80,29 +85,29 @@ describe('table-filter.model › SdConvertToPagingReq', () => {
 
     it('boolean → EQUAL with a real boolean (coerces 1 / "true" / "1")', () => {
       for (const v of [true, 1, 'true', '1']) {
-        const r = SdConvertToPagingReq(makeReq({ rawExternalFilter: { active: v } }), {
-          externalFilters: [ext({ field: 'active', type: 'boolean' })],
+        const r = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { active: v } } }), {
+          search: { filters: [ext({ field: 'active', type: 'boolean' })] },
         });
         expect(byField(r, 'active')[0]).toEqual({ field: 'active', operator: 'EQUAL', data: true });
       }
-      const rf = SdConvertToPagingReq(makeReq({ rawExternalFilter: { active: 'false' } }), {
-        externalFilters: [ext({ field: 'active', type: 'boolean' })],
+      const rf = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { active: 'false' } } }), {
+        search: { filters: [ext({ field: 'active', type: 'boolean' })] },
       });
       expect(byField(rf, 'active')[0].data).toBe(false);
     });
 
     it('date range { from, to } → GREATER_OR_EQUAL + LESS_THAN, ISO data', () => {
-      const r = SdConvertToPagingReq(makeReq({ rawExternalFilter: { createdAt: { from: '2025-01-01', to: '2025-01-31' } } }), {
-        externalFilters: [ext({ field: 'createdAt', type: 'date' })],
+      const r = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { createdAt: { from: '2025-01-01', to: '2025-01-31' } } } }), {
+        search: { filters: [ext({ field: 'createdAt', type: 'date' })] },
       });
       const fs = byField(r, 'createdAt');
       expect(fs.map(f => f.operator).sort()).toEqual(['GREATER_OR_EQUAL', 'LESS_THAN']);
       fs.forEach(f => expect(typeof f.data).toBe('string'));
     });
 
-    it('daterange external filter → GREATER_OR_EQUAL + LESS_THAN, ISO data', () => {
-      const req = SdConvertToPagingReq(makeReq({ rawExternalFilter: { period: { from: '2025-01-01', to: '2025-01-31' } } }), {
-        externalFilters: [ext({ field: 'period', type: 'daterange' })],
+    it('daterange → GREATER_OR_EQUAL + LESS_THAN, ISO data', () => {
+      const req = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { period: { from: '2025-01-01', to: '2025-01-31' } } } }), {
+        search: { filters: [ext({ field: 'period', type: 'daterange' })] },
       });
 
       const filters = byField(req, 'period');
@@ -111,13 +116,13 @@ describe('table-filter.model › SdConvertToPagingReq', () => {
     });
 
     it('single date honours defaultOperator GREATER_OR_EQUAL / LESS_OR_EQUAL', () => {
-      const ge = SdConvertToPagingReq(makeReq({ rawExternalFilter: { d: '2025-06-15' } }), {
-        externalFilters: [ext({ field: 'd', type: 'date', defaultOperator: 'GREATER_OR_EQUAL' })],
+      const ge = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { d: '2025-06-15' } } }), {
+        search: { filters: [ext({ field: 'd', type: 'date', defaultOperator: 'GREATER_OR_EQUAL' })] },
       });
       expect(byField(ge, 'd')[0].operator).toBe('GREATER_OR_EQUAL');
 
-      const le = SdConvertToPagingReq(makeReq({ rawExternalFilter: { d: '2025-06-15' } }), {
-        externalFilters: [ext({ field: 'd', type: 'date', defaultOperator: 'LESS_OR_EQUAL' })],
+      const le = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { d: '2025-06-15' } } }), {
+        search: { filters: [ext({ field: 'd', type: 'date', defaultOperator: 'LESS_OR_EQUAL' })] },
       });
       // LESS_OR_EQUAL is emitted as LESS_THAN of (date + 1 day)
       expect(byField(le, 'd')[0].operator).toBe('LESS_THAN');
@@ -125,11 +130,11 @@ describe('table-filter.model › SdConvertToPagingReq', () => {
 
     it('single datetime honours GREATER_OR_EQUAL / LESS_OR_EQUAL without day-boundary conversion', () => {
       const value = '2025-06-15T08:30:00.000Z';
-      const ge = SdConvertToPagingReq(makeReq({ rawExternalFilter: { at: value } }), {
-        externalFilters: [ext({ field: 'at', type: 'datetime', defaultOperator: 'GREATER_OR_EQUAL' })],
+      const ge = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { at: value } } }), {
+        search: { filters: [ext({ field: 'at', type: 'datetime', defaultOperator: 'GREATER_OR_EQUAL' })] },
       });
-      const le = SdConvertToPagingReq(makeReq({ rawExternalFilter: { at: value } }), {
-        externalFilters: [ext({ field: 'at', type: 'datetime', defaultOperator: 'LESS_OR_EQUAL' })],
+      const le = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { at: value } } }), {
+        search: { filters: [ext({ field: 'at', type: 'datetime', defaultOperator: 'LESS_OR_EQUAL' })] },
       });
 
       expect(byField(ge, 'at')[0]).toEqual({ field: 'at', operator: 'GREATER_OR_EQUAL', data: value });
@@ -137,34 +142,36 @@ describe('table-filter.model › SdConvertToPagingReq', () => {
     });
 
     it('values: array → IN, scalar → EQUAL (override via defaultOperator)', () => {
-      const arr = SdConvertToPagingReq(makeReq({ rawExternalFilter: { status: ['A', 'B'] } }), {
-        externalFilters: [ext({ field: 'status', type: 'values' } as any)],
+      const arr = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { status: ['A', 'B'] } } }), {
+        search: { filters: [ext({ field: 'status', type: 'values' } as any)] },
       });
       expect(byField(arr, 'status')[0]).toEqual({ field: 'status', operator: 'IN', data: ['A', 'B'] });
 
-      const scalar = SdConvertToPagingReq(makeReq({ rawExternalFilter: { status: 'A' } }), {
-        externalFilters: [ext({ field: 'status', type: 'values' } as any)],
+      const scalar = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { status: 'A' } } }), {
+        search: { filters: [ext({ field: 'status', type: 'values' } as any)] },
       });
       expect(byField(scalar, 'status')[0]).toEqual({ field: 'status', operator: 'EQUAL', data: 'A' });
     });
 
     it('empty array IN is dropped', () => {
-      const r = SdConvertToPagingReq(makeReq({ rawExternalFilter: { status: [] } }), {
-        externalFilters: [ext({ field: 'status', type: 'values' } as any)],
+      const r = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { status: [] } } }), {
+        search: { filters: [ext({ field: 'status', type: 'values' } as any)] },
       });
       expect(byField(r, 'status')).toEqual([]);
     });
 
     it('skips undefined / null / empty-string values', () => {
-      const r = SdConvertToPagingReq(makeReq({ rawExternalFilter: { a: undefined, b: null, c: '' } }), {
-        externalFilters: [ext({ field: 'a', type: 'string' }), ext({ field: 'b', type: 'string' }), ext({ field: 'c', type: 'string' })],
+      const r = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { a: undefined, b: null, c: '' } } }), {
+        search: {
+          filters: [ext({ field: 'a', type: 'string' }), ext({ field: 'b', type: 'string' }), ext({ field: 'c', type: 'string' })],
+        },
       });
       expect(req_filters(r)).toEqual([]);
     });
 
     it('applies fieldMapping to the emitted filter field', () => {
-      const r = SdConvertToPagingReq(makeReq({ rawExternalFilter: { name: 'abc' } }), {
-        externalFilters: [ext({ field: 'name', type: 'string' })],
+      const r = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { name: 'abc' } } }), {
+        search: { filters: [ext({ field: 'name', type: 'string' })] },
         fieldMapping: { name: 'fullName' },
       });
       expect(byField(r, 'fullName')[0]).toEqual({ field: 'fullName', operator: 'CONTAIN', data: 'abc' });
@@ -336,15 +343,135 @@ describe('table-filter.model › SdConvertToPagingReq', () => {
     });
   });
 
-  it('combines external + column filters in one request', () => {
-    const r = SdConvertToPagingReq(makeReq({ rawExternalFilter: { q: 'hello' }, rawColumnFilter: { status: ['A'] } as any }), {
-      externalFilters: [{ field: 'q', title: '', type: 'string' } as any],
+  it('combines search and column filters in one request', () => {
+    const r = SdConvertToPagingReq(makeReq({ search: { term: '', filters: { q: 'hello' } }, rawColumnFilter: { status: ['A'] } as any }), {
+      search: { filters: [{ field: 'q', title: '', type: 'string' } as any] },
       columns: [{ field: 'status', type: 'values' } as any],
     });
     expect((r.filters as Filter[]).length).toBe(2);
     expect(byField(r, 'q')[0].operator).toBe('CONTAIN');
     expect(byField(r, 'status')[0].operator).toBe('IN');
   });
+});
+
+const REGION: SdTableSearchFilter = {
+  field: 'region',
+  title: 'Region',
+  type: 'values',
+  option: { items: [], valueField: 'id', displayField: 'name' },
+};
+
+describe('SdConvertToPagingReq › keyword', () => {
+  const filtersOf = (
+    search: SdTableOptionSearch,
+    term: string,
+    filters: Record<string, unknown> = {},
+    fieldMapping?: Record<string, string>
+  ) => SdConvertToPagingReq(makeReq({ search: { term, filters } }), { search, fieldMapping }).filters as unknown[];
+
+  it('sends the search filters, then the columns, then the keyword as one OR group', () => {
+    const r = SdConvertToPagingReq(
+      makeReq({ search: { term: ' Alice ', filters: { region: 0 } }, rawColumnFilter: { city: 'hn' } as any }),
+      {
+        search: { containFields: ['name'], equalFields: ['phone'], filters: [REGION] },
+        columns: [{ field: 'city', type: 'string' } as any],
+      }
+    );
+    expect(r.filters as unknown[]).toEqual([
+      { field: 'region', operator: 'EQUAL', data: 0 },
+      { field: 'city', operator: 'CONTAIN', data: 'hn' },
+      {
+        operator: 'OR',
+        data: [
+          { field: 'name', operator: 'CONTAIN', data: 'Alice' },
+          { field: 'phone', operator: 'EQUAL', data: 'Alice' },
+        ],
+      },
+    ]);
+  });
+
+  it('maps the fields of the keyword and of the filters', () => {
+    expect(
+      filtersOf({ containFields: ['name'], filters: [REGION] }, 'a', { region: [0, 1] }, { name: 'fullName', region: 'region.id' })
+    ).toEqual([
+      { field: 'region.id', operator: 'IN', data: [0, 1] },
+      { operator: 'OR', data: [{ field: 'fullName', operator: 'CONTAIN', data: 'a' }] },
+    ]);
+  });
+
+  it('sends no condition for a blank keyword, or one without fields to look in', () => {
+    expect(filtersOf({ containFields: ['name'] }, '  ')).toEqual([]);
+    for (const search of [{}, { containFields: [], equalFields: [] }]) expect(filtersOf(search, 'custom')).toEqual([]);
+  });
+
+  it('ignores filter values the table does not declare', () => {
+    expect(filtersOf({ filters: [REGION] }, '', { undeclared: 1 })).toEqual([]);
+  });
+});
+
+describe('table-search.util', () => {
+  const option = (item: Record<string, unknown>, extra: SdTableOptionSearch = {}): SdTableOptionSearch => ({
+    filters: [{ ...REGION, ...item } as SdTableSearchFilter],
+    ...extra,
+  });
+
+  it('starts from the defaults, and lets a cached value win, a cleared one included', () => {
+    expect(initialSearchValue(option({ default: 'n' }))).toEqual({ term: '', filters: { region: 'n' } });
+    expect(initialSearchValue(option({ default: 'n' }), { term: ' a ', filters: { region: 's', gone: 1 } })).toEqual({
+      term: 'a',
+      filters: { region: 's' },
+    });
+    expect(initialSearchValue(option({ default: 'n' }), { term: '', filters: { region: null } }).filters['region']).toBeNull();
+    expect(initialSearchValue(option({ default: 'n' }), { term: '', filters: {} }).filters['region']).toBe('n');
+  });
+
+  it('lets a shared signal default win over the cache, null included', () => {
+    const tenant = signal<number | null>(1);
+    const cached = { term: '', filters: { region: 2 } };
+    expect(initialSearchValue(option({ default: tenant }), cached).filters['region']).toBe(1);
+    tenant.set(null);
+    expect(initialSearchValue(option({ default: tenant }), cached).filters['region']).toBeNull();
+  });
+
+  it('drops a cached keyword when the table hides the keyword', () => {
+    expect(initialSearchValue(option({}, { hideKeyword: true }), { term: 'abc', filters: {} }).term).toBe('');
+  });
+
+  it('always gives a range as an object, and never the object of the option', () => {
+    const range = { from: '2026/01/01' };
+    const value = initialSearchValue(option({ type: 'daterange', default: range })).filters['region'];
+    expect(value).toEqual({ from: '2026/01/01', to: undefined });
+    expect(initialSearchValue(option({ type: 'daterange' })).filters['region']).toEqual({ from: undefined, to: undefined });
+    const list = ['a'];
+    expect(initialSearchValue(option({ default: list })).filters['region']).not.toBe(list);
+  });
+
+  it('is complete once every required filter has a value, hidden ones too', () => {
+    const search = option({ required: true, hidden: true });
+    expect(isSearchValueComplete(undefined, undefined)).toBeTrue();
+    expect(isSearchValueComplete(option({}), { term: '', filters: {} })).toBeTrue();
+    for (const region of [undefined, null, '', []]) expect(isSearchValueComplete(search, { term: '', filters: { region } })).toBeFalse();
+    for (const region of [0, false, 'n', ['n']]) expect(isSearchValueComplete(search, { term: '', filters: { region } })).toBeTrue();
+  });
+});
+
+describe('SdConvertToPagingReq › same conditions as 3.14', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  for (const item of V314_PAGING_CASES) {
+    it(item.name, () => {
+      TestBed.configureTestingModule({
+        providers: item.timeZone ? [{ provide: SD_CORE_CONFIGURATION, useValue: { timeZone: item.timeZone } }] : [],
+      });
+      const { search, columnFilter, columnOperator } = fromV314Value(item.value);
+      const r = SdConvertToPagingReq(makeReq({ search, rawColumnFilter: columnFilter as any, columnOperator: columnOperator as any }), {
+        ...fromV314Table(item.table),
+        fieldMapping: item.fieldMapping,
+        dateTime: item.timeZone ? TestBed.inject(SdDateTimeService) : undefined,
+      });
+      expect(sortedConditions(r.filters)).toEqual(sortedConditions(V314_PAGING_RESULTS[item.name]));
+    });
+  }
 });
 
 /** Helper used above — total emitted filters. */

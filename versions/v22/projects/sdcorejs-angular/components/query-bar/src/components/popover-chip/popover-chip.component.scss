@@ -8,15 +8,13 @@ $qb-text-secondary:var(--sd-query-bar-text-secondary, #5f6368);
 $qb-text-muted:    var(--sd-query-bar-text-muted, #7a7a7a);
 $qb-danger:        var(--sd-query-bar-chip-danger, #d23535);
 $qb-danger-bg:     var(--sd-query-bar-chip-danger-bg, #fff5f5);
-$qb-radius-chip:   999px;
-$qb-chip-end:      4px;  // đệm phải của chip trước chevron / ×
-$qb-chip-gap:      4px;
-$qb-remove-size:   20px;
+$qb-radius-chip:   var(--sd-radius-6, 6px);
+$qb-remove-size:   24px;
 
 :host { display: contents; } // the shell is laid out by the parent flex row directly.
 
-// why: trigger và × là anh em (không lồng nút); × đặt tuyệt đối lên đuôi viên chip, chỗ của nó được giữ bằng đệm phải
-// của `.c-chip-removable`, nên chip có cùng kích thước và hình dạng như khi × còn nằm trong trigger.
+// why: trigger và × là anh em (không lồng nút); × đặt tuyệt đối lên đuôi chip, chỗ của nó được giữ bằng đệm phải của
+// `.c-chip-removable`.
 .c-chip-shell {
   position: relative;
   display: inline-flex;
@@ -26,8 +24,10 @@ $qb-remove-size:   20px;
 .c-chip {
   display: inline-flex;
   align-items: center;
-  gap: $qb-chip-gap;
-  padding: 0 $qb-chip-end 0 10px;
+  gap: 4px;
+  box-sizing: border-box;
+  height: var(--qb-chip-height, 24px);
+  padding: 0 7px; // + viền 1px
   border-radius: $qb-radius-chip;
   border: 1px solid $qb-border;
   background: $qb-bg;
@@ -38,15 +38,9 @@ $qb-remove-size:   20px;
   color: $qb-text-secondary;
   transition: background-color var(--sd-duration-fast, 120ms) ease, border-color var(--sd-duration-fast, 120ms) ease, color var(--sd-duration-fast, 120ms) ease;
 
-  // why: density classes live on .c-query-bar (parent); read them with `:host-context`
-  // since the host's `display: contents` doesn't preserve the cascade for our chip
-  // children otherwise.
-  :host-context(.c-density-compact) & { height: 28px; }
-  :host-context(.c-density-comfortable) & { height: 32px; }
-
   &:hover { border-color: $qb-primary; }
 
-  // why: active chip keeps a grey label/icon — only the value text turns primary, matching
+  // why: active chip keeps a grey label — only the value text turns primary, matching
   // the inline chips' "grey label : primary value" scheme.
   &.c-chip-active {
     border-color: $qb-primary-light;
@@ -54,18 +48,9 @@ $qb-remove-size:   20px;
     .c-chip-value { color: $qb-primary; }
   }
 
-  &.c-chip-inactive {
-    padding-right: 10px;
-  }
-
-  // Ghim: không có nút ×, chừa đuôi ▾ sát mép như chip rỗng.
-  &.c-chip-pinned.c-chip-active {
-    padding-right: $qb-chip-end;
-  }
-
-  // Chừa chỗ cho nút × (anh em của trigger) như khi nó còn là mục cuối của hàng flex: gap + 20px + đệm phải.
+  // Chừa chỗ cho nút × (anh em của trigger); viền phải của chip nằm dưới nút.
   &.c-chip-removable {
-    padding-right: $qb-chip-end + $qb-remove-size + $qb-chip-gap;
+    padding-right: $qb-remove-size + 1px;
   }
 
   // Bắt buộc mà rỗng: viền và chữ màu lỗi, cùng token với trạng thái lỗi của chip inline.
@@ -83,13 +68,8 @@ $qb-remove-size:   20px;
     &.c-chip-active:hover { border-color: $qb-primary-light; }
   }
 
-  .c-chip-icon {
-    font-size: var(--sd-font-size-16, 16px);
-    width: 16px;
-    height: 16px;
-  }
   .c-chip-label {
-    font-weight: var(--sd-font-weight-medium, 500);
+    font-weight: var(--sd-font-weight-regular, 400);
     white-space: nowrap;
   }
   .c-chip-operator {
@@ -97,7 +77,8 @@ $qb-remove-size:   20px;
     align-items: center;
     color: inherit; // sd-operator icon, grey with the label
   }
-  .c-chip-sep { color: $qb-text-muted; }
+  // Dấu hai chấm dính liền nhãn.
+  .c-chip-sep { margin-left: -4px; }
   .c-chip-value {
     font-weight: var(--sd-font-weight-medium, 500);
     max-width: 180px;
@@ -110,32 +91,28 @@ $qb-remove-size:   20px;
       color: $qb-text-muted;
     }
   }
-  .c-chip-chevron {
-    font-size: var(--sd-font-size-18, 18px);
-    width: 18px;
-    height: 18px;
-    color: currentColor;
-  }
+}
+
+// Backspace ở ô nhập vừa chọn chip này; tiêu điểm vẫn ở ô nhập.
+:host(.c-selected) .c-chip {
+  outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, var(--sd-primary));
 }
 
 .c-chip-remove {
   position: absolute;
-  top: 50%;
-  right: $qb-chip-end + 1px; // + viền 1px của chip
-  transform: translateY(-50%);
+  inset-block: 0;
+  right: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   width: $qb-remove-size;
-  height: $qb-remove-size;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0 $qb-radius-chip $qb-radius-chip 0;
   background: transparent;
   font: inherit;
   cursor: pointer;
-  color: $qb-text-muted;
-  sd-icon { font-size: var(--sd-font-size-14, 14px); width: 14px; height: 14px; }
-  &:hover { background: rgba(0, 0, 0, 0.06); }
+  color: $qb-text-secondary;
+  &:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 }

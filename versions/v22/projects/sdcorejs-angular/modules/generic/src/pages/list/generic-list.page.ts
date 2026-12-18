@@ -21,7 +21,7 @@ import { SdConfirmService } from '@sdcorejs/angular/services/confirm';
 import { SdNotifyService } from '@sdcorejs/angular/services/notify';
 import { map } from 'rxjs';
 import { GenericImportDialog } from '../../components/import-dialog/generic-import-dialog.component';
-import { sdGenericExternalFilters, sdGenericPageSize, sdGenericPrimaryKey, sdGenericRenderTitle, sdGenericTableColumns } from '../../core';
+import { sdGenericPageSize, sdGenericPrimaryKey, sdGenericRenderTitle, sdGenericSearchFilters, sdGenericTableColumns } from '../../core';
 import type {
   SdGenericActionContext,
   SdGenericCustomAction,
@@ -214,7 +214,8 @@ export class GenericListPage implements SdGenericListHost {
       key: `sd-generic.${schema.module}.${schema.entity}`,
       rowKey: sdGenericPrimaryKey(schema),
       columns: sdGenericTableColumns(schema, deps, target ? row => this.#open(row, schema, target) : undefined),
-      filter: { externalFilters: sdGenericExternalFilters(schema, deps) },
+      // why: backend của module này không khai field nào để tìm theo từ khoá.
+      filter: { search: { hideKeyword: true, filters: sdGenericSearchFilters(schema, deps) } },
       paginate: { pageSize: sdGenericPageSize(schema) },
       ...(schema.list?.export && !this.#permission.hides(schema.module, schema.entity, 'export')
         ? { export: { visible: 'EXCEL' as const, fileName: `${schema.module}-${schema.entity}` } }

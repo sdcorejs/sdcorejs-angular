@@ -269,7 +269,7 @@ describe('SdTable reload readiness', () => {
     ready();
     loader.calls.reset();
     const scroll = spyOn(table.scroll()!, 'scrollTop');
-    table.columnFilter!['name'] = 'Draft';
+    table.columnFilter['name'] = 'Draft';
     let settled = false;
     table.reload(false, false).then(() => (settled = true));
     flushMicrotasks();

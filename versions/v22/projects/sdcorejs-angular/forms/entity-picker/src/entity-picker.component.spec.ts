@@ -5,6 +5,7 @@ import { FormGroup } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { PagingReq } from '@sdcorejs/utils/models';
 import { LayoutTestTheme } from '../../../testing/layout-theme.spec';
+import { SdQuery } from '@sdcorejs/angular/components/query-bar';
 import { SdTableFilterRequest } from '@sdcorejs/angular/components/table';
 import {
   SdEntityPicker,
@@ -55,9 +56,43 @@ describe('SdEntityPicker', () => {
     expect(component.displayText()).toBe('Grace');
   });
 
-  it('sets nothing about the buttons of the filter row: no search button and no saved filters', () => {
+  it('leaves filtering to its own query bar: the table has no filter of its own', () => {
     fixture.detectChanges();
     expect(component.tableOption().filter).toEqual({ hideInlineFilter: true });
+  });
+
+  it('sends the query of the bar to the provider, and goes back to the first page in one read when it changes', async () => {
+    const requests: SdEntityPickerRequest<User>[] = [];
+    provider.load = request => {
+      requests.push(request);
+      return { items: USERS, total: 100 };
+    };
+    const settle = async () => {
+      fixture.detectChanges();
+      await new Promise(resolve => setTimeout(resolve, 900));
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    fixture.detectChanges();
+    component.open();
+    await settle();
+    expect(requests.map(request => request.query)).toEqual([{ filters: [], logic: 'AND', search: '' }]);
+
+    component.table()!.paginator()!.nextPage();
+    await settle();
+    expect(requests.at(-1)!.pageIndex).toBe(1);
+
+    requests.length = 0;
+    const filters: SdQuery<User>['filters'] = [{ field: 'name', operator: 'CONTAIN', data: 'Ada' }];
+    component.onQueryChange({ filters, logic: 'OR', search: 'ad' });
+    await settle();
+    expect(requests.map(({ query, pageIndex }) => ({ query, pageIndex }))).toEqual([
+      { query: { filters, logic: 'OR', search: 'ad' }, pageIndex: 0 },
+    ]);
+
+    component.onQueryChange({ filters: [], logic: 'AND' });
+    await settle();
+    expect(requests.at(-1)!.query).withContext('the keyword is always text').toEqual({ filters: [], logic: 'AND', search: '' });
   });
 
   it('applies stable-key single and multiple selection without retaining stale page objects', () => {
@@ -122,8 +157,8 @@ describe('SdEntityPicker', () => {
     };
     fixture.detectChanges();
 
-    const first = component.loadPage(filterRequest('a'), pagingReq(0));
-    const second = component.loadPage(filterRequest('ad'), pagingReq(1));
+    const first = component.loadPage(filterRequest(), pagingReq(0));
+    const second = component.loadPage(filterRequest(), pagingReq(1));
 
     expect(requests[0].signal.aborted).toBeTrue();
     deferreds[1].resolve({ items: [USERS[0]], total: 1 });
@@ -243,11 +278,10 @@ describe('SdEntityPicker templates', () => {
   });
 });
 
-function filterRequest(search: string): SdTableFilterRequest<User> {
+function filterRequest(): SdTableFilterRequest<User> {
   return {
     columnOperator: {},
     rawColumnFilter: {},
-    rawExternalFilter: { search },
     pageNumber: 0,
     pageSize: 10,
     visibledColumns: [],

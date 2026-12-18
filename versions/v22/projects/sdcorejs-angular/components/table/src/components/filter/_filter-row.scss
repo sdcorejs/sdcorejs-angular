@@ -1,6 +1,4 @@
-// Quy tắc bố cục chung của hàng lọc: hàng external filter đứng riêng và phần external filter được chèn vào hàng
-// quick search. Viết theo class trên phần tử, không dựa vào :host, để vẫn áp dụng khi template được render
-// trong component khác. Container là phần tử có `container-type: inline-size` gần nhất (host của hàng).
+// Kích thước ô lọc của hàng Search bar. Container là phần tử có `container-type: inline-size` gần nhất (host của hàng).
 $field-width: 220px;
 $stack-max-width: 550px;
 

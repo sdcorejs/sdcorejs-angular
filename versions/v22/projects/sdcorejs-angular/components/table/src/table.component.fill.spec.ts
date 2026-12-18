@@ -136,15 +136,15 @@ describe('SdTable fill mode', () => {
     expect(table().getBoundingClientRect().height).toBeGreaterThan(100);
   }));
 
-  it('does not squeeze the external filter row when the space is too small', fakeAsync(() => {
+  it('does not squeeze the search bar when the space is too small', fakeAsync(() => {
     const many = Array.from({ length: 6 }, (_, index) => ({ field: `f${index}`, title: `Lọc ${index}`, type: 'string' as const }));
-    render({ items: () => rows(30), filter: { externalFilters: many } });
-    const natural = rect('external-filter').height;
+    render({ items: () => rows(30), filter: { search: { filters: many } } });
+    const natural = rect('sd-table-search-bar').height;
     fixture.componentInstance.height.set(250);
     layout.fillTarget.set(table());
     settle();
 
-    expect(rect('external-filter').height).toBe(natural);
+    expect(rect('sd-table-search-bar').height).toBe(natural);
     expect(rect('.c-table').height).toBeGreaterThanOrEqual(rect('thead').height + 5 * 36);
   }));
 });

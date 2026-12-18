@@ -50,10 +50,12 @@ describe('SdTable settings button indicator', () => {
       { field: 'status', title: 'Trạng thái', type: 'string' },
     ],
     filter: {
-      externalFilters: [
-        { field: 'status', title: 'Trạng thái', type: 'string' },
-        { field: 'note', title: 'Ghi chú', type: 'string', hidden: true },
-      ],
+      search: {
+        filters: [
+          { field: 'status', title: 'Trạng thái', type: 'string' },
+          { field: 'note', title: 'Ghi chú', type: 'string', invisible: true },
+        ],
+      },
     },
     ...overrides,
   });
@@ -155,23 +157,23 @@ describe('SdTable settings button indicator', () => {
       expect(indicator()).not.toBeNull();
     }));
 
-    it('turns on when the inline external filters differ from their default', fakeAsync(() => {
+    it('turns on when the filters shown on the search bar differ from the option', fakeAsync(() => {
       mount(buildOption());
-      table.filterRegister!.configuration.set({ inlineExternal: { status: true, note: true } });
+      table.filterRegister!.configuration.set({ visible: { status: true, note: true } });
       settle();
       expect(indicator()).not.toBeNull();
     }));
 
-    it('turns off right after Restore defaults, inline external filters included', fakeAsync(() => {
+    it('turns off right after Restore defaults, filters of the search bar included', fakeAsync(() => {
       mount(buildOption());
       apply(component => component.setTitle('code', 'Mã'));
-      table.filterRegister!.configuration.set({ inlineExternal: { status: false, note: true } });
+      table.filterRegister!.configuration.set({ visible: { status: false, note: true } });
       settle();
       expect(indicator()).not.toBeNull();
 
       restoreDefaults();
       expect(indicator()).toBeNull();
-      expect(table.filterRegister!.configuration.get().inlineExternal).toEqual({ status: true, note: false });
+      expect(table.filterRegister!.configuration.get().visible).toEqual({ status: true, note: false });
     }));
 
     it('does not turn on when a column is added to the option', fakeAsync(() => {
@@ -198,7 +200,7 @@ describe('SdTable settings button indicator', () => {
       table.filterRegister!.configuration.set({ mode: 'query-bar' });
       settle();
       expect(indicator()).not.toBeNull();
-      table.filterRegister!.configuration.set({ mode: 'default' });
+      table.filterRegister!.configuration.set({ mode: 'search-bar' });
       settle();
       expect(indicator()).toBeNull();
     }));
@@ -225,7 +227,7 @@ describe('SdTable settings button indicator', () => {
       expect(fixture.nativeElement.querySelector('sd-query-bar')).not.toBeNull();
       table.filterRegister!.configuration.set({ mode: undefined });
       settle();
-      expect(mode()).toBe('default');
+      expect(mode()).toBe('search-bar');
     }));
 
     it('is read back after a reload when the filter has a key', fakeAsync(() => {
@@ -242,9 +244,9 @@ describe('SdTable settings button indicator', () => {
     it('is cleared by Restore defaults', fakeAsync(() => {
       configure();
       mount(buildOption({ filter: { ...buildOption().filter, mode: 'query-bar' } }));
-      table.filterRegister!.configuration.set({ mode: 'default' });
+      table.filterRegister!.configuration.set({ mode: 'search-bar' });
       settle();
-      expect(mode()).toBe('default');
+      expect(mode()).toBe('search-bar');
       expect(indicator()).not.toBeNull();
 
       restoreDefaults();
@@ -258,7 +260,7 @@ describe('SdTable settings button indicator', () => {
       mount(buildOption({ filter: { ...buildOption().filter, modeSelectable: false } }));
       table.filterRegister!.configuration.set({ mode: 'query-bar' });
       settle();
-      expect(mode()).toBe('default');
+      expect(mode()).toBe('search-bar');
       expect(indicator()).toBeNull();
     }));
 
@@ -274,18 +276,18 @@ describe('SdTable settings button indicator', () => {
       mount(buildOption({ filter: { ...buildOption().filter, key } }));
       table.filterRegister!.configuration.set({ mode: 'query-bar' });
       settle();
-      expect(mode()).toBe('default');
+      expect(mode()).toBe('search-bar');
       fixture.destroy();
       mount(buildOption({ filter: { ...buildOption().filter, key, modeSelectable: true } }));
       expect(mode()).toBe('query-bar');
     }));
 
-    it('keeps the default controls on mobile', fakeAsync(() => {
+    it('keeps the search bar on mobile', fakeAsync(() => {
       configure(true);
       mount(buildOption());
       table.filterRegister!.configuration.set({ mode: 'query-bar' });
       settle();
-      expect(mode()).toBe('default');
+      expect(mode()).toBe('search-bar');
     }));
   });
 
@@ -293,22 +295,20 @@ describe('SdTable settings button indicator', () => {
   describe('filter tab', () => {
     const mode = () => (fixture.nativeElement.querySelector('sd-table') as HTMLElement).getAttribute('data-filter-mode');
 
-    it('hands the modal the filter kinds and the external filters', fakeAsync(() => {
+    it('hands the modal the filter forms and the filters of the search bar', fakeAsync(() => {
       configure();
       const option = buildOption();
-      option.filter!.externalFilters!.push({ field: 'area', title: 'Khu vực', type: 'custom' });
+      option.filter!.search!.filters!.push({ field: 'area', title: 'Khu vực', type: 'custom' });
       mount(option);
       expect(config().filterSetup()).toEqual({
-        mode: 'default',
+        mode: 'search-bar',
         storedMode: undefined,
         modeSelectable: true,
-        inlineExternal: { status: true, note: false, area: true },
-        externalFilters: [
-          { field: 'status', title: 'Trạng thái', required: false, offBar: false },
-          { field: 'note', title: 'Ghi chú', required: false, offBar: false },
-          { field: 'area', title: 'Khu vực', required: false, offBar: true },
+        filters: [
+          { field: 'status', title: 'Trạng thái', required: false, shown: true },
+          { field: 'note', title: 'Ghi chú', required: false, shown: false },
+          { field: 'area', title: 'Khu vực', required: false, shown: true },
         ],
-        pinned: undefined,
         barBlockedBy: [],
       });
     }));
@@ -316,7 +316,7 @@ describe('SdTable settings button indicator', () => {
     it('names the required filters the bar cannot show', fakeAsync(() => {
       configure();
       const option = buildOption();
-      option.filter!.externalFilters!.push({ field: 'area', title: 'Khu vực', type: 'custom', required: true });
+      option.filter!.search!.filters!.push({ field: 'area', title: 'Khu vực', type: 'custom', required: true });
       mount(option);
       expect(config().filterSetup()!.barBlockedBy).toEqual(['Khu vực']);
     }));
@@ -326,16 +326,21 @@ describe('SdTable settings button indicator', () => {
       mount(buildOption({ filter: { ...buildOption().filter, key } }));
       apply(component => {
         component.selectTab('filters');
+        component.setFilterShown('note', true);
+      });
+      expect(fixture.nativeElement.querySelector('.sd-search-bar-field[data-field="note"]')).not.toBeNull();
+      expect(table.filterRegister!.configuration.get()).toEqual({ visible: { status: true, note: true } });
+      apply(component => {
+        component.selectTab('filters');
         component.pickMode('query-bar');
-        component.setInline('note', true);
       });
       expect(mode()).toBe('query-bar');
-      expect(table.filterRegister!.configuration.get()).toEqual({ inlineExternal: { status: true, note: true }, mode: 'query-bar' });
+      expect(table.filterRegister!.configuration.get()).toEqual({ visible: { status: true, note: true }, mode: 'query-bar' });
       expect(indicator()).not.toBeNull();
 
       restoreDefaults();
-      expect(mode()).toBe('default');
-      expect(table.filterRegister!.configuration.get()).toEqual({ inlineExternal: { status: true, note: false } });
+      expect(mode()).toBe('search-bar');
+      expect(table.filterRegister!.configuration.get()).toEqual({ visible: { status: true, note: false } });
     }));
 
     it('gives the modal no filter tab with filter.disabled or without any filter', fakeAsync(() => {
@@ -352,7 +357,7 @@ describe('SdTable settings button indicator', () => {
       expect(config().filterSetup()).toBeUndefined();
     }));
 
-    it('gives the modal no filter tab with modeSelectable false and no external filter', fakeAsync(() => {
+    it('gives the modal no filter tab with modeSelectable false and no filter on the search bar', fakeAsync(() => {
       configure();
       mount(buildOption({ filter: { modeSelectable: false } }));
       expect(config().filterSetup()).toBeUndefined();

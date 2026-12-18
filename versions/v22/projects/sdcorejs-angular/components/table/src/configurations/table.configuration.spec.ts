@@ -385,22 +385,9 @@ describe('table.configuration › filter.applyOn and filter.savedFilters', () =>
     expect(fixture.componentInstance.tableOption()!.filter!.applyOn).toBe('search');
   }));
 
-  it('no longer declares hideExternalFilterToolbar, manualFilter and externalFilterActions, and no shared savedFilters', () => {
-    // @ts-expect-error removed: the row has no toolbar; the clear button shows itself while something is filtered
-    const option: SdTableOptionFilter = { hideExternalFilterToolbar: true };
-    // @ts-expect-error removed: manualFilter: true is filter.applyOn: 'search'
-    const manual: SdTableOptionFilter = { manualFilter: true };
-    // @ts-expect-error removed: the row has one button block, nothing to switch on or off
-    const actions: SdTableOptionFilter = { externalFilterActions: { clearable: true } };
-    // @ts-expect-error removed from SD_TABLE_CONFIGURATION.filter as well
-    const configuration: ISdTableConfiguration = { filter: { hideExternalFilterToolbar: true } };
-    // @ts-expect-error removed from SD_TABLE_CONFIGURATION.filter as well
-    const manualConfiguration: ISdTableConfiguration = { filter: { manualFilter: true } };
-    // @ts-expect-error removed from SD_TABLE_CONFIGURATION.filter as well
-    const actionsConfiguration: ISdTableConfiguration = { filter: { externalFilterActions: { clearable: true } } };
+  it('declares no shared savedFilters', () => {
     // @ts-expect-error only an option of each table: a shared key would mix the lists of every table
     const savedFilters: ISdTableConfiguration = { filter: { savedFilters: { key: 'shared' } } };
-
-    expect([option, manual, actions, configuration, manualConfiguration, actionsConfiguration, savedFilters].length).toBe(7);
+    expect(savedFilters).toBeTruthy();
   });
 });

@@ -239,29 +239,26 @@ describe('SdTable mobile cards', () => {
     expect(fixture.nativeElement.querySelector('[data-autoid$="-mobile-tools"]')).toBeNull();
   }));
 
-  it('keeps external filters in the mobile drawer and restores the desktop filter form on resize', fakeAsync(() => {
+  it('keeps the filters in the filter sheet on the phone and shows the search bar again on resize', fakeAsync(() => {
     create(h => {
-      h.option.filter = { externalFilters: [{ field: 'name', type: 'string', title: 'Customer name' }] };
+      h.option.filter = { search: { filters: [{ field: 'name', type: 'string', title: 'Customer name' }] } };
     });
-    expect(fixture.nativeElement.querySelector('external-filter')).toBeNull();
-    expect(
-      table
-        .mobileFilter()!
-        .externalFilters()
-        ?.map(filter => filter.field)
-    ).toEqual(['name']);
-    table.filterRegister!.value.set({ externalFilter: { name: 'One' } });
+    const field = () =>
+      fixture.nativeElement.querySelector('sd-table-search-bar .sd-search-bar-field[data-field="name"]') as HTMLElement | null;
+    expect(field()).toBeNull();
+    expect(table['mobileFilterModel']()!.items.map(item => item.key)).toContain('search:name');
+    table.filterRegister!.value.set({ search: { term: '', filters: { name: 'One' } } });
     settle();
     mobile.set(false);
     settle();
-    expect(fixture.nativeElement.querySelector('external-filter')).not.toBeNull();
-    expect(table.getFilterRequest().rawExternalFilter?.['name']).toBe('One');
+    expect(field()).not.toBeNull();
+    expect(table.getFilterRequest().search?.filters['name']).toBe('One');
     mobile.set(true);
     settle();
-    expect(fixture.nativeElement.querySelector('external-filter')).toBeNull();
+    expect(field()).toBeNull();
     table.mobileFilter()!.open();
     settle();
-    expect(table.mobileFilter()!.workingExternalFilter()['name']).toBe('One');
+    expect(table.mobileFilter()!.working().search.filters['name']).toBe('One');
   }));
 
   it('opens a row command without selecting, then enters and exits selection mode', fakeAsync(() => {

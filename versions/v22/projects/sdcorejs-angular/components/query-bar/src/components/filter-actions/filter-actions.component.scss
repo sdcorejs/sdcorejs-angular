@@ -1,0 +1,25 @@
+@use '../../../../../assets/scss/core/joined-buttons' as joined;
+
+:host {
+  @include joined.block;
+  flex: 0 0 auto;
+  // Cao 32px ở mọi mật độ, bằng ô nhập của Search bar.
+  --sd-control-height-sm: 32px;
+}
+
+// Không có nút nào thì không để lại khoảng cách trong hàng.
+:host(.c-empty) {
+  display: none;
+}
+
+.c-joined-start {
+  @include joined.after;
+}
+
+.c-joined-end {
+  @include joined.before;
+}
+
+.c-clear--hidden {
+  visibility: hidden;
+}

@@ -5,7 +5,9 @@
 @let _operatorItems = operatorItems();
 @let _raw = raw();
 @let _operator = operator();
-@if (_kind !== 'custom') {
+@let _limits = limits();
+@let _filter = _item.filter;
+@if (_item.source) {
   <!-- Operator line: a text button with the operator menu when the field offers a choice. -->
   @if (_operatorItems.length > 1) {
     <sd-button
@@ -78,12 +80,16 @@
         <sd-date
           [label]="'core.component.table.mobile.date-from' | sdTranslate"
           [autoId]="_autoId ? _autoId + '-from' : null"
+          [min]="_limits.min"
+          [max]="_limits.max"
           [model]="_raw?.from"
           (modelChange)="setRange('from', $event)"
           hideInlineError></sd-date>
         <sd-date
           [label]="'core.component.table.mobile.date-to' | sdTranslate"
           [autoId]="_autoId ? _autoId + '-to' : null"
+          [min]="_limits.min"
+          [max]="_limits.max"
           [model]="_raw?.to"
           (modelChange)="setRange('to', $event)"
           hideInlineError></sd-date>
@@ -105,11 +111,19 @@
       </div>
     }
     @case ('date') {
-      <sd-date [autoId]="_autoId ? _autoId + '-value' : null" [model]="_raw" (modelChange)="setRaw($event)" hideInlineError></sd-date>
+      <sd-date
+        [autoId]="_autoId ? _autoId + '-value' : null"
+        [min]="_limits.min"
+        [max]="_limits.max"
+        [model]="_raw"
+        (modelChange)="setRaw($event)"
+        hideInlineError></sd-date>
     }
     @case ('datetime') {
       <sd-datetime
         [autoId]="_autoId ? _autoId + '-value' : null"
+        [min]="_limits.min"
+        [max]="_limits.max"
         [model]="_raw"
         (modelChange)="setRaw($event)"
         hideInlineError></sd-datetime>
@@ -125,53 +139,26 @@
       <sd-input [autoId]="_autoId ? _autoId + '-value' : null" [model]="_raw" (modelChange)="setRaw($event)" hideInlineError></sd-input>
     }
     @case ('custom') {
-      @if (_item.custom; as custom) {
-        <div class="sd-mobile-field-custom" (input)="onCustomChange()" (change)="onCustomChange()">
-          @switch (custom.kind) {
-            @case ('column') {
-              <column-filter
-                [autoId]="_autoId"
-                [column]="$any(custom).column"
-                [columnFilter]="_value.columnFilter!"
-                [operator]="$any(_value.columnOperator?.[$any(custom).column.field])"
-                (operatorChange)="_value.columnOperator![$any(custom).column.field] = $event!; onCustomChange()"
-                (filterChange)="onCustomChange()"
-                isMobile></column-filter>
-            }
-            @case ('external') {
-              @let external = $any(custom).external;
-              @if (external.filterDef) {
-                <ng-container
-                  *ngTemplateOutlet="
-                    external.filterDef;
-                    context: { externalFilter: _value.externalFilter, autoId: _autoId }
-                  "></ng-container>
-              } @else if (external.type === 'date') {
-                <!-- why: a date without GREATER_OR_EQUAL / LESS_OR_EQUAL is off the bar, but its raw value still reaches onFilter. -->
-                <sd-date
-                  [autoId]="_autoId ? _autoId + '-value' : null"
-                  [model]="_value.externalFilter?.[external.field]"
-                  [min]="external.minDate"
-                  [max]="external.maxDate"
-                  (modelChange)="setExternal(external.field, $event)"
-                  hideInlineError></sd-date>
-              } @else if (external.type === 'datetime') {
-                <sd-datetime
-                  [autoId]="_autoId ? _autoId + '-value' : null"
-                  [model]="_value.externalFilter?.[external.field]"
-                  [min]="external.minDate"
-                  [max]="external.maxDate"
-                  (modelChange)="setExternal(external.field, $event)"
-                  hideInlineError></sd-datetime>
-              }
-            }
-            @case ('def') {
-              <ng-container
-                *ngTemplateOutlet="$any(custom).def.templateRef; context: { externalFilter: _value.externalFilter }"></ng-container>
-            }
+      <div class="sd-mobile-field-custom" (input)="onCustomChange()" (change)="onCustomChange()">
+        @if (_item.def; as def) {
+          <ng-container *ngTemplateOutlet="def.templateRef; context: { form: form, filters: _value.search.filters, autoId: _autoId }" />
+        } @else if (_filter) {
+          @if (_filter.kind === 'column') {
+            <column-filter
+              [autoId]="_autoId"
+              [column]="$any(_filter.column)"
+              [columnFilter]="_value.columnFilter"
+              [operator]="_value.columnOperator[_filter.field]"
+              (operatorChange)="_value.columnOperator[_filter.field] = $event!; onCustomChange()"
+              (filterInput)="onCustomChange()"
+              [syncRevision]="revision()"
+              isMobile></column-filter>
+          } @else if (_filter.item.type === 'custom' && _filter.item.filterDef) {
+            <ng-container
+              *ngTemplateOutlet="_filter.item.filterDef; context: { form: form, filters: _value.search.filters, autoId: _autoId ?? '' }" />
           }
-        </div>
-      }
+        }
+      </div>
     }
   }
 }

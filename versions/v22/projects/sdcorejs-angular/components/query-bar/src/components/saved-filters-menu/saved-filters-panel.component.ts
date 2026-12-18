@@ -18,11 +18,11 @@ import { SdConfirmService } from '@sdcorejs/angular/services/confirm';
 import { SdNotifyService } from '@sdcorejs/angular/services/notify';
 
 import { ɵSdQueryPanelDirective } from '../panel/query-panel';
-import { ɵSdSavedFilterRecord, ɵSdSavedFiltersRead, ɵsdReadSavedFilters } from './saved-filters-storage';
+import { ɵSD_SAVED_FILTERS_MAX, ɵSdSavedFilterRecord, ɵSdSavedFiltersRead, ɵsdReadSavedFilters } from './saved-filters-storage';
 
 let nextHeadingId = 0;
 
-/** First item of the menu, above the list: an action of the owner that is not about the saved filters (`sd-table`: "Bỏ lọc"). */
+/** First item of the menu, in the error colour: Clear of the owner (`sd-table`, `sd-query-bar`). */
 export interface ɵSdSavedFiltersLead {
   label: string;
   icon: string;
@@ -32,8 +32,9 @@ export interface ɵSdSavedFiltersLead {
 }
 
 /**
- * The saved-filters menu without its trigger, shared by `sd-query-bar` and `sd-table`: list, localStorage, name prompt,
- * delete with Undo and keyboard. It knows records as `{ id, name, … }` only; what else a record holds is up to the owner
+ * The menu of the filter actions without its trigger, shared by `sd-query-bar` and `sd-table`: Clear, "Save current
+ * filter", then the saved filters with their count. Owns the list, localStorage, the limit of 10, the name prompt, delete
+ * with Undo and the keyboard. It knows records as `{ id, name, … }` only; what else a record holds is up to the owner
  * (`isRecord`, `content`). The owner binds its own button to `panel()`.
  *
  * Internal (`ɵ`): not part of SemVer.
@@ -56,6 +57,17 @@ export class ɵSdSavedFiltersPanel<T extends ɵSdSavedFilterRecord> {
   readonly emptyLabel = computed(() => this.#i18n.t('core.component.query-bar.saved-filters.empty'));
   readonly readErrorLabel = computed(() => this.#i18n.t('core.component.query-bar.saved-filters.read-error'));
   readonly saveLabel = computed(() => this.#i18n.t('core.component.query-bar.saved-filters.save'));
+  /** `3/10`: what the heading shows. */
+  readonly countLabel = computed(() => `${this.savedFilters().length}/${ɵSD_SAVED_FILTERS_MAX}`);
+  /** The count in words, for the name of the menu. */
+  readonly countText = computed(() =>
+    this.#i18n.t('core.component.query-bar.saved-filters.count', {
+      count: `${this.savedFilters().length}`,
+      max: `${ɵSD_SAVED_FILTERS_MAX}`,
+    })
+  );
+  readonly full = computed(() => this.savedFilters().length >= ɵSD_SAVED_FILTERS_MAX);
+  readonly fullLabel = computed(() => this.#i18n.t('core.component.query-bar.saved-filters.full', { max: `${ɵSD_SAVED_FILTERS_MAX}` }));
   readonly headingId = `sd-query-saved-filters-heading-${nextHeadingId++}`;
 
   /** Whole localStorage key of the list. `undefined`: empty list, saving is off. */
@@ -134,12 +146,19 @@ export class ɵSdSavedFiltersPanel<T extends ɵSdSavedFilterRecord> {
       return; // user huỷ dialog
     }
     if (!name?.trim()) return;
+    const list = this.#stored();
+    // why: tab khác có thể đã lưu thêm trong lúc hộp thoại hỏi tên đang mở.
+    if (list.length >= ɵSD_SAVED_FILTERS_MAX) {
+      this.savedFilters.set(list);
+      this.#notify.error(this.fullLabel());
+      return;
+    }
     const record = {
       id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
       name: name.trim(),
       ...this.content()(),
     } as unknown as T;
-    this.#write([...this.#stored(), record]);
+    this.#write([...list, record]);
   }
 
   pick(filter: T): void {
@@ -169,7 +188,7 @@ export class ɵSdSavedFiltersPanel<T extends ɵSdSavedFilterRecord> {
     });
   }
 
-  /** Delete from the panel: focus moves to the next row, else to "Save current filter". */
+  /** Delete from the panel: focus moves to the next row, else to "Save current filter", else to the last row. */
   removeAt(index: number): void {
     this.remove(index);
     this.#cdr.detectChanges();
@@ -183,7 +202,7 @@ export class ɵSdSavedFiltersPanel<T extends ɵSdSavedFilterRecord> {
   }
 
   /**
-   * Arrow keys move over the lead item, the apply buttons and "Save current filter" only (handoff section 5.3); → or Tab
+   * Arrow keys move over Clear, "Save current filter" and the apply buttons only (handoff section 5.3); → or Tab
    * reach the delete button of the row, ← or Shift+Tab come back; Delete removes the filter of an apply button.
    */
   onKeydown(event: KeyboardEvent): void {
@@ -192,7 +211,7 @@ export class ɵSdSavedFiltersPanel<T extends ɵSdSavedFilterRecord> {
     if (!root) return;
     // why: nút xoá cũng là menuitem nhưng nằm ngoài vòng mũi tên — chọn theo class, không theo role.
     const items = Array.from(
-      root.querySelectorAll<HTMLButtonElement>('.c-sf-clear:not(:disabled), .c-sf-apply:not(:disabled), .c-sf-save:not(:disabled)')
+      root.querySelectorAll<HTMLButtonElement>('.c-sf-clear:not(:disabled), .c-sf-save:not(:disabled), .c-sf-apply:not(:disabled)')
     );
     const row = target.closest<HTMLElement>('.c-sf-row');
     const index = row ? Array.from(root.querySelectorAll('.c-sf-row')).indexOf(row) : -1;

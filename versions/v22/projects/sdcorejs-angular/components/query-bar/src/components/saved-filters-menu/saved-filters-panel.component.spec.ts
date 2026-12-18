@@ -147,7 +147,7 @@ describe('ɵSdSavedFiltersPanel', () => {
       expect(menu()!.hasAttribute('aria-label')).toBeFalse();
     });
 
-    it('comes first, before a divider and the heading, in the normal text colour', () => {
+    it('comes first, before "Save current filter" and the list, in the error colour while it can be used', () => {
       seed(note('a'));
       host.lead.set(LEAD);
       host.label.set('Filter options');
@@ -155,17 +155,21 @@ describe('ɵSdSavedFiltersPanel', () => {
       open();
       expect(Array.from(menu()!.children).map(child => child.className.split(' ')[0])).toEqual([
         'c-sf-clear',
+        'c-sf-save',
         'c-sf-divider',
         'c-sf-heading',
         'c-sf-row',
-        'c-sf-divider',
-        'c-sf-save',
       ]);
       const lead = item('.c-sf-clear');
       expect(lead.getAttribute('role')).toBe('menuitem');
       expect(lead.getAttribute('data-autoid')).toBe('orders-clear');
       expect(lead.querySelector('span')!.textContent!.trim()).toBe('Clear it');
-      expect(getComputedStyle(lead).color).toBe(getComputedStyle(applyButtons()[0]).color);
+      menu()!.style.setProperty('--sd-error', 'rgb(1, 2, 3)');
+      const colours = () => [lead, lead.querySelector('sd-icon')!].map(element => getComputedStyle(element).color);
+      expect(colours()).toEqual(['rgb(1, 2, 3)', 'rgb(1, 2, 3)']);
+      host.lead.set({ ...LEAD, disabled: true });
+      fixture.detectChanges();
+      expect(colours()).not.toContain('rgb(1, 2, 3)');
       expect(menu()!.getAttribute('aria-label')).toBe('Filter options');
       expect(menu()!.hasAttribute('aria-labelledby')).toBeFalse();
     });
@@ -187,13 +191,13 @@ describe('ɵSdSavedFiltersPanel', () => {
       open();
       expect(document.activeElement).toBe(item('.c-sf-clear'));
       key('ArrowDown');
-      expect(document.activeElement).toBe(applyButtons()[0]);
-      key('End');
       expect(document.activeElement).toBe(item('.c-sf-save'));
+      key('End');
+      expect(document.activeElement).toBe(applyButtons()[0]);
       key('ArrowDown');
       expect(document.activeElement).toBe(item('.c-sf-clear'));
       key('ArrowUp');
-      expect(document.activeElement).toBe(item('.c-sf-save'));
+      expect(document.activeElement).toBe(applyButtons()[0]);
       key('Home');
       expect(document.activeElement).toBe(item('.c-sf-clear'));
       // Các phím của hàng không áp dụng cho mục này.
@@ -216,6 +220,64 @@ describe('ɵSdSavedFiltersPanel', () => {
       expect(document.activeElement).toBe(applyButtons()[0]);
       item('.c-sf-clear').click();
       expect(host.order).toEqual([]);
+    });
+  });
+
+  describe('limit of ten', () => {
+    const notes = (count: number): Note[] => Array.from({ length: count }, (_, index) => note(`n${index}`));
+    const count = (): string => menu()!.querySelector('.c-sf-count')!.textContent!.trim();
+
+    it('counts the filters in the heading and in the name of the menu', () => {
+      seed(...notes(3));
+      fixture.detectChanges();
+      open();
+      expect(count()).toBe('3/10');
+      expect(menu()!.querySelector('.c-sf-count-text')!.textContent!.trim()).toBe(
+        i18n.t('core.component.query-bar.saved-filters.count', { count: '3', max: '10' })
+      );
+      expect(item('.c-sf-save').disabled).toBeFalse();
+      expect(menu()!.querySelector('.c-sf-full')).toBeNull();
+      host.filters().remove(0);
+      fixture.detectChanges();
+      expect(count()).toBe('2/10');
+    });
+
+    it('locks saving at ten and says why; deleting one unlocks it', () => {
+      seed(...notes(10));
+      fixture.detectChanges();
+      open();
+      expect(count()).toBe('10/10');
+      expect(item('.c-sf-save').disabled).toBeTrue();
+      expect(item('.c-sf-full').textContent!.trim()).toBe(i18n.t('core.component.query-bar.saved-filters.full', { max: '10' }));
+      host.filters().removeAt(9);
+      fixture.detectChanges();
+      expect(item('.c-sf-save').disabled).toBeFalse();
+      expect(menu()!.querySelector('.c-sf-full')).toBeNull();
+    });
+
+    it('keeps a longer list of an older version: every filter is there and can be picked', () => {
+      seed(...notes(12));
+      fixture.detectChanges();
+      open();
+      expect(count()).toBe('12/10');
+      expect(applyButtons().length).toBe(12);
+      expect(item('.c-sf-save').disabled).toBeTrue();
+      applyButtons()[11].click();
+      expect(host.applied).toEqual([note('n11')]);
+      expect(stored().length).toBe(12);
+    });
+
+    it('does not pass ten when another tab saved while the name was asked', async () => {
+      seed(...notes(9));
+      fixture.detectChanges();
+      withInput.and.callFake(() => {
+        seed(...notes(10));
+        return Promise.resolve('Mine');
+      });
+      await host.filters().promptSave();
+      expect(stored().length).toBe(10);
+      expect(host.filters().savedFilters().length).toBe(10);
+      expect(notify.error).toHaveBeenCalledOnceWith(i18n.t('core.component.query-bar.saved-filters.full', { max: '10' }));
     });
   });
 

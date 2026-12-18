@@ -1,7 +1,7 @@
 import { ɵSD_LOCAL_DATE_TIME, type SdDateTimeService } from '@sdcorejs/angular/services/date-time';
 
 /**
- * So sánh giá trị lọc, dùng chung cho chấm "có thay đổi chưa áp dụng" của nút Tìm kiếm và cho Bỏ lọc. Nội bộ.
+ * So sánh giá trị lọc: nơi duy nhất quyết định hai giá trị có phải là một hay không. Nội bộ.
  *
  * `date` / `daterange`: so ngày lịch mà control hiển thị; `datetime`: so thời điểm; kiểu khác so theo giá trị.
  */
@@ -13,12 +13,45 @@ export interface TableFilterValueComparison {
 }
 
 /** Dạng trống: null, undefined, '', mảng rỗng, object (khoảng ngày, khoảng số) không có giá trị nào. */
-export const isEmptyTableFilterValue = (value: unknown): boolean => {
+export const isEmptyTableFilterValue = (value: unknown): boolean => isEmpty(value, new Set());
+
+const isEmpty = (value: unknown, seen: Set<unknown>): boolean => {
   if (value === undefined || value === null || value === '') return true;
   if (Array.isArray(value)) return value.length === 0;
   if (value instanceof Date) return false;
-  if (typeof value === 'object') return Object.values(value).every(isEmptyTableFilterValue);
-  return false;
+  if (typeof value !== 'object') return false;
+  if (seen.has(value)) return true;
+  seen.add(value);
+  const items = Object.values(value);
+  // why: File và các object tương tự không có khoá nào để đọc nhưng vẫn là một giá trị.
+  return items.length ? items.every(item => isEmpty(item, seen)) : Object.getPrototypeOf(value) === Object.prototype;
+};
+
+/**
+ * Bản sao sâu của giá trị lọc. `Date` vẫn là `Date`, khoá `undefined` được giữ, object trỏ vòng (node cây có `parent`)
+ * được sao chép đúng hình. Object của một class (File…) giữ tham chiếu.
+ */
+export const cloneTableFilterValue = <T extends object>(value: T | null | undefined): T => {
+  if (value === null || value === undefined) return {} as T;
+  return copy(value, new Map()) as T;
+};
+
+const copy = (value: unknown, copies: Map<unknown, unknown>): unknown => {
+  if (value instanceof Date) return new Date(value.getTime());
+  if (!value || typeof value !== 'object') return value;
+  const existing = copies.get(value);
+  if (existing) return existing;
+  if (Array.isArray(value)) {
+    const result: unknown[] = [];
+    copies.set(value, result);
+    for (const item of value) result.push(copy(item, copies));
+    return result;
+  }
+  if (Object.getPrototypeOf(value) !== Object.prototype) return value;
+  const result: Record<string, unknown> = {};
+  copies.set(value, result);
+  for (const key of Object.keys(value)) result[key] = copy((value as Record<string, unknown>)[key], copies);
+  return result;
 };
 
 const toTime = (value: unknown): number => {
@@ -43,21 +76,24 @@ const dateKey = (value: unknown, { type, dates = ɵSD_LOCAL_DATE_TIME }: TableFi
 };
 
 /** Bằng nhau theo nghĩa lọc: mọi dạng trống bằng nhau, mảng so theo thứ tự, object so theo từng khoá. */
-export const sameTableFilterValue = (a: unknown, b: unknown, comparison: TableFilterValueComparison = {}): boolean => {
-  // why: ngoài việc nhanh hơn, cùng một object thì không đi sâu: giá trị `custom` có thể trỏ vòng (node cây có `parent`).
+export const sameTableFilterValue = (a: unknown, b: unknown, comparison: TableFilterValueComparison = {}): boolean =>
+  same(a, b, comparison, new Map());
+
+/** `pairs`: các cặp object đang so dở. Gặp lại một cặp là giá trị trỏ vòng, coi như bằng và để phần còn lại quyết định. */
+const same = (a: unknown, b: unknown, comparison: TableFilterValueComparison, pairs: Map<unknown, Set<unknown>>): boolean => {
   if (a === b) return true;
   const aEmpty = isEmptyTableFilterValue(a);
   const bEmpty = isEmptyTableFilterValue(b);
   if (aEmpty || bEmpty) return aEmpty && bEmpty;
-  if (Array.isArray(a) || Array.isArray(b)) {
-    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-    return a.every((item, index) => sameTableFilterValue(item, b[index], comparison));
-  }
   if (typeof a === 'object' && typeof b === 'object' && !(a instanceof Date) && !(b instanceof Date)) {
-    return sameTableFilterValues(a as Record<string, unknown>, b as Record<string, unknown>, {
-      typeOf: () => comparison.type,
-      dates: comparison.dates,
-    });
+    if (pairs.get(a)?.has(b)) return true;
+    pairs.set(a, (pairs.get(a) ?? new Set()).add(b));
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a) && a.length !== (b as unknown[]).length) return false;
+    const left = a as Record<string, unknown>;
+    const right = b as Record<string, unknown>;
+    const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+    return keys.size > 0 && [...keys].every(key => same(left[key], right[key], comparison, pairs));
   }
   const aKey = dateKey(a, comparison);
   const bKey = dateKey(b, comparison);

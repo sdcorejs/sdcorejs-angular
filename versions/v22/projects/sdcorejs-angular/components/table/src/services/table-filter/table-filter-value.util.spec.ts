@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SD_CORE_CONFIGURATION } from '@sdcorejs/angular/configurations';
 import { SdDateTimeService } from '@sdcorejs/angular/services/date-time';
 
-import { isEmptyTableFilterValue, sameTableFilterValue, sameTableFilterValues } from './table-filter-value.util';
+import { cloneTableFilterValue, isEmptyTableFilterValue, sameTableFilterValue, sameTableFilterValues } from './table-filter-value.util';
 
 describe('table-filter-value.util', () => {
   describe('isEmptyTableFilterValue', () => {
@@ -16,6 +16,46 @@ describe('table-filter-value.util', () => {
       for (const value of [false, 0, 'a', ['a'], new Date(), { from: 0, to: null }, { from: null, to: '2026/01/02' }]) {
         expect(isEmptyTableFilterValue(value)).withContext(JSON.stringify(value)).toBeFalse();
       }
+    });
+  });
+
+  describe('cloneTableFilterValue', () => {
+    it('keeps Date instances as Dates (a JSON copy turns them into strings)', () => {
+      const day = new Date(2026, 10, 16);
+      const copy = cloneTableFilterValue({ filters: { from: day, range: { from: day, to: null } } });
+      expect(copy.filters.from).toEqual(day);
+      expect(copy.filters.from instanceof Date).toBeTrue();
+      expect(copy.filters.from).not.toBe(day);
+      expect(copy.filters.range.from instanceof Date).toBeTrue();
+    });
+
+    it('copies nested objects and arrays so edits do not reach the source', () => {
+      const source = { filters: { status: ['A'], range: { from: 1, to: 2 } } };
+      const copy = cloneTableFilterValue(source);
+      copy.filters.status.push('B');
+      copy.filters.range.to = 9;
+      expect(source.filters).toEqual({ status: ['A'], range: { from: 1, to: 2 } });
+    });
+
+    it('keeps undefined values, keeps class instances by reference, and returns {} for nullish input', () => {
+      const file = new File(['a'], 'a.txt');
+      const copy = cloneTableFilterValue({ a: undefined, file });
+      expect('a' in copy).toBeTrue();
+      expect(copy.file).toBe(file);
+      expect(cloneTableFilterValue(undefined)).toEqual({});
+      expect(cloneTableFilterValue(null)).toEqual({});
+    });
+
+    it('copies a value that points back to itself without losing its shape', () => {
+      const root: Record<string, any> = { id: 'root', children: [] };
+      root['children'].push({ id: 'leaf', parent: root });
+      const copy = cloneTableFilterValue(root);
+      expect(copy).not.toBe(root);
+      expect(copy['children'][0].parent).toBe(copy);
+      expect(isEmptyTableFilterValue(copy)).toBeFalse();
+      expect(sameTableFilterValue(root, copy)).toBeTrue();
+      copy['children'][0].id = 'other';
+      expect(sameTableFilterValue(root, copy)).toBeFalse();
     });
   });
 
@@ -35,6 +75,14 @@ describe('table-filter-value.util', () => {
       root['first'] = leaf;
       expect(sameTableFilterValue(leaf, leaf)).toBeTrue();
       expect(sameTableFilterValue(leaf, { parent: root, id: 'other' })).toBeFalse();
+    });
+
+    it('compares objects without readable keys, such as files, by reference', () => {
+      const file = new File(['a'], 'a.txt');
+      expect(isEmptyTableFilterValue(file)).toBeFalse();
+      expect(sameTableFilterValue(file, file)).toBeTrue();
+      expect(sameTableFilterValue(file, new File(['b'], 'b.txt'))).toBeFalse();
+      expect(sameTableFilterValue(file, null)).toBeFalse();
     });
 
     it('compares arrays in order and objects by key', () => {

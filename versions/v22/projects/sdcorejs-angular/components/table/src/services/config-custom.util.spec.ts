@@ -1,6 +1,7 @@
+import { signal } from '@angular/core';
 import { ConfiguredColumn, ConfiguredTable } from '../models/table-option-config.model';
 import { SdTableOption } from '../models/table-option.model';
-import { defaultConfiguredTable, sdTableExternalShown, sdTableHasCustomSetup, sdTableSameColumnSetup } from './config-custom.util';
+import { defaultConfiguredTable, sdTableHasCustomSetup, sdTableSameColumnSetup } from './config-custom.util';
 
 const option = (columns: unknown[], filter?: unknown): SdTableOption =>
   ({ type: 'local', key: 'custom-setup', items: () => [], columns, filter }) as unknown as SdTableOption;
@@ -47,10 +48,10 @@ describe('table custom setup', () => {
     const has = (
       configuration: ConfiguredTable | undefined,
       columns: unknown[] = COLUMNS,
-      inlineExternal?: Record<string, boolean>,
+      visible: Record<string, boolean> = {},
       filter?: unknown,
-      filterMode?: 'default' | 'query-bar'
-    ) => sdTableHasCustomSetup({ option: option(columns, filter), configuration, inlineExternal, filterMode });
+      mode?: 'search-bar' | 'query-bar'
+    ) => sdTableHasCustomSetup({ option: option(columns, filter), configuration, filterConfiguration: { visible, mode } });
 
     it('is false for the defaults and for nothing stored', () => {
       expect(has(stored())).toBe(false);
@@ -112,42 +113,43 @@ describe('table custom setup', () => {
       expect(has(stored(), renamedInCode)).toBe(false);
     });
 
-    it('is true when the inline external filters differ from their default', () => {
-      const filter = { externalFilters: [{ field: 'status' }, { field: 'note', hidden: true }] };
+    it('is true when a filter of the Search bar is turned on or off against its invisible', () => {
+      const filter = { search: { filters: [{ field: 'status' }, { field: 'note', invisible: true }] } };
       expect(has(stored(), COLUMNS, { status: true, note: false }, filter)).toBe(false);
-      expect(has(stored(), COLUMNS, { status: true }, filter))
-        .withContext('missing means hidden')
+      expect(has(stored(), COLUMNS, {}, filter))
+        .withContext('nothing stored')
         .toBe(false);
-      expect(has(stored(), COLUMNS, { status: false, note: false }, filter)).toBe(true);
-      expect(has(stored(), COLUMNS, { status: true, note: true }, filter)).toBe(true);
-      expect(has(stored(), COLUMNS, undefined, filter))
+      expect(has(stored(), COLUMNS, { status: false }, filter)).toBe(true);
+      expect(has(stored(), COLUMNS, { note: true }, filter)).toBe(true);
+      expect(has(stored(), COLUMNS, { gone: false }, filter))
+        .withContext('a filter the option no longer has')
+        .toBe(false);
+      expect(sdTableHasCustomSetup({ option: option(COLUMNS, filter), configuration: stored() }))
         .withContext('not known yet')
         .toBe(false);
     });
 
-    it('shows an external filter by default; hidden hides it and wins over defaultShowing', () => {
-      expect(sdTableExternalShown({})).toBeTrue();
-      expect(sdTableExternalShown({ defaultShowing: true })).toBeTrue();
-      expect(sdTableExternalShown({ defaultShowing: false })).toBeFalse();
-      expect(sdTableExternalShown({ hidden: true })).toBeFalse();
-      expect(sdTableExternalShown({ hidden: true, defaultShowing: true })).toBeFalse();
-      expect(sdTableExternalShown({ hidden: false, defaultShowing: false })).toBeTrue();
+    it('ignores the stored choice of a filter the user cannot turn on or off', () => {
+      const filter = {
+        search: {
+          filters: [
+            { field: 'tenant', required: true, invisible: true },
+            { field: 'scope', hidden: signal(true) },
+          ],
+        },
+      };
+      expect(has(stored(), COLUMNS, { tenant: true, scope: false }, filter)).toBe(false);
     });
 
-    it('always shows a required external filter: hidden, it would block the read with no place to fill it in', () => {
-      expect(sdTableExternalShown({ required: true, hidden: true })).toBeTrue();
-      expect(sdTableExternalShown({ required: true, defaultShowing: false })).toBeTrue();
-    });
-
-    it('ignores inline external filters when filtering is off', () => {
-      const filter = { disabled: true, externalFilters: [{ field: 'status' }] };
+    it('ignores the filters of the Search bar when filtering is off', () => {
+      const filter = { disabled: true, search: { filters: [{ field: 'status' }] } };
       expect(has(stored(), COLUMNS, { status: false }, filter)).toBe(false);
     });
 
     it('is true when the stored filter mode differs from the option', () => {
       expect(has(stored(), COLUMNS, undefined, {}, 'query-bar')).toBe(true);
-      expect(has(stored(), COLUMNS, undefined, { mode: 'query-bar' }, 'default')).toBe(true);
-      expect(has(stored(), COLUMNS, undefined, {}, 'default'))
+      expect(has(stored(), COLUMNS, undefined, { mode: 'query-bar' }, 'search-bar')).toBe(true);
+      expect(has(stored(), COLUMNS, undefined, {}, 'search-bar'))
         .withContext('same as the default mode')
         .toBe(false);
       expect(has(stored(), COLUMNS, undefined, { mode: 'query-bar' }, 'query-bar')).toBe(false);

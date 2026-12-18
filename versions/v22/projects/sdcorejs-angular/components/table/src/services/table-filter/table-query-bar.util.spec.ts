@@ -1,51 +1,47 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SD_CORE_CONFIGURATION } from '@sdcorejs/angular/configurations';
 import { SdQuery, SdQueryField } from '@sdcorejs/angular/components/query-bar';
 import { SdDateTimeService } from '@sdcorejs/angular/services/date-time';
 import { Filter } from '@sdcorejs/utils/models';
 import { SdTableColumn, SdTableColumnAnyRow } from '../../models/table-column.model';
-import { SdConvertToPagingReq, SdTableExternalFilter, SdTableOptionQuickSearch, TableFilterValue } from './table-filter.model';
+import { tableFilterFields, type TableFilterState } from './table-filter-place.util';
+import { SdConvertToPagingReq, SdTableOptionFilter } from './table-filter.model';
+import { SdTableOptionSearch, SdTableSearchFilter } from './table-search.model';
 import {
   SdTableQueryContext,
-  mergeQueryDraft,
+  editTableFilterByQuery,
   queryToTableFilter,
   sdTableActiveQueryKeys,
   sdTableQueryFields,
   sdTableQueryTriggerPopup,
+  sdTableShownQueryFields,
   tableFilterToQuery,
 } from './table-query-bar.util';
 
-// Adapter of the sd-table query-bar mode (handoff table-query-bar, section 3–5 and 15 · 1–4). The bar
-// is a view: the same edit must produce the same pagingReq as the default-mode controls.
+// The query bar of sd-table is a view: the same edit must produce the same pagingReq as the fields of the search bar and
+// of the filter row.
 
 const LABELS = { filters: 'Bộ lọc', columns: 'Cột' };
 
-const quickSearch: SdTableOptionQuickSearch = {
-  containFields: ['code', 'customer.name'],
-  equalFields: ['phone'],
-  filters: [
-    {
-      field: 'warehouseId',
-      title: 'Kho xuất',
-      type: 'values',
-      required: true,
-      option: { valueField: 'id', displayField: 'name', items: [{ id: 'hn', name: 'Hà Nội' }] },
-    },
-    {
-      field: 'tags',
-      title: 'Nhãn',
-      type: 'values',
-      option: { valueField: 'id', displayField: 'name', items: [], selection: 'MULTIPLE' },
-    },
-  ],
-};
-
-const externalFilters = [
+const filters = [
+  {
+    field: 'warehouseId',
+    title: 'Kho xuất',
+    type: 'values',
+    required: true,
+    option: { valueField: 'id', displayField: 'name', items: [{ id: 'hn', name: 'Hà Nội' }] },
+  },
+  {
+    field: 'tags',
+    title: 'Nhãn',
+    type: 'values',
+    option: { valueField: 'id', displayField: 'name', items: [], selection: 'MULTIPLE' },
+  },
   {
     field: 'status',
     title: 'Trạng thái',
     type: 'values',
-    defaultShowing: true,
     option: { valueField: 'id', displayField: 'name', items: [], selection: 'MULTIPLE' },
   },
   { field: 'createdAt', title: 'Ngày tạo', type: 'daterange', default: { from: '2026/10/01', to: '2026/10/31' } },
@@ -62,7 +58,9 @@ const externalFilters = [
   { field: 'from', title: 'Từ ngày', type: 'date', defaultOperator: 'GREATER_OR_EQUAL', minDate: '2020/01/01' },
   { field: 'until', title: 'Đến lúc', type: 'datetime', defaultOperator: 'LESS_OR_EQUAL' },
   { field: 'kind', title: 'Loại', type: 'values', option: { valueField: 'id', displayField: 'name', items: [] } },
-] as SdTableExternalFilter[];
+] as SdTableSearchFilter[];
+
+const search: SdTableOptionSearch = { containFields: ['code', 'customer.name'], equalFields: ['phone'], filters };
 
 const columns = [
   {
@@ -113,49 +111,70 @@ const columns = [
   },
 ] as SdTableColumnAnyRow[];
 
-const fieldsOf = (overrides: Partial<Parameters<typeof sdTableQueryFields>[0]> = {}) =>
-  sdTableQueryFields({
-    columns,
-    externalFilters,
-    quickSearch,
-    inlineExternal: { status: true },
-    hideColumns: false,
+const fieldsOf = (
+  overrides: {
+    filter?: SdTableOptionFilter;
+    columns?: SdTableColumnAnyRow[];
+    /** Columns the user switched off. */
+    hidden?: string[];
+    filterDefs?: string[];
+    cacheValues?: Record<string, unknown[]>;
+  } = {}
+): SdTableQueryContext => {
+  const filter: SdTableOptionFilter = { search, ...overrides.filter };
+  const shownColumn = (field: string) => !overrides.hidden?.includes(field);
+  return sdTableQueryFields({
+    filters: tableFilterFields({
+      filter,
+      columns: overrides.columns ?? columns,
+      view: 'query-bar',
+      shownColumn,
+      filterDefs: new Set(overrides.filterDefs ?? []),
+    }),
+    search: filter.search,
+    queryBar: filter.queryBar,
+    shownColumn,
     labels: LABELS,
-    ...overrides,
+    cacheValues: overrides.cacheValues,
+    defaultColumnOperator: { code: 'CONTAIN', total: 'EQUAL' },
   });
+};
 
-/** What `SdTableFilterService` stores before any edit (`#defaultValue`). */
-const defaults = (): TableFilterValue => ({
-  quickSearch: { term: '', filters: { warehouseId: undefined, tags: undefined } },
-  externalFilter: {
-    status: undefined,
-    createdAt: { from: '2026/10/01', to: '2026/10/31' },
-    channel: undefined,
-    note: undefined,
-    codes: undefined,
-    qty: undefined,
-    paid: undefined,
-    from: undefined,
-    until: undefined,
-    kind: undefined,
+/** What the table holds before any edit. */
+const defaults = (): TableFilterState => ({
+  search: {
+    term: '',
+    filters: {
+      warehouseId: undefined,
+      tags: undefined,
+      status: undefined,
+      createdAt: { from: '2026/10/01', to: '2026/10/31' },
+      channel: undefined,
+      note: undefined,
+      codes: undefined,
+      qty: undefined,
+      paid: undefined,
+      from: undefined,
+      until: undefined,
+      kind: undefined,
+    },
   },
   columnFilter: {},
   columnOperator: { code: 'CONTAIN', total: 'EQUAL' },
 });
 
-const context = (): SdTableQueryContext => ({ ...fieldsOf(), defaultColumnOperator: { code: 'CONTAIN', total: 'EQUAL' } });
+/** The defaults with some search filters changed. */
+const withFilters = (values: Record<string, unknown>, term = ''): TableFilterState => {
+  const value = defaults();
+  return { ...value, search: { term, filters: { ...value.search.filters, ...values } } };
+};
 
-const paging = (value: TableFilterValue, dateTime?: SdDateTimeService) =>
+const context = (): SdTableQueryContext => fieldsOf();
+
+const paging = (value: TableFilterState, dateTime?: SdDateTimeService) =>
   SdConvertToPagingReq(
-    {
-      quickSearch: value.quickSearch,
-      columnOperator: value.columnOperator ?? {},
-      rawColumnFilter: value.columnFilter ?? {},
-      rawExternalFilter: value.externalFilter ?? {},
-      pageNumber: 0,
-      pageSize: 20,
-    },
-    { columns: columns as SdTableColumn[], externalFilters, quickSearch, dateTime }
+    { search: value.search, columnOperator: value.columnOperator, rawColumnFilter: value.columnFilter, pageNumber: 0, pageSize: 20 },
+    { columns: columns as SdTableColumn[], search, dateTime }
   ).filters;
 
 const zoned = (): SdDateTimeService => {
@@ -171,21 +190,10 @@ describe('table-query-bar.util', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   describe('sdTableQueryFields', () => {
-    it('keys every field by source and orders quick filters, external filters, then leaf columns', () => {
+    it('keys every field by its kind: the search filters as declared, then the leaf columns', () => {
       const keys = fieldsOf().fields.map(field => field.key);
       expect(keys).toEqual([
-        'quick:warehouseId',
-        'quick:tags',
-        'external:status',
-        'external:createdAt',
-        'external:channel',
-        'external:note',
-        'external:codes',
-        'external:qty',
-        'external:paid',
-        'external:from',
-        'external:until',
-        'external:kind',
+        ...filters.map(filter => `search:${filter.field}`),
         'column:code',
         'column:customer.name',
         'column:total',
@@ -195,74 +203,94 @@ describe('table-query-bar.util', () => {
         'column:shipper',
         'column:deliveredOn',
         'column:updatedAt',
+        'column:createdAt',
         'column:owner',
       ]);
     });
 
-    it('maps every key back to its source', () => {
+    it('maps every key back to its filter', () => {
       const { sources } = fieldsOf();
-      expect(sources.get('quick:tags')).toEqual(jasmine.objectContaining({ source: 'quick', field: 'tags' }));
-      expect(sources.get('external:createdAt')?.external?.title).toBe('Ngày tạo');
-      expect(sources.get('column:owner')?.column?.field).toBe('owner');
+      expect(sources.get('search:tags')?.filter).toEqual(jasmine.objectContaining({ kind: 'search', field: 'tags' }));
+      expect(sources.get('column:owner')?.filter).toEqual(jasmine.objectContaining({ kind: 'column', field: 'owner' }));
     });
 
-    it('groups quick and external filters under "filters", columns under "columns"', () => {
+    it('groups search filters under "filters" and columns under "columns"', () => {
       const { fields } = fieldsOf();
       const group = (key: string) => fields.find(field => field.key === key)?.group;
-      expect(group('quick:warehouseId')).toBe('Bộ lọc');
-      expect(group('external:note')).toBe('Bộ lọc');
+      expect(group('search:note')).toBe('Bộ lọc');
       expect(group('column:code')).toBe('Cột');
     });
 
-    it('pins visible quick filters, inline externals and required fields by default', () => {
-      const pinned = fieldsOf({ inlineExternal: { status: true, note: false } })
-        .fields.filter(field => field.pinned)
-        .map(field => field.key);
-      expect(pinned).toEqual(['quick:warehouseId', 'quick:tags', 'external:status']);
+    const pinned = (ctx: SdTableQueryContext) => ctx.fields.filter(field => field.pinned).map(field => field.key as string);
+
+    it('keeps a chip ready for required filters only, and for the fields of queryBar.pinned', () => {
+      expect(pinned(fieldsOf())).toEqual(['search:warehouseId']);
+      expect(pinned(fieldsOf({ filter: { queryBar: { pinned: ['note', 'total'] } } }))).toEqual([
+        'search:warehouseId',
+        'search:note',
+        'column:total',
+      ]);
     });
 
-    it('replaces the default pinned list with queryBar.pinned, keeping required fields pinned', () => {
-      const pinned = fieldsOf({ queryBar: { pinned: ['note', 'total'] } })
-        .fields.filter(field => field.pinned)
-        .map(field => field.key);
-      expect(pinned).toEqual(['quick:warehouseId', 'external:note', 'column:total']);
+    it('marks required filters required', () => {
+      const result = fieldsOf({ filter: { search: { filters: [filters[0], { ...filters[5], required: true }, filters[6]] } } });
+      expect(result.fields.filter(field => field.required).map(field => field.key)).toEqual(['search:warehouseId', 'search:note']);
     });
 
-    it('marks required quick and external filters required', () => {
-      const required = fieldsOf({ externalFilters: [{ ...externalFilters[3], required: true }] })
-        .fields.filter(field => field.required)
-        .map(field => field.key);
-      expect(required).toEqual(['quick:warehouseId', 'external:note']);
+    it('lists every column that can filter, whatever hideInlineFilter says', () => {
+      for (const hideInlineFilter of [true, false, 'auto'] as const) {
+        expect(fieldsOf({ filter: { hideInlineFilter } }).fields.map(field => field.key)).toContain('column:code');
+      }
     });
 
-    it('lets an external filter cover the column of the same field', () => {
-      const result = fieldsOf();
-      expect(result.sources.has('column:createdAt')).toBe(false);
-      expect(result.covered).toEqual(['createdAt']);
-      expect(result.columnKeys.get('createdAt')).toBe('external:createdAt');
-      expect(result.columnKeys.get('code')).toBe('column:code');
-    });
-
-    it('keeps a quick filter and an external filter of the same field', () => {
-      const result = fieldsOf({ externalFilters: [{ field: 'warehouseId', title: 'Kho', type: 'string' } as SdTableExternalFilter] });
-      expect(result.sources.has('quick:warehouseId')).toBe(true);
-      expect(result.sources.has('external:warehouseId')).toBe(true);
-    });
-
-    it('leaves columns out with hideColumns', () => {
-      const result = fieldsOf({ hideColumns: true });
-      expect(result.fields.some(field => field.group === 'Cột')).toBe(false);
-      expect(result.covered).toEqual([]);
-    });
-
-    it('shows the search box whenever quick search is configured', () => {
+    it('takes a keyword when the table has a search without hideKeyword', () => {
       expect(fieldsOf().search).toBe(true);
-      expect(fieldsOf({ quickSearch: { filters: quickSearch.filters } }).search).toBe(true);
-      expect(fieldsOf({ quickSearch: undefined }).search).toBe(false);
+      expect(fieldsOf({ filter: { search: { filters } } }).search).toBe(true);
+      expect(fieldsOf({ filter: { search: { ...search, hideKeyword: true } } }).search).toBe(false);
+      expect(fieldsOf({ filter: { search: undefined } }).search).toBe(false);
+    });
+
+    describe('fields that only show while they filter', () => {
+      const shown = (ctx: SdTableQueryContext, value: TableFilterState) => sdTableShownQueryFields(ctx, value).map(field => field.key);
+
+      it('leaves a column covered by a search filter of the same field out of the condition list, and opens that filter', () => {
+        const ctx = fieldsOf();
+        expect(ctx.columnKeys.get('createdAt')).toBe('search:createdAt');
+        expect(ctx.columnKeys.get('code')).toBe('column:code');
+        expect(shown(ctx, defaults())).not.toContain('column:createdAt');
+        const value = { ...defaults(), columnFilter: { createdAt: { from: '2026/01/01', to: null } } };
+        expect(shown(ctx, value)).toContain('column:createdAt');
+        expect(keysOf(tableFilterToQuery(value, ctx))).toContain('column:createdAt');
+      });
+
+      it('does not cover a column by a filter the bar cannot show', () => {
+        const ctx = fieldsOf({ filter: { search: { filters: [{ field: 'code', title: 'Code', type: 'custom' }] } } });
+        expect(ctx.columnKeys.get('code')).toBe('column:code');
+        expect(shown(ctx, defaults())).toContain('column:code');
+      });
+
+      it('keeps a column the user switched off as a chip while it filters, NULL included', () => {
+        const ctx = fieldsOf({ hidden: ['code'], filter: { queryBar: { pinned: ['code'] } } });
+        expect(pinned(ctx)).not.toContain('column:code');
+        expect(shown(ctx, defaults())).not.toContain('column:code');
+        expect(shown(ctx, { ...defaults(), columnFilter: { code: 'DH' } })).toContain('column:code');
+        expect(shown(ctx, { ...defaults(), columnOperator: { code: 'NULL' } })).toContain('column:code');
+      });
+
+      it('shows a disabled filter only with a value, as a chip that cannot be changed', () => {
+        const locked = signal(true);
+        const option = { search: { filters: [{ ...filters[5], disabled: locked } as SdTableSearchFilter] } };
+        expect(shown(fieldsOf({ filter: option }), defaults())).not.toContain('search:note');
+        const ctx = fieldsOf({ filter: option });
+        expect(shown(ctx, withFilters({ note: 'x' }))).toContain('search:note');
+        expect(ctx.fields.find(field => field.key === 'search:note')?.disabled).toBeTrue();
+        locked.set(false);
+        expect(shown(fieldsOf({ filter: option }), defaults())).toContain('search:note');
+      });
     });
 
     it('excludes what the bar cannot edit, with a reason', () => {
-      const result = sdTableQueryFields({
+      const result = fieldsOf({
         columns: [
           { field: 'tpl', title: 'Tpl', type: 'string', filter: { filterDef: {} as never } },
           { field: 'at', title: 'At', type: 'time' },
@@ -271,22 +299,23 @@ describe('table-query-bar.util', () => {
           { field: 'def', title: 'Def', type: 'string' },
           { field: 'skip', title: 'Skip', type: 'string' },
         ] as SdTableColumnAnyRow[],
-        externalFilters: [
-          { field: 'custom', title: 'Custom', type: 'custom' },
-          { field: 'day', title: 'Day', type: 'date' },
-        ] as SdTableExternalFilter[],
-        quickSearch: { filters: [{ ...quickSearch.filters![1], hidden: true }] },
-        inlineExternal: {},
-        hideColumns: false,
-        labels: LABELS,
+        filter: {
+          search: {
+            filters: [
+              { ...filters[1], hidden: true },
+              { field: 'custom', title: 'Custom', type: 'custom' },
+              { field: 'day', title: 'Day', type: 'date' },
+            ] as SdTableSearchFilter[],
+          },
+          queryBar: { exclude: ['skip'] },
+        },
         filterDefs: ['def'],
-        queryBar: { exclude: ['skip'] },
       });
       expect(result.fields).toEqual([]);
       expect(result.excluded.map(entry => entry.field)).toEqual([
-        'quick:tags',
-        'external:custom',
-        'external:day',
+        'search:tags',
+        'search:custom',
+        'search:day',
         'column:tpl',
         'column:at',
         'column:secret',
@@ -299,17 +328,17 @@ describe('table-query-bar.util', () => {
 
     it('maps operators the raw record can express', () => {
       const ops = (key: string) => fieldsOf().fields.find(field => field.key === key)?.operators;
-      expect(ops('quick:warehouseId')).toEqual(['EQUAL']);
-      expect(ops('quick:tags')).toEqual(['IN']);
-      expect(ops('external:note')).toEqual(['CONTAIN']);
-      expect(ops('external:codes')).toEqual(['EQUAL']);
-      expect(ops('external:qty')).toEqual(['EQUAL']);
-      expect(ops('external:paid')).toEqual(['EQUAL']);
-      expect(ops('external:from')).toEqual(['GREATER_OR_EQUAL']);
-      expect(ops('external:until')).toEqual(['LESS_OR_EQUAL']);
-      expect(ops('external:createdAt')).toEqual(['BETWEEN']);
-      expect(ops('external:status')).toEqual(['IN']);
-      expect(ops('external:kind')).toEqual(['EQUAL']);
+      expect(ops('search:warehouseId')).toEqual(['EQUAL']);
+      expect(ops('search:tags')).toEqual(['IN']);
+      expect(ops('search:note')).toEqual(['CONTAIN']);
+      expect(ops('search:codes')).toEqual(['EQUAL']);
+      expect(ops('search:qty')).toEqual(['EQUAL']);
+      expect(ops('search:paid')).toEqual(['EQUAL']);
+      expect(ops('search:from')).toEqual(['GREATER_OR_EQUAL']);
+      expect(ops('search:until')).toEqual(['LESS_OR_EQUAL']);
+      expect(ops('search:createdAt')).toEqual(['BETWEEN']);
+      expect(ops('search:status')).toEqual(['IN']);
+      expect(ops('search:kind')).toEqual(['EQUAL']);
       expect(ops('column:code')).toEqual(['CONTAIN', 'EQUAL', 'NULL']);
       expect(ops('column:customer.name')).toEqual(['CONTAIN']);
       expect(ops('column:total')).toEqual(['EQUAL', 'GREATER_THAN']);
@@ -323,27 +352,25 @@ describe('table-query-bar.util', () => {
 
     it('maps types, labels and options', () => {
       const field = (key: string) => fieldsOf().fields.find(item => item.key === key) as SdQueryField & Record<string, any>;
-      expect(field('external:createdAt').type).toBe('date');
+      expect(field('search:createdAt').type).toBe('date');
       expect(field('column:updatedAt').type).toBe('date');
-      expect(field('external:until').type).toBe('datetime');
-      expect(field('external:from').min).toBe('2020/01/01');
-      expect(field('external:paid').trueLabel).toBe('Rồi');
+      expect(field('search:until').type).toBe('datetime');
+      expect(field('search:from').min).toBe('2020/01/01');
+      expect(field('search:paid').trueLabel).toBe('Rồi');
       expect(field('column:active').trueLabel).toBe('Bật');
       expect(field('column:customer.name').label).toBe('Khách hàng');
-      expect(field('external:channel').type).toBe('lazy-values');
-      expect(typeof field('external:channel').option.search).toBe('function');
+      expect(field('search:channel').type).toBe('lazy-values');
+      expect(typeof field('search:channel').option.search).toBe('function');
       expect(field('column:owner').option.search).toBe((columns[10] as any).children[0].option.items);
     });
 
     it('feeds a column values field from the loaded cache when its items are a function', () => {
       const loader = () => Promise.resolve([]);
-      const result = sdTableQueryFields({
+      const result = fieldsOf({
+        filter: { search: undefined },
         columns: [
           { field: 'st', title: 'St', type: 'values', option: { valueField: 'id', displayField: 'name', items: loader } },
         ] as SdTableColumnAnyRow[],
-        inlineExternal: {},
-        hideColumns: false,
-        labels: LABELS,
         cacheValues: { st: [{ id: 1, name: 'One' }] },
       });
       expect((result.fields[0] as any).option.items).toEqual([{ id: 1, name: 'One' }]);
@@ -356,30 +383,22 @@ describe('table-query-bar.util', () => {
       value.columnFilter = { total: 5, payment: [] };
       value.columnOperator = { ...value.columnOperator, code: 'NULL' };
       const query = tableFilterToQuery(value, context());
-      expect(keysOf(query)).toEqual([
-        'quick:warehouseId',
-        'quick:tags',
-        'external:status',
-        'external:createdAt',
-        'column:code',
-        'column:total',
-      ]);
-      expect(query.filters[4]).toEqual(chip('column:code', 'NULL', null));
-      expect(query.filters[5]).toEqual(chip('column:total', 'EQUAL', 5));
+      expect(keysOf(query)).toEqual(['search:warehouseId', 'search:createdAt', 'column:code', 'column:total']);
+      expect(query.filters[2]).toEqual(chip('column:code', 'NULL', null));
+      expect(query.filters[3]).toEqual(chip('column:total', 'EQUAL', 5));
       expect(query.search).toBe('');
     });
 
     it('converts raw shapes into chip data', () => {
-      const value = defaults();
-      value.quickSearch = { term: 'KH-1', filters: { warehouseId: 'hn', tags: ['a'] } };
+      const value = withFilters({ warehouseId: 'hn', tags: ['a'] }, 'KH-1');
       value.columnFilter = { active: '0', weight: { from: 0, to: null }, payment: 'p1', updatedAt: { from: null, to: null } };
       const query = tableFilterToQuery(value, context());
       const byKey = new Map(query.filters.map(filter => [(filter as any).field, filter]));
       expect(query.search).toBe('KH-1');
-      expect(byKey.get('quick:warehouseId')).toEqual(chip('quick:warehouseId', 'EQUAL', 'hn'));
-      expect(byKey.get('quick:tags')).toEqual(chip('quick:tags', 'IN', ['a']));
-      expect(byKey.get('external:status')).toEqual(chip('external:status', 'IN', []));
-      expect(byKey.get('external:createdAt')).toEqual(chip('external:createdAt', 'BETWEEN', { from: '2026/10/01', to: '2026/10/31' }));
+      expect(byKey.get('search:warehouseId')).toEqual(chip('search:warehouseId', 'EQUAL', 'hn'));
+      expect(byKey.get('search:tags')).toEqual(chip('search:tags', 'IN', ['a']));
+      expect(byKey.has('search:status')).toBe(false);
+      expect(byKey.get('search:createdAt')).toEqual(chip('search:createdAt', 'BETWEEN', { from: '2026/10/01', to: '2026/10/31' }));
       expect(byKey.get('column:active')).toEqual(chip('column:active', 'EQUAL', false));
       expect(byKey.get('column:weight')).toEqual(chip('column:weight', 'BETWEEN', { from: 0, to: null }));
       expect(byKey.get('column:payment')).toEqual(chip('column:payment', 'IN', ['p1']));
@@ -411,141 +430,162 @@ describe('table-query-bar.util', () => {
       const previous = [chip('column:active', 'EQUAL', true), chip('column:total', 'EQUAL', 5)];
       const query = tableFilterToQuery(value, context(), previous);
       // Pinned first, then the previous order, then new chips (createdAt has a default value) in declaration order.
-      expect(keysOf(query).slice(3)).toEqual(['column:active', 'column:total', 'external:createdAt', 'column:code']);
+      expect(keysOf(query).slice(1)).toEqual(['column:active', 'column:total', 'search:createdAt', 'column:code']);
     });
   });
 
   describe('queryToTableFilter', () => {
-    const apply = (filters: Filter[], current = defaults(), search?: string) => {
+    const apply = (chips: Filter[], current = defaults(), term?: string) => {
       const base = tableFilterToQuery(current, context());
-      const keys = new Set(filters.map(filter => (filter as any).field));
+      const keys = new Set(chips.map(filter => (filter as any).field));
       return queryToTableFilter(
         {
           ...base,
-          search: search ?? base.search,
-          filters: [...base.filters.filter(filter => !keys.has((filter as any).field)), ...filters],
+          search: term ?? base.search,
+          filters: [...base.filters.filter(filter => !keys.has((filter as any).field)), ...chips],
         },
         context(),
         current
       );
     };
 
-    it('round-trips the raw record without changes', () => {
-      const value = defaults();
-      value.quickSearch = { term: 'KH', filters: { warehouseId: 'hn', tags: ['a', 'b'] } };
-      value.externalFilter = { ...value.externalFilter, status: ['new'], note: 'abc', paid: false, from: '2026/10/01' };
-      value.columnFilter = { code: 'x', total: 5, weight: { from: 1, to: 2 }, active: '1', payment: ['p'], deliveredOn: '2026/10/05' };
+    it('round-trips the filter values without changes, also for a column a search filter covers', () => {
+      const value = withFilters(
+        { warehouseId: 'hn', tags: ['a', 'b'], status: ['new'], note: 'abc', paid: false, from: '2026/10/01' },
+        'KH'
+      );
+      value.columnFilter = {
+        code: 'x',
+        total: 5,
+        weight: { from: 1, to: 2 },
+        active: '1',
+        payment: ['p'],
+        deliveredOn: '2026/10/05',
+        createdAt: { from: '2026/01/01', to: null },
+      };
       value.columnOperator = { code: 'EQUAL', total: 'GREATER_THAN' };
-      const { patch, changed } = queryToTableFilter(tableFilterToQuery(value, context()), context(), value);
-      expect(changed).toEqual([]);
-      expect(patch.quickSearch).toEqual(value.quickSearch);
-      expect(patch.externalFilter).toEqual(value.externalFilter);
-      expect(patch.columnOperator).toEqual(value.columnOperator);
-      expect(patch.columnFilter).toEqual({ ...value.columnFilter, createdAt: null });
-    });
-
-    it('always clears a covered column', () => {
-      const value = defaults();
-      value.columnFilter = { createdAt: { from: '2026/01/01', to: null } };
-      expect(queryToTableFilter(tableFilterToQuery(value, context()), context(), value).patch.columnFilter!['createdAt']).toBeNull();
-    });
-
-    it('also resets a NULL / NOT_NULL operator left on a covered column', () => {
-      const value = defaults();
-      value.columnFilter = { createdAt: null };
-      value.columnOperator = { createdAt: 'NOT_NULL' };
-      const { patch } = queryToTableFilter(tableFilterToQuery(value, context()), context(), value);
-      expect(['NULL', 'NOT_NULL']).not.toContain(patch.columnOperator!['createdAt']);
-      expect(paging({ ...value, ...patch }) ?? []).not.toContain(jasmine.objectContaining({ field: 'createdAt', operator: 'NOT_NULL' }));
+      expect(queryToTableFilter(tableFilterToQuery(value, context()), context(), value)).toEqual(value);
     });
 
     it('writes columnOperator only for columns with operator.enable', () => {
-      const { patch } = apply([chip('column:customer.name', 'CONTAIN', 'An'), chip('column:code', 'EQUAL', 'DH')]);
-      expect(patch.columnOperator).toEqual({ code: 'EQUAL', total: 'EQUAL' });
-      expect(patch.columnFilter!['customer.name']).toBe('An');
+      const next = apply([chip('column:customer.name', 'CONTAIN', 'An'), chip('column:code', 'EQUAL', 'DH')]);
+      expect(next.columnOperator).toEqual({ code: 'EQUAL', total: 'EQUAL' });
+      expect(next.columnFilter['customer.name']).toBe('An');
     });
 
     it('empties fields whose chip is gone and resets their column operator', () => {
-      const current = defaults();
+      const current = withFilters({ note: 'abc' });
       current.columnFilter = { code: null };
       current.columnOperator = { code: 'NULL', total: 'EQUAL' };
-      current.externalFilter = { ...current.externalFilter, note: 'abc' };
       const base = tableFilterToQuery(current, context());
-      const filters = base.filters.filter(filter => !['column:code', 'external:note'].includes((filter as any).field));
-      const { patch, changed } = queryToTableFilter({ ...base, filters }, context(), current);
-      expect(patch.columnOperator!['code']).toBe('CONTAIN');
-      expect(patch.externalFilter!['note']).toBeNull();
-      expect(changed.map(entry => entry.key).sort()).toEqual(['column:code', 'external:note']);
+      const rest = base.filters.filter(filter => !['column:code', 'search:note'].includes((filter as any).field));
+      const next = queryToTableFilter({ ...base, filters: rest }, context(), current);
+      expect(next.columnOperator['code']).toBe('CONTAIN');
+      expect(next.search.filters['note']).toBeNull();
     });
 
     it('writes a removed range chip as an empty range', () => {
       const current = defaults();
       const base = tableFilterToQuery(current, context());
-      const filters = base.filters.filter(filter => (filter as any).field !== 'external:createdAt');
-      expect(queryToTableFilter({ ...base, filters }, context(), current).patch.externalFilter!['createdAt']).toEqual({
+      const rest = base.filters.filter(filter => (filter as any).field !== 'search:createdAt');
+      expect(queryToTableFilter({ ...base, filters: rest }, context(), current).search.filters['createdAt']).toEqual({
         from: null,
         to: null,
       });
     });
 
-    it('leaves excluded fields untouched', () => {
-      const ctx = {
-        ...sdTableQueryFields({
-          columns,
-          externalFilters,
-          quickSearch,
-          inlineExternal: {},
-          hideColumns: false,
-          labels: LABELS,
-          queryBar: { exclude: ['note'] },
-        }),
-      };
-      const current = defaults();
-      current.externalFilter = { ...current.externalFilter, note: 'kept' };
-      const { patch } = queryToTableFilter(tableFilterToQuery(current, ctx), ctx, current);
-      expect(patch.externalFilter!['note']).toBe('kept');
-    });
-
-    it('reports value and operator changes for callbacks', () => {
-      const { changed } = apply([chip('column:total', 'GREATER_THAN', 7), chip('external:qty', 'EQUAL', 3)]);
-      expect(changed).toEqual([
-        { key: 'external:qty', value: 3, valueChanged: true },
-        { key: 'column:total', value: 7, valueChanged: true, operator: 'GREATER_THAN' },
-      ]);
-    });
-
-    it('reports an operator-only change', () => {
-      const current = defaults();
-      current.columnFilter = { total: 7 };
-      const { changed } = apply([chip('column:total', 'GREATER_THAN', 7)], current);
-      expect(changed).toEqual([{ key: 'column:total', value: 7, valueChanged: false, operator: 'GREATER_THAN' }]);
+    it('leaves alone what the bar does not show, and what the application owns', () => {
+      const locked = filters.map(filter => (filter.field === 'qty' ? { ...filter, disabled: true } : filter));
+      const ctx = fieldsOf({ filter: { search: { ...search, filters: locked }, queryBar: { exclude: ['note'] } } });
+      const current = withFilters({ note: 'kept', qty: 3, channel: 7, undeclared: 'kept' });
+      const next = queryToTableFilter({ filters: [], logic: 'AND', search: '' }, ctx, current);
+      expect(next.search.filters).toEqual(jasmine.objectContaining({ note: 'kept', qty: 3, channel: null, undeclared: 'kept' }));
     });
 
     it('keeps the stored representation of an equivalent value', () => {
-      const current = defaults();
-      current.quickSearch = { term: '', filters: { warehouseId: undefined, tags: null } };
+      const current = withFilters({ tags: null });
       current.columnFilter = { payment: 'p1', active: true };
-      const { patch, changed } = apply([], current);
-      expect(changed).toEqual([]);
-      expect(patch.quickSearch!.filters['tags']).toBeNull();
-      expect(patch.columnFilter!['payment']).toBe('p1');
-      expect(patch.columnFilter!['active']).toBe(true);
+      const next = apply([], current);
+      expect(next.search.filters['tags']).toBeNull();
+      expect(next.columnFilter['payment']).toBe('p1');
+      expect(next.columnFilter['active']).toBe(true);
     });
 
-    it('trims the search term', () => {
-      expect(apply([], defaults(), '  DH-1  ').patch.quickSearch!.term).toBe('DH-1');
+    it('does not change the value it was given', () => {
+      const current = defaults();
+      apply([chip('column:total', 'GREATER_THAN', 7), chip('search:qty', 'EQUAL', 3)], current);
+      expect(current).toEqual(defaults());
+    });
+
+    it('trims the keyword, and keeps it when the table has none to type', () => {
+      expect(apply([], defaults(), '  DH-1  ').search.term).toBe('DH-1');
+      const ctx = fieldsOf({ filter: { search: { ...search, hideKeyword: true } } });
+      const current = withFilters({}, 'set by the app');
+      expect(tableFilterToQuery(current, ctx).search).toBeUndefined();
+      expect(queryToTableFilter(tableFilterToQuery(current, ctx), ctx, current).search.term).toBe('set by the app');
+    });
+  });
+
+  describe('editTableFilterByQuery', () => {
+    const chipsOf = (value: TableFilterState): Filter[] => tableFilterToQuery(value, context()).filters;
+    const without = (chips: Filter[], field: string): Filter[] => chips.filter(filter => (filter as { field?: string }).field !== field);
+
+    it('writes only the fields whose chip changed', () => {
+      const before = withFilters({ note: 'abc', qty: 3 });
+      const chips = chipsOf(before);
+      // `onChange` của ứng dụng vừa đặt lại `qty`; chip của nó chưa kịp dựng lại.
+      const current = withFilters({ note: 'abc', qty: 9 });
+      const next = editTableFilterByQuery(
+        chips,
+        chips.map(filter => ((filter as { field?: string }).field === 'search:note' ? chip('search:note', 'CONTAIN', 'xyz') : filter)),
+        context(),
+        current
+      );
+      expect(next.search.filters).toEqual(jasmine.objectContaining({ note: 'xyz', qty: 9 }));
+    });
+
+    it('an empty chip that was just added changes nothing', () => {
+      const current = withFilters({ qty: 3 });
+      current.columnOperator = { code: 'EQUAL', total: 'EQUAL' };
+      const chips = chipsOf(current);
+      expect(
+        editTableFilterByQuery(chips, [...chips, chip('column:code', 'CONTAIN'), chip('search:note', 'CONTAIN', '')], context(), current)
+      ).toEqual(current);
+    });
+
+    it('a chip that filters without data is written', () => {
+      const current = defaults();
+      const chips = chipsOf(current);
+      const next = editTableFilterByQuery(chips, [...chips, chip('column:code', 'NULL')], context(), current);
+      expect(next.columnOperator['code']).toBe('NULL');
+    });
+
+    it('a removed chip empties its field; the operator of the column stays for the next value', () => {
+      const current = withFilters({ qty: 3 });
+      current.columnFilter = { code: 'DH' };
+      current.columnOperator = { code: 'EQUAL', total: 'EQUAL' };
+      const chips = chipsOf(current);
+      const next = editTableFilterByQuery(chips, without(without(chips, 'column:code'), 'search:qty'), context(), current);
+      expect(next.search.filters['qty']).toBeNull();
+      expect(next.columnFilter['code']).toBeNull();
+      expect(next.columnOperator['code']).toBe('EQUAL');
+    });
+
+    it('keeps the keyword, which the box applies on its own', () => {
+      const current = withFilters({ qty: 3 }, 'DH-1');
+      const chips = chipsOf(current);
+      expect(editTableFilterByQuery(chips, without(chips, 'search:qty'), context(), current).search.term).toBe('DH-1');
     });
   });
 
   describe('sdTableActiveQueryKeys', () => {
     it('lists the fields whose applied value filters something, NULL operators included', () => {
-      const value = defaults();
-      value.quickSearch = { term: '', filters: { warehouseId: 'hn', tags: [] } };
+      const value = withFilters({ warehouseId: 'hn', tags: [] });
       value.columnFilter = { total: 0, weight: { from: null, to: null }, code: null };
       value.columnOperator = { ...value.columnOperator, code: 'NULL' };
       expect([...sdTableActiveQueryKeys(value, context())]).toEqual([
-        'quick:warehouseId',
-        'external:createdAt',
+        'search:warehouseId',
+        'search:createdAt',
         'column:code',
         'column:total',
       ]);
@@ -587,94 +627,71 @@ describe('table-query-bar.util', () => {
     });
   });
 
-  describe('mergeQueryDraft', () => {
-    const a = chip('column:a', 'EQUAL', 1);
-    const b = chip('column:b', 'EQUAL', 2);
+  describe('parity with the search bar and the filter row', () => {
+    /** Value the search bar or the filter row would store for the same edit, on top of the defaults. */
+    type RawEdit = Partial<Record<'filters' | 'column' | 'operator', Record<string, unknown>>> & { term?: string };
 
-    it('keeps drafts of fields whose applied chip did not change', () => {
-      const edited = chip('column:a', 'EQUAL', 5);
-      const added = chip('column:c', 'EQUAL', 3);
-      expect(mergeQueryDraft([edited, added], [a, b], [a, b])).toEqual([edited, added]);
-    });
-
-    it('lets an outside change win for its field and drops a chip the outside cleared', () => {
-      const outside = chip('column:a', 'EQUAL', 9);
-      expect(mergeQueryDraft([chip('column:a', 'EQUAL', 5), b], [a, b], [outside])).toEqual([outside]);
-    });
-
-    it('appends new applied chips and keeps chips the user removed removed', () => {
-      const added = chip('column:c', 'EQUAL', 3);
-      expect(mergeQueryDraft([a], [a, b], [a, b, added])).toEqual([a, added]);
-    });
-  });
-
-  describe('parity with the default-mode controls', () => {
-    /** Raw record the default-mode control would store for the same edit, on top of the defaults. */
-    type RawEdit = Partial<Record<'quick' | 'external' | 'column' | 'operator', Record<string, unknown>>> & { term?: string };
-
-    const byHand = (edit: RawEdit): TableFilterValue => {
-      const value = defaults();
-      value.quickSearch = { term: edit.term ?? '', filters: { ...value.quickSearch!.filters, ...(edit.quick as any) } };
-      value.externalFilter = { ...value.externalFilter, ...edit.external };
+    const byHand = (edit: RawEdit): TableFilterState => {
+      const value = withFilters(edit.filters ?? {}, edit.term);
       value.columnFilter = { ...value.columnFilter, ...edit.column };
       value.columnOperator = { ...value.columnOperator, ...(edit.operator as any) };
       return value;
     };
 
-    const viaBar = (filters: Filter[], search = ''): TableFilterValue => {
+    const viaBar = (chips: Filter[], term = ''): TableFilterState => {
       const current = defaults();
       const base = tableFilterToQuery(current, context());
-      const keys = new Set(filters.map(filter => (filter as any).field));
-      const query = { ...base, search, filters: [...base.filters.filter(filter => !keys.has((filter as any).field)), ...filters] };
-      return { ...current, ...queryToTableFilter(query, context(), current).patch };
+      const keys = new Set(chips.map(filter => (filter as any).field));
+      const query = { ...base, search: term, filters: [...base.filters.filter(filter => !keys.has((filter as any).field)), ...chips] };
+      return queryToTableFilter(query, context(), current);
     };
 
     const cases: { name: string; bar: Filter[]; search?: string; raw: RawEdit }[] = [
       { name: 'nothing edited', bar: [], raw: {} },
-      { name: 'quick term', bar: [], search: 'KH-001', raw: { term: 'KH-001' } },
-      { name: 'quick single value', bar: [chip('quick:warehouseId', 'EQUAL', 'hn')], raw: { quick: { warehouseId: 'hn' } } },
-      { name: 'quick multiple values', bar: [chip('quick:tags', 'IN', ['a', 'b'])], raw: { quick: { tags: ['a', 'b'] } } },
-      { name: 'quick multiple, empty', bar: [chip('quick:tags', 'IN', [])], raw: { quick: { tags: [] } } },
-      { name: 'external string', bar: [chip('external:note', 'CONTAIN', 'abc')], raw: { external: { note: 'abc' } } },
+      { name: 'keyword', bar: [], search: 'KH-001', raw: { term: 'KH-001' } },
+      { name: 'search filter single value', bar: [chip('search:warehouseId', 'EQUAL', 'hn')], raw: { filters: { warehouseId: 'hn' } } },
+      { name: 'search filter multiple values', bar: [chip('search:tags', 'IN', ['a', 'b'])], raw: { filters: { tags: ['a', 'b'] } } },
+      { name: 'search filter multiple, empty', bar: [chip('search:tags', 'IN', [])], raw: { filters: { tags: [] } } },
+      { name: 'search filter string', bar: [chip('search:note', 'CONTAIN', 'abc')], raw: { filters: { note: 'abc' } } },
       {
-        name: 'external string EQUAL with commas',
-        bar: [chip('external:codes', 'EQUAL', 'A1, B2')],
-        raw: { external: { codes: 'A1, B2' } },
+        name: 'search filter string EQUAL with commas',
+        bar: [chip('search:codes', 'EQUAL', 'A1, B2')],
+        raw: { filters: { codes: 'A1, B2' } },
       },
-      { name: 'external number', bar: [chip('external:qty', 'EQUAL', 0)], raw: { external: { qty: 0 } } },
-      { name: 'external boolean', bar: [chip('external:paid', 'EQUAL', false)], raw: { external: { paid: false } } },
+      { name: 'search filter number', bar: [chip('search:qty', 'EQUAL', 0)], raw: { filters: { qty: 0 } } },
+      { name: 'search filter boolean', bar: [chip('search:paid', 'EQUAL', false)], raw: { filters: { paid: false } } },
       {
-        name: 'external date >=',
-        bar: [chip('external:from', 'GREATER_OR_EQUAL', '2026/10/05')],
-        raw: { external: { from: '2026/10/05' } },
-      },
-      {
-        name: 'external datetime <=',
-        bar: [chip('external:until', 'LESS_OR_EQUAL', '2026/10/05 08:30:00')],
-        raw: { external: { until: '2026/10/05 08:30:00' } },
+        name: 'search filter date >=',
+        bar: [chip('search:from', 'GREATER_OR_EQUAL', '2026/10/05')],
+        raw: { filters: { from: '2026/10/05' } },
       },
       {
-        name: 'external daterange, full',
-        bar: [chip('external:createdAt', 'BETWEEN', { from: '2026/09/01', to: '2026/09/30' })],
-        raw: { external: { createdAt: { from: '2026/09/01', to: '2026/09/30' } } },
+        name: 'search filter datetime <=',
+        bar: [chip('search:until', 'LESS_OR_EQUAL', '2026/10/05 08:30:00')],
+        raw: { filters: { until: '2026/10/05 08:30:00' } },
       },
       {
-        name: 'external daterange, from only (popover leaves out `to`)',
-        bar: [chip('external:createdAt', 'BETWEEN', { from: '2026/09/01' })],
-        raw: { external: { createdAt: { from: '2026/09/01', to: null } } },
+        name: 'search filter daterange, full',
+        bar: [chip('search:createdAt', 'BETWEEN', { from: '2026/09/01', to: '2026/09/30' })],
+        raw: { filters: { createdAt: { from: '2026/09/01', to: '2026/09/30' } } },
       },
       {
-        name: 'external daterange, cleared',
-        bar: [chip('external:createdAt', 'BETWEEN', { from: null, to: null })],
-        raw: { external: { createdAt: { from: null, to: null } } },
+        name: 'search filter daterange, from only (popover leaves out `to`)',
+        bar: [chip('search:createdAt', 'BETWEEN', { from: '2026/09/01' })],
+        raw: { filters: { createdAt: { from: '2026/09/01', to: null } } },
       },
       {
-        name: 'external values multiple',
-        bar: [chip('external:status', 'IN', ['new', 'paid'])],
-        raw: { external: { status: ['new', 'paid'] } },
+        name: 'search filter daterange, cleared',
+        bar: [chip('search:createdAt', 'BETWEEN', { from: null, to: null })],
+        raw: { filters: { createdAt: { from: null, to: null } } },
       },
-      { name: 'external values single', bar: [chip('external:kind', 'EQUAL', 'retail')], raw: { external: { kind: 'retail' } } },
-      { name: 'external lazy single', bar: [chip('external:channel', 'EQUAL', 7)], raw: { external: { channel: 7 } } },
+      {
+        name: 'search filter values multiple',
+        bar: [chip('search:status', 'IN', ['new', 'paid'])],
+        raw: { filters: { status: ['new', 'paid'] } },
+      },
+      { name: 'search filter values single', bar: [chip('search:kind', 'EQUAL', 'retail')], raw: { filters: { kind: 'retail' } } },
+      { name: 'search filter lazy single', bar: [chip('search:channel', 'EQUAL', 7)], raw: { filters: { channel: 7 } } },
       { name: 'column string, default operator', bar: [chip('column:code', 'CONTAIN', 'DH')], raw: { column: { code: 'DH' } } },
       {
         name: 'column string, EQUAL',
@@ -755,16 +772,10 @@ describe('table-query-bar.util', () => {
     }
 
     it('removing every chip gives the same request as clearing every control', () => {
-      const current = defaults();
-      current.quickSearch = { term: 'x', filters: { warehouseId: 'hn', tags: ['a'] } };
-      current.externalFilter = { ...current.externalFilter, status: ['new'], note: 'abc' };
+      const current = withFilters({ warehouseId: 'hn', tags: ['a'], status: ['new'], note: 'abc' }, 'x');
       current.columnFilter = { code: 'DH', weight: { from: 1, to: 2 } };
-      const pinnedOnly = tableFilterToQuery(defaults(), context()).filters.map(filter =>
-        (filter as any).field === 'external:createdAt' ? chip('external:createdAt', 'BETWEEN', { from: null, to: null }) : filter
-      );
-      const patch = queryToTableFilter({ filters: pinnedOnly, logic: 'AND', search: '' }, context(), current).patch;
-      const cleared = byHand({ external: { createdAt: { from: null, to: null } } });
-      expect(paging({ ...current, ...patch })).toEqual(paging(cleared));
+      const next = queryToTableFilter({ filters: [], logic: 'AND', search: '' }, context(), current);
+      expect(paging(next)).toEqual(paging(byHand({ filters: { createdAt: { from: null, to: null } } })));
     });
   });
 });

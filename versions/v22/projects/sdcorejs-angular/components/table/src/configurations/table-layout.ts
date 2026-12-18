@@ -11,11 +11,6 @@ export interface SdTableLayout {
    * phần tử này chuyển sang chế độ fill; các bảng khác giữ nguyên.
    */
   readonly fillTarget: Signal<Element | null>;
-  /**
-   * Trạng thái thu gọn ban đầu của external filter ở bảng fill.
-   * @deprecated Không còn tác dụng: external filter luôn hiện đủ ô, không thu gọn. Sẽ bị bỏ ở một release BREAKING sau.
-   */
-  readonly externalFilterCollapsed?: Signal<boolean>;
 }
 
 export const SD_TABLE_LAYOUT = new InjectionToken<SdTableLayout>('SD_TABLE_LAYOUT');
