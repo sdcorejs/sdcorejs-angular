@@ -218,7 +218,7 @@ theme the root, or give the overlay container the same scope.
 Every box control shares one set of tokens: the outlined `mat-form-field` (`sd-input`, `sd-input-number`,
 `sd-textarea`, `sd-select`, `sd-autocomplete`, `sd-date`, `sd-datetime`, `sd-date-range`, `sd-time`, the
 box of `sd-input-color`), the filter input in the `sd-select` panel, `sd-entity-picker` and the other
-inputs the library draws itself. The search boxes of `sd-kanban`, the `sd-table` quick search, the form
+inputs the library draws itself. The search boxes of `sd-kanban`, the keyword of the `sd-table` Search bar, the form
 builder palette and the `sd-select` panel share one internal search field that reads these tokens (see
 `forms/directives/sd-form-directives.md`, "Internal (ɵ)"); a disabled search field keeps the
 `--sd-surface-muted` background of its design instead of `--sd-control-bg-disabled`.
@@ -238,7 +238,7 @@ builder palette and the `sd-select` panel share one internal search field that r
   `forced-colors: active` the ring becomes a 2px `Highlight` outline, since a box-shadow does not show.
 - A focused floating label gets the background `var(--sd-control-label-bg, var(--sd-surface))` so it cuts the
   ring at the notch. A container whose background is not `--sd-surface` sets `--sd-control-label-bg` (the
-  column filters and the quick search of `sd-table` set it to `--sd-table-bg`).
+  column filters and the Search bar of `sd-table` set it to `--sd-table-bg`).
 - The select, autocomplete, `sd-operator` menu and calendar panels take `--sd-panel-radius` (10px) on every
   corner, a thin border and `--sd-shadow-md`. The select and autocomplete panels open 6px from the field, use
   `--sd-select-panel-bg` and have 4px of vertical padding. Options keep their 36px height and are inset 4px horizontally

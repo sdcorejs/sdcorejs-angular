@@ -34,7 +34,7 @@ export const PATTERN_CATALOG: readonly PatternCatalogGroup[] = [
         link: ['product'],
         path: 'product',
         layout: 'sd-page-list',
-        shows: 'Quick search và filter dưới cột. Mã có link theo quyền. Header có Tạo mới, menu Nhập/Xuất.',
+        shows: 'Search bar và filter dưới cột. Mã có link theo quyền. Header có Tạo mới, menu Nhập/Xuất.',
       },
       {
         link: ['product', 'create'],
