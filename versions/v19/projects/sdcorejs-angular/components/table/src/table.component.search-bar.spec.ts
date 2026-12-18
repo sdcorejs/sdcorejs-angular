@@ -198,7 +198,7 @@ describe('SdTable search bar', () => {
 
     it('phone cards, which keep the filters in the filter sheet', fakeAsync(() => {
       mobile.set(true);
-      mount({ search: { filters: [NOTE], hideKeyword: true } }, entry => {
+      mount({ search: { filters: [NOTE], hideTerm: true } }, entry => {
         entry.option().mobile = { template: { data: item => ({ title: { text: item.name } }) } };
       });
       expect(query('sd-table-mobile-cards')).not.toBeNull();
@@ -207,7 +207,7 @@ describe('SdTable search bar', () => {
     }));
 
     it('every filter off and no keyword, until the user shows one', fakeAsync(() => {
-      mount({ search: { hideKeyword: true, filters: [NOTE, STATUS].map(item => ({ ...item, invisible: true })) } });
+      mount({ search: { hideTerm: true, filters: [NOTE, STATUS].map(item => ({ ...item, invisible: true })) } });
       expectNoRow();
 
       table.filterRegister!.configuration.set({ visible: { note: true } });
@@ -618,7 +618,7 @@ describe('SdTable search bar', () => {
     it('follows an option that adds or drops filters and the keyword', fakeAsync(() => {
       const code: SdTableSearchFilter = { field: 'code', title: 'Mã', type: 'string', required: true, default: 'A1' };
       const parts = () => [queryAll('.sd-search-bar-field').length, !!term()];
-      mount({ search: { hideKeyword: true, filters: [code] } });
+      mount({ search: { hideTerm: true, filters: [code] } });
       expect(parts()).toEqual([1, false]);
       const swap = (filter: SdTableOptionFilter) => {
         host.loader.calls.reset();

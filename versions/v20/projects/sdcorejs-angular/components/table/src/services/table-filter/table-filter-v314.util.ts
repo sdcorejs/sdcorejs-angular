@@ -102,7 +102,7 @@ export const findV314FilterValue = (
     const withQuick = { ...lists, hasQuick: true };
     if (lists.quick.length) return [withQuick];
     const without = { ...lists, hasQuick: false };
-    return args.search?.hideKeyword ? [without, withQuick] : [withQuick, without];
+    return args.search?.hideTerm ? [without, withQuick] : [withQuick, without];
   });
   const found = findRecord<V314Value, (typeof candidates)[number]>(
     storage,

@@ -46,7 +46,7 @@ export const initialSearchValue = (option: SdTableOptionSearch, cached?: SdTable
     const restored = !isSignal(item.default) && !!cached && Object.prototype.hasOwnProperty.call(cached.filters ?? {}, item.field);
     filters[item.field] = restored ? ownValue(item, cached.filters[item.field]) : searchFilterDefault(item);
   }
-  return { term: option.hideKeyword ? '' : (cached?.term?.trim() ?? ''), filters };
+  return { term: option.hideTerm ? '' : (cached?.term?.trim() ?? ''), filters };
 };
 
 /** Mọi ô `required`, kể cả ô `hidden`, đã có giá trị. */

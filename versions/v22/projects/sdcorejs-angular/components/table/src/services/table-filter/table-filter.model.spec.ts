@@ -434,7 +434,7 @@ describe('table-search.util', () => {
   });
 
   it('drops a cached keyword when the table hides the keyword', () => {
-    expect(initialSearchValue(option({}, { hideKeyword: true }), { term: 'abc', filters: {} }).term).toBe('');
+    expect(initialSearchValue(option({}, { hideTerm: true }), { term: 'abc', filters: {} }).term).toBe('');
   });
 
   it('always gives a range as an object, and never the object of the option', () => {

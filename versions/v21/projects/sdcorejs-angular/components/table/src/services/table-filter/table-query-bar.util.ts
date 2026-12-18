@@ -302,7 +302,7 @@ export const sdTableQueryFields = (args: {
     sources: new Map(),
     excluded: [],
     columnKeys: new Map(),
-    search: !!args.search && !args.search.hideKeyword,
+    search: !!args.search && !args.search.hideTerm,
     defaultColumnOperator: args.defaultColumnOperator,
   };
   const searchKeys = new Map<string, string>();

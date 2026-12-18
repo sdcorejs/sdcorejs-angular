@@ -226,7 +226,7 @@ describe('SdTable saved filters', () => {
     }));
 
     it('keeps the row while every field is off and there is no keyword', fakeAsync(() => {
-      mount({ search: { hideKeyword: true, filters: filters().map(entry => ({ ...entry, invisible: true })) } });
+      mount({ search: { hideTerm: true, filters: filters().map(entry => ({ ...entry, invisible: true })) } });
       expect(query('.sd-search-bar-field')).toBeNull();
       expect(trigger()).not.toBeNull();
     }));

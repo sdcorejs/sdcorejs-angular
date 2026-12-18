@@ -903,7 +903,7 @@ export const V314_URL_RESULTS: Record<string, V314UrlResult> = {
  * `search.filters`, `defaultShowing` becomes the opposite of `invisible`, and a table without `quickSearch` has no keyword.
  */
 export const fromV314Table = (table: V314Table): { columns: SdTableColumn[]; search: SdTableOptionSearch } => {
-  const { filters, ...keyword } = table.quickSearch ?? { hideKeyword: true };
+  const { filters, ...keyword } = table.quickSearch ?? { hideTerm: true };
   const shown = (table.externalFilters ?? []).map(({ defaultShowing, hidden: _hidden, ...item }) =>
     defaultShowing ? item : { ...item, invisible: true }
   );

@@ -81,7 +81,7 @@ export class DateTimeDemoComponent {
       return { items: ROWS, total: ROWS.length };
     },
     filter: {
-      search: { hideKeyword: true, filters: [{ field: 'period', title: 'Khoảng ngày', type: 'daterange' }] },
+      search: { hideTerm: true, filters: [{ field: 'period', title: 'Khoảng ngày', type: 'daterange' }] },
     },
     columns: [
       { field: 'day', title: 'Ngày (date)', type: 'date', width: '180px' },

@@ -8,7 +8,7 @@ export interface PatternOrderSettings {
   readonly tabs: boolean;
   /** Score cards above the table. */
   readonly score: boolean;
-  /** Keyword box of the search bar (off: `search.hideKeyword`). */
+  /** Keyword box of the search bar (off: `search.hideTerm`). */
   readonly keyword: boolean;
   /** "Kho xuất" dropdown of the search bar (`search.filters`). */
   readonly warehouse: boolean;

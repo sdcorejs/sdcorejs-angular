@@ -551,7 +551,7 @@ filter: {
 | `equalFields` | `string[]` | Fields matched with `EQUAL` against the keyword. |
 | `placeholder` | `string` | What the keyword accepts, e.g. name, complete phone number or code. Both forms use it. |
 | `filters` | `SdTableSearchFilter[]` | The filter fields, joined with AND. |
-| `hideKeyword` | `boolean` | `true`: no keyword, only the fields. |
+| `hideTerm` | `boolean` | `true`: no keyword (`term`), only the fields. |
 
 **Keyword.** The fields in both arrays form **one OR group**, ANDed with the other filters. Paths can refer to fields absent from `columns`. Avoid putting the same field in both arrays: the OR would also allow partial matches. Local keyword matching is case-insensitive; server case sensitivity follows the backend. Both arrays are optional: without them no condition is generated, but the applied keyword is still in `filterReq.search`:
 

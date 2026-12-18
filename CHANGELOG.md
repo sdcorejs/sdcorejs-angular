@@ -102,7 +102,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
   | 3.14 | Now |
   | --- | --- |
-  | `externalFilters: [...]` | `search: { filters: [...], hideKeyword: true }`, or add them to `search.filters` when the table also had quick search |
+  | `externalFilters: [...]` | `search: { filters: [...], hideTerm: true }`, or add them to `search.filters` when the table also had quick search |
   | external filter with `defaultShowing: true` | delete the line |
   | external filter without `defaultShowing`, or with `false` | `invisible: true`; users turn it on in the settings, so the table needs `config: { visible: true }` |
   | external filter with `hidden` (had no effect) | delete the line: `hidden: true` now removes the field for good |
@@ -192,7 +192,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Table
 
 - Search bar: `filter.search` has the keyword and the filter fields in one row at the top of the card, with any type a filter field can have.
-  - `hideKeyword: true` leaves only the fields.
+  - `hideTerm: true` leaves only the fields.
   - `invisible: true` hides a field until the user turns it on in the settings, `hidden` removes it and `disabled` makes it read-only. `hidden` and `disabled` also take a `Signal`, and so does `default` of every type.
 - Query bar: one input for the keyword and the conditions, as described under **Query Bar**.
 - `filter.applyOn: 'commit' | 'search'` covers the whole table: fields, keyword and filters under the columns.

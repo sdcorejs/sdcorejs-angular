@@ -357,7 +357,7 @@ describe('SdTableFilterSession', () => {
     });
 
     it('no keyword box: a term set by the application is not filtering, and Clear leaves it', () => {
-      create({ search: { hideKeyword: true, filters: [item({ field: 'code' })] } });
+      create({ search: { hideTerm: true, filters: [item({ field: 'code' })] } });
       session.set({ search: { term: 'app' } });
       expect([session.active(), session.pending()]).toEqual([false, false]);
       session.clear();
@@ -878,9 +878,9 @@ describe('SdTableFilterSession', () => {
       };
       expect(rowOf({})).toBeFalse();
       expect(rowOf({ search: {} })).toBeTrue();
-      expect(rowOf({ search: { hideKeyword: true } })).toBeFalse();
-      expect(rowOf({ search: { hideKeyword: true, filters: [item({ field: 'a', invisible: true })] } })).toBeFalse();
-      expect(rowOf({ search: { hideKeyword: true, filters: [item({ field: 'a' })] } })).toBeTrue();
+      expect(rowOf({ search: { hideTerm: true } })).toBeFalse();
+      expect(rowOf({ search: { hideTerm: true, filters: [item({ field: 'a', invisible: true })] } })).toBeFalse();
+      expect(rowOf({ search: { hideTerm: true, filters: [item({ field: 'a' })] } })).toBeTrue();
       expect(rowOf({ savedFilters: { key: 's' } })).toBeTrue();
       expect(rowOf({ mode: 'query-bar', search: {} })).toBeFalse();
     });
@@ -934,7 +934,7 @@ describe('SdTableFilterSession', () => {
     });
 
     it('losing the row ends the waiting: what was entered goes back to what is applied', () => {
-      create({ applyOn: 'search', search: { hideKeyword: true, filters: [item({ field: 'a' })] } });
+      create({ applyOn: 'search', search: { hideTerm: true, filters: [item({ field: 'a' })] } });
       pickColumn('name', 'x', 'select');
       expect(session.pending()).toBeTrue();
       session.configure({ visible: { a: false } });

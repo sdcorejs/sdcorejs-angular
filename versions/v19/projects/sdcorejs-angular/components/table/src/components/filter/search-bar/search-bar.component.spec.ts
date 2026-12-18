@@ -267,7 +267,7 @@ describe('TableSearchBarComponent', () => {
       expect(slot().getBoundingClientRect().left).toBe(before);
     });
 
-    it('follows the filters shown in the settings, hidden filters and hideKeyword', () => {
+    it('follows the filters shown in the settings, hidden filters and hideTerm', () => {
       const hidden = signal(false);
       render({
         savedFilters: { key: 's' },
@@ -280,7 +280,7 @@ describe('TableSearchBarComponent', () => {
       session.configure({ visible: { code: true, name: false } });
       fixture.detectChanges();
       expect(fields().map(entry => entry.dataset['field'])).toEqual(['code']);
-      filter.update(option => ({ ...option, search: { ...option!.search, hideKeyword: true } }));
+      filter.update(option => ({ ...option, search: { ...option!.search, hideTerm: true } }));
       fixture.detectChanges();
       expect(term()).toBeNull();
     });
@@ -532,7 +532,7 @@ describe('TableSearchBarComponent', () => {
 
   describe('buttons', () => {
     it('commit: one clear button that only shows while filtering and always keeps its place', () => {
-      render({ search: { hideKeyword: true, filters: Array.from({ length: 5 }, (_, index) => item({ field: `f${index}` })) } });
+      render({ search: { hideTerm: true, filters: Array.from({ length: 5 }, (_, index) => item({ field: `f${index}` })) } });
       width(5 * 220 + 4 * 12 + 12 + 32 + 32);
       const places = (): number[][] => fields().map(entry => [entry.getBoundingClientRect().left, entry.getBoundingClientRect().top]);
       const before = [places(), row().getBoundingClientRect().height];

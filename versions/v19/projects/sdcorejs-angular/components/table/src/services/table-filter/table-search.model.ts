@@ -125,7 +125,7 @@ export interface SdTableOptionSearch {
    * Không có ô từ khoá: bảng chỉ có các ô lọc.
    * @defaultValue false
    */
-  hideKeyword?: boolean;
+  hideTerm?: boolean;
 }
 
 /** Từ khoá và giá trị các ô của `filter.search`, theo `field`. */

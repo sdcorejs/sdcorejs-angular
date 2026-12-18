@@ -215,7 +215,7 @@ export class GenericListPage implements SdGenericListHost {
       rowKey: sdGenericPrimaryKey(schema),
       columns: sdGenericTableColumns(schema, deps, target ? row => this.#open(row, schema, target) : undefined),
       // why: backend của module này không khai field nào để tìm theo từ khoá.
-      filter: { search: { hideKeyword: true, filters: sdGenericSearchFilters(schema, deps) } },
+      filter: { search: { hideTerm: true, filters: sdGenericSearchFilters(schema, deps) } },
       paginate: { pageSize: sdGenericPageSize(schema) },
       ...(schema.list?.export && !this.#permission.hides(schema.module, schema.entity, 'export')
         ? { export: { visible: 'EXCEL' as const, fileName: `${schema.module}-${schema.entity}` } }

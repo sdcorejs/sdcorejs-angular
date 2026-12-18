@@ -95,7 +95,7 @@ describe('GenericListPage', () => {
       ['code', false],
       ['amount', true],
     ]);
-    expect(option.filter?.search?.hideKeyword).toBeTrue();
+    expect(option.filter?.search?.hideTerm).toBeTrue();
     expect(option.filter?.search?.filters?.[0]).toEqual(jasmine.objectContaining({ field: 'code', default: 'SO' }));
     adapter.query.calls.reset();
     const result = await (option as { items: Callable }).items(

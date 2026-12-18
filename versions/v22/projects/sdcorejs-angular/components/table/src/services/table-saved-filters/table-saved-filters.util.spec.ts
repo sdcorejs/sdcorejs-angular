@@ -27,7 +27,7 @@ describe('table-saved-filters.util', () => {
   ];
   const scope = (filter: SdTableOptionFilter = { search: { filters: FILTERS } }, columns = COLUMNS): TableSavedFilterScope => ({
     fields: tableFilterFields({ filter, columns, view: 'search-bar', shownColumn: () => true, filterDefs: new Set() }),
-    term: !!filter.search && !filter.search.hideKeyword,
+    term: !!filter.search && !filter.search.hideTerm,
   });
   const state = (value: TableFilterValue = {}): TableFilterState => tableFilterState(value);
   const filters = (values: Record<string, unknown>, term = ''): TableFilterState => state({ search: { term, filters: values } });
@@ -103,7 +103,7 @@ describe('table-saved-filters.util', () => {
 
     it('has no keyword for a table that hides it, and no search part for a table without one', () => {
       const value = filters({ code: 'A' }, 'set by the app');
-      expect(JSON.parse(serializeTableSavedFilter(value, scope({ search: { hideKeyword: true, filters: [FILTERS[1]] } }))).q).toEqual({
+      expect(JSON.parse(serializeTableSavedFilter(value, scope({ search: { hideTerm: true, filters: [FILTERS[1]] } }))).q).toEqual({
         f: { code: 'A' },
       });
       expect('q' in JSON.parse(serializeTableSavedFilter(value, scope({})))).toBeFalse();
@@ -211,7 +211,7 @@ describe('table-saved-filters.util', () => {
     });
 
     it('keeps the keyword the application set on a table that hides it', () => {
-      const on = scope({ search: { hideKeyword: true, filters: FILTERS } });
+      const on = scope({ search: { hideTerm: true, filters: FILTERS } });
       const result = read(JSON.stringify({ q: { t: 'abc', f: { code: 'A' } } }), { current: filters({}, 'set by the app') }, on);
       expect(result.search.term).toBe('set by the app');
       expect(result.search.filters['code']).toBe('A');

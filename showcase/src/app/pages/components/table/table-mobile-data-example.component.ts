@@ -103,7 +103,7 @@ export class TableMobileDataDemoComponent {
       operatorChange: (column, operator) => this.log.set(`Toán tử của ${column?.title}: ${operator}`),
       search: {
         // Chỉ có các ô lọc, không có ô từ khóa.
-        hideKeyword: true,
+        hideTerm: true,
         filters: [
           { field: 'customer', type: 'string', title: 'Khách hàng' },
           {

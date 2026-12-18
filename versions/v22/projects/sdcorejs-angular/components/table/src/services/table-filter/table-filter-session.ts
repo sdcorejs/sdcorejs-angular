@@ -116,7 +116,7 @@ export class SdTableFilterSession {
   });
   readonly searchOption = this.#search;
   /** Bảng có ô từ khoá. */
-  readonly keyword = computed(() => !!this.#search() && !this.#search()!.hideKeyword);
+  readonly keyword = computed(() => !!this.#search() && !this.#search()!.hideTerm);
 
   readonly fields = computed(() =>
     tableFilterFields({

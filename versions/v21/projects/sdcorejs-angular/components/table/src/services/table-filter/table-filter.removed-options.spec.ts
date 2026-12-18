@@ -17,7 +17,7 @@ import type { SdTableSearchFilter } from './table-search.model';
 describe('filter names removed after 3.14', () => {
   it('filter options', () => {
     const removed: SdTableOptionFilter[] = [
-      // @ts-expect-error use search.filters, with hideKeyword when the table has no keyword
+      // @ts-expect-error use search.filters, with hideTerm when the table has no keyword
       { externalFilters: [] },
       // @ts-expect-error use search
       { quickSearch: {} },

@@ -243,10 +243,10 @@ describe('table-query-bar.util', () => {
       }
     });
 
-    it('takes a keyword when the table has a search without hideKeyword', () => {
+    it('takes a keyword when the table has a search without hideTerm', () => {
       expect(fieldsOf().search).toBe(true);
       expect(fieldsOf({ filter: { search: { filters } } }).search).toBe(true);
-      expect(fieldsOf({ filter: { search: { ...search, hideKeyword: true } } }).search).toBe(false);
+      expect(fieldsOf({ filter: { search: { ...search, hideTerm: true } } }).search).toBe(false);
       expect(fieldsOf({ filter: { search: undefined } }).search).toBe(false);
     });
 
@@ -519,7 +519,7 @@ describe('table-query-bar.util', () => {
 
     it('trims the keyword, and keeps it when the table has none to type', () => {
       expect(apply([], defaults(), '  DH-1  ').search.term).toBe('DH-1');
-      const ctx = fieldsOf({ filter: { search: { ...search, hideKeyword: true } } });
+      const ctx = fieldsOf({ filter: { search: { ...search, hideTerm: true } } });
       const current = withFilters({}, 'set by the app');
       expect(tableFilterToQuery(current, ctx).search).toBeUndefined();
       expect(queryToTableFilter(tableFilterToQuery(current, ctx), ctx, current).search.term).toBe('set by the app');

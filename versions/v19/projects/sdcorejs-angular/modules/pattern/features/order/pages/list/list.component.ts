@@ -180,7 +180,7 @@ export class ListComponent {
       filter: {
         hideInlineFilter: !settings.inlineFilter ? true : settings.autoHide ? 'auto' : false,
         search: {
-          hideKeyword: !settings.keyword,
+          hideTerm: !settings.keyword,
           placeholder: 'Tìm theo mã đơn, khách hàng',
           containFields: ['code', 'customer'],
           // Search bar chỉ chứa field không có cột (E6). Ô hay dùng hiện sẵn; ô `invisible` người dùng bật ở Thiết lập,
