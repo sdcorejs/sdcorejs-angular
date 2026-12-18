@@ -5,9 +5,9 @@
 </div>
 @let _option = option();
 <sd-table autoId="query-bar-demo" [option]="_option">
-  <ng-template sdTableQuickSearchRightDef>
+  <ng-template sdTableSearchRightDef>
     <sd-button title="Xuất" size="sm" type="outline" prefixIcon="download" />
   </ng-template>
 </sd-table>
-<p class="table-note">pagingReq gửi đi (đổi Khung / Thanh bộ lọc trong Thiết lập › Bộ lọc: cùng thao tác cho ra cùng payload):</p>
+<p class="table-note">pagingReq gửi đi (đổi Thanh tìm kiếm / Thanh bộ lọc trong Thiết lập › Bộ lọc: cùng thao tác cho ra cùng payload):</p>
 <pre class="table-paging-req" data-autoid="query-bar-demo-paging-req">{{ pagingReq()?.filters | json }}</pre>

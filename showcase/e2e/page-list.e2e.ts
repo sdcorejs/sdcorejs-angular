@@ -100,9 +100,11 @@ function expectSamePlace(layout: Layout, base: Layout, label: string): void {
   expect.soft(Math.abs(layout.tableHeight - base.tableHeight), `${label}: table height`).toBeLessThanOrEqual(1);
 }
 
-const quickSearch = (page: Page) => page.locator('sd-page-list sd-table-quick-search input').last();
-/** Shown fields of the external filter row: three of the six filters of the screen start `hidden`. */
-const externalFields = (page: Page) => page.locator('sd-page-list external-filter.sd-external-filter-row .sd-external-filter-field');
+const keyword = (page: Page) => page.locator('sd-page-list .sd-search-bar-keyword input');
+/** Shown fields of the search bar: three of the six filters that `moreFilters` adds start `invisible`. */
+const searchFields = (page: Page) => page.locator('sd-page-list .sd-search-bar-field');
+/** No search bar above the table. */
+const noSearch = { keyword: false, warehouse: false };
 const rowCode = (page: Page, index: number) => page.locator('sd-page-list sd-table tr.c-row').nth(index).locator('a').first();
 
 for (const viewport of VIEWPORTS) {
@@ -132,12 +134,12 @@ for (const viewport of VIEWPORTS) {
       }
     });
 
-    // why: doc 10 also asks for a bare screen with only sd-table (no quick search, no filter row, no footer buttons),
+    // why: doc 10 also asks for a bare screen with only sd-table (no search bar, no filter row, no footer buttons),
     // where the footer holds only the paginator or the "Đang hiển thị" line.
     test('E1-1/2/3 on a screen with only sd-table', async ({ page }) => {
       // why: every state is a full page load of the app; eight of them pass 60 s on a busy runner.
       test.slow();
-      const bare = { quickSearch: false, inlineFilter: false, footerButtons: false };
+      const bare = { ...noSearch, inlineFilter: false, footerButtons: false };
       const states: readonly [string, Cfg, boolean][] = [
         ['bare, 128 records', bare, true],
         ['bare, 0 records', { ...bare, records: 0 }, false],
@@ -156,7 +158,7 @@ for (const viewport of VIEWPORTS) {
       }
     });
 
-    test('E1-2/3: the footer stays put on a tab change, a quick search and a selection', async ({ page }) => {
+    test('E1-2/3: the footer stays put on a tab change, a keyword search and a selection', async ({ page }) => {
       await open(page, { tabs: true, selector: true });
       const base = await measure(page);
       expectFits(base, 'tabs + selector');
@@ -165,18 +167,18 @@ for (const viewport of VIEWPORTS) {
       await settle(page);
       expectSamePlace(await measure(page), base, 'tab "Đang giao"');
 
-      await quickSearch(page).fill('ĐH-23');
-      await quickSearch(page).press('Enter');
+      await keyword(page).fill('ĐH-23');
+      await keyword(page).press('Enter');
       await settle(page);
-      expectSamePlace(await measure(page), base, 'quick search with results');
+      expectSamePlace(await measure(page), base, 'search with results');
 
-      await quickSearch(page).fill('không có đơn nào');
-      await quickSearch(page).press('Enter');
+      await keyword(page).fill('không có đơn nào');
+      await keyword(page).press('Enter');
       await settle(page, false);
-      expectSamePlace(await measure(page), base, 'quick search without results');
+      expectSamePlace(await measure(page), base, 'search without results');
 
-      await quickSearch(page).fill('');
-      await quickSearch(page).press('Enter');
+      await keyword(page).fill('');
+      await keyword(page).press('Enter');
       await settle(page);
       const boxes = page.locator('sd-page-list sd-table tr.c-row input[type="checkbox"]');
       for (const index of [0, 1, 2]) await boxes.nth(index).check();
@@ -188,15 +190,15 @@ for (const viewport of VIEWPORTS) {
     });
 
     if (viewport.height >= 720) {
-      // why: the external filter lives inside sd-table, so the table host keeps its height and its data area gives
+      // why: the search bar lives inside sd-table, so the table host keeps its height and its data area gives
       // way; the data area is what every secondary area must take room from.
       test('E1-4: secondary areas take room from the data area, never from the footer', async ({ page }) => {
-        await open(page, { quickSearch: false });
+        await open(page, noSearch);
         const plain = await measure(page);
         const variants: readonly [string, Cfg][] = [
-          ['score card', { quickSearch: false, score: true }],
-          ['tabs', { quickSearch: false, tabs: true }],
-          ['external filter', { quickSearch: false, externalFilter: true }],
+          ['score card', { ...noSearch, score: true }],
+          ['tabs', { ...noSearch, tabs: true }],
+          ['search bar', { ...noSearch, moreFilters: true }],
         ];
         for (const [label, cfg] of variants) {
           await open(page, cfg);
@@ -211,21 +213,21 @@ for (const viewport of VIEWPORTS) {
 
 test.describe('E1-5 at 1440×650', () => {
   test.use({ viewport: { width: 1440, height: 650 } });
-  const crowded = { tabs: true, score: true, externalFilter: true, quickSearch: false };
+  const crowded = { ...noSearch, tabs: true, score: true, moreFilters: true };
 
-  test('compact folds the score card so the page still fits with the external filter row in full', async ({ page }) => {
+  test('compact folds the score card so the page still fits with the search bar in full', async ({ page }) => {
     await open(page, crowded);
     await expect(page.locator('[data-autoid="components-card-group-order-summary"]')).toHaveClass(/sd-card-grid--sm/);
     expect(Math.round((await page.locator('[data-autoid="components-card-group-order-summary"]').boundingBox())!.height)).toBe(32);
-    await expect(externalFields(page)).toHaveCount(3);
+    await expect(searchFields(page)).toHaveCount(3);
     expectFits(await measure(page), 'compact');
   });
 
   test('without autoCompact the data area keeps header + 5 rows and the body scrolls to the footer (560px high)', async ({ page }) => {
-    // why: with the one-line filter row the full screen still fits at 650px; take more height so the minimum applies.
+    // why: with the one-line search bar the full screen still fits at 650px; take more height so the minimum applies.
     await page.setViewportSize({ width: 1440, height: 560 });
     await open(page, { ...crowded, autoCompact: false });
-    await expect(externalFields(page)).toHaveCount(3);
+    await expect(searchFields(page)).toHaveCount(3);
     const layout = await measure(page);
     expect(layout.dataHeight).toBeGreaterThanOrEqual(layout.headHeight + 5 * ROW - 1);
     expect(layout.scrollHeight).toBeGreaterThan(layout.clientHeight);
@@ -241,8 +243,8 @@ test.describe('E1-6 detail as a child route', () => {
 
   test('detail="page": Back restores the filter, page, selection and scroll of the list', async ({ page }) => {
     await open(page, { detail: 'page', selector: true });
-    await quickSearch(page).fill('ĐH-2');
-    await quickSearch(page).press('Enter');
+    await keyword(page).fill('ĐH-2');
+    await keyword(page).press('Enter');
     await settle(page);
     const codes = page.locator('sd-page-list sd-table tr.c-row a');
     await expect(codes).toHaveCount(20);
@@ -269,7 +271,7 @@ test.describe('E1-6 detail as a child route', () => {
 
     await page.goBack();
     await expect(page.locator('sd-page-list > sd-page')).toBeVisible();
-    await expect(quickSearch(page)).toHaveValue('ĐH-2');
+    await expect(keyword(page)).toHaveValue('ĐH-2');
     await expect(page.locator('sd-page-list .mat-mdc-paginator-range-label')).toContainText('21');
     await expect(rowCode(page, 0)).toHaveText(selectedCode);
     await expect(page.locator('sd-page-list sd-table tr.c-row input[type="checkbox"]').first()).toBeChecked();

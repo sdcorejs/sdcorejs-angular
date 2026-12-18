@@ -1,12 +1,5 @@
-<div class="d-flex align-items-center gap-8 flex-wrap">
-  <sd-button type="text" prefixIcon="more_vert" tooltip="Action chỉ có icon" autoId="popover-icon-only">
-    <sd-button-item prefixIcon="edit" (click)="result.set('Đã chọn action từ icon button')">Chỉnh sửa</sd-button-item>
-  </sd-button>
-  <sd-button openOnHover title="Hover để mở" autoId="popover-hover">
-    <sd-button-item prefixIcon="edit" (click)="result.set('Đã chọn action từ menu hover')">Chỉnh sửa</sd-button-item>
-    <sd-button-item disabled>Không khả dụng</sd-button-item>
-  </sd-button>
-  <sd-button title="Nút thường" (click)="result.set('Click nút thường')" />
+<div class="button-toolbar">
+  <span class="button-label">Không có (click)</span>
   <sd-button color="primary" prefixIcon="edit" autoId="popover-basic">
     Chỉnh sửa
     <sd-button-item prefixIcon="check" color="success" (click)="result.set('Đã duyệt')">Duyệt</sd-button-item>
@@ -16,14 +9,45 @@
     <sd-button-item prefixIcon="open_in_new" suffixIcon="chevron_right" (click)="result.set('Mở trang mới')">Mở trang mới</sd-button-item>
     <sd-button-item prefixIcon="delete" color="error" disabled tooltip="Chưa đủ quyền">Không khả dụng</sd-button-item>
   </sd-button>
-  <sd-button type="text" suffixIcon="edit" autoId="popover-dynamic" (click)="result.set('Không có item: click thường')">
-    Actions động
+  <sd-button openOnHover title="Rê chuột để mở" autoId="popover-hover">
+    <sd-button-item prefixIcon="edit" (click)="result.set('Đã chọn từ menu mở bằng rê chuột')">Chỉnh sửa</sd-button-item>
+    <sd-button-item disabled>Không khả dụng</sd-button-item>
+  </sd-button>
+  <sd-button type="text" prefixIcon="more_vert" tooltip="Tác vụ khác" autoId="popover-icon-only">
+    <sd-button-item prefixIcon="edit" (click)="result.set('Đã chọn từ nút chỉ có icon')">Chỉnh sửa</sd-button-item>
+  </sd-button>
+</div>
+<div class="button-toolbar">
+  <span class="button-label">Có (click)</span>
+  <sd-button title="Duyệt" type="fill" color="primary" autoId="popover-split" (click)="result.set('Đã duyệt')">
+    <sd-button-item prefixIcon="playlist_add_check" (click)="result.set('Duyệt và chuyển bước')">Duyệt và chuyển bước</sd-button-item>
+    <sd-button-item prefixIcon="undo" (click)="result.set('Trả lại người lập')">Trả lại người lập</sd-button-item>
+    <sd-button-item prefixIcon="close" color="error" (click)="result.set('Đã từ chối')">Từ chối</sd-button-item>
+  </sd-button>
+  <sd-button openOnHover title="Lưu" type="light" color="primary" autoId="popover-split-hover" (click)="result.set('Đã lưu')">
+    <sd-button-item prefixIcon="exit_to_app" (click)="result.set('Đã lưu và đóng')">Lưu và đóng</sd-button-item>
+    <sd-button-item prefixIcon="edit_note" (click)="result.set('Đã lưu nháp')">Lưu nháp</sd-button-item>
+  </sd-button>
+  <sd-button
+    openOnHover
+    prefixIcon="search"
+    tooltip="Tìm kiếm"
+    type="light"
+    color="primary"
+    autoId="popover-split-icon"
+    (click)="result.set('Đã tìm')">
+    <sd-button-item prefixIcon="cleaning_services" color="error" (click)="result.set('Đã bỏ lọc')">Bỏ lọc</sd-button-item>
+  </sd-button>
+</div>
+<div class="button-toolbar">
+  <span class="button-label">Menu theo điều kiện</span>
+  <sd-button type="light" color="secondary" title="Xác nhận" autoId="popover-dynamic" (click)="result.set('Đã xác nhận')">
     @if (showActions()) {
-      <sd-button-item prefixIcon="check" color="success" (click)="result.set('Action động đã chạy')">Xác nhận</sd-button-item>
+      <sd-button-item prefixIcon="schedule" (click)="result.set('Đã hẹn xác nhận sau')">Xác nhận sau</sd-button-item>
       <sd-button-item-divider />
-      <sd-button-item (click)="showActions.set(false)">Ẩn tất cả item</sd-button-item>
+      <sd-button-item (click)="showActions.set(false)">Ẩn menu này</sd-button-item>
     }
   </sd-button>
-  <sd-button [title]="showActions() ? 'Ẩn item' : 'Thêm item'" (click)="showActions.set(!showActions())" />
+  <sd-button [title]="showActions() ? 'Bỏ menu' : 'Thêm menu'" (click)="showActions.set(!showActions())" />
 </div>
-<p role="status">{{ result() }}</p>
+<p class="button-note" role="status">{{ result() }}</p>

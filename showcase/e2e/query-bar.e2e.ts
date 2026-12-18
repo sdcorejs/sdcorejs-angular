@@ -38,19 +38,31 @@ async function openExample(page: Page, slug: string, sectionId: string): Promise
 
 const panel = (page: Page, autoId: string): Locator => page.locator(`.cdk-overlay-container [data-autoid="${autoId}"]`);
 
+/** The input of the bar: the keyword, and the search of the list of conditions. */
+const inputOf = (bar: Locator): Locator => bar.locator('.c-query-bar__input');
+const searchOf = (bar: Locator): Locator => bar.locator('.c-search button.c-button').first();
+
+/** Opens the menu of the last button of a bar with the mouse: away first, so entering the button counts again. */
+async function openMenu(page: Page, bar: Locator, menu: Locator): Promise<void> {
+  await page.mouse.move(4, 4);
+  await expect(menu).toBeHidden();
+  await bar.locator('sd-filter-actions').locator('.c-search, .c-menu').hover();
+  await expect(menu).toBeVisible();
+}
+
 // The scenarios do not depend on the browser zone; run once.
 test.beforeEach(async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'asia-bangkok', 'zone independent');
   await page.addInitScript(() => {
-    for (const key of Object.keys(localStorage)) if (key.startsWith('sd-query-bar:savedFilters:')) localStorage.removeItem(key);
+    for (const key of Object.keys(localStorage)) if (key.includes(':savedFilters:')) localStorage.removeItem(key);
   });
 });
 
-test('QB-E-01 popover mode: add with +, edit a chip, save, apply again, delete and undo', async ({ page }) => {
+test('QB-E-01 popover mode: add a condition, edit a chip, save, apply again, delete and undo', async ({ page }) => {
   const example = await openExample(page, 'query-bar', 'example-che-do-popover');
   const bar = example.locator('sd-query-bar');
 
-  await bar.locator('.c-add-filter').click();
+  await inputOf(bar).click();
   const picker = panel(page, 'query-bar-popover-panel-field-picker');
   await expect(picker).toBeVisible();
   await picker.getByRole('option', { name: /Họ tên/ }).click();
@@ -75,8 +87,8 @@ test('QB-E-01 popover mode: add with +, edit a chip, save, apply again, delete a
   await expect(nameChip).toContainText('Bình');
 
   // Save the current filter.
-  await bar.locator('[data-autoid="query-bar-popover-saved-filters"]').click();
   const saved = panel(page, 'query-bar-popover-panel-saved-filters');
+  await openMenu(page, bar, saved);
   await expect(saved).toHaveAttribute('role', 'menu');
   await saved.locator('[data-autoid="query-bar-popover-saved-filters-save"]').click();
   const dialog = page.locator('mat-dialog-container');
@@ -88,28 +100,30 @@ test('QB-E-01 popover mode: add with +, edit a chip, save, apply again, delete a
   await expect(nameRemove).toHaveAccessibleName('Xoá bộ lọc Họ tên');
   await nameRemove.click();
   await expect(nameChip).toHaveCount(0);
-  await bar.locator('[data-autoid="query-bar-popover-saved-filters"]').click();
+  await openMenu(page, bar, saved);
   await saved.locator('[data-autoid="query-bar-popover-saved-filter-0"]').click();
   await expect(saved).toBeHidden();
-  await expect(bar.locator('.c-chip[data-field="name"]')).toContainText('Bình');
+  await expect(nameChip).toContainText('Bình');
 
   // Delete without a question, then undo from the toast.
-  await bar.locator('[data-autoid="query-bar-popover-saved-filters"]').click();
+  await openMenu(page, bar, saved);
   await saved.locator('.c-sf-row').first().hover();
   await saved.locator('[data-autoid="query-bar-popover-saved-filter-0-delete"]').click();
   await expect(saved.locator('.c-sf-row')).toHaveCount(0);
   await expect(saved.locator('.c-sf-state')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Hoàn tác' }).click();
-  await bar.locator('[data-autoid="query-bar-popover-saved-filters"]').click();
+  await openMenu(page, bar, saved);
   await expect(saved.locator('.c-sf-name')).toHaveText(['Nhân viên Bình']);
 });
 
-test('QB-E-02 inline mode: click the bar, type "kh", Enter, pick a value, Backspace twice', async ({ page }) => {
+test('QB-E-02 inline mode: "kh" picks a condition or becomes the keyword; Backspace selects, then removes', async ({ page }) => {
   const example = await openExample(page, 'query-bar', 'example-che-do-inline');
   const bar = example.locator('sd-query-bar');
-  const box = bar.locator('[data-autoid="query-bar-inline-add-condition"]');
-  await expect(bar.locator('.c-add-filter')).toHaveCount(0);
+  const box = inputOf(bar);
+  // One input, 32px tall while the chips fit on one row.
+  await expect(bar.locator('input[role="combobox"]')).toHaveCount(1);
+  expect(Math.round((await bar.locator('.c-query-bar__box').boundingBox())!.height)).toBe(32);
 
   // A click on the empty part of the chip row opens the list and puts focus in the box.
   const main = bar.locator('.c-query-bar__main');
@@ -120,27 +134,48 @@ test('QB-E-02 inline mode: click the bar, type "kh", Enter, pick a value, Backsp
   await expect(box).toBeFocused();
   await expect(box).toHaveAttribute('aria-expanded', 'true');
 
+  // The first row searches the text; ↓ goes on to the condition.
   await page.keyboard.type('kh');
-  await expect(picker.getByRole('option')).toHaveText([/Khu vực/]);
+  const options = picker.getByRole('option');
+  await expect(options).toHaveText([/Tìm.*kh/, /Khu vực/]);
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(box).toHaveValue('');
 
   // The value picker of the new chip opens; pick a value and leave it.
-  const option = page.locator('.cdk-overlay-container mat-option', { hasText: 'Miền Bắc' });
-  await option.click();
+  await page.locator('.cdk-overlay-container mat-option', { hasText: 'Miền Bắc' }).click();
   await page.keyboard.press('Escape');
-  await expect(bar.locator('sd-query-inline-chip', { hasText: 'Khu vực' })).toContainText('Miền Bắc');
+  const region = bar.locator('sd-query-inline-chip', { hasText: 'Khu vực' });
+  await expect(region).toContainText('Miền Bắc');
 
-  // Backspace on the empty box: focus the last chip, then remove it.
+  // Enter right away makes the text the keyword, the last chip; another text replaces it.
+  const term = bar.locator('sd-query-term-chip');
   await box.focus();
+  await page.keyboard.type('kh');
+  await page.keyboard.press('Enter');
+  await expect(term).toContainText('kh');
+  await expect(box).toHaveValue('');
+  await page.keyboard.type('an phát');
+  await page.keyboard.press('Enter');
+  await expect(term).toHaveCount(1);
+  await expect(term).toContainText('an phát');
+
+  // Backspace on the empty box selects the last chip, then removes it. Focus stays in the box.
+  for (const chip of [term, region]) {
+    await page.keyboard.press('Backspace');
+    await expect(chip).toHaveCount(1);
+    await page.keyboard.press('Backspace');
+    await expect(chip).toHaveCount(0);
+    await expect(box).toBeFocused();
+  }
+  // The required chip stays.
   await page.keyboard.press('Backspace');
-  await expect(box).not.toBeFocused();
   await page.keyboard.press('Backspace');
-  await expect(bar.locator('sd-query-inline-chip', { hasText: 'Khu vực' })).toHaveCount(0);
-  await expect(box).toBeFocused();
+  await expect(bar.locator('sd-query-inline-chip', { hasText: 'Phòng ban' })).toContainText('Công nghệ');
 });
 
-test('QB-E-03 table with a required quick filter: Clear keeps it; a saved filter without it keeps it too', async ({ page }) => {
+test('QB-E-03 table with a required filter: Clear keeps it; a filter saved by 3.14 without it keeps it too', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
       'sd-query-bar:savedFilters:sd-table:showcase-table-query-bar',
@@ -155,23 +190,23 @@ test('QB-E-03 table with a required quick filter: Clear keeps it; a saved filter
   });
   const example = await openExample(page, 'table', 'example-loc-bang-query-bar');
   const bar = example.locator('sd-query-bar');
-  const warehouse = bar.locator('sd-query-inline-chip, sd-query-popover-chip', { hasText: 'Kho xuất' });
-  await expect(warehouse).toContainText('Hà Nội');
+  const chip = (text: string) => bar.locator('sd-query-inline-chip, sd-query-popover-chip', { hasText: text });
+  await expect(chip('Kho xuất')).toContainText('Hà Nội');
 
   // Clear, the first item of the menu, is enabled only when something differs from the defaults, and never empties the
   // required chip.
-  const options = bar.locator('[data-autoid$="-query-bar-saved-filters"] button');
-  const clear = page.locator('.cdk-overlay-container .c-sf-clear');
-  await options.click();
+  const menu = page.locator('.cdk-overlay-container .c-saved-filters-menu');
+  const clear = menu.locator('.c-sf-clear');
+  await openMenu(page, bar, menu);
   await expect(clear).toBeDisabled();
-  await page.locator('.cdk-overlay-container .c-sf-apply', { hasText: 'Đã thanh toán' }).click();
-  await expect(warehouse).toContainText('Hà Nội');
-  await expect(bar.locator('sd-query-inline-chip, sd-query-popover-chip', { hasText: 'Trạng thái TT' })).toContainText('Đã thanh toán');
-  await options.click();
+  await menu.locator('.c-sf-apply', { hasText: 'Đã thanh toán' }).click();
+  await expect(chip('Kho xuất')).toContainText('Hà Nội');
+  await expect(chip('Trạng thái TT')).toContainText('Đã thanh toán');
+  await openMenu(page, bar, menu);
   await clear.click();
-  await expect(warehouse).toContainText('Hà Nội');
-  await expect(bar.locator('sd-query-inline-chip, sd-query-popover-chip', { hasText: 'Trạng thái TT' })).toHaveCount(0);
-  await options.click();
+  await expect(chip('Kho xuất')).toContainText('Hà Nội');
+  await expect(chip('Trạng thái TT')).toHaveCount(0);
+  await openMenu(page, bar, menu);
   await expect(clear).toBeDisabled();
 });
 
@@ -180,30 +215,32 @@ test('QB-E-04 keyboard only: Tab through the bar and its three panels', async ({
   const bar = example.locator('sd-query-bar');
   const chips = bar.locator('sd-query-popover-chip .c-chip');
   const removeOf = (index: number) => bar.locator('sd-query-popover-chip').nth(index).locator('.c-chip-remove');
-  const add = bar.locator('.c-add-filter');
-  const savedButton = bar.locator('[data-autoid="query-bar-popover-saved-filters"] button');
-  const searchButton = bar.locator('.c-search-trigger button');
+  const input = inputOf(bar);
+  const search = searchOf(bar);
+  const term = bar.locator('sd-query-term-chip');
+  const picker = panel(page, 'query-bar-popover-panel-field-picker');
 
-  // The search box is the first stop of the bar: Escape with text empties it.
-  const search = bar.locator('sd-search-field input');
-  await search.focus();
-  await page.keyboard.type('nguyen');
-  await page.keyboard.press('Escape');
-  await expect(search).toHaveValue('');
-
-  // Tab: the chip, its remove button, then +.
-  await page.keyboard.press('Tab');
-  await expect(chips.first()).toBeFocused();
+  // Tab: the chip, its remove button, then the input, which opens nothing by itself.
+  await chips.first().focus();
   await page.keyboard.press('Tab');
   await expect(removeOf(0)).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(add).toBeFocused();
+  await expect(input).toBeFocused();
+  await expect(picker).toBeHidden();
 
-  // + opens the field picker on its first option; arrows move, Enter picks and the chip popover takes focus.
+  // Text and Enter: the keyword, applied at once.
+  await page.keyboard.type('nguyen');
   await page.keyboard.press('Enter');
-  const picker = panel(page, 'query-bar-popover-panel-field-picker');
-  await expect(picker.getByRole('option').first()).toBeFocused();
+  await expect(term).toContainText('nguyen');
+  await expect(search).not.toHaveAccessibleDescription(/Có thay đổi chưa áp dụng/);
+
+  // ↓ opens the list of conditions; focus stays in the input. Enter picks, and the chip popover takes focus.
   await page.keyboard.press('ArrowDown');
+  await expect(picker).toBeVisible();
+  await expect(input).toBeFocused();
+  await expect(picker.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowDown');
+  await expect(picker.getByRole('option', { name: 'Email' })).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Enter');
   await expect(picker).toBeHidden();
   const chipPanel = panel(page, 'query-bar-popover-panel-chip');
@@ -213,43 +250,50 @@ test('QB-E-04 keyboard only: Tab through the bar and its three panels', async ({
   await page.keyboard.press('Escape');
   await expect(chipPanel).toBeHidden();
 
-  // Escape gives focus back to the new chip; Tab goes on through its remove button, +, the AND / OR toggle (two chips
-  // now) and Search to the menu. The new chip is not applied yet, and Search says so.
+  // Escape gives focus back to the input, which opened the popover. The new chip comes before the keyword: Shift+Tab goes
+  // back through the keyword to the chip, and Tab goes on from there through its remove button, the keyword, the input
+  // and the AND / OR toggle (two chips now) to Search. The new chip is not applied yet, and Search says so.
   await expect(chips).toHaveCount(2);
-  await expect(chips.nth(1)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(removeOf(1)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(add).toBeFocused();
+  await expect(input).toBeFocused();
+  for (const stop of [term.locator('.c-term-remove'), term.locator('.c-term-text'), removeOf(1), chips.nth(1)]) {
+    await page.keyboard.press('Shift+Tab');
+    await expect(stop).toBeFocused();
+  }
   const logic = bar.locator('.c-logic-toggle .c-logic-segment');
-  await page.keyboard.press('Tab');
-  await expect(logic.first()).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(logic.nth(1)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(searchButton).toBeFocused();
-  await expect(searchButton).toHaveAccessibleDescription('Có thay đổi chưa áp dụng');
+  for (const stop of [
+    removeOf(1),
+    term.locator('.c-term-text'),
+    term.locator('.c-term-remove'),
+    input,
+    logic.first(),
+    logic.nth(1),
+    search,
+  ]) {
+    await page.keyboard.press('Tab');
+    await expect(stop).toBeFocused();
+  }
+  await expect(search).toHaveAccessibleDescription(/Có thay đổi chưa áp dụng/);
   await page.keyboard.press('Enter');
-  await expect(searchButton).toHaveAccessibleDescription('');
-  await page.keyboard.press('Tab');
-  await expect(savedButton).toBeFocused();
+  await expect(search).not.toHaveAccessibleDescription(/Có thay đổi chưa áp dụng/);
+  await expect(search).toHaveAccessibleDescription(/Đang có bộ lọc/);
 
-  // Enter opens the menu on its first item, Clear; Escape gives focus back to the button.
-  await page.keyboard.press('Enter');
+  // ↓ opens the menu on its first item, Clear; Escape gives focus back to the button.
+  await page.keyboard.press('ArrowDown');
   const saved = panel(page, 'query-bar-popover-panel-saved-filters');
   await expect(saved.locator('[data-autoid="query-bar-popover-clear"]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(saved).toBeHidden();
-  await expect(savedButton).toBeFocused();
+  await expect(search).toBeFocused();
 
   // Clear applies at once and gives focus back to the same button.
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(chips).toHaveCount(0);
-  await expect(savedButton).toBeFocused();
-  await expect(searchButton).toHaveAccessibleDescription('');
+  await expect(term).toHaveCount(0);
+  await expect(search).toBeFocused();
+  await expect(search).not.toHaveAccessibleDescription(/Có thay đổi chưa áp dụng|Đang có bộ lọc/);
 
-  // The menu button is the last stop; the next Tab leaves the bar.
+  // Search is the last stop; the next Tab leaves the bar.
   await page.keyboard.press('Tab');
   await expect.poll(() => bar.evaluate(el => el.contains(document.activeElement))).toBeFalsy();
 });
@@ -292,11 +336,38 @@ test('QB-E-05 a narrow 700px table: the panel flips above when the bar is at the
   await expect(bar).toBeVisible();
   // Bring the bar to the bottom of the viewport.
   await bar.evaluate(element => element.scrollIntoView({ block: 'end' }));
-  const box = bar.locator('.c-add-condition input, .c-add-filter').first();
+  const box = inputOf(bar);
   await box.click();
   const listbox = page.locator('.cdk-overlay-container .c-field-picker-menu');
   await expect(listbox).toBeVisible();
   const trigger = (await box.boundingBox())!;
   const list = (await listbox.boundingBox())!;
   expect(list.y + list.height).toBeLessThanOrEqual(trigger.y + 1);
+});
+
+test('QB-E-06 a keyword sends the same request from the query bar and from the search bar picked in Settings', async ({ page }) => {
+  const example = await openExample(page, 'table', 'example-loc-bang-query-bar');
+  const request = async () => JSON.parse((await example.locator('.table-paging-req').textContent()) || 'null') as unknown;
+  await expect(example.locator('tbody tr.c-row').first()).toBeVisible();
+  const first = await request();
+  const bar = example.locator('sd-query-bar');
+  await inputOf(bar).click();
+  await page.keyboard.type('DH-243');
+  await page.keyboard.press('Enter');
+  await expect(bar.locator('sd-query-term-chip')).toContainText('DH-243');
+  await expect.poll(request).not.toEqual(first);
+  const typedInBar = await request();
+
+  // Settings › Filters: pick the search bar. The keyword moves there and nothing about the request changes.
+  await example.getByRole('button', { name: 'Thiết lập', exact: true }).click();
+  const modal = page.locator('mat-dialog-container').last();
+  await modal.getByRole('tab', { name: 'Bộ lọc' }).click();
+  await modal.getByRole('radio', { name: 'Thanh tìm kiếm', exact: true }).check();
+  await modal.getByRole('button', { name: 'Áp dụng' }).click();
+  const keyword = example.locator('.sd-search-bar-keyword input');
+  await expect(keyword).toHaveValue('DH-243');
+  expect(await request()).toEqual(typedInBar);
+  await keyword.fill('');
+  await keyword.press('Enter');
+  await expect.poll(request).toEqual(first);
 });

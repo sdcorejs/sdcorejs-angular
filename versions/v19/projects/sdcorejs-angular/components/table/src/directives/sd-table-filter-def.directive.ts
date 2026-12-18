@@ -6,7 +6,7 @@ interface Context {
   form?: FormGroup;
   /** Giá trị các ô của `filter.search` theo `field`; template đọc và ghi thẳng vào đây. */
   filters?: Record<string, any>;
-  /** `autoId` của bảng. */
+  /** `data-autoid` dành cho ô đang vẽ; không có khi bảng không đặt `autoId`. */
   autoId?: string;
 }
 

@@ -797,7 +797,7 @@ const COMPONENT_PAGES = [
     selector: 'sd-table',
     importPath: '@sdcorejs/angular/components/table',
     publishedDocId: 'components/table/sd-table',
-    keywords: ['data grid', 'pagination', 'filter', 'quick search', 'selection', 'server side', 'command header', 'aggregate', 'subtotal', 'unknown total', 'has more', 'query bar', 'column settings'],
+    keywords: ['data grid', 'pagination', 'filter', 'search bar', 'saved filters', 'selection', 'server side', 'command header', 'aggregate', 'subtotal', 'unknown total', 'has more', 'query bar', 'column settings'],
     status: 'stable',
     demoSectionCount: 40,
     loadComponent: () => import('../../pages/components/table/table-demo.component').then(m => m.TableDemoComponent),

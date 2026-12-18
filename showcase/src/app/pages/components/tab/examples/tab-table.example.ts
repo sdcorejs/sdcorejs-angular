@@ -28,7 +28,7 @@ const REGIONS = ['Miền Bắc', 'Miền Trung', 'Miền Nam'];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabTableExampleComponent {
-  // Quick search and paging come from the Core table option; the tab only hosts the table.
+  // The keyword box and paging come from the Core table option; the tab only hosts the table.
   readonly ordersOption: SdTableOption<Order> = {
     type: 'local',
     items: () =>
@@ -40,7 +40,7 @@ export class TabTableExampleComponent {
       })),
     rowKey: 'id',
     paginate: { pageSize: 6, pages: [6, 12, 24] },
-    filter: { hideInlineFilter: true, quickSearch: { containFields: ['code', 'name'], placeholder: 'Tìm mã đơn hoặc khách hàng' } },
+    filter: { hideInlineFilter: true, search: { containFields: ['code', 'name'], placeholder: 'Tìm mã đơn hoặc khách hàng' } },
     columns: [
       { field: 'code', title: 'Mã đơn', type: 'string', width: '120px' },
       { field: 'name', title: 'Khách hàng', type: 'string', width: '200px' },
@@ -58,7 +58,7 @@ export class TabTableExampleComponent {
       })),
     rowKey: 'id',
     paginate: { pageSize: 6, pages: [6, 12] },
-    filter: { hideInlineFilter: true, quickSearch: { containFields: ['code', 'name'], placeholder: 'Tìm mã hoặc tên khách hàng' } },
+    filter: { hideInlineFilter: true, search: { containFields: ['code', 'name'], placeholder: 'Tìm mã hoặc tên khách hàng' } },
     columns: [
       { field: 'code', title: 'Mã KH', type: 'string', width: '120px' },
       { field: 'name', title: 'Khách hàng', type: 'string', width: '220px' },

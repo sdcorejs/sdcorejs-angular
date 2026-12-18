@@ -11,5 +11,5 @@ import { SdButton, SdButtonItem, SdButtonItemDivider } from '@sdcorejs/angular/c
 })
 export class ButtonActionPopoverExampleComponent {
   readonly showActions = signal(true);
-  readonly result = signal('Chọn một action để kiểm tra callback.');
+  readonly result = signal('Bấm một nút hoặc chọn một mục trong menu.');
 }

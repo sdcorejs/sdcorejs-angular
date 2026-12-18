@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { SdButton } from '@sdcorejs/angular/components/button';
-import { SdTable, SdTableOption, SdTableQuickSearchRightDefDirective } from '@sdcorejs/angular/components/table';
+import { SdTable, SdTableOption, SdTableSearchRightDefDirective } from '@sdcorejs/angular/components/table';
 import { SdCheckbox } from '@sdcorejs/angular/forms/checkbox';
 import { FilterUtilities } from '@sdcorejs/utils/fns';
 import { PagingReq } from '@sdcorejs/utils/models';
@@ -74,7 +74,7 @@ const ORDERS: Order[] = Array.from({ length: 36 }, (_, index) => ({
 @Component({
   selector: 'app-table-query-bar-example',
   standalone: true,
-  imports: [JsonPipe, SdButton, SdCheckbox, SdTable, SdTableQuickSearchRightDefDirective],
+  imports: [JsonPipe, SdButton, SdCheckbox, SdTable, SdTableSearchRightDefDirective],
   templateUrl: './table-query-bar.example.html',
   styleUrl: './table-pattern-example.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -100,18 +100,21 @@ export class TableQueryBarExampleComponent {
       return { items: rows.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize), total: rows.length };
     },
     paginate: { pageSize: 8, pages: [8, 16, 36] },
-    // Thiết lập > Bộ lọc: người dùng tự chọn khung hay thanh bộ lọc, và bộ lọc nào hiện / ghim.
+    // Thiết lập › Bộ lọc: người dùng tự chọn Thanh tìm kiếm hay Thanh bộ lọc, và ô nào hiện trên Thanh tìm kiếm.
     config: { visible: true },
     sort: { enable: true },
     filter: {
       // why: kiểu lọc là mặc định của ứng dụng; người dùng đổi trong Thiết lập › Bộ lọc và lựa chọn đó được lưu theo `key`.
       mode: 'query-bar',
-      // Bộ lọc đã lưu của thanh (nút bookmark), lưu trên trình duyệt theo key riêng của bảng.
-      queryBar: { editor: this.editor(), savedFilters: { key: 'showcase-table-query-bar' } },
+      // Trạng thái có sẵn chip dù chưa có giá trị; Kho xuất là ô bắt buộc nên luôn có chip.
+      queryBar: { editor: this.editor(), pinned: ['status'] },
       applyOn: this.applyOn(),
+      // Bộ lọc đã lưu nằm trong menu của nút cuối thanh, lưu trên trình duyệt theo key này, dùng chung cho cả hai kiểu lọc.
+      savedFilters: { key: 'showcase-table-query-bar' },
       key: 'showcase-table-query-bar',
       cacheable: true,
-      quickSearch: {
+      // Cùng một khai báo cho cả hai kiểu lọc: hàng ô của Thanh tìm kiếm, điều kiện trong danh sách của Thanh bộ lọc.
+      search: {
         containFields: ['code', 'customer'],
         placeholder: 'Mã đơn, khách hàng…',
         filters: [
@@ -129,33 +132,31 @@ export class TableQueryBarExampleComponent {
             type: 'values',
             option: { items: PRIORITIES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
           },
+          {
+            field: 'status',
+            title: 'Trạng thái',
+            type: 'values',
+            option: { items: STATUSES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
+          },
+          { field: 'createdAt', title: 'Ngày tạo', type: 'daterange', default: { from: day(0), to: day(30) } },
+          {
+            field: 'channel',
+            title: 'Kênh bán',
+            type: 'lazy-values',
+            // Ở Thanh tìm kiếm ô này ban đầu ẩn; ở Thanh bộ lọc nó vẫn nằm trong danh sách điều kiện.
+            invisible: true,
+            option: {
+              valueField: 'id',
+              displayField: 'name',
+              items: async ({ type, searchText, value }) =>
+                type === 'VALUE'
+                  ? CHANNELS.filter(item => ([] as unknown[]).concat(value).includes(item.id))
+                  : CHANNELS.filter(item => item.name.toLowerCase().includes((searchText ?? '').toLowerCase())),
+            },
+          },
+          { field: 'note', title: 'Ghi chú', type: 'string', invisible: true },
         ],
       },
-      externalFilters: [
-        {
-          field: 'status',
-          title: 'Trạng thái',
-          type: 'values',
-          option: { items: STATUSES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
-        },
-        { field: 'createdAt', title: 'Ngày tạo', type: 'daterange', default: { from: day(0), to: day(30) } },
-        {
-          field: 'channel',
-          title: 'Kênh bán',
-          type: 'lazy-values',
-          // Không ghim: chip nằm ở nút + (ở Khung bộ lọc thì ô ban đầu ẩn).
-          hidden: true,
-          option: {
-            valueField: 'id',
-            displayField: 'name',
-            items: async ({ type, searchText, value }) =>
-              type === 'VALUE'
-                ? CHANNELS.filter(item => ([] as unknown[]).concat(value).includes(item.id))
-                : CHANNELS.filter(item => item.name.toLowerCase().includes((searchText ?? '').toLowerCase())),
-          },
-        },
-        { field: 'note', title: 'Ghi chú', type: 'string', hidden: true },
-      ],
     },
     columns: [
       {

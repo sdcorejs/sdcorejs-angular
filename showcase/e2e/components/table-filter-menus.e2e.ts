@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-// E2E of two sd-table filter menus: the menu of the external filter row on a desktop table (Clear, the saved filters,
-// Save), and the operator menu of the phone filter sheet (handoff design-tree-selection, tree-selection.md §15), with
-// the callbacks that run once on Áp dụng.
+// E2E of the sd-table filter menus: the buttons of the search bar on a desktop table (Search, its menu with Clear, Save and
+// the saved filters, the bookmark button of applyOn 'commit', the arrow of a touch screen), and the operator menu of the
+// phone filter sheet (handoff design-tree-selection, tree-selection.md §15), with the callbacks that run once on Áp dụng.
 
 const PAGE = '/v/latest/components/table/examples';
 
@@ -19,46 +19,73 @@ async function open(page: Page, section: string): Promise<Locator> {
 
 const popover = (page: Page): Locator => page.locator('.cdk-overlay-container .sd-action-popover');
 
-test.describe('sd-table external filter row (MM-01)', () => {
-  const T = 'components-table-external-filters';
-  const STORAGE = 'sd-table:savedFilters:showcase-external-filters';
+const SEARCH_BAR = 'example-search-bar-voi-nut-tim-kiem';
+const ACTIVE = /Đang có bộ lọc/;
+const PENDING = /Có thay đổi chưa áp dụng/;
 
-  const parts = (page: Page, root: Locator) => {
-    const button = (name: string) => root.locator(`[data-autoid="components-button-${T}-external-${name}"]`);
-    const menu = page.getByRole('menu', { name: 'Tuỳ chọn lọc' });
-    return {
-      search: button('submit'),
-      options: button('options'),
-      name: root.locator('.sd-external-filter-field input').first(),
-      names: root.locator('tbody tr td:first-child'),
-      menu,
-      clear: menu.locator(`[data-autoid="${T}-external-clear"]`),
-      saved: menu.locator(`[data-autoid="${T}-external-saved-filter-0"]`),
-      remove: menu.locator(`[data-autoid="${T}-external-saved-filter-0-delete"]`),
-      save: menu.locator(`[data-autoid="${T}-external-saved-filters-save"]`),
-    };
+/** The search bar of the example and the panel its last button opens. */
+const searchBar = (page: Page, root: Locator) => {
+  const prefix = 'components-table-search-bar-filter';
+  const menu = page.locator(`[data-autoid="${prefix}-panel-saved-filters"]`);
+  const item = (name: string) => menu.locator(`[data-autoid="${prefix}-${name}"]`);
+  return {
+    search: root.locator('.c-search button.c-button').first(),
+    arrow: root.locator(`[data-autoid="components-button-${prefix}-submit-menu"]`),
+    bookmark: root.locator('.c-menu button.c-button').first(),
+    keyword: root.locator('.sd-search-bar-keyword input'),
+    rows: root.locator('tbody tr.c-row'),
+    menu,
+    clear: item('clear'),
+    save: item('saved-filters-save'),
+    saved: item('saved-filter-0'),
+    remove: item('saved-filter-0-delete'),
   };
+};
 
-  test('saves the typed filter, clears, and picks it again: one block with Search, red only on the bin', async ({ page }) => {
-    const root = await open(page, 'example-external-filters');
-    const { search, options, name, menu, clear, saved, remove, save } = parts(page, root);
+test.describe('sd-table search bar (MM-01)', () => {
+  const STORAGE = 'sd-table:savedFilters:showcase-search-bar';
 
-    // One block: same height, 1px apart, and the menu button is the narrow one.
-    const [left, right] = [(await search.boundingBox())!, (await options.boundingBox())!];
-    expect(Math.round(right.x - (left.x + left.width))).toBe(1);
-    expect([left.width, left.height, right.width, right.height].map(Math.round)).toEqual([32, 32, 24, 32]);
+  /** Colour of a theme token, as the browser computes it. */
+  const token = (page: Page, name: string) =>
+    page.evaluate(property => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      probe.style.color = `var(${property})`;
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    }, name);
+  const color = (target: Locator) => target.evaluate(node => getComputedStyle(node).color);
 
-    await options.click();
+  test('Search: changes wait for it, hovering opens the menu, and a saved filter applies at once', async ({ page }) => {
+    const root = await open(page, SEARCH_BAR);
+    const { search, arrow, keyword, rows, menu, clear, save, saved, remove } = searchBar(page, root);
+    await expect(rows.first()).toBeVisible();
+    const total = await rows.count();
+
+    // One button of 32px: no arrow where a mouse can hover.
+    const box = (await search.boundingBox())!;
+    expect([box.width, box.height].map(Math.round)).toEqual([32, 32]);
+    await expect(arrow).toHaveCount(0);
+    await search.hover();
     await expect(menu).toBeVisible();
     await expect(clear).toBeDisabled();
     await expect(save).toBeDisabled();
-    await page.keyboard.press('Escape');
+    await page.mouse.move(4, 4);
     await expect(menu).toBeHidden();
 
-    // Typed and not applied yet: it can already be saved.
-    const total = await root.locator('tbody tr').count();
-    await name.fill('Nguyễn');
-    await options.click();
+    // Typed and not applied yet: the rows stay, and the button says so.
+    await keyword.fill('Nguyễn');
+    await expect(search).toHaveAccessibleDescription(PENDING);
+    await expect(rows).toHaveCount(total);
+    await search.click();
+    await expect(menu).toBeHidden();
+    await expect(rows).toHaveCount(1);
+    await expect(search).toHaveAccessibleDescription(ACTIVE);
+    await expect(search).not.toHaveAccessibleDescription(PENDING);
+
+    // Save the current filter from the menu.
+    await page.mouse.move(4, 4);
+    await search.hover();
     await save.click();
     await expect(menu).toBeHidden();
     const dialog = page.locator('mat-dialog-container');
@@ -67,60 +94,131 @@ test.describe('sd-table external filter row (MM-01)', () => {
     await expect(dialog).toBeHidden();
     expect(await page.evaluate(key => localStorage.getItem(key), STORAGE)).toContain('Nguyễn');
 
-    await options.click();
+    // Clear and the bin are red; the saved filter is not.
+    await page.mouse.move(4, 4);
+    await search.hover();
     await expect(saved).toContainText('Họ Nguyễn');
-    await saved.hover();
-    const color = (target: Locator) => target.evaluate(node => getComputedStyle(node).color);
-    const red = await page.evaluate(() => {
-      const probe = document.body.appendChild(document.createElement('i'));
-      probe.style.color = 'var(--sd-error)';
-      const value = getComputedStyle(probe).color;
-      probe.remove();
-      return value;
-    });
+    const red = await token(page, '--sd-error');
+    expect(await color(clear)).toBe(red);
     expect(await color(remove)).toBe(red);
-    expect(await color(clear)).not.toBe(red);
+    expect(await color(saved)).not.toBe(red);
 
     await clear.click();
     await expect(menu).toBeHidden();
-    await expect(name).toHaveValue('');
-    await expect(root.locator('tbody tr')).toHaveCount(total);
+    await expect(keyword).toHaveValue('');
+    await expect(rows).toHaveCount(total);
 
-    await options.click();
+    await page.mouse.move(4, 4);
+    await search.hover();
     await saved.click();
-    await expect(name).toHaveValue('Nguyễn');
-    await expect(root.locator('tbody tr')).not.toHaveCount(total);
+    await expect(keyword).toHaveValue('Nguyễn');
+    await expect(rows).toHaveCount(1);
   });
 
-  test('the keyboard opens the menu, walks it, deletes a saved filter and closes it', async ({ page }) => {
+  test('the keyboard: Enter searches, ↓ opens the menu, walks it, deletes a saved filter and closes it', async ({ page }) => {
     await page.addInitScript(
       ([key, value]) => localStorage.setItem(key, value),
-      [STORAGE, JSON.stringify([{ id: 'a', name: 'Họ Trần', value: JSON.stringify({ e: { name: 'Trần' } }) }])]
+      [STORAGE, JSON.stringify([{ id: 'a', name: 'Họ Trần', value: JSON.stringify({ q: { t: 'Trần' } }) }])]
     );
-    const root = await open(page, 'example-external-filters');
-    const { options, name, menu, clear, saved, remove, save } = parts(page, root);
-    await name.fill('Lê');
+    const root = await open(page, SEARCH_BAR);
+    const { search, keyword, rows, menu, clear, save, saved, remove } = searchBar(page, root);
+    await expect(rows.first()).toBeVisible();
+    await keyword.fill('Lê');
+    await keyword.press('Enter');
+    await expect(rows).toHaveCount(1);
 
-    await options.focus();
+    await search.focus();
     await page.keyboard.press('Enter');
-    await expect(options).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu).toBeHidden();
+    await page.keyboard.press('ArrowDown');
+    await expect(search).toHaveAttribute('aria-expanded', 'true');
     await expect(clear).toBeFocused();
     await page.keyboard.press('ArrowDown');
+    await expect(save).toBeFocused();
+    await page.keyboard.press('End');
     await expect(saved).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect(remove).toBeFocused();
     await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('End');
-    await expect(save).toBeFocused();
-    await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Delete');
     await expect(saved).toHaveCount(0);
     await expect(menu).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
-    await expect(options).toBeFocused();
-    await expect(options).toHaveAttribute('aria-expanded', 'false');
+    await expect(search).toBeFocused();
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test("applyOn 'commit': a choice filters at once and the bookmark button holds the menu", async ({ page }) => {
+    const root = await open(page, SEARCH_BAR);
+    const { search, bookmark, rows, menu, clear } = searchBar(page, root);
+    await expect(rows.first()).toBeVisible();
+    const total = await rows.count();
+    await root.getByRole('checkbox', { name: "applyOn: 'search'" }).uncheck();
+    await expect(search).toHaveCount(0);
+    await expect(bookmark).toBeVisible();
+    await expect(rows).toHaveCount(total);
+
+    await root.locator('[data-field="department"] mat-select').click();
+    await page.getByRole('option', { name: 'Công nghệ' }).click();
+    await expect(rows).toHaveCount(3);
+    await expect(bookmark).toHaveAccessibleDescription(ACTIVE);
+    await bookmark.hover();
+    await expect(menu).toBeVisible();
+    // The menu opened by the mouse stays on the first click.
+    await bookmark.click();
+    await expect(menu).toBeVisible();
+    await clear.click();
+    await expect(rows).toHaveCount(total);
+    await expect(bookmark).not.toHaveAccessibleDescription(ACTIVE);
+  });
+
+  test('without savedFilters the row ends with Clear, which keeps its place and the required tenant', async ({ page }) => {
+    const root = await open(page, 'example-search-bar');
+    const { keyword, rows } = searchBar(page, root);
+    const clear = root.locator('.c-clear button.c-button');
+    const tenant = root.locator('[data-field="tenantId"]');
+    await expect(rows).toHaveCount(2);
+    await expect(clear).toBeHidden();
+    const place = async () => (await keyword.boundingBox())!.x;
+    const before = await place();
+
+    await keyword.fill('Minh');
+    await keyword.press('Enter');
+    await expect(rows).toHaveCount(1);
+    await expect(clear).toBeVisible();
+    expect(await place()).toBe(before);
+    await clear.click();
+    await expect(keyword).toHaveValue('');
+    await expect(rows).toHaveCount(2);
+    await expect(clear).toBeHidden();
+    await expect(tenant).toContainText('Miền Bắc');
+    expect(await place()).toBe(before);
+  });
+});
+
+test.describe('sd-table search bar on a wide touch screen (MM-01)', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true, isMobile: true });
+
+  test('Search has an arrow that opens the menu, and a tap on Search only searches', async ({ page }) => {
+    const root = await open(page, SEARCH_BAR);
+    const { search, arrow, keyword, rows, menu, clear } = searchBar(page, root);
+    await expect(rows.first()).toBeVisible();
+    const total = await rows.count();
+    await keyword.fill('Nguyễn');
+    await search.tap();
+    await expect(rows).toHaveCount(1);
+    await expect(menu).toBeHidden();
+
+    // One block: the same height, side by side.
+    const [left, right] = [(await search.boundingBox())!, (await arrow.boundingBox())!];
+    expect(Math.round(right.x - (left.x + left.width))).toBeLessThanOrEqual(1);
+    expect(Math.round(right.height)).toBe(Math.round(left.height));
+    await arrow.tap();
+    await expect(menu).toBeVisible();
+    await clear.tap();
+    await expect(rows).toHaveCount(total);
   });
 });
 
@@ -165,7 +263,7 @@ test.describe('sd-table phone filter sheet (MM-02)', () => {
     await expect(status).toHaveText('Toán tử của Mã đơn: EQUAL');
   });
 
-  test('an external filter onChange runs on Áp dụng, not while the draft is edited, and not after Huỷ', async ({ page }) => {
+  test('onChange of a search filter runs on Áp dụng, not while the draft is edited, and not after Huỷ', async ({ page }) => {
     const root = await open(page, 'example-loc-va-sap-xep-tren-dien-thoai');
     const status = root.locator('app-table-mobile-data-demo > p[role="status"]');
     const online = page.locator(`[data-autoid*="${T}-mobile-filter-channel-option-0"]`).first();

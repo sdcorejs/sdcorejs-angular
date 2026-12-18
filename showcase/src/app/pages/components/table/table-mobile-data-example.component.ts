@@ -101,16 +101,20 @@ export class TableMobileDataDemoComponent {
     filter: {
       // Sheet lọc chỉ sửa bản nháp: callback chạy một lần khi bấm Áp dụng, cho từng filter đã đổi.
       operatorChange: (column, operator) => this.log.set(`Toán tử của ${column?.title}: ${operator}`),
-      externalFilters: [
-        { field: 'customer', type: 'string', title: 'Khách hàng' },
-        {
-          field: 'channel',
-          type: 'values',
-          title: 'Kênh bán',
-          option: { items: CHANNELS, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
-          onChange: (value: string[] | null) => this.log.set(`Kênh bán: ${value?.length ? value.join(', ') : 'tất cả'}`),
-        },
-      ],
+      search: {
+        // Chỉ có các ô lọc, không có ô từ khóa.
+        hideKeyword: true,
+        filters: [
+          { field: 'customer', type: 'string', title: 'Khách hàng' },
+          {
+            field: 'channel',
+            type: 'values',
+            title: 'Kênh bán',
+            option: { items: CHANNELS, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
+            onChange: (value: string[] | null) => this.log.set(`Kênh bán: ${value?.length ? value.join(', ') : 'tất cả'}`),
+          },
+        ],
+      },
     },
     columns: [
       { field: 'code', type: 'string', title: 'Mã đơn', sortable: true, filter: { operator: { enable: true, list: ['CONTAIN', 'EQUAL'] } } },

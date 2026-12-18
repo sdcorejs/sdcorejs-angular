@@ -73,7 +73,7 @@ export class TableAggregateDemoComponent {
       items: () => RECORDS,
       rowKey: 'name',
       paginate: { pageSize: 3 },
-      filter: { quickSearch: { containFields: ['name', 'group'] } },
+      filter: { search: { containFields: ['name', 'group'] } },
       group: { fields: ['group'], collapsible: true },
       aggregate: { scope: this.scope(), group: true },
       columns: [

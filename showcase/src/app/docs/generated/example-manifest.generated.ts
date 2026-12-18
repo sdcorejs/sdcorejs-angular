@@ -288,7 +288,6 @@ export type ShowcaseExampleSourceKey =
   | "components/table/example-column-aggregate"
   | "components/table/example-custom-th-td"
   | "components/table/example-dong-mo-rong"
-  | "components/table/example-external-filters"
   | "components/table/example-filter-onchange"
   | "components/table/example-footer-tong-hop"
   | "components/table/example-full-demo-local"
@@ -310,7 +309,8 @@ export type ShowcaseExampleSourceKey =
   | "components/table/example-nhap-lieu-inline-them-xoa"
   | "components/table/example-nhom-don-hang-theo-khach"
   | "components/table/example-nhom-dong"
-  | "components/table/example-quick-search"
+  | "components/table/example-search-bar"
+  | "components/table/example-search-bar-voi-nut-tim-kiem"
   | "components/table/example-server-khong-biet-tong"
   | "components/table/example-server-side"
   | "components/table/example-the-mobile-va-thao-tac"
@@ -1003,7 +1003,7 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     pageKey: "components/button",
     sectionId: "example-action-popover",
     title: "Action Popover",
-    description: "Existing “Action Popover” scenario preserved from the showcase.",
+    description: "Không gắn (click): bấm cả nút là mở menu, bật openOnHover thì rê chuột vào là mở. Có gắn (click): bấm nút thì chạy lệnh, menu mở bằng mũi tên bên cạnh; bật openOnHover thì rê chuột để mở menu và không có mũi tên, trừ thiết bị cảm ứng. Không còn mục nào thì nút trở lại nút thường. Bàn phím: ↓ mở menu ở mục đầu, ↑ ở mục cuối.",
   },
   {
     sourceKey: "components/button/example-bien-the",
@@ -1969,7 +1969,7 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     pageKey: "components/page-list",
     sectionId: "example-man-song-toan-trang",
     title: "Màn sống toàn trang",
-    description: "Mở màn đơn hàng của @sdcorejs/angular/modules/pattern; cấu hình đổi bằng ?cfg= hoặc drawer Tuỳ chỉnh hiển thị (tab, score card, external filter, chọn nhiều, autoCompact, cách mở chi tiết).",
+    description: "Mở màn đơn hàng của @sdcorejs/angular/modules/pattern; cấu hình đổi bằng ?cfg= hoặc drawer Tuỳ chỉnh hiển thị (tab, score card, thêm ô lọc, chọn nhiều, autoCompact, cách mở chi tiết).",
   },
   {
     sourceKey: "components/preview/example-thu-vien-anh",
@@ -2053,14 +2053,14 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     pageKey: "components/query-bar",
     sectionId: "example-che-do-popover",
     title: "Chế độ popover",
-    description: "Nút + mở danh sách field; bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Sửa chip xong thì nhấn Tìm kiếm; nút có chấm đỏ khi còn thay đổi chưa áp dụng. Nút ▾ cạnh đó mở menu: Bỏ lọc, bộ lọc đã lưu (chọn để áp, xoá có Hoàn tác), Lưu bộ lọc hiện tại.",
+    description: "Bấm vào ô để mở danh sách điều kiện; gõ chữ rồi Enter thì chữ đó thành từ khóa, là chip cuối. Bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Nút Tìm kiếm chuyển nền đậm khi còn thay đổi chưa áp dụng, có chấm đỏ khi đang lọc. Rê chuột vào nút (cảm ứng thì bấm mũi tên) để mở menu: Bỏ lọc, Lưu bộ lọc hiện tại, các bộ lọc đã lưu (chọn để áp dụng, xoá có Hoàn tác).",
   },
   {
     sourceKey: "components/query-bar/example-che-do-inline",
     pageKey: "components/query-bar",
     sectionId: "example-che-do-inline",
     title: "Chế độ inline",
-    description: "Bấm vào thanh hoặc gõ vào ô Thêm điều kiện để chọn field (gõ “kh”, Enter); Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Bỏ lọc giữ nguyên. Chip values bấm vào giá trị để sửa inline (sd-select [viewed]='inline').",
+    description: "Gõ “kh” rồi ↓ Enter để chọn điều kiện Khu vực; Enter ngay thì “kh” thành từ khóa. Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Bỏ lọc giữ nguyên. Bấm vào giá trị của chip để sửa ngay trên thanh (sd-select [viewed]='inline'). density compact: thanh cao 32px.",
   },
   {
     sourceKey: "components/query-builder/example-edit-view",
@@ -2473,7 +2473,7 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     pageKey: "components/tab",
     sectionId: "example-tab-chua-bang",
     title: "Tab chứa bảng",
-    description: "Dùng quickSearch từ option Core Table; bảng tự quản lý trang và số dòng.",
+    description: "Dùng filter.search từ option Core Table; bảng tự quản lý trang và số dòng.",
   },
   {
     sourceKey: "components/tab/example-form-chia-nhom",
@@ -2532,32 +2532,32 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     description: "Existing “replaceTab + beforeClose” scenario preserved from the showcase.",
   },
   {
-    sourceKey: "components/table/example-quick-search",
+    sourceKey: "components/table/example-search-bar",
     pageKey: "components/table",
-    sectionId: "example-quick-search",
-    title: "Quick search",
-    description: "Chọn tenant áp dụng ngay; nhập từ khóa rồi nhấn Enter. Tên/email tìm chứa, mã/SĐT tìm chính xác; email không cần có cột. Đổi tenant ở màn A rồi chuyển màn B để thấy lựa chọn được giữ bằng signal chung. Checkbox bên phải là UI do consumer chèn vào.",
+    sectionId: "example-search-bar",
+    title: "Search bar",
+    description: "Chọn tenant là lọc ngay; nhập từ khóa rồi nhấn Enter. Tên/email tìm chứa, mã/SĐT tìm chính xác; email không cần có cột. Đổi tenant ở màn A rồi chuyển màn B để thấy lựa chọn được giữ bằng signal chung. Tenant là ô bắt buộc nên Bỏ lọc giữ nguyên. Bảng không đặt savedFilters nên cuối hàng chỉ có nút Bỏ lọc, hiện khi đang lọc. Checkbox bên phải là UI do consumer chèn vào.",
   },
   {
-    sourceKey: "components/table/example-external-filters",
+    sourceKey: "components/table/example-search-bar-voi-nut-tim-kiem",
     pageKey: "components/table",
-    sectionId: "example-external-filters",
-    title: "External filters",
-    description: "Bộ lọc là một hàng trong card bảng, ô rộng 220px, tự xuống dòng. applyOn search: nhập điều kiện rồi nhấn Tìm kiếm hoặc Enter; nút có chấm đỏ khi còn giá trị chưa áp dụng. savedFilters thêm menu cạnh nút Tìm kiếm: Bỏ lọc, các bộ lọc đã lưu và Lưu bộ lọc hiện tại; bộ lọc lưu trên trình duyệt này, chọn một bộ lọc là áp dụng ngay. Không đặt savedFilters thì nút Bỏ lọc nằm trước nút Tìm kiếm, chỉ hiện khi đang lọc. Chức vụ đặt hidden nên ban đầu ẩn; bật lại ở Thiết lập › Bộ lọc. Bảng bo nhẹ ở các góc ngoài, vẫn cuộn và giữ header cố định.",
+    sectionId: "example-search-bar-voi-nut-tim-kiem",
+    title: "Search bar với nút Tìm kiếm",
+    description: "applyOn search: mọi thay đổi, kể cả lọc dưới cột, chờ nút Tìm kiếm hoặc Enter; nút chuyển nền đậm khi còn thay đổi chưa áp dụng và có chấm đỏ khi đang lọc. savedFilters: rê chuột vào nút (cảm ứng thì bấm mũi tên) để mở menu Bỏ lọc, Lưu bộ lọc hiện tại và các bộ lọc đã lưu, tối đa 10 bộ; chọn một bộ là áp dụng ngay. Tắt applyOn search thì chọn là lọc ngay và nút đổi thành icon lưu. Bật Lọc dưới cột để thấy hàng ô lọc trong tiêu đề; tắt thì tiêu đề chỉ cao 40px. Chức vụ đặt invisible nên ban đầu ẩn; bật lại ở Thiết lập › Bộ lọc.",
   },
   {
     sourceKey: "components/table/example-loc-bang-query-bar",
     pageKey: "components/table",
     sectionId: "example-loc-bang-query-bar",
     title: "Lọc bằng query bar",
-    description: "Quick search, external filter và filter dưới cột gộp vào một thanh chip; chip sửa ngay trên thanh (editor mặc định inline), nút Editor popover đổi sang popover. Kho xuất, Ưu tiên, Trạng thái và Ngày tạo ghim sẵn; Kênh bán và Ghi chú đặt hidden nên nằm ở nút + cùng các cột. applyOn search giữ thay đổi làm nháp đến khi nhấn Tìm kiếm. Icon phễu cạnh tiêu đề cột mở chip của cột đó. Thiết lập › Bộ lọc cho người dùng chọn Khung hay Thanh bộ lọc và bộ lọc nào hiện / ghim; lựa chọn được lưu theo key, Khôi phục mặc định xoá nó. Đổi kiểu lọc để so pagingReq: cùng thao tác cho ra cùng payload. Giá trị được cache, tải lại trang vẫn còn. Trên mobile bảng giữ giao diện mặc định.",
+    description: "Một ô nhập cho từ khóa, các ô của filter.search và lọc theo cột. Bấm vào ô để chọn điều kiện; gõ chữ rồi Enter thì chữ đó thành từ khóa, đứng cuối hàng chip. Kho xuất bắt buộc nên luôn có chip, Trạng thái có sẵn chip nhờ queryBar.pinned, các điều kiện khác nằm trong danh sách. Chip sửa ngay trên thanh (editor mặc định inline), nút Editor popover đổi sang popover. applyOn search giữ thay đổi làm nháp đến khi nhấn Tìm kiếm. Query bar không có hàng lọc dưới cột; icon phễu cạnh tiêu đề cột mở chip của cột đó. Thiết lập › Bộ lọc cho người dùng chọn Thanh tìm kiếm hay Thanh bộ lọc; lựa chọn được lưu theo key, Khôi phục mặc định xoá nó. Đổi kiểu lọc để so pagingReq: cùng thao tác cho ra cùng payload. Giá trị được cache, tải lại trang vẫn còn. Trên điện thoại bảng luôn dùng giao diện lọc của điện thoại.",
   },
   {
     sourceKey: "components/table/example-thiet-lap-cot",
     pageKey: "components/table",
     sectionId: "example-thiet-lap-cot",
     title: "Thiết lập cột",
-    description: "Nút Thiết lập ở footer mở modal hai tab. Cột: tìm cột (bảng có hơn 8 cột), bấm dòng để sửa tiêu đề, độ rộng và bật / tắt cố định, rút gọn; kéo ⠿ hoặc chọn ⠿ rồi dùng ↑ ↓ để đổi thứ tự. Bộ lọc: chọn Khung hay Thanh bộ lọc. Áp dụng lưu cả hai tab. Nút có chấm khi bảng đang dùng thiết lập riêng; Khôi phục mặc định tắt chấm. Cột Khách hàng có minWidth/maxWidth, cột Ghi chú rộng 20%.",
+    description: "Nút Thiết lập ở footer mở modal hai tab. Cột: tìm cột (bảng có hơn 8 cột), bấm dòng để sửa tiêu đề, độ rộng và bật / tắt cố định, rút gọn; kéo ⠿ hoặc chọn ⠿ rồi dùng ↑ ↓ để đổi thứ tự. Bộ lọc: chọn Thanh tìm kiếm hay Thanh bộ lọc. Áp dụng lưu cả hai tab. Nút có chấm khi bảng đang dùng thiết lập riêng; Khôi phục mặc định tắt chấm. Cột Khách hàng có minWidth/maxWidth, cột Ghi chú rộng 20%.",
   },
   {
     sourceKey: "components/table/example-giu-bo-loc-tren-url",
