@@ -19,7 +19,7 @@ track: "angular"
 # Execution record - sd-table: hai dạng lọc (Core UI)
 
 > Đã thực thi đủ tám giai đoạn, tất cả commit cục bộ, chưa đẩy lên remote. Còn chờ người dùng: so ảnh với canvas (AC-030), thử
-> trình đọc màn hình và máy cảm ứng thật (AC-031), và các mục ở phần "Cần người dùng quyết định". Full test v19 có coverage chưa
+> trình đọc màn hình và máy cảm ứng thật (AC-031), và tên của từ khoá (phần "Quyết định của người dùng"). Full test v19 có coverage chưa
 > chạy hết được trên Chrome 159 (xem "Kết quả kiểm tra").
 
 ## Contract
@@ -46,7 +46,9 @@ track: "angular"
 | `9f3aea9b8` | Giai đoạn 7: tài liệu, CHANGELOG, showcase, e2e, ứng dụng mẫu `inline-overlay-consumer` |
 | `9ef000aae`, `8a71ac430`, `7768476fc` | Bản dẫn xuất v20, v21, v22 (197, 196, 196 file) |
 | `2001b2605` | Sửa ghi chú nâng cấp theo review cuối; đồng bộ hai file tài liệu sang v20 đến v22 |
-| Commit chứa file này | Execution record |
+| `53bf23de4`, `11680d82a` | Execution record; kết quả `inline-overlay-consumer` |
+| `832fc42a0` | Sửa tài liệu và comment ngoài plan còn nhắc dạng lọc đã bỏ (người dùng cho phép), đồng bộ sang v20 đến v22 |
+| Commit chứa bản sửa này | Ghi quyết định của người dùng |
 
 ## Kết quả kiểm tra
 
@@ -98,7 +100,7 @@ Các lần chạy không dùng làm bằng chứng:
 | AC-006 đến AC-009 | Pass | `query-bar.input.spec.ts`, `term-chip.component.spec.ts`, `field-picker.component.spec.ts`, `table-query-bar.util.spec.ts`; e2e `query-bar.e2e.ts` |
 | AC-010 đến AC-014 | Pass | `filter-actions.component.spec.ts`, `table-filter-session.spec.ts`, `saved-filters-panel.component.spec.ts`, `table.component.search-bar.spec.ts`; e2e `table-filter-menus.e2e.ts` |
 | AC-015, AC-016 | Pass | `table-filter-session.spec.ts`, `table.component.filter-modes.spec.ts`, `table.component.saved-filters.spec.ts` |
-| AC-017 | Pass trong phạm vi plan | Thư viện build được; `table-filter.removed-options.spec.ts` báo lỗi biên dịch cho từng tên cũ. Tìm tên cũ trong v19, showcase và ứng dụng mẫu: chỉ còn ở phần đọc dữ liệu 3.14 (R-027), khoá `list.externalFilters` của schema generic (R-029), phần đọc cài đặt cũ của pattern và CHANGELOG. Vài tài liệu ngoài plan còn nhắc dạng lọc đã bỏ bằng lời (mục 2 ở dưới) |
+| AC-017 | Pass trong phạm vi plan | Thư viện build được; `table-filter.removed-options.spec.ts` báo lỗi biên dịch cho từng tên cũ. Tìm tên cũ trong v19, showcase và ứng dụng mẫu: chỉ còn ở phần đọc dữ liệu 3.14 (R-027), khoá `list.externalFilters` của schema generic (R-029), phần đọc cài đặt cũ của pattern và CHANGELOG. Tài liệu và comment ngoài plan còn nhắc dạng lọc đã bỏ đã sửa ở `832fc42a0` |
 | AC-018 | Pass | `table-filter.model.spec.ts`, `table-local.util.spec.ts` |
 | AC-019 đến AC-024 | Pass | `search-bar.component.spec.ts`, `config.component.filter-tab.spec.ts`, `table.component.search-bar.spec.ts`, `table.component.filter-modes.spec.ts`, `table-query-bar.util.spec.ts`, `table.component.query-bar.spec.ts`, `table-filter-place.util.spec.ts` |
 | AC-025 | Pass | `table-header-height.e2e.ts`: 40px khi không có hàng lọc, 88px khi có (lấy phần nguyên, xem "Hạn chế có sẵn") |
@@ -185,11 +187,11 @@ Review cuối đối chiếu: `invisible`, `hidden` với `SdTableColumn`; `hide
 - Trên Chrome 159 của máy này, spec kéo thả và tải file (`file-explorer`, `upload-file`, `editor-surface`) đỏ cả trên commit trước khi sửa, và full test v19 bị ngắt giữa chừng.
 - E2e chạy 3 worker làm `kanban` KAN-E-09, vài ca `view-tabs` và `record-360` hết giờ; chạy 1 worker thì pass.
 
-## Cần người dùng quyết định
+## Quyết định của người dùng
 
-1. Với `applyOn: 'search'`, ô bắt buộc để trống khoá cả nút Tìm kiếm (R-002, R-013, AC-012), nên không mở được menu để chọn một bộ lọc đã lưu có giá trị cho ô đó. Ở 3.14 nút bộ lọc đã lưu là nút riêng và luôn bấm được.
-2. Vài tài liệu và comment ngoài danh sách file của plan còn nhắc dạng lọc đã bỏ: `modules/pattern/README.md` (dòng E6), `modules/pattern/core/pattern-shell/catalog/pattern-catalog.ts` (mô tả một màn mẫu), `assets/THEME.md`, `components/operator/sd-operator.md`, `components/section/sd-section.md`, comment trong `forms/directives/src/search-field.component.{ts,scss}`, `components/section/src/section.component.spec.ts`, `components/tree/src/tree.search.spec.ts`; `forms/date-range/sd-date-range.md` có ví dụ `sdTableFilterDef` sai từ trước.
-3. Tên của từ khoá (`hideKeyword`, `term`, `showSearch`) nên chốt trước khi tag.
+1. Với `applyOn: 'search'`, ô bắt buộc để trống khoá cả nút Tìm kiếm (R-002, R-013, AC-012), nên không mở được menu để chọn một bộ lọc đã lưu có giá trị cho ô đó. Ở 3.14 nút bộ lọc đã lưu là nút riêng và luôn bấm được. **Người dùng giữ nguyên (2026-12-18).**
+2. Vài tài liệu và comment ngoài danh sách file của plan còn nhắc dạng lọc đã bỏ. **Người dùng cho phép sửa (2026-12-18); đã sửa ở `832fc42a0`**, kể cả `pattern-source.generated.ts` sinh lại bằng `npm run pattern:docs`. Danh sách: `modules/pattern/README.md` (dòng E6), `modules/pattern/core/pattern-shell/catalog/pattern-catalog.ts` (mô tả một màn mẫu), `assets/THEME.md`, `components/operator/sd-operator.md`, `components/section/sd-section.md`, comment trong `forms/directives/src/search-field.component.{ts,scss}`, `components/section/src/section.component.spec.ts`, `components/tree/src/tree.search.spec.ts`; `forms/date-range/sd-date-range.md` có ví dụ `sdTableFilterDef` sai từ trước.
+3. Tên của từ khoá (`hideKeyword`, `term`, `showSearch`) nên chốt trước khi tag. **Chưa quyết.**
 
 ## Chưa kiểm được
 
