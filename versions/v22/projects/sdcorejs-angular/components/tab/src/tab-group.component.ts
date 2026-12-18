@@ -1,5 +1,6 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -8,9 +9,12 @@ import {
   effect,
   ElementRef,
   HostBinding,
+  inject,
+  Injector,
   input,
   model,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -72,6 +76,12 @@ export class SdTabGroup {
   #initialIndex: number | undefined;
 
   readonly #closeRequests = new WeakMap<SdTab, Promise<boolean>>();
+  readonly #document = inject(DOCUMENT);
+  readonly #injector = inject(Injector);
+  /** Tab đang hiện và vị trí của nó, để giữ đúng tab đó khi một tab đứng trước đến hay đi. */
+  #shown: { tab: SdTab; index: number } | undefined;
+  /** Danh sách tab đã render xong — input của từng tab đã được gán. */
+  readonly #renderedTabs = signal<readonly SdTab[]>([]);
 
   protected matTabGroup = viewChild(MatTabGroup);
   private readonly matTabElement = viewChild(MatTabGroup, { read: ElementRef<HTMLElement> });
@@ -119,22 +129,40 @@ export class SdTabGroup {
         restoreBody();
       });
     });
-    // why: when the active tab is removed (e.g. parent splices the tabs array),
-    // selectedIndex may point past the end. Clamp it back to the last valid index
-    // so MatTabGroup doesn't render with a stale selection.
+    // why: MatTabGroup giữ tab đang chọn khi một tab đứng trước nó đến hay đi, nhưng không phát
+    // selectedIndexChange — selectedIndex của owner vẫn trỏ vị trí cũ, tức một tab khác với tab đang hiện. Báo vị trí
+    // mới của chính tab đó. Khi tab đang chọn bị gỡ, tab ở cùng vị trí được hiện; vị trí vượt cuối thì về tab cuối.
     effect(() => {
-      const len = this.tabs().length;
-      const cur = untracked(() => this.selectedIndex());
-      if (len > 0 && cur >= len) {
-        this.selectedIndex.set(Math.max(0, len - 1));
-      }
+      const tabs = this.tabs();
+      const index = this.selectedIndex();
+      untracked(() => {
+        const shown = this.#shown;
+        const moved = shown && shown.index === index ? tabs.indexOf(shown.tab) : -1;
+        if (shown && moved >= 0 && moved !== index) {
+          this.#shown = { tab: shown.tab, index: moved };
+          this.selectedIndex.set(moved);
+          return;
+        }
+        if (tabs.length > 0 && index >= tabs.length) {
+          this.selectedIndex.set(tabs.length - 1);
+          return;
+        }
+        const tab = tabs[index];
+        this.#shown = tab ? { tab, index } : undefined;
+      });
+    });
+    // why: tab đến từ `@for` có mặt trong query trước khi input `disabled` của nó được gán. Link chỉ được áp dụng
+    // sau khi tab render xong, nếu không nó mở được tab bị khoá.
+    afterRenderEffect(() => {
+      const tabs = this.tabs();
+      untracked(() => this.#renderedTabs.set(tabs));
     });
     ɵsdQueryParamState({
       selector: 'sd-tab-group',
       prefix: 'tab',
       enabled: this.syncQueryParams,
       autoId: this.autoId,
-      ready: () => this.tabs().length > 0,
+      ready: () => this.tabs().length > 0 && this.#renderedTabs() === this.tabs(),
       state: () => {
         const index = this.selectedIndex();
         this.#initialIndex ??= index;
@@ -204,6 +232,7 @@ export class SdTabGroup {
     if (!tab.beforeClose()) {
       tab.forceClose();
       this.tabClosed.emit({ index, tab });
+      this.#keepFocus();
       return;
     }
     if (this.#closeRequests.has(tab)) return;
@@ -211,8 +240,29 @@ export class SdTabGroup {
     const request = tab.requestClose();
     this.#closeRequests.set(tab, request);
     void request.then(closed => {
-      if (closed) this.tabClosed.emit({ index, tab });
+      if (!closed) return;
+      this.tabClosed.emit({ index, tab });
+      this.#keepFocus();
     });
     void request.finally(() => this.#closeRequests.delete(tab));
+  }
+
+  /**
+   * why: nút đóng nằm trong tab bị gỡ, nên focus rơi về `<body>` — người dùng bàn phím phải Tab lại từ đầu trang.
+   * Sau lần render kế tiếp, nếu focus đã mất thì đưa nó về tab đang chọn của chính group này.
+   */
+  #keepFocus(): void {
+    afterNextRender(
+      () => {
+        const active = this.#document.activeElement;
+        if (active && active !== this.#document.body && active.isConnected) return;
+        const group: HTMLElement | undefined = this.matTabElement()?.nativeElement;
+        const header = group?.querySelector(':scope > mat-tab-header');
+        const tab =
+          header?.querySelector<HTMLElement>('[role=tab][aria-selected=true]') ?? header?.querySelector<HTMLElement>('[role=tab]');
+        tab?.focus();
+      },
+      { injector: this.#injector }
+    );
   }
 }

@@ -82,6 +82,7 @@ while decimals retain Excel's General format.
 Formatting changes display, not the stored value. Date-looking strings remain
 text and keep formula-injection neutralization. Header/description cells,
 additional sheets, `generateTemplate()` and `exportCSV()` ignore `numFmt`.
+`Date` values in additional sheets keep Excel's default date format, whatever the cells before them hold.
 There is no timezone conversion or date-string parsing here. The caller owns
 valid values, calendar serials and timezone interpretation. New workbooks use
 Excel's 1900 date system; a time without a date is seconds since midnight / 86400.

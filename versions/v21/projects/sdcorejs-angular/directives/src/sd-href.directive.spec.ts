@@ -198,6 +198,54 @@ describe('SdHrefDirective', () => {
     });
   });
 
+  // why: mọi link không phải http(s) từng đi thẳng vào router như một path — `#b` thành `/%23b`,
+  // `mailto:` và `javascript:` thành một trang không tồn tại.
+  describe('click — fragment, contact and script links', () => {
+    const click = (): MouseEvent => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      fixture.debugElement.query(By.directive(SdHrefDirective)).injector.get(SdHrefDirective).onClick(event);
+      return event;
+    };
+
+    it('passes the fragment of an internal link to the router as a fragment', () => {
+      host.href = '/orders/detail?id=42#history';
+      fixture.detectChanges();
+
+      expect(click().defaultPrevented).toBeTrue();
+      expect(navigateSpy).toHaveBeenCalledWith(['/orders/detail'], { queryParams: { id: '42' }, fragment: 'history' });
+    });
+
+    it('keeps the current page and its query for a link that is only a fragment', () => {
+      host.href = '#history';
+      fixture.detectChanges();
+
+      expect(click().defaultPrevented).toBeTrue();
+      expect(navigateSpy).toHaveBeenCalledWith([], { fragment: 'history', queryParamsHandling: 'preserve' });
+    });
+
+    it('leaves a mail or phone link to the browser', () => {
+      for (const value of ['mailto:an@example.com', 'tel:+84123456789']) {
+        host.href = value;
+        fixture.detectChanges();
+
+        expect(click().defaultPrevented).withContext(value).toBeFalse();
+      }
+      expect(navigateSpy).not.toHaveBeenCalled();
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it('opens nothing for a script, a file or a data address', () => {
+      for (const value of ['javascript:alert(1)', 'data:text/html,x', 'file:///etc/hosts', '//evil.example.com/x']) {
+        host.href = value;
+        fixture.detectChanges();
+
+        expect(click().defaultPrevented).withContext(value).toBeTrue();
+      }
+      expect(navigateSpy).not.toHaveBeenCalled();
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('click — empty href', () => {
     it('should be a no-op when href is empty (no navigate, no window.open)', () => {
       host.href = '';

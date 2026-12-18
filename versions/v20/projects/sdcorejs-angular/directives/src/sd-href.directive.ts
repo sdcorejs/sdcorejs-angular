@@ -1,6 +1,6 @@
 import { Directive, HostBinding, HostListener, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { sdIsExternalHttpUrl, sdOpenExternal } from '@sdcorejs/angular/utilities';
+import { SD_NON_BROWSER_ORIGIN, sdIsExternalHttpUrl, sdOpenExternal, sdParseUrl } from '@sdcorejs/angular/utilities';
 
 @Directive({
   selector: 'a[sdHref]',
@@ -36,16 +36,32 @@ export class SdHrefDirective {
       // Nếu là link ngoài -> Mở tab mới và ngăn chặn hành vi mặc định của thẻ a (để không chuyển trang hiện tại)
       sdOpenExternal(url);
       event.preventDefault();
-    } else {
-      // Nếu là link nội bộ -> Ngăn chặn full-page reload, dùng Angular Router để điều hướng
-      event.preventDefault();
-      const [path, queryString] = url.split('?');
-      // Bạn có thể dùng hàm SdUtilities.parseQueryParams của bạn ở đây,
-      // hoặc dùng cách native URLSearchParams như sau:
-      const params = new URLSearchParams(queryString || '');
-      const queryParams: Record<string, string> = {};
-      params.forEach((value, key) => (queryParams[key] = value));
-      this.#router.navigate([path], { queryParams });
+      return;
     }
+    // why: mọi địa chỉ khác từng đi thẳng vào router như một path — `#b` thành `/%23b`, `mailto:` và
+    // `javascript:` thành một trang không tồn tại. Mail và điện thoại để trình duyệt mở ứng dụng của nó; script,
+    // file, data và scheme lạ không mở gì.
+    const absolute = sdParseUrl(url);
+    if (absolute) {
+      if (absolute.protocol !== 'mailto:' && absolute.protocol !== 'tel:') event.preventDefault();
+      return;
+    }
+    // Nếu là link nội bộ -> Ngăn chặn full-page reload, dùng Angular Router để điều hướng
+    event.preventDefault();
+    // why: `//host/x` và `/\host/x` trông như đường dẫn nhưng trình duyệt hiểu là site khác.
+    if (sdParseUrl(url, SD_NON_BROWSER_ORIGIN)?.origin !== SD_NON_BROWSER_ORIGIN) return;
+    const hash = url.indexOf('#');
+    const address = hash >= 0 ? url.slice(0, hash) : url;
+    const fragment = hash >= 0 ? url.slice(hash + 1) : undefined;
+    if (!address) {
+      // Chỉ có fragment: ở lại trang hiện tại, giữ query của nó.
+      this.#router.navigate([], { fragment, queryParamsHandling: 'preserve' });
+      return;
+    }
+    const [path, queryString] = address.split('?');
+    const params = new URLSearchParams(queryString || '');
+    const queryParams: Record<string, string> = {};
+    params.forEach((value, key) => (queryParams[key] = value));
+    this.#router.navigate([path], fragment === undefined ? { queryParams } : { queryParams, fragment });
   }
 }

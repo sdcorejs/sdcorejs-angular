@@ -305,6 +305,21 @@ describe('SdSplitterComponent — outputs', () => {
     expect(captured.layoutChange.length).toBe(1);
   });
 
+  // why: commit() luôn tạo object layout mới nên layoutChange phát lại cả khi không có gì đổi.
+  it('không báo lại layout khi không có gì đổi', async () => {
+    const cmp = fixture.debugElement.query(By.directive(SdSplitterComponent)).componentInstance as SdSplitterComponent;
+    cmp.collapse('a');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    cmp.collapse('a');
+    cmp.setLayout(cmp.getLayout());
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(captured.layoutChange.length).toBe(1);
+    expect(captured.collapsedChange.length).toBe(1);
+  });
+
   it('imperative resizePanel → emit layoutChange', async () => {
     const cmp = fixture.debugElement.query(By.directive(SdSplitterComponent)).componentInstance as SdSplitterComponent;
     cmp.resizePanel('a', 3);

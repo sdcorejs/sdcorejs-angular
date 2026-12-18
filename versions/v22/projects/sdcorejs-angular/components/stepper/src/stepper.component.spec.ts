@@ -346,3 +346,77 @@ describe('SdStepper', () => {
     });
   });
 });
+
+// why: goTo ghi selectedIndex TRƯỚC rồi mới hỏi MatStepper; khi linear/editable từ chối, owner vẫn nhận
+// selectedIndexChange với bước không hề được chọn.
+describe('SdStepper goTo refused by linear or editable', () => {
+  let fixture: ComponentFixture<HostComponent>;
+  let host: HostComponent;
+  let stepper: SdStepper;
+  const selectedHeader = (): number => getHeaders(fixture).findIndex(header => header.getAttribute('aria-selected') === 'true');
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [HostComponent, NoopAnimationsModule] }).compileComponents();
+    fixture = TestBed.createComponent(HostComponent);
+    host = fixture.componentInstance;
+    host.linear = true;
+    fixture.detectChanges();
+    stepper = getStepper(fixture);
+  });
+
+  it('changes nothing when linear refuses the step', fakeAsync(() => {
+    stepper.goTo(2);
+    fixture.detectChanges();
+    flush();
+
+    expect(stepper.selectedIndex()).toBe(0);
+    expect(host.selectedIndex).toBe(0);
+    expect(selectedHeader()).toBe(0);
+    expect(host.changes).toEqual([]);
+  }));
+
+  it('does not go back to a step that is not editable', fakeAsync(() => {
+    host.stepDefs.update(steps => steps.map((step, index) => (index === 0 ? { ...step, editable: false } : step)));
+    host.ctrl1.setValue('An');
+    fixture.detectChanges();
+    stepper.goTo(1);
+    fixture.detectChanges();
+    flush();
+    expect(stepper.selectedIndex()).toBe(1);
+
+    stepper.goTo(0);
+    fixture.detectChanges();
+    flush();
+
+    expect(stepper.selectedIndex()).toBe(1);
+    expect(host.selectedIndex).toBe(1);
+    expect(selectedHeader()).toBe(1);
+  }));
+});
+
+@Component({
+  changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+  standalone: true,
+  imports: [SdStepper, SdStep],
+  template: `
+    <sd-stepper>
+      <sd-step label="Thông tin" state="error" errorMessage="Thiếu mã số thuế">1</sd-step>
+      <sd-step label="Xác nhận" errorMessage="Không hiện khi không lỗi">2</sd-step>
+    </sd-stepper>
+  `,
+})
+class ErrorHostComponent {}
+
+// why: errorMessage được chuyển cho mat-step, nhưng Material chỉ vẽ nó khi app tự khai STEPPER_GLOBAL_OPTIONS
+// showError + indicator guideline — với cấu hình mặc định input này không có tác dụng gì.
+describe('SdStepper errorMessage', () => {
+  it('shows the message of a step in the error state only', async () => {
+    await TestBed.configureTestingModule({ imports: [ErrorHostComponent, NoopAnimationsModule] }).compileComponents();
+    const fixture = TestBed.createComponent(ErrorHostComponent);
+    fixture.detectChanges();
+    const headers = Array.from(fixture.nativeElement.querySelectorAll('.mat-step-header')) as HTMLElement[];
+
+    expect(headers[0].textContent).toContain('Thiếu mã số thuế');
+    expect(headers[1].textContent).not.toContain('Không hiện khi không lỗi');
+  });
+});

@@ -20,6 +20,11 @@
       <ng-template matStepLabel>
         <span class="sd-step__label">
           <span class="sd-step__text">{{ step.label() }}</span>
+          <!-- why: Material chỉ vẽ errorMessage khi app khai STEPPER_GLOBAL_OPTIONS showError + indicator guideline;
+               với cấu hình mặc định input này không có tác dụng. Nhãn của Material (nếu có) thắng, xem scss. -->
+          @if (step.state() === 'error' && step.errorMessage()) {
+            <span class="sd-step__error">{{ step.errorMessage() }}</span>
+          }
         </span>
       </ng-template>
 
