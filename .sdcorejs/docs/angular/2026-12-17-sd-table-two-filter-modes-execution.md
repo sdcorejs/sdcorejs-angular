@@ -18,9 +18,9 @@ track: "angular"
 
 # Execution record - sd-table: hai dạng lọc (Core UI)
 
-> Đã thực thi đủ tám giai đoạn, tất cả commit cục bộ, chưa đẩy lên remote. Còn chờ người dùng: so ảnh với canvas (AC-030), thử
-> trình đọc màn hình và máy cảm ứng thật (AC-031), và tên của từ khoá (phần "Quyết định của người dùng"). Full test v19 có coverage chưa
-> chạy hết được trên Chrome 159 (xem "Kết quả kiểm tra").
+> Đã thực thi đủ tám giai đoạn, tất cả commit cục bộ, chưa đẩy lên remote. Còn chờ người dùng: so ảnh với canvas (AC-030) và thử
+> trình đọc màn hình cùng máy cảm ứng thật (AC-031). Full test v19 có coverage chưa chạy hết được trên Chrome 159 (xem "Kết quả
+> kiểm tra"). Sau khi duyệt, người dùng đổi `filter.search.hideKeyword` thành `hideTerm` (phần "Quyết định của người dùng").
 
 ## Contract
 
@@ -48,7 +48,9 @@ track: "angular"
 | `2001b2605` | Sửa ghi chú nâng cấp theo review cuối; đồng bộ hai file tài liệu sang v20 đến v22 |
 | `53bf23de4`, `11680d82a` | Execution record; kết quả `inline-overlay-consumer` |
 | `832fc42a0` | Sửa tài liệu và comment ngoài plan còn nhắc dạng lọc đã bỏ (người dùng cho phép), đồng bộ sang v20 đến v22 |
-| Commit chứa bản sửa này | Ghi quyết định của người dùng |
+| `50ef60908` | Ghi quyết định của người dùng về mục 1 và 2 |
+| `bd55f110b` | Đổi `filter.search.hideKeyword` thành `hideTerm` theo quyết định của người dùng; sinh lại file của showcase và pattern; đồng bộ sang v20 đến v22 |
+| Commit chứa bản sửa này | Ghi quyết định về tên từ khoá |
 
 ## Kết quả kiểm tra
 
@@ -82,6 +84,11 @@ track: "angular"
 | E2e đủ 30 file, `asia-bangkok` và `utc`, 3 worker | 435 pass, 9 fail, 112 bỏ qua theo thiết kế (ca không phụ thuộc múi giờ chỉ chạy ở `asia-bangkok`). Ca đỏ: `kanban` KAN-E-09 ở hai múi giờ (kéo 800 thẻ quá 60 giây), `view-tabs` 4 ca và `record-360` 1 ca (hết giờ khi tải trang, hoặc trạng thái đang tải không kịp thấy) |
 | Chạy lại `kanban`, `view-tabs`, `record-360`, hai múi giờ, 1 worker | 65 pass, 15 bỏ qua theo thiết kế |
 | Ảnh showcase để so với canvas | 13 ảnh: Search bar, Search bar có nút Tìm kiếm (mặc định, từ khoá chưa áp dụng, menu), Query bar, màn pattern Đơn hàng; sáng và tối; một ảnh điện thoại |
+| `832fc42a0`: spec section, tree, directives, pattern ở v19 | Lần 1: 299/301, hai ca mock của pattern hết giờ (`provideSdPatterns`); chạy lại pattern và section: 147/147 |
+| `832fc42a0`: `pattern:docs` (sinh lại), `test:scripts`, eslint, Prettier, `sync`, `check:sync` | Pass |
+| `bd55f110b`: v19 `lint`, `build`, spec các vùng nhánh sửa | Pass; 3455/3455 |
+| `bd55f110b`: `pattern:docs`, `generate:showcase`, `test:showcase-changelog`, `test:showcase-examples` | Pass; 10/10 và 17/17 |
+| `bd55f110b`: `link:library`, build showcase, build v22, `sync`, `check:sync` | Pass; cảnh báo như trước (CommonJS ở showcase, năm NG8113 ở v22) |
 
 Các lần chạy không dùng làm bằng chứng:
 
@@ -148,9 +155,9 @@ Không có lỗi chặn. Ba mục quan trọng và bốn mục nhỏ, đều ở
 
 ### Đồng nhất API
 
-Review cuối đối chiếu: `invisible`, `hidden` với `SdTableColumn`; `hideKeyword` với các cờ `hide*`; `filter.search` với `SdQueryBarOption.search`; giá trị `applyOn`; dạng `savedFilters`; `mode` dạng kebab-case; tên directive `sdTable<Name>Def`; `openOnHover` dùng lại của `sd-button`. Kết luận: nhất quán. Hai điểm cần biết:
+Review cuối đối chiếu: `invisible`, `hidden` với `SdTableColumn`; `hideTerm` (trước là `hideKeyword`) với các cờ `hide*`; `filter.search` với `SdQueryBarOption.search`; giá trị `applyOn`; dạng `savedFilters`; `mode` dạng kebab-case; tên directive `sdTable<Name>Def`; `openOnHover` dùng lại của `sd-button`. Kết luận: nhất quán. Hai điểm cần biết:
 
-- Từ khoá có ba tên: `hideKeyword`, `term`, `showSearch`. Đã duyệt theo R-019, nhưng nên chốt trước khi tag.
+- Từ khoá từng có ba tên: `hideKeyword`, `term`, `showSearch`. Người dùng chọn đổi `hideKeyword` thành `hideTerm` để bảng dùng một chữ `term` cho cả cờ lẫn giá trị; `showSearch` và `[(search)]` của `sd-query-bar` có từ 3.14 nên giữ.
 - Id của nút menu đổi theo nơi đặt: `-filter-options`, `-query-bar-options`, `-saved-filters`.
 
 Đồng bộ: không sửa tay v20 đến v22. v20 và v21 chỉ khác v19 ở đúng hai file như trước khi làm; v22 chỉ khác bằng các phép đổi của script.
@@ -191,7 +198,7 @@ Review cuối đối chiếu: `invisible`, `hidden` với `SdTableColumn`; `hide
 
 1. Với `applyOn: 'search'`, ô bắt buộc để trống khoá cả nút Tìm kiếm (R-002, R-013, AC-012), nên không mở được menu để chọn một bộ lọc đã lưu có giá trị cho ô đó. Ở 3.14 nút bộ lọc đã lưu là nút riêng và luôn bấm được. **Người dùng giữ nguyên (2026-12-18).**
 2. Vài tài liệu và comment ngoài danh sách file của plan còn nhắc dạng lọc đã bỏ. **Người dùng cho phép sửa (2026-12-18); đã sửa ở `832fc42a0`**, kể cả `pattern-source.generated.ts` sinh lại bằng `npm run pattern:docs`. Danh sách: `modules/pattern/README.md` (dòng E6), `modules/pattern/core/pattern-shell/catalog/pattern-catalog.ts` (mô tả một màn mẫu), `assets/THEME.md`, `components/operator/sd-operator.md`, `components/section/sd-section.md`, comment trong `forms/directives/src/search-field.component.{ts,scss}`, `components/section/src/section.component.spec.ts`, `components/tree/src/tree.search.spec.ts`; `forms/date-range/sd-date-range.md` có ví dụ `sdTableFilterDef` sai từ trước.
-3. Tên của từ khoá (`hideKeyword`, `term`, `showSearch`) nên chốt trước khi tag. **Chưa quyết.**
+3. Tên của từ khoá (`hideKeyword`, `term`, `showSearch`). **Người dùng chọn đổi `hideKeyword` thành `hideTerm` (2026-12-18); đã sửa ở `bd55f110b`.** Spec, kiến trúc và plan đã duyệt vẫn ghi `hideKeyword` (R-019, D-013, AC-020); đây là thay đổi sau duyệt, không sửa các file đã duyệt. `hideKeyword` chưa phát hành nên không cần ghi chú nâng cấp; CHANGELOG ghi thẳng `hideTerm`. Tên nội bộ (`keyword` của phiên lọc, cài đặt `keyword` của pattern) giữ nguyên.
 
 ## Chưa kiểm được
 
