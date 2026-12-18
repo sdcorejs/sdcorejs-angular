@@ -643,6 +643,73 @@ describe('SdTabGroup', () => {
   // Public API: realignInkBar
   // -------------------------------------------------------------------------
 
+  // why: MatTabGroup giữ nguyên tab đang chọn khi một tab đứng trước nó đến hay đi, nhưng không phát
+  // selectedIndexChange — selectedIndex của owner vẫn trỏ vị trí cũ, tức một tab khác với tab đang hiện.
+  describe('a tab before the selected one comes or goes', () => {
+    const shown = (): string =>
+      (fixture.nativeElement.querySelector('[role=tab][aria-selected=true]') as HTMLElement).textContent?.trim() ?? '';
+
+    beforeEach(fakeAsync(() => {
+      host.tabs.set([
+        { id: 'a', label: 'Alpha' },
+        { id: 'b', label: 'Beta' },
+        { id: 'c', label: 'Gamma' },
+        { id: 'd', label: 'Delta' },
+      ]);
+      fixture.detectChanges();
+      group.selectTab(2);
+      fixture.detectChanges();
+      flush();
+    }));
+
+    it('keeps the same tab selected at its new place and tells the owner', fakeAsync(() => {
+      host.tabs.update(tabs => tabs.slice(1));
+      fixture.detectChanges();
+      flush();
+      fixture.detectChanges();
+
+      expect(shown()).toBe('Gamma');
+      expect(group.selectedIndex()).toBe(1);
+      expect(host.selectedIndex).toBe(1);
+
+      host.tabs.update(tabs => [{ id: 'z', label: 'Zeta' }, ...tabs]);
+      fixture.detectChanges();
+      flush();
+      fixture.detectChanges();
+
+      expect(shown()).toBe('Gamma');
+      expect(group.selectedIndex()).toBe(2);
+      expect(host.selectedIndex).toBe(2);
+    }));
+
+    it('shows the tab at the same place when the selected tab itself goes', fakeAsync(() => {
+      host.tabs.update(tabs => tabs.filter(tab => tab.id !== 'c'));
+      fixture.detectChanges();
+      flush();
+      fixture.detectChanges();
+
+      expect(shown()).toBe('Delta');
+      expect(group.selectedIndex()).toBe(2);
+    }));
+
+    it('keeps the focus in the tabs when a close button removes its tab', fakeAsync(() => {
+      host.tabs.update(tabs => tabs.map(tab => (tab.id === 'a' ? { ...tab, closable: true } : tab)));
+      fixture.detectChanges();
+      host.onTabClosed = event => host.tabs.update(tabs => tabs.filter((_, index) => index !== event.index));
+      const close = getTabLabels(fixture)[0].querySelector('.sd-tab__close') as HTMLButtonElement;
+      close.focus();
+
+      close.click();
+      fixture.detectChanges();
+      flush();
+      fixture.detectChanges();
+
+      expect(shown()).toBe('Gamma');
+      expect(document.activeElement?.getAttribute('role')).toBe('tab');
+      expect(getHostEl(fixture).contains(document.activeElement)).toBeTrue();
+    }));
+  });
+
   describe('realignInkBar', () => {
     it('calls MatTabGroup.realignInkBar without throwing', () => {
       const matGroup = getMatTabGroup(fixture);

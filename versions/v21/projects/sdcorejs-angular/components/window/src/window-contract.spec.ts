@@ -401,3 +401,31 @@ describe('SdWindow public contracts and deprecated compatibility', () => {
     expect(host.closed).toBe(0);
   });
 });
+
+// why: cửa sổ đã tự báo "Đang tải chi tiết" (theo ngôn ngữ của app) trong vùng status của nó, nhưng lớp phủ của
+// SdLoadingService trong body cũng là một status tên "Loading" tiếng Anh — trình đọc màn hình nghe cả hai.
+describe('SdWindow loading status', () => {
+  it('announces loading once, with the label of the window', () => {
+    TestBed.configureTestingModule({ imports: [WindowHost] });
+    const fixture = TestBed.createComponent(WindowHost);
+    fixture.detectChanges();
+    const window = fixture.componentInstance.window();
+    window.open();
+    fixture.detectChanges();
+
+    window.startLoading();
+    fixture.detectChanges();
+
+    const panel = document.getElementById(window.id)!;
+    const overlay = panel.querySelector('[data-sd-loading-overlay]');
+    expect(overlay).withContext('the body is covered while loading').not.toBeNull();
+    expect(overlay!.getAttribute('aria-hidden')).toBe('true');
+    const status = document.getElementById(`${window.id}-status`)!;
+    expect(status.textContent?.trim()).toBeTruthy();
+
+    window.stopLoading();
+    fixture.detectChanges();
+    expect(panel.querySelector('[data-sd-loading-overlay]')).toBeNull();
+    fixture.destroy();
+  });
+});

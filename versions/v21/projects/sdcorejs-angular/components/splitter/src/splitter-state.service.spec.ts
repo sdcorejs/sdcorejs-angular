@@ -501,6 +501,29 @@ describe('SplitterStateService — snap-to-collapse', () => {
     expect(service.collapsedMap().get('a')).toBe(true);
   });
 
+  // why: panel snap đóng từng báo size 0, trong khi panel đóng bằng toggle báo size hiện tại — owner lưu 0 rồi
+  // không phân biệt được panel sẽ mở lại với size nào.
+  it('panel snap đóng báo size mà nó sẽ mở lại, không phải 0', () => {
+    const panel = { unit: 'px' as const, maxSize: undefined, resizable: true, declaredSize: 100, lastSize: 100 };
+    service.reconcile(
+      [
+        { ...panel, id: 'a', index: 0, minSize: 80, collapsible: true },
+        { ...panel, id: 'b', index: 1, minSize: 0, collapsible: false },
+      ],
+      null
+    );
+    service.commit();
+    const before = service.committedLayout();
+    expect(before.panels.find(panel => panel.id === 'a')!.size).toBe(100);
+
+    service.applyDelta(0, -70, 200, 0.5);
+    service.commit();
+
+    expect(service.committedLayout().panels.find(panel => panel.id === 'a')).toEqual({ id: 'a', size: 100, unit: 'px', collapsed: true });
+    service.expandPanel('a');
+    expect(service.liveSizes().get('a')).toBe(100);
+  });
+
   it('không snap nếu panel không collapsible — clamp tại minSize', () => {
     service.reconcile(
       [

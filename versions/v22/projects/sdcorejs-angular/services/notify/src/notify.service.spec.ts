@@ -209,6 +209,28 @@ describe('SdNotifyService', () => {
     expect(service.toasts().length).toBe(0);
   }));
 
+  // why: clearAll huỷ timer nhưng giữ buffer — lời báo đã xoá quay lại cùng lời báo kế tiếp.
+  it('clearAll() should drop messages that are still being collected', fakeAsync(() => {
+    service.error('old error');
+    service.clearAll();
+    service.error('new error');
+    tick(500);
+
+    expect(service.toasts().length).toBe(1);
+    expect(service.toasts()[0].message).toBe('new error');
+  }));
+
+  it('clearByType() should drop collected messages of that type only', fakeAsync(() => {
+    service.error('old error');
+    service.warning('kept warning');
+    service.clearByType('error');
+    service.error('new error');
+    tick(500);
+
+    expect(service.toasts().find(t => t.type === 'error')?.message).toBe('new error');
+    expect(service.toasts().find(t => t.type === 'warning')?.message).toBe('kept warning');
+  }));
+
   // ─── 8. clearByType() ───────────────────────────────────────────────────────
 
   it('clearByType() should remove only toasts of the given type', () => {

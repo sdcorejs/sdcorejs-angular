@@ -31,6 +31,23 @@
   white-space: nowrap;
 }
 
+// Lỗi của bước nằm dưới tên bước.
+.sd-step__label:has(.sd-step__error) {
+  flex-wrap: wrap;
+}
+
+.sd-step__error {
+  flex-basis: 100%;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sd-stepper-error-color);
+}
+
+// why: app tự khai STEPPER_GLOBAL_OPTIONS showError thì Material đã vẽ errorMessage của nó — không lặp lại.
+:host ::ng-deep .mat-step-label:has(.mat-step-sub-label-error) .sd-step__error {
+  display: none;
+}
+
 // why: Material's MatStepper uses M3 tokens that default to azure/violet.
 // Override the bound CSS vars so the indicator + connector follow our color input.
 // ::ng-deep needed because mat-step-header / mat-stepper-horizontal-line live

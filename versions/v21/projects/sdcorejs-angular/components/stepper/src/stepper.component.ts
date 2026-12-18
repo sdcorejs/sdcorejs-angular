@@ -100,9 +100,15 @@ export class SdStepper {
       return;
     }
     const next = Math.max(0, Math.min(index, len - 1));
-    this.selectedIndex.set(next);
     const stepper = this.matStepper();
-    if (stepper) stepper.selectedIndex = next;
+    if (!stepper) {
+      this.selectedIndex.set(next);
+      return;
+    }
+    // why: hỏi MatStepper trước rồi mới ghi selectedIndex theo bước nó thật sự chọn. Ghi trước thì khi linear hoặc
+    // editable từ chối, owner vẫn nhận selectedIndexChange cho một bước không hề được chọn.
+    stepper.selectedIndex = next;
+    this.selectedIndex.set(stepper.selectedIndex);
   }
 
   protected onSelectionChange(ev: StepperSelectionEvent): void {

@@ -200,7 +200,9 @@ export class SdExcelService {
           sheet.items.forEach((item, idx1) => {
             sheet.headers.forEach((header, idx2) => {
               newSheet.getCell(3 + idx1, 1 + idx2).value = neutralizeSpreadsheetFormula(item[header.value]) as CellValue;
-              newSheet.getCell(3 + idx1, 1 + idx2).style = this.#cellStyle;
+              // why: mỗi ô một object. ExcelJS nhớ style id theo object, nên một object dùng chung cho cả sheet lấy
+              // định dạng của ô đầu tiên — ngày ở các ô sau hiện thành số.
+              newSheet.getCell(3 + idx1, 1 + idx2).style = { ...this.#cellStyle };
             });
           });
         }
@@ -317,7 +319,9 @@ export class SdExcelService {
           sheet.items.forEach((item, idx1) => {
             sheet.headers.forEach((header, idx2) => {
               newSheet.getCell(3 + idx1, 1 + idx2).value = neutralizeSpreadsheetFormula(item[header.value]) as CellValue;
-              newSheet.getCell(3 + idx1, 1 + idx2).style = this.#cellStyle;
+              // why: mỗi ô một object. ExcelJS nhớ style id theo object, nên một object dùng chung cho cả sheet lấy
+              // định dạng của ô đầu tiên — ngày ở các ô sau hiện thành số.
+              newSheet.getCell(3 + idx1, 1 + idx2).style = { ...this.#cellStyle };
             });
           });
         }

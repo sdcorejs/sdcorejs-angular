@@ -49,7 +49,7 @@ Declarative wizard / stepper container wrapping Angular Material's `mat-stepper`
 | `next()` | `() => void` | Move to the next step. In linear mode, no-op if current step's `stepControl` is invalid. |
 | `previous()` | `() => void` | Move to the previous step. Always allowed. |
 | `reset()` | `() => void` | Reset to step 0. Marks all steps incomplete; for steps holding a `stepControl`, also resets the form. |
-| `goTo(index: number)` | `(number) => void` | Programmatically activate a step. Clamps to `[0, steps.length-1]`; safe to call with out-of-range values. |
+| `goTo(index: number)` | `(number) => void` | Programmatically activate a step. Clamps to `[0, steps.length-1]`; safe to call with out-of-range values. A step that `linear` or `editable` refuses changes nothing: `selectedIndex` stays and no change is emitted. |
 
 ### Content projection
 | Slot | Purpose |
@@ -203,7 +203,7 @@ A child of `<sd-stepper>` that declares one step — its label, icon, optional/e
 | `editable` | `boolean` | `true` | `booleanAttribute` transform. When `false`, the user cannot return to this step after it's been completed. |
 | `stepControl` | `AbstractControl \| null \| undefined` | `undefined` | A `FormGroup` or `FormControl` whose validity gates step advancement in linear mode. |
 | `state` | `'pending' \| 'active' \| 'completed' \| 'error' \| custom string \| undefined` | `undefined` | Override the auto-derived state. Set `'error'` to render the close icon + `errorMessage`. |
-| `errorMessage` | `string \| undefined` | `undefined` | Error text rendered next to the step header when state is `'error'`. |
+| `errorMessage` | `string \| undefined` | `undefined` | Error text shown under the step label when `state` is `'error'`. When the app enables Material's `showError` through `STEPPER_GLOBAL_OPTIONS`, Material's own text is shown instead. |
 
 ### Outputs
 | Name | Type | Notes |
