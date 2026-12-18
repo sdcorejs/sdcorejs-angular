@@ -677,7 +677,7 @@ The checkbox belongs to the consumer and adds no condition on its own. Also impo
 | Paging, sorting | applied values | applied values; what is typed keeps waiting |
 
 - The Reload button goes back to the first page when the filters have changed since the last read. `reload()` keeps the page.
-- A table without a row above it (no `filter.search`, no `savedFilters`) has no place for a Search button and always runs as `'commit'`. So does the phone.
+- A Search bar without a row (see above) has no place for a Search button and runs as `'commit'`. So does the phone. The Query bar always follows `applyOn`.
 - `onChange` and `operatorChange` run when the user has finished a change, also while the value still waits for Search.
 - A field with an input error (an invalid date, a number out of range) is not applied. With `'search'` nothing is applied while a field has an error.
 
@@ -1817,7 +1817,7 @@ All interactive children derive their autoId from the table base `components-tab
 | Search bar: keyword / its clear button                | `<B>-search-term` (native `input`) / `<B>-search-clear`                                                      |
 | Search bar: a filter field                            | the control of the field with `autoId="<B>-search-<field>"`, e.g. `forms-select-<B>-search-<field>`          |
 | Search bar: Search / menu / Clear                     | `<B>-filter-submit` / `<B>-filter-options` / `<B>-filter-clear` (the `sd-button` host or the menu item); with a menu, the arrow of Search on a device without hover is `components-button-<B>-filter-submit-menu` |
-| Query bar (`filter.mode: 'query-bar'`)                | host `<B>-query-bar`; inner controls use it as the `sd-query-bar` autoId prefix, e.g. `<B>-query-bar-search`, `-submit`, `-clear` |
+| Query bar (`filter.mode: 'query-bar'`)                | host `<B>-query-bar`; inner controls use it as the `sd-query-bar` autoId prefix, e.g. `<B>-query-bar-search`, `-submit`, `-clear`, and `-options` for the menu button (`-saved-filters` in a stand-alone bar) |
 | Header filter icon (query-bar mode)                   | `<B>-filter-trigger-<field>`                                                                                 |
 
 `<rowId>` / `groupKey` come from `SdTableItem.meta.id` / `meta.group.key`, guaranteeing uniqueness per row/group. **Set `option.rowKey` if you want `<rowId>` to be a readable, deterministic value** (e.g. `…-expand-42`) — without it the id is an internally generated `sd-row-<n>` that changes between page loads and is unusable as a stable E2E selector. See **Row identity** above. Group toggles use `meta.group.key` (a hash of the group field values) and stay deterministic regardless. The base autoId is passed down to the Search bar, `mobile-filter`, `column-filter`, `desktop-command`, `selector-action`, and `config` via their `[autoId]` input.

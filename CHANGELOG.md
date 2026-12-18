@@ -35,7 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 > [!IMPORTANT]
-> **Before upgrading:** Move `externalFilters` and `quickSearch` of every `sd-table` to `filter.search` with the conversion table under **Table**, then go through the changes there that compile without an error. Remove `(click)` from an `sd-button` with `sd-button-item` where it was dead code: it now runs. Set `initialZoom="page-fit"` and `scrollMode="page"` on `sd-preview-pdf` to keep its previous view. Custom i18n catalogs need the new keys listed under **General** and must take `{count}` out of `core.component.query-bar.clear-all`.
+> **Before upgrading:** Move `externalFilters` and `quickSearch` of every `sd-table` to `filter.search` with the conversion table under **Table**, give tables whose users turned filters on `config: { visible: true }`, then go through the changes there that compile without an error. Rename `inlineExternal` to `visible` where code reads `filterRegister.configuration`. Remove `externalFilterCollapsed` from `sd-page-list`. Remove `(click)` from an `sd-button` with `sd-button-item` where it was dead code: it now runs. Move `sd-query-bar` code and tests to its one input: `(searchChange)` fires when the term is confirmed, and its `data-autoid`s and classes changed. Set `initialZoom="page-fit"` and `scrollMode="page"` on `sd-preview-pdf` to keep its previous view. Custom i18n catalogs need the new keys listed under **General** and must take `{count}` out of `core.component.query-bar.clear-all`.
 
 **Highlights**
 
@@ -59,10 +59,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `sd-preview-pdf` defaults to fit width and continuous scrolling. The sidebar starts open only from 960px; below 560px it opens over the page. To retain the previous zoom and reading mode, set both inputs explicitly.
 
-```diff
--<sd-preview-pdf [source]="file" />
-+<sd-preview-pdf [source]="file" initialZoom="page-fit" scrollMode="page" />
-```
+  ```diff
+  -<sd-preview-pdf [source]="file" />
+  +<sd-preview-pdf [source]="file" initialZoom="page-fit" scrollMode="page" />
+  ```
 
 - The floating toolbar and the header of `sd-preview-pdf` are now one toolbar on top. Tests that use its auto IDs need an update: `first`, `last` and `scroll-mode` are in the **More options** menu (`more`), `prev` and `next` exist only with `scrollMode="page"`, and one button carries `fit-page` or `fit-width`, whichever it will apply. `showToolbar` now hides the page, zoom and view controls, not the toolbar. `downloadable="false"` also hides open in new tab.
 
@@ -80,17 +80,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The AND/OR connector of `sd-query-builder` is now an `sd-segmented`: its two choices are `role="radio"` with `aria-checked`, and the `active` class is gone. Tests that find them as buttons need an update; the AND and OR texts are the same.
 
-```diff
--page.getByRole('button', { name: 'OR' })
-+page.getByRole('radio', { name: 'OR' })
-```
+  ```diff
+  -page.getByRole('button', { name: 'OR' })
+  +page.getByRole('radio', { name: 'OR' })
+  ```
 
 - The `+` and remove buttons of `sd-query-builder` are now `sd-button`s, and the `+` menu uses `sd-button-item`. The `qb-btn*` and `qb-dropdown` classes are gone and the menu actions are `role="menuitem"` without the "+" in their text. The component methods `toggleDropdown` and `closeAllDropdowns`, the computed `addLabel` and the `open` field of `SdQbGroup` are removed.
 
-```diff
--page.getByRole('button', { name: '+ Điều kiện' })
-+page.getByRole('menuitem', { name: 'Điều kiện' })
-```
+  ```diff
+  -page.getByRole('button', { name: '+ Điều kiện' })
+  +page.getByRole('menuitem', { name: 'Điều kiện' })
+  ```
 
 #### Select
 
@@ -98,19 +98,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Table
 
-- The external filter panel is removed. Its fields and quick search are one option, `filter.search`, shown as `filter.mode: 'search-bar'` (default) or `'query-bar'`. The compiler reports every row below except the one for `hidden`.
+- The external filter panel is removed. Its fields and quick search are one option, `filter.search`, shown as `filter.mode: 'search-bar'` (default) or `'query-bar'`. The compiler reports every row below except the rows for `hidden` and for filters without `defaultShowing`.
 
   | 3.14 | Now |
   | --- | --- |
   | `externalFilters: [...]` | `search: { filters: [...], hideKeyword: true }`, or add them to `search.filters` when the table also had quick search |
   | external filter with `defaultShowing: true` | delete the line |
-  | external filter without `defaultShowing`, or with `false` | `invisible: true` |
+  | external filter without `defaultShowing`, or with `false` | `invisible: true`; users turn it on in the settings, so the table needs `config: { visible: true }` |
   | external filter with `hidden` (had no effect) | delete the line: `hidden: true` now removes the field for good |
   | `quickSearch: {...}` | `search: {...}` |
   | `mode: 'default'` | delete the line, or `mode: 'search-bar'` |
   | `manualFilter: true` | `applyOn: 'search'`, also in `SD_TABLE_CONFIGURATION.filter` |
   | `hideExternalFilterToolbar`, `externalFilterPerRow`, `collapsible`, `externalFilterCollapsed` | delete the line, also in `SD_TABLE_CONFIGURATION.filter` and `SD_TABLE_LAYOUT` |
   | `queryBar: { savedFilters: { key } }` | `savedFilters: { key }` |
+  | `TableFilterConfiguration.inlineExternal` (`filterRegister.configuration`) | `visible` |
   | `filterReq.rawExternalFilter.x` | `filterReq.search?.filters['x']` |
   | `filterReq.quickSearch` | `filterReq.search` |
   | `onFilter(req, { externalFilterValid, quickSearchValid })` | `onFilter(req, { searchValid })` |
@@ -153,15 +154,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - **`pagingReq.filters`** lists the fields of `search.filters` before the columns. The quick-search dropdowns used to come after them.
   - **`sdViewsFromSavedFilters('sd-table:<key>')`** of `sd-view-tabs` only finds filters saved before the upgrade.
 - The header is 40px high without the filters under the column titles, instead of 56px. With them it stays 88px. Grouped titles take 32px per row.
-- Tests that use `data-autoid` need an update. The part before these endings is the same.
+- Tests that use `data-autoid` need an update. Unless a row says otherwise, the part before these endings is the same.
 
   | 3.14 | Now |
   | --- | --- |
   | `-quick-search-term`, `-quick-search-clear` | `-search-term`, `-search-clear`, also on phones |
   | `-quick-search-<field>`, `-external-<field>` | `-search-<field>` |
-  | `-external-submit`, `-external-clear` | `-filter-submit`, `-filter-clear` |
+  | `components-button-<B>-external-submit`, `components-button-<B>-external-clear` on the `button` | `<B>-filter-submit`, `<B>-filter-clear` on the `sd-button`; the `button` inside has `components-button-<B>-filter-submit` only with `savedFilters` |
+  | — | `<B>-filter-options`: the menu button with `savedFilters` and `applyOn: 'commit'` |
   | `-external-setting` and its entries | gone; users turn fields on in the settings modal, tab **Bộ lọc** |
   | `-query-bar-add-condition`, `-query-bar-search-clear` | see **Query Bar** |
+  | `-query-bar-saved-filters` | `-query-bar-options`; with `applyOn: 'search'` the menu is on `-query-bar-submit` |
   | `data-filter-mode="default"` | `data-filter-mode="search-bar"` |
 
 - Members of `SdTable` that its templates used are removed: `externalFilter`, `quickSearchOption`, `quickSearchValue`, `quickSearchValid`, `externalFilterCollapsedByDefault`, `sdQuickSearchRightDef`, `onQuickSearchChange`, `onFilterChange`, `onFilterCommit`, `onOperatorChange` and `onQueryBarApply`. `columnFilter` and `columnOperator` are read-only references. Read the applied values from `filterReq` or `filterRegister.value.get()` and write them with `setFilter()`.
@@ -199,7 +202,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### General
 
-- New i18n keys in the five locales: `core.component.button.menu`, `.menu-of` and `.menu-hint`; `core.component.query-bar.active`, `.chip-selected`, `.edit-term`, `.pending`, `.placeholder.add`, `.placeholder.search-or-add`, `.saved-filters.count`, `.saved-filters.full` and `.search-for`; `core.component.table.filters-dropped`, `core.component.table.config.mode-search-bar` and `.mode-search-bar-hint`.
+- New i18n keys in the five locales: `core.component.button.menu`, `.menu-of` and `.menu-hint`; `core.component.query-bar.active`, `.chip-selected`, `.edit-term`, `.pending`, `.placeholder.add`, `.placeholder.search-or-add`, `.saved-filters.count`, `.saved-filters.full` and `.search-for`; `core.component.table.filters-dropped`, `core.component.table.config.mode-search-bar` and `.mode-search-bar-hint`; `core.component.preview-pdf.more`, `.open-new-tab`, `.renewal.title`, `.renewal.body` and `.retrying`.
 
 ### Changed
 

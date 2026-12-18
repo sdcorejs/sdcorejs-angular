@@ -390,7 +390,7 @@ With an `autoId` (`<A>`):
 | Search | `<A>-submit`; with saved filters its arrow on a device without hover is `components-button-<A>-submit-menu` |
 | Clear (✕ or the menu item) | `<A>-clear` |
 | Panels | `<A>-panel-field-picker`, `<A>-panel-chip`, `<A>-panel-saved-filters` |
-| Menu button (`applyOn: 'commit'`) | `<A>-saved-filters` |
+| Menu button (`applyOn: 'commit'`) | `<A>-saved-filters`; `<A>-options` in the query bar of `sd-table` |
 | Apply / delete of saved filter `<i>` | `<A>-saved-filter-<i>` / `<A>-saved-filter-<i>-delete` |
 | "Lưu bộ lọc hiện tại" | `<A>-saved-filters-save` |
 | Chip controls | `<A>-chip<i>-<role>` (popover), `<A>-inline<i>-value` (inline) |
