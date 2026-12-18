@@ -76,7 +76,7 @@ track: "angular"
 | v21 trong bản sao tạm: `lint`, `build`, spec các vùng trên | Pass; 3455/3455 |
 | v20 trong bản sao tạm: `lint`, `build`, spec các vùng trên | Lint và build pass. Lần 1 dừng ở 61/3455: một ca `sidebar-mobile-v2` hết giờ rồi lỗi trong `afterAll`; ca đó pass ở v19, v21, v22. Chạy lại: 3455/3455 |
 | Bản sao tạm của v20, v21 | Dùng lại bản cài ngày 2026-12-16 từ cache npm; `package.json` và lockfile giống HEAD; source chép từ HEAD bằng `git archive` |
-| `inline-overlay-consumer`: `build.mjs`, `verify.mjs` cho v22 và v21 | **Không chạy được.** Chạy với `npm_config_offline=true`: cache npm thiếu `qs@6.17.2` (v22) và `make-fetch-happen` (v21), vì ứng dụng mẫu không có lockfile. Không tải gì |
+| `inline-overlay-consumer`: `build.mjs`, `verify.mjs` cho v22 (gói build tại chỗ) và v21 (gói build trong bản sao tạm) | Pass: 11/11 ca với chuột thật ở mỗi bản. Cache npm thiếu gói (`qs@6.17.2`, `make-fetch-happen`) vì ứng dụng mẫu không có lockfile; người dùng cho tải từ npm. v21 lần đầu dùng `prefer-offline` báo `ETARGET` cho `@types/estree@^1.0.11` vì danh sách phiên bản trong cache đã cũ; chạy lại với mặc định của npm thì pass |
 | E2e đủ 30 file, `asia-bangkok` và `utc`, 3 worker | 435 pass, 9 fail, 112 bỏ qua theo thiết kế (ca không phụ thuộc múi giờ chỉ chạy ở `asia-bangkok`). Ca đỏ: `kanban` KAN-E-09 ở hai múi giờ (kéo 800 thẻ quá 60 giây), `view-tabs` 4 ca và `record-360` 1 ca (hết giờ khi tải trang, hoặc trạng thái đang tải không kịp thấy) |
 | Chạy lại `kanban`, `view-tabs`, `record-360`, hai múi giờ, 1 worker | 65 pass, 15 bỏ qua theo thiết kế |
 | Ảnh showcase để so với canvas | 13 ảnh: Search bar, Search bar có nút Tìm kiếm (mặc định, từ khoá chưa áp dụng, menu), Query bar, màn pattern Đơn hàng; sáng và tối; một ảnh điện thoại |
@@ -104,7 +104,7 @@ Các lần chạy không dùng làm bằng chứng:
 | AC-025 | Pass | `table-header-height.e2e.ts`: 40px khi không có hàng lọc, 88px khi có (lấy phần nguyên, xem "Hạn chế có sẵn") |
 | AC-026 | Pass | `table-filter-v314.util.spec.ts`, `table.component.v314-data.spec.ts` |
 | AC-027 | Pass | `table.component.mobile-filter.spec.ts` |
-| AC-028 | Pass, trừ ứng dụng mẫu | Spec entity-picker, generic, page-list, pattern; `pattern:docs --check`; e2e các màn pattern, page-list. `inline-overlay-consumer` chưa chạy được vì thiếu gói trong cache npm |
+| AC-028 | Pass | Spec entity-picker, generic, page-list, pattern; `pattern:docs --check`; e2e các màn pattern, page-list; `inline-overlay-consumer` 11/11 ở v21 và v22 |
 | AC-029 | Một phần | Build v19, `check:sync`, `test:scripts`, eslint, docs và CHANGELOG pass; lint, build và spec các vùng đã sửa pass ở v20, v21, v22. Full test v19 có coverage trên bản cuối chưa chạy hết vì Chrome 159; lần full test gần nhất pass (cuối giai đoạn 6) trên Chrome 158 |
 | AC-030 | Chờ người dùng | Ảnh showcase đã chụp |
 | AC-031 | Chờ người dùng | Trình đọc màn hình và máy cảm ứng thật |
@@ -189,12 +189,10 @@ Review cuối đối chiếu: `invisible`, `hidden` với `SdTableColumn`; `hide
 
 1. Với `applyOn: 'search'`, ô bắt buộc để trống khoá cả nút Tìm kiếm (R-002, R-013, AC-012), nên không mở được menu để chọn một bộ lọc đã lưu có giá trị cho ô đó. Ở 3.14 nút bộ lọc đã lưu là nút riêng và luôn bấm được.
 2. Vài tài liệu và comment ngoài danh sách file của plan còn nhắc dạng lọc đã bỏ: `modules/pattern/README.md` (dòng E6), `modules/pattern/core/pattern-shell/catalog/pattern-catalog.ts` (mô tả một màn mẫu), `assets/THEME.md`, `components/operator/sd-operator.md`, `components/section/sd-section.md`, comment trong `forms/directives/src/search-field.component.{ts,scss}`, `components/section/src/section.component.spec.ts`, `components/tree/src/tree.search.spec.ts`; `forms/date-range/sd-date-range.md` có ví dụ `sdTableFilterDef` sai từ trước.
-3. Chạy `inline-overlay-consumer` cần tải gói từ npm (cache thiếu `qs@6.17.2` cho v22, `make-fetch-happen` cho v21).
-4. Tên của từ khoá (`hideKeyword`, `term`, `showSearch`) nên chốt trước khi tag.
+3. Tên của từ khoá (`hideKeyword`, `term`, `showSearch`) nên chốt trước khi tag.
 
 ## Chưa kiểm được
 
 - AC-030: so showcase với canvas, cần người dùng xem.
 - AC-031: trình đọc màn hình và thiết bị cảm ứng thật.
 - Full test v19 có coverage trên bản cuối (Chrome 159).
-- `inline-overlay-consumer` với gói vừa build của v21, v22.
