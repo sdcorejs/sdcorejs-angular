@@ -21,7 +21,7 @@ Smart `<a>` href that uses Angular Router for internal links and opens external 
 ## Inputs
 | Name | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `sdHref` (property: `url`) | `string` | required | URL string. Template binding key is `sdHref`; class property is `url`. If empty/falsy, `href` falls back to `#` and clicks are no-ops. If it parses as an absolute `http:`/`https:` URL, treated as external. Otherwise treated as internal route — split on `?` to derive route path and `queryParams`. |
+| `sdHref` (property: `url`) | `string` | required | URL string. Template binding key is `sdHref`; class property is `url`. If empty/falsy, `href` falls back to `#` and clicks are no-ops. If it parses as an absolute `http:`/`https:` URL, treated as external. A `mailto:` or `tel:` address is left to the browser; any other absolute address (`javascript:`, `data:`, `file:`, …) and `//host` open nothing. Otherwise treated as internal route — split on `#` and `?` to derive the fragment, route path and `queryParams`. |
 
 ## Outputs
 None.
@@ -31,7 +31,10 @@ None.
 - On click:
   - If `url` is empty → `event.preventDefault()` then no-op (the `#` fallback must not append a history entry).
   - If `sdIsExternalHttpUrl(url)` → calls `sdOpenExternal(url)` and `event.preventDefault()`.
-  - Otherwise → `event.preventDefault()`, splits `url` into `path?queryString`, parses `queryString` via `URLSearchParams` into a `queryParams` record, and calls `Router.navigate([path], { queryParams })`.
+  - If it is a `mailto:` or `tel:` address → nothing is prevented; the browser opens the mail or phone app.
+  - If it is any other absolute address (`javascript:`, `data:`, `file:`, an unknown scheme) or a protocol-relative `//host` / `/\host` → `event.preventDefault()` and nothing else. Before, these reached the router as a path.
+  - If it is only a fragment (`#history`) → `event.preventDefault()` and `Router.navigate([], { fragment, queryParamsHandling: 'preserve' })`: the current page and its query stay.
+  - Otherwise → `event.preventDefault()`, splits `url` into `path?queryString#fragment`, parses `queryString` via `URLSearchParams` into a `queryParams` record, and calls `Router.navigate([path], { queryParams })` — with `fragment` added when the address has one. Before, the fragment stayed in the path (`/orders%23history`).
 
 ### External-link detection and `noopener`
 

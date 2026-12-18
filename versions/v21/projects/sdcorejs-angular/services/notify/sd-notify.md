@@ -69,14 +69,14 @@ remove(id: string): void;
 ```
 
 ### `clearAll(): void`
-Clears the toast list and pending buffer timers.
+Clears the toast list, pending buffer timers and the warning and error messages still being collected. A cleared message does not come back with the next one.
 
 ```typescript
 clearAll(): void;
 ```
 
 ### `clearByType(type: SdToastType): void`
-Removes all toasts of one type.
+Removes all toasts of one type and drops the messages of that type still being collected.
 
 ```typescript
 clearByType(type: SdToastType): void;   // 'success' | 'info' | 'warning' | 'error'

@@ -169,7 +169,9 @@ export class SdAnchor implements OnDestroy {
           }
         }
       },
-      { root: wrapperEl, threshold: 0 }
+      // why: với threshold 0, mục kết thúc ĐÚNG ở mép trên vẫn được tính là đang thấy. Sau khi cuộn tới mục kế
+      // (bấm mục lục hay mở link), mục phía trên bị đánh dấu thay cho mục vừa tới và được ghi lên URL.
+      { root: wrapperEl, threshold: 0, rootMargin: '-1px 0px 0px' }
     );
 
     // Đăng ký theo dõi từng section có trong anchor.

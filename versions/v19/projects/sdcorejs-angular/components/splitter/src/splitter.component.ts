@@ -104,17 +104,18 @@ export class SdSplitterComponent {
       this.option()?.onLayoutChange?.(layout);
       this.layoutChange.emit(layout);
 
-      // Detect collapsed change qua diff với prev map
-      const currMap = this.#state.collapsedMap();
-      for (const [id, isCollapsed] of currMap) {
+      // Detect collapsed change qua diff với prev map.
+      // why: lấy trạng thái đóng từ chính layout đã commit. Đọc collapsedMap ở đây biến nó thành dependency của effect,
+      // nên mỗi lần map được tạo lại (kể cả khi không đổi, vd đóng panel đã đóng) layoutChange phát lại.
+      for (const { id, collapsed } of layout.panels) {
         const prev = this.#prevCollapsedMap.get(id) ?? false;
-        if (prev !== isCollapsed) {
-          const event = { panelId: id, collapsed: isCollapsed };
+        if (prev !== collapsed) {
+          const event = { panelId: id, collapsed };
           this.option()?.onCollapsedChange?.(event);
           this.collapsedChange.emit(event);
         }
       }
-      this.#prevCollapsedMap = new Map(currMap);
+      this.#prevCollapsedMap = new Map(layout.panels.map(panel => [panel.id, panel.collapsed]));
     });
 
     // 2. Apply flex style lên panel host element dựa trên liveSizes + collapsedMap.
@@ -292,18 +293,7 @@ export class SdSplitterComponent {
   // --- Imperative API ---
 
   getLayout(): SplitterLayoutState {
-    const metas = this.#state.getPanelMetas();
-    const sizes = this.#state.liveSizes();
-    const collapsed = this.#state.collapsedMap();
-    return {
-      v: 1,
-      panels: metas.map(m => ({
-        id: m.id,
-        size: sizes.get(m.id) ?? m.declaredSize,
-        unit: m.unit,
-        collapsed: collapsed.get(m.id) ?? false,
-      })),
-    };
+    return this.#state.layout();
   }
 
   setLayout(state: SplitterLayoutState): void {

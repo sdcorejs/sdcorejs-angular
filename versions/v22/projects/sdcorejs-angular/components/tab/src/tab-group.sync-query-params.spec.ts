@@ -116,6 +116,43 @@ describe('SdTabGroup syncQueryParams', () => {
     expect(router.url).toBe('/p');
   });
 
+  // why: tab đến từ `@for` có input `disabled` chỉ được gán sau khi query của group đã thấy tab — link mở tab bị khoá.
+  it('ignores a disabled tab that comes from a loop created with the group', async () => {
+    @Component({
+      changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+      standalone: true,
+      selector: 'sd-tab-sync-loop-host',
+      imports: [SdTabGroup, SdTab],
+      template: `
+        @if (tabs(); as list) {
+          <sd-tab-group [selectedIndex]="0" autoId="loop" [syncQueryParams]="true" (selectedIndexChange)="changes.push($event)">
+            @for (tab of list; track tab.label) {
+              <sd-tab [label]="tab.label" [disabled]="tab.disabled ?? false">{{ tab.label }}</sd-tab>
+            }
+          </sd-tab-group>
+        }
+      `,
+    })
+    class LoopHost {
+      readonly tabs = signal<{ label: string; disabled?: boolean }[] | null>(null);
+      readonly changes: number[] = [];
+    }
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [NoopAnimationsModule],
+      providers: [provideRouter([{ path: 'p', component: LoopHost }])],
+    });
+    const harness = await RouterTestingHarness.create('/p?tab-loop=2');
+    await settle(harness);
+    const host = harness.routeDebugElement!.componentInstance as LoopHost;
+    host.tabs.set([{ label: 'Một' }, { label: 'Hai' }, { label: 'Ba', disabled: true }]);
+    await settle(harness);
+
+    const selected = harness.fixture.nativeElement.querySelector('[role=tab][aria-selected=true]') as HTMLElement;
+    expect(selected.textContent?.trim()).toBe('Một');
+    expect(host.changes).toEqual([]);
+  });
+
   it('keeps an index whose tab is not rendered yet and selects it when the tab appears', async () => {
     const { harness, host } = await open('/p?tab-detail=4');
     expect(host.selectedIndex()).toBe(0);

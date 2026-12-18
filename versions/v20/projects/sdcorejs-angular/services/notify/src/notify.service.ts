@@ -102,13 +102,20 @@ export class SdNotifyService {
     this.toasts.update(current => current.filter(t => t.id !== id));
   }
 
+  // why: xoá cả lời báo warning/error đang gom trong 500ms. Chỉ huỷ timer thì buffer còn lại và quay về cùng lời
+  // báo kế tiếp, tức người dùng thấy lại thứ vừa xoá.
   clearAll() {
     this.toasts.set([]);
     this.#clearAllTimers();
+    this.#buffer = {};
   }
 
   clearByType(type: ToastType) {
     this.toasts.update(current => current.filter(t => t.type !== type));
+    const timer = this.#timers[type];
+    if (timer) clearTimeout(timer);
+    this.#timers[type] = null;
+    this.#buffer[type] = [];
   }
 
   // Private helpers

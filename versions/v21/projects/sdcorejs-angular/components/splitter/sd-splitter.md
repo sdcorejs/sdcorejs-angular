@@ -51,13 +51,13 @@ New usage should bind only `[option]`, like `sd-table`. Put `orientation`, `disa
 | Name | Type | Notes |
 | --- | --- | --- |
 | `resizeEnd` | `SplitterLayoutState` | Fires once at the end of a drag / keyboard step — the FINAL committed layout (after clamp + snap). Prefer this over `layoutChange` for "save to backend" side-effects. |
-| `layoutChange` | `SplitterLayoutState` | Fires on every commit (drag-end, keyboard step, programmatic API call). Suppressed during live drag — only emits on commit. Use for in-memory layout mirroring. |
+| `layoutChange` | `SplitterLayoutState` | Fires on every commit that changes the layout (drag-end, keyboard step, programmatic API call). Suppressed during live drag — only emits on commit. A commit without a change (collapsing a closed panel, `setLayout(getLayout())`) does not fire. Use for in-memory layout mirroring. |
 | `collapsedChange` | `{ panelId: string \| number; collapsed: boolean }` | Emitted only when a panel's collapsed flag actually flips (diff against previous map). Fires for snap-collapse, double-click toggle, Enter/Space on focused handle, and imperative `collapse()` / `expand()` / `toggle()`. |
 
 ### Public API (imperative — call via `viewChild`)
 | Method | Signature | Notes |
 | --- | --- | --- |
-| `getLayout()` | `() => SplitterLayoutState` | Read current layout snapshot (live sizes + collapsed flags). |
+| `getLayout()` | `() => SplitterLayoutState` | Read current layout snapshot (live sizes + collapsed flags). A collapsed panel reports the size it opens with, also after a snap. |
 | `setLayout(state)` | `(SplitterLayoutState) => void` | Restore a previously saved layout. Per-panel unit must match the current declaration — mismatches are silently skipped (one panel at a time). |
 | `resetLayout()` | `() => void` | Reset every panel to its declared `[size]` and `collapsed=false`. |
 | `collapse(target)` | `(number \| string) => void` | Collapse the panel by `panelId` (string) or index (number). Throws if target not found. No-op if the panel is not `[collapsible]`. |
@@ -81,7 +81,7 @@ The handle component (`<sd-splitter-handle>`) is internal and NOT exported from 
 
 ### Behaviors / quirks
 - **Flex normalization**: when multiple panels declare `unit="flex"`, their `[size]` values are treated as weights and normalized so `Σ grow = 1`. Declaring `[size]="0.7"` on a single flex panel still fills the remaining space (not 70% of container).
-- **Snap-to-collapse**: dragging a `[collapsible]` panel below `minSize × snapThreshold` snaps it to `collapsed=true` (size=0). Drag back out past `minSize` to expand.
+- **Snap-to-collapse**: dragging a `[collapsible]` panel below `minSize × snapThreshold` snaps it to `collapsed=true`. It renders at size 0 and reports the size it opens with, like a panel closed by `toggle()`. Drag back out past `minSize` to expand.
 - **Drag delta tracking uses the APPLIED delta, not raw pointer displacement**: `#onDragMove` accumulates the value `applyDelta()` returns (`#dragLastDelta += applied`), NOT the raw cursor movement. If it accumulated the raw pointer delta, any overshoot past a clamp / min / edge would build up a **dead-zone** — you'd have to drag back exactly as far as you overshot before the handle moved again ("kéo tới cuối không kéo về được"). The same mechanism (collapsed branch returning `0`) lets a slow reverse drag accumulate enough movement to expand a snap-collapsed panel.
 - **Double-click handle**: toggles the nearest collapsible panel (`prev` first, then `next`). No-op if neither neighbor is collapsible.
 - **Keyboard Enter/Space on focused handle**: same as double-click (toggle nearest collapsible).

@@ -165,6 +165,29 @@ describe('SdExcelService real XLSX number formats (AC-006/007)', () => {
     expect(workbook.worksheets[0].rowCount).toBe(0);
   });
 
+  // why: mọi ô của sheet phụ dùng chung MỘT object style. ExcelJS nhớ style id theo object, nên ô đầu tiên
+  // (chữ) quyết định định dạng cho cả sheet và ngày ở các ô sau hiện thành số.
+  it('keeps dates as dates in further sheets of an export and a template', async () => {
+    const day = new Date(Date.UTC(2026, 9, 28));
+    const sheet = {
+      name: 'Ngày',
+      headers: [
+        { value: 'name' as const, display: 'Tên' },
+        { value: 'day' as const, display: 'Ngày' },
+      ],
+      items: [{ name: 'An', day }],
+    };
+
+    await service.export({ columns: [{ field: 'x', title: 'X' }], items: [], sheets: [sheet] });
+    let further = (await readWorkbook()).workbook.getWorksheet('Ngày')!;
+    expect(further.getCell('A3').value).toBe('An');
+    expect(further.getCell('B3').value).toEqual(day);
+
+    await service.generateTemplate({ columns: [{ field: 'x', title: 'X' }], sheets: [sheet] });
+    further = (await readWorkbook()).workbook.getWorksheet('Ngày')!;
+    expect(further.getCell('B3').value).toEqual(day);
+  });
+
   it('rejects when the browser download trigger fails', async () => {
     download.and.throwError('download unavailable');
     await expectAsync(service.export({ columns: [], items: [] })).toBeRejectedWithError('download unavailable');

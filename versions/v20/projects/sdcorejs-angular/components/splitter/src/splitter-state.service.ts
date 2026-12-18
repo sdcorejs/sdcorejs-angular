@@ -5,6 +5,13 @@ import { ResolvedPanelMeta, SplitterLayoutState } from './splitter.models';
 // hoặc flexBudgetPx = 0 (px panels chiếm hết container)
 const NEAR_ZERO = 1e-9;
 
+const sameLayout = (a: SplitterLayoutState, b: SplitterLayoutState): boolean =>
+  a.panels.length === b.panels.length &&
+  a.panels.every((panel, i) => {
+    const other = b.panels[i];
+    return panel.id === other.id && panel.size === other.size && panel.unit === other.unit && panel.collapsed === other.collapsed;
+  });
+
 @Injectable()
 export class SplitterStateService {
   readonly liveSizes = signal<ReadonlyMap<string | number, number>>(new Map());
@@ -204,14 +211,7 @@ export class SplitterStateService {
   expandPanel(id: string | number): void {
     const meta = this.#metas.find(m => m.id === id);
     if (!meta) return;
-    let restoreSize = meta.lastSize;
-    if (!restoreSize || restoreSize <= 0) {
-      // Fallback chain: lastSize → minSize → declaredSize. Giả định declaredSize > 0;
-      // nếu cả 3 đều ≤ 0 (template sai), panel expand về size 0 — visually invisible
-      // nhưng state nhất quán (collapsed=false). Caller chịu trách nhiệm khai báo size hợp lý.
-      restoreSize = meta.minSize > 0 ? meta.minSize : meta.declaredSize;
-    }
-    this.setLiveSize(id, restoreSize);
+    this.setLiveSize(id, this.#openSize(meta));
     this.setCollapsed(id, false);
   }
 
@@ -223,15 +223,36 @@ export class SplitterStateService {
     }
   }
 
-  commit(): void {
+  /**
+   * Layout hiện tại. Panel đang đóng báo size mà nó sẽ mở lại.
+   * why: snap đóng đặt live size về 0, còn toggle đóng giữ size hiện tại — owner lưu 0 thì không biết panel mở lại
+   * với size nào, và hai cách đóng báo hai kiểu khác nhau.
+   */
+  layout(): SplitterLayoutState {
     const sizes = this.liveSizes();
     const collapsed = this.collapsedMap();
-    const panels = this.#metas.map(meta => ({
-      id: meta.id,
-      size: sizes.get(meta.id) ?? meta.declaredSize,
-      unit: meta.unit,
-      collapsed: collapsed.get(meta.id) ?? false,
-    }));
-    this.committedLayout.set({ v: 1, panels });
+    const panels = this.#metas.map(meta => {
+      const isCollapsed = collapsed.get(meta.id) ?? false;
+      const size = sizes.get(meta.id) ?? meta.declaredSize;
+      return { id: meta.id, size: isCollapsed && !(size > 0) ? this.#openSize(meta) : size, unit: meta.unit, collapsed: isCollapsed };
+    });
+    return { v: 1, panels };
+  }
+
+  commit(): void {
+    const next = this.layout();
+    // why: commit luôn tạo object mới nên layoutChange, onLayoutChange và storage bị báo lại cả khi không có gì đổi
+    // (đóng panel đã đóng, setLayout với layout hiện tại).
+    if (sameLayout(this.committedLayout(), next)) return;
+    this.committedLayout.set(next);
+  }
+
+  /**
+   * Size panel mở lại: lastSize → minSize → declaredSize. Giả định declaredSize > 0; nếu cả 3 đều ≤ 0 (template sai),
+   * panel expand về size 0 — visually invisible nhưng state nhất quán (collapsed=false).
+   */
+  #openSize(meta: ResolvedPanelMeta): number {
+    if (meta.lastSize > 0) return meta.lastSize;
+    return meta.minSize > 0 ? meta.minSize : meta.declaredSize;
   }
 }

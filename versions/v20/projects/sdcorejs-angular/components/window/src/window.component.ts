@@ -379,6 +379,9 @@ export class SdWindow implements OnDestroy {
       return;
     // why: giữ ref riêng và chỉ phủ body; không dừng contribution của consumer cùng selector.
     this.#loadingRef = this.#loadingService.start(`#${this.id} .modal-resizable__body`);
+    // why: cửa sổ tự báo trạng thái tải bằng nhãn đã dịch trong vùng status của nó. Lớp phủ của SdLoadingService
+    // cũng là một status tên "Loading" tiếng Anh, nên trình đọc màn hình nghe hai lần, một lần sai ngôn ngữ.
+    this.#getElement()?.querySelector(':scope .modal-resizable__body > [data-sd-loading-overlay]')?.setAttribute('aria-hidden', 'true');
   }
 
   #releaseLoading(): void {

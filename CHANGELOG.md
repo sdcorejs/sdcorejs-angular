@@ -77,13 +77,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+#### Anchor
+
+- After scrolling to a section, that section is marked instead of the one above it, when that one ends exactly at the top edge. With `syncQueryParams` the address names the right section too.
+
 #### Dispatch Board
 
 - Changing the queue source cancels a pending search from the previous source.
 
+#### Excel
+
+- Dates in the additional sheets of `export()` and `generateTemplate()` show as dates. They showed as numbers when a cell before them held text.
+
+#### Href directive
+
+- `a[sdHref]` no longer hands every non-http address to the router as a path.
+  - The fragment of an internal link goes to the router as `fragment` (`/orders?id=1#history`), and a link that is only a fragment stays on the current page and its query.
+  - `mailto:` and `tel:` links open the mail or phone app. `javascript:`, `data:`, `file:` and `//host` links open nothing.
+
 #### Map Panel
 
 - Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.
+
+#### Notify
+
+- `clearAll()` and `clearByType()` also drop the warnings and errors still being collected. A cleared message no longer comes back with the next one.
 
 #### Preview PDF
 
@@ -116,10 +134,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A `#sdSelected` template that starts with an icon no longer makes the box taller or moves its content up.
 
+#### Splitter
+
+- A layout is reported once. `layoutChange` and `onLayoutChange` no longer fire again without a change, for example when a closed panel is closed again, or a second time after a drag that snapped a panel shut.
+- A panel that snapped shut reports the size it opens with, like a panel closed by `toggle()`. It reported `0`. `getLayout()` follows the same rule.
+
+#### Stepper
+
+- `goTo()` changes nothing when `linear` or `editable` refuses the step. `selectedIndex` used to change and `selectedIndexChange` fired for a step that was not selected.
+- `errorMessage` of a step shows under its label when `state` is `'error'`. It had no effect unless the app turned on Material's `showError`.
+
+#### Tab group
+
+- When a tab before the selected one is added or removed, `selectedIndex` follows the selected tab. It kept the old place, which named another tab than the one shown.
+- Closing a tab with its close button keeps the focus on the tabs instead of sending it to the top of the page.
+- With `syncQueryParams`, a link to a disabled tab no longer opens it when the tabs come from `@for`.
+
 #### View Tabs
 
 - The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.
 - Pressing Tab after renaming a view saves the name and moves focus to the next control.
+
+#### Window
+
+- Loading is announced once, with the localized label of the window. The loading overlay in the body also announced an English "Loading".
 
 ## [3.14] - 2026-12-09
 
