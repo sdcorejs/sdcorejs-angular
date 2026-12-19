@@ -13,7 +13,6 @@ import {
   ViewEncapsulation,
   booleanAttribute,
 } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 import * as Prism from 'prismjs';
@@ -30,7 +29,7 @@ export type CodeLanguage = 'html' | 'typescript' | 'json' | 'css' | 'scss';
 @Component({
   selector: 'sd-code-editor',
   standalone: true,
-  imports: [SdIcon, CommonModule, MatTooltipModule, SdTranslatePipe],
+  imports: [SdIcon, CommonModule, SdTranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './code-editor.component.html',
   styleUrl: './code-editor.component.scss',

@@ -2,11 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
-import { DialogConfirmComponent, DialogData } from './components/dialog-confirm/dialog-confirm.component';
+import { DialogConfirmComponent, DialogData, type SdConfirmAction } from './components/dialog-confirm/dialog-confirm.component';
 import { BrowserUtilities } from '@sdcorejs/utils/fns';
 import { Color } from '@sdcorejs/utils/models';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import type { SdIconShape } from '@sdcorejs/angular/modules/icon';
+
+export type { SdConfirmAction } from './components/dialog-confirm/dialog-confirm.component';
 
 /** Options shared by every `SdConfirmService` method. */
 interface SdConfirmDisplayOption {
@@ -285,6 +287,44 @@ export class SdConfirmService {
           min: option?.min,
           max: option?.max,
         },
+      })
+    );
+  };
+
+  /**
+   * Asks to pick one of several actions ("Ở lại" / "Bỏ thay đổi" / "Lưu và rời"). Resolves the `value` of the clicked
+   * button; closing without a choice (ESC, backdrop when allowed) rejects `'CANCEL'`.
+   *
+   * Put the main action last: it is the filled button, on the right of a dialog and on top of a bottom sheet. The first
+   * action gets the focus, so make it the safe one. The icon takes the color of an `error` or `warning` action when
+   * there is one, else of the main action.
+   */
+  withActions = <TValue extends string>(
+    message: string,
+    option: SdConfirmDisplayOption & {
+      actions: readonly SdConfirmAction<TValue>[];
+      title?: string;
+      icon?: string;
+      /** Hình nền ô icon; bỏ trống thì dùng `defaultShape` của `provideSdIcon`. */
+      iconShape?: SdIconShape;
+      /** Dialog width. Not applied to the bottom sheet, which is always full-width. */
+      width?: string;
+    }
+  ): Promise<TValue> => {
+    const actions = option.actions;
+    // why: không có nút nào thì dialog (mặc định chặn nền và Esc) không đóng được.
+    if (!actions.length) return Promise.reject(new Error('SdConfirmService.withActions needs at least one action.'));
+    const tone =
+      actions.find(action => action.color === 'error' || action.color === 'warning')?.color ?? actions.at(-1)?.color ?? 'primary';
+    return this.#settleOnClose<TValue>(
+      this.#open(option, option.width || '480px', '[data-confirm-action-index="0"] button', {
+        icon: option.icon,
+        iconShape: option.iconShape,
+        title: option.title || this.#i18n.t('core.confirm.title'),
+        message,
+        // why: dialog lấy màu ô icon từ yesButtonColor; ở chế độ actions không có nút Đồng ý nên dùng nó cho màu icon.
+        yesButtonColor: tone,
+        actions,
       })
     );
   };

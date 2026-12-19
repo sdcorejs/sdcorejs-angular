@@ -326,7 +326,7 @@ export class OrderListPage {
 }
 ```
 
-- Query params written by `sd-table`, `sd-tab-group` or `sd-anchor` with `syncQueryParams` (`table-<autoId>`, `tab-<autoId>`, `anchor-<autoId>`) are handled by those components; the screen does nothing for them.
+- Query params written by `sd-table`, `sd-tab-group`, `sd-anchor` or `sd-view-tabs` with `syncQueryParams` (`table-<autoId>`, `tab-<autoId>`, `anchor-<autoId>`, `view-<autoId>`) are handled by those components; the screen does nothing for them.
 - When each record needs its own tab, put its identity in the path (`/orders/detail/:id`), not in the query.
 
 ## Anti-patterns

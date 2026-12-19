@@ -5,6 +5,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  booleanAttribute,
   computed,
   effect,
   inject,
@@ -23,6 +24,7 @@ import type { SdQuery } from '@sdcorejs/angular/components/query-bar';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { SdConfirmService } from '@sdcorejs/angular/services/confirm';
+import { ɵsdQueryParamState } from '@sdcorejs/angular/services/query-params';
 import { SdNotifyService } from '@sdcorejs/angular/services/notify';
 import { ɵSdViewTabCountQueue } from './view-tabs.count-queue';
 import { ɵsdViewTabsCompactCount, ɵsdViewTabsFullCount } from './view-tabs.format';
@@ -147,6 +149,11 @@ export class SdViewTabs<T = unknown> {
   /** Accessible name of the tablist. */
   readonly ariaLabel = input<string | null, string | null | undefined>(null, { transform: value => value ?? null });
   readonly autoId = input<string | null, string | null | undefined>(null, { transform: value => value ?? null });
+  /**
+   * Writes the open view's id to the query param `view-<autoId>` and opens that view again when the link is opened.
+   * Needs `autoId`.
+   */
+  readonly syncQueryParams = input(false, { transform: booleanAttribute });
 
   /** The view the user just opened, or the default view opened because `selectedId` matched none. Once per opening. */
   readonly sdChange = output<SdViewTab<T>>();
@@ -359,6 +366,25 @@ export class SdViewTabs<T = unknown> {
       untracked(() => this.#load(scope));
     });
 
+    const queryState = ɵsdQueryParamState({
+      selector: 'sd-view-tabs',
+      prefix: 'view',
+      enabled: this.syncQueryParams,
+      autoId: this.autoId,
+      // why: view cá nhân chỉ có sau khi store liệt kê xong; áp link sớm hơn thì view đó bị coi là không tồn tại.
+      ready: () => this.#isCurrentScope(this.#listScope()) && this.#listState() !== 'loading' && this.allViews().length > 0,
+      state: () => {
+        const view = this.selectedView();
+        // View mặc định không ghi lên URL: màn ở trạng thái mặc định giữ URL sạch.
+        return !view || view.id === this.#fallback()?.id ? null : view.id;
+      },
+      apply: value => {
+        const view = this.#byId().get(value);
+        // Link mở như người dùng bấm tab: sdChange báo để bảng áp query của view.
+        if (view && !view.disabled) this.open(view);
+      },
+    });
+
     // §2: selectedId matches no view → open the default view once the user's views are known.
     effect(() => {
       const views = this.allViews();
@@ -366,11 +392,15 @@ export class SdViewTabs<T = unknown> {
       const id = this.selectedId();
       if (!this.#isCurrentScope(this.#listScope()) || state === 'loading' || !views.length) return;
       if (id !== null && this.#byId().has(id)) return;
-      const fallback = this.#fallback();
-      if (!fallback) return;
+      // why: link mở thẳng một view thì chọn ngay view đó — mở view mặc định trước rồi mới đổi làm sdChange phát hai
+      // lần và bảng đọc hai lần (cách sd-table áp state URL trước lần đọc đầu).
+      const linkedId = untracked(() => queryState.value());
+      const linked = linkedId === null ? undefined : this.#byId().get(linkedId);
+      const target = linked && !linked.disabled ? linked : this.#fallback();
+      if (!target) return;
       untracked(() => {
-        this.selectedId.set(fallback.id);
-        this.sdChange.emit(fallback);
+        this.selectedId.set(target.id);
+        this.sdChange.emit(target);
       });
     });
 

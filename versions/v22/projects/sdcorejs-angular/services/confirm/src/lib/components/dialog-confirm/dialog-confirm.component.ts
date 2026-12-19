@@ -13,6 +13,15 @@ import { Color } from '@sdcorejs/utils/models';
 import { Utilities } from '@sdcorejs/utils/fns';
 import { SD_ICON_CONFIGURATION, SdIcon, type SdIconShape } from '@sdcorejs/angular/modules/icon';
 
+/** One button of `SdConfirmService.withActions()`. */
+export interface SdConfirmAction<TValue extends string = string> {
+  /** What the promise resolves to when this button is clicked. */
+  value: TValue;
+  title: string;
+  /** Button color. Default: `'primary'` for the last action, `'secondary'` for the others. */
+  color?: Color;
+}
+
 export interface DialogData {
   icon?: string;
   iconShape?: SdIconShape;
@@ -62,6 +71,8 @@ export interface DialogData {
     placeholder?: string;
     multiple?: boolean;
   };
+  /** Replaces the yes/no buttons: one button per action, the last one is the main (filled) action. */
+  actions?: readonly SdConfirmAction[];
 }
 
 @Component({
@@ -150,6 +161,16 @@ export class DialogConfirmComponent {
 
   onCancel = () => {
     this.#close({ action: 'CANCEL', value: null });
+  };
+
+  /** Indexes of `data.actions` in render order: as given in a dialog, main action first on a bottom sheet. */
+  /** Index of each action in display order; the data never changes, so the order is built once. */
+  readonly dialogActionOrder: readonly number[] = (this.data.actions ?? []).map((_, index) => index);
+  readonly sheetActionOrder: readonly number[] = [...this.dialogActionOrder].reverse();
+
+  /** A button of `data.actions`: closes with its value. */
+  onAction = (value: string) => {
+    this.#close({ action: 'ACCEPT', value });
   };
 
   onAccept = () => {

@@ -50,7 +50,7 @@ The clear button is hover-gated (`.sd-clear-btn.sd-hover`) like `<sd-input>`: it
 
 ## Accessibility and automation
 
-The editor is a numeric-inputmode text field with an accessible label. The picker trigger has its own translated label. `data-autoId`, disabled/invalid/empty/value/required/error metadata follow the common form-control contract.
+The editor is a numeric-inputmode text field with an accessible label. Phone numeric keyboards have no `:` key, so digits typed without it are completed: four digits become `HH:mm` while typing (`0905` → `09:05`, not while deleting or during an IME composition); on blur or Enter, three digits read as `H:mm` (`930` → `09:30`) and one or two digits as a whole hour (`9` → `09:00`). The same rule is exported as `sdCompleteTimeDigits(text, final?)` next to `sdParseTime` and `sdNormalizeTime`. The picker trigger has its own translated label. `data-autoId`, disabled/invalid/empty/value/required/error metadata follow the common form-control contract.
 
 Click the clock or press **Alt+Down** in the field to open the time dialog. Its accessible name comes from the field, and focus starts on the hour. The popup sits 6px below the clock and flips above it when space is limited.
 

@@ -20,6 +20,7 @@ import { queryByCss } from '../../../testing/test-utils';
     [rows]="rows"
     [required]="required"
     [disabled]="disabled"
+    [readonly]="readonly"
     [maxlength]="maxlength"
     [hideInlineError]="hideInlineError"
     [inlineError]="inlineError"
@@ -34,6 +35,7 @@ class HostComponent {
   rows = 5;
   required = false;
   disabled = false;
+  readonly = false;
   maxlength?: number;
   hideInlineError = false;
   inlineError?: string;
@@ -147,6 +149,31 @@ describe('SdTextarea', () => {
       host.disabled = false;
       fixture.detectChanges();
       expect(textarea.formControl.disabled).toBe(false);
+    });
+  });
+
+  describe('readonly', () => {
+    function nativeTextarea(): HTMLTextAreaElement {
+      return fixture.nativeElement.querySelector('textarea');
+    }
+
+    it('renders a native readonly textarea that stays enabled and focusable', () => {
+      host.readonly = true;
+      host.model = 'Giao trước 10 giờ';
+      fixture.detectChanges();
+
+      expect(textarea.readonly()).toBeTrue();
+      expect(nativeTextarea().readOnly).toBeTrue();
+      expect(textarea.formControl.disabled).toBeFalse();
+      expect(nativeTextarea().value).toBe('Giao trước 10 giờ');
+    });
+
+    it('becomes editable again when readonly is turned off', () => {
+      host.readonly = true;
+      fixture.detectChanges();
+      host.readonly = false;
+      fixture.detectChanges();
+      expect(nativeTextarea().readOnly).toBeFalse();
     });
   });
 

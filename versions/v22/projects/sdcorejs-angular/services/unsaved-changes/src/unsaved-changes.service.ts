@@ -90,13 +90,17 @@ export class SdUnsavedChangesService {
     const existingPrompt = this.#pendingPrompts.get(promptKey);
     if (existingPrompt) return existingPrompt;
 
-    const watchers = this.#dirtyEntries(options.scope).map(entry => entry.ref);
+    const entries = this.#dirtyEntries(options.scope);
+    const watchers = entries.map(entry => entry.ref);
+    // why: registration.save() luôn chạy được, kể cả khi watcher không có save (chỉ đánh dấu đã lưu). Chỉ cho chọn
+    // "Lưu và rời" khi mọi phần đang sửa có save thật, nếu không phần còn lại bị bỏ mà người dùng tưởng đã lưu.
+    const canSave = entries.every(entry => entry.watcher.canSave ?? typeof entry.watcher.save === 'function');
     const message = watchers.find(watcher => watcher.message)?.message ?? this.#i18n.t('core.service.unsaved-changes.message');
     const adapter = options.adapter ?? this.#adapter;
     const run = async (): Promise<boolean> => {
       try {
         const rawDecision = await Promise.resolve(
-          adapter.confirm({ reason: options.reason ?? 'manual', scope: options.scope, message, watchers })
+          adapter.confirm({ reason: options.reason ?? 'manual', scope: options.scope, message, watchers, canSave })
         );
         const decision: SdUnsavedChangesDecision = typeof rawDecision === 'boolean' ? (rawDecision ? 'discard' : 'cancel') : rawDecision;
         if (decision === 'save') return this.saveAll(options.scope);

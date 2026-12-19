@@ -32,6 +32,8 @@ readonly registration = this.unsaved.register({
 });
 ```
 
+`canSave` (optional) says whether `save` stores the changes. It defaults to `true` when `save` is set; set `canSave: false` when `save` only takes the current value as saved (the page saves through its own button). The prompt offers "Lưu và rời" only when every changed watcher can save, because `registration.save()` of a watcher without a real save only marks it saved.
+
 `id` is idempotent inside one `scope`. The same id may be reused in a different scope. Always call `registration.destroy()` when a feature-scoped registration is no longer valid.
 
 ## Router guard
@@ -57,6 +59,8 @@ readonly formRef = registerSdUnsavedChangesForm(this.unsaved, this.form, {
   save: value => this.api.save(value),
 });
 ```
+
+Without a `save` option the registration has `canSave: false`: its `save()` only takes the current value as the new snapshot, so the prompt does not offer "Lưu và rời" for it.
 
 The adapter snapshots `getRawValue()`. `reset()` and `discard()` restore that snapshot unless custom callbacks are supplied. A successful `save()` promotes the saved value to the new snapshot. Destroying the registration unsubscribes from `form.events`.
 
@@ -102,7 +106,13 @@ providers: [
 ];
 ```
 
-An adapter returns `'save'`, `'discard'`, `'cancel'`, or a boolean (`true` means discard). The built-in browser adapter uses `window.confirm`, maps accept to discard, and returns cancel when no browser confirmation API exists.
+An adapter returns `'save'`, `'discard'`, `'cancel'`, or a boolean (`true` means discard). The built-in adapter opens the themed Core confirm dialog with the watcher message (or `core.service.unsaved-changes.message`) under the title `core.service.unsaved-changes.title`:
+
+- When the context can save (`context.canSave`: every changed watcher has `canSave`), three buttons through `SdConfirmService.withActions`: **Ở lại** (i18n `.stay`, focused) → `'cancel'`, **Bỏ thay đổi** (`.discard`) → `'discard'`, **Lưu và rời** (`.save`) → `'save'`, which runs `saveAll()` and leaves only when every save succeeds. The buttons carry `data-confirm-action="cancel" | "discard" | "save"`.
+- Otherwise two buttons through `SdConfirmService.confirm`: **Ở lại** → `'cancel'`, **Bỏ thay đổi** → `'discard'`.
+- Closing the dialog without a choice stays (`'cancel'`).
+
+Earlier releases used `window.confirm`; provide your own adapter to keep that. `SdUnsavedChangesPromptContext` carries `reason`, `scope`, `message`, `watchers` and `canSave`.
 
 To ask differently for one prompt only, pass `adapter` to `confirmLeave`; the provided adapter stays the default for every other call:
 
@@ -129,4 +139,6 @@ service.confirmLeave({ reason: 'navigation', adapter: { confirm: context => open
 - The listener is removed as soon as the registry becomes clean and during service teardown.
 - `SD_UNSAVED_CHANGES_WINDOW` may be overridden for tests or SSR; `null` is supported.
 - Confirmation and watcher callback exceptions fail closed.
+- `save` reports a failure by returning `false` or throwing; a `save` that returns nothing counts as saved, so await the request inside it. `saveAll()` stops at the first failure and the prompt stays on the page without a message: show the error from `save` itself.
+- The registry is app-wide. A prompt without `scope` covers every dirty watcher, including those of pages kept alive in the background by `sd-tab-router-outlet`: "Bỏ thay đổi" discards them and "Lưu và rời" saves them too. Give such pages a `scope` and ask with `confirmLeave({ scope })` from a small guard of your own when several of them can hold changes at once.
 - Prompt coalescing is scope-aware, so one scope cannot reuse another scope's decision.

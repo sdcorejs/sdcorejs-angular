@@ -242,6 +242,47 @@ describe('ToastComponent', () => {
     expect(action).toHaveBeenCalled();
   });
 
+  it('closes the toast after its action runs', fakeAsync(() => {
+    const action = jasmine.createSpy('onAction');
+    init(makeData({ id: 'undo', actionLabel: 'Hoàn tác', onAction: action }));
+    (fix.nativeElement.querySelector('.btn-action') as HTMLButtonElement).click();
+    expect(action).toHaveBeenCalledTimes(1);
+    tick(TOAST_EXIT_ANIMATION_MS);
+    expect(notify.remove).toHaveBeenCalledOnceWith('undo');
+  }));
+
+  it('runs its action once even when activated again while it closes (held Enter, Enter then Space)', fakeAsync(() => {
+    const action = jasmine.createSpy('onAction');
+    init(makeData({ id: 'undo', actionLabel: 'Hoàn tác', onAction: action }));
+    const button = fix.nativeElement.querySelector('.btn-action') as HTMLButtonElement;
+    button.click();
+    button.click();
+    expect(action).toHaveBeenCalledTimes(1);
+    tick(TOAST_EXIT_ANIMATION_MS);
+  }));
+
+  it('still closes when its action throws', fakeAsync(() => {
+    init(
+      makeData({
+        id: 'boom',
+        actionLabel: 'Mở',
+        onAction: () => {
+          throw new Error('boom');
+        },
+      })
+    );
+    expect(() => fix.componentInstance.onActionClick()).toThrowError('boom');
+    tick(TOAST_EXIT_ANIMATION_MS);
+    expect(notify.remove).toHaveBeenCalledOnceWith('boom');
+  }));
+
+  it('never grows wider than the viewport minus its side gaps', () => {
+    init(makeData());
+    const host = fix.nativeElement as HTMLElement;
+    expect(getComputedStyle(host).width).toBe(`${Math.min(350, window.innerWidth - 40)}px`);
+    expect(parseFloat(getComputedStyle(host).maxWidth)).toBe(window.innerWidth - 40);
+  });
+
   it('onActionClick is a no-op when onAction is not provided', () => {
     init(makeData({ actionLabel: 'X' }));
     expect(() => fix.componentInstance.onActionClick()).not.toThrow();

@@ -56,7 +56,7 @@ import { Utilities } from '@sdcorejs/utils/fns';
 import { Size } from '@sdcorejs/utils/models';
 
 import { SdDateTimePickerAdapter } from './time-picker.adapter';
-import { sdNormalizeTime, sdTimeToMinutes, sdValidateTime } from './time-value';
+import { sdCompleteTimeDigits, sdNormalizeTime, sdTimeToMinutes, sdValidateTime } from './time-value';
 
 export type SdTimeModelValue = string | null | undefined;
 
@@ -295,9 +295,31 @@ export class SdTime {
     this.sdFocus.emit();
   }
 
+  // why: inputmode="numeric" mở bàn phím số không có phím ':' trên điện thoại, trong khi giá trị bắt buộc HH:mm.
+  // Bốn chữ số là rõ nghĩa nên điền ':' ngay khi gõ; ít chữ số hơn thì chờ tới lúc rời ô (onBlur) hoặc Enter.
+  onInput(event: Event): void {
+    const { inputType, isComposing } = event as InputEvent;
+    // why: chỉ điền khi gõ thêm. Xoá ngay sau ':' còn lại bốn chữ số; điền lại thì không bao giờ xoá được ':'. Trong lúc
+    // IME đang ghép chữ, giá trị chưa phải giá trị cuối.
+    if (isComposing || (inputType && !inputType.startsWith('insert'))) return;
+    this.#completeDigits((event.target as HTMLInputElement).value, false);
+  }
+
+  // why: Enter (hay "Đi" trên bàn phím điện thoại) submit form mà không blur; "930" phải thành 09:30 trước lúc đó.
+  onEnter(): void {
+    this.#completeDigits(String(this.formControl.value ?? ''), true);
+  }
+
   onBlur(): void {
+    this.#completeDigits(String(this.formControl.value ?? ''), true);
     this.#connector.markAsTouched();
     this.sdBlur.emit(this.valueModel());
+  }
+
+  #completeDigits(text: string, final: boolean): void {
+    if (this.formControl.disabled || this.isReadonly()) return;
+    const completed = sdCompleteTimeDigits(text, final);
+    if (completed && completed !== this.formControl.value) this.formControl.setValue(completed);
   }
 
   stepBy(direction: 1 | -1, event: KeyboardEvent): void {

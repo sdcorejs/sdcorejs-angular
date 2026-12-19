@@ -1,5 +1,6 @@
 @let _autoId = autoId();
 @let _item = item();
+@let _rowLabel = rowLabel();
 @let filteredCommands = _item | filter: _commands() | async;
 
 @if (filteredCommands?.length) {
@@ -14,7 +15,7 @@
         [attr.data-autoid]="_autoId + '-' + command.key"
         (click)="command.click(_item.data)"
         [matTooltip]="_meta.title"
-        [attr.aria-label]="_meta.title"
+        [attr.aria-label]="_meta.title && _rowLabel ? _meta.title + ', ' + _rowLabel : _meta.title"
         [disabled]="_meta.disabled"
         mat-icon-button>
         <sd-icon class="c-icon" [color]="command.color || 'secondary'" [fontSet]="command.fontSet" [name]="_meta.icon"></sd-icon>

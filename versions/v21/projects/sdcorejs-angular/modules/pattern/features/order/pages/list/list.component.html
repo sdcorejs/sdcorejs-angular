@@ -14,11 +14,15 @@
   </div>
 
   @if (_settings.tabs) {
-    <sd-tab-group sdSubheader [selectedIndex]="tabIndex()" (selectedIndexChange)="selectTab($event)">
-      @for (tab of tabs; track tab.label) {
-        <sd-tab [label]="tab.label" [badge]="counts()?.[tab.status ?? 'all']" />
-      }
-    </sd-tab-group>
+    <sd-view-tabs
+      sdSubheader
+      autoId="order-status"
+      syncQueryParams
+      ariaLabel="Trạng thái đơn hàng"
+      [views]="views"
+      [selectedId]="status() ?? 'all'"
+      [counts]="viewCounts()"
+      (sdChange)="openView($event)" />
   }
   @if (_settings.score) {
     <summary-cards [counts]="counts()" [(status)]="status" />

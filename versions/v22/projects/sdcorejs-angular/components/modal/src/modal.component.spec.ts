@@ -6,6 +6,7 @@ import { By } from '@angular/platform-browser';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { Subject } from 'rxjs';
+import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdModal } from './modal.component';
 
 // ---------------------------------------------------------------------------
@@ -271,12 +272,16 @@ describe('SdModal', () => {
       expect(opts.disableClose).toBeTrue();
     });
 
-    it('passes disableClose=false when disableBackdropClose is false', () => {
+    it('closes on a backdrop click when disableBackdropClose is false (the modal handles it, not Material)', () => {
+      const fake = makeFakeDialogRef();
+      dialogOpenSpy.and.returnValue(fake.ref);
       host.disableBackdropClose = false;
       fixture.detectChanges();
       component.open();
       const opts = dialogOpenSpy.calls.mostRecent().args[1] as any;
-      expect(opts.disableClose).toBeFalse();
+      expect(opts.disableClose).toBeTrue();
+      fake.backdropClick$.next(new MouseEvent('click'));
+      expect(fake.ref.close).toHaveBeenCalledTimes(1);
     });
 
     it('closes on navigation by default', () => {
@@ -944,31 +949,31 @@ describe('SdModal — real overlay teardown', () => {
 // ---------------------------------------------------------------------------
 
 describe('SdModal — enableBackdropClose', () => {
-  const FLAG_TABLE: { name: string; attrs: string; disableClose: boolean }[] = [
-    { name: 'no flag', attrs: '', disableClose: true },
-    { name: 'only disableBackdropClose false', attrs: '[disableBackdropClose]="false"', disableClose: false },
-    { name: 'only disableBackdropClose true', attrs: '[disableBackdropClose]="true"', disableClose: true },
-    { name: 'only enableBackdropClose true', attrs: '[enableBackdropClose]="true"', disableClose: false },
+  const FLAG_TABLE: { name: string; attrs: string; backdropCloses: boolean }[] = [
+    { name: 'no flag', attrs: '', backdropCloses: false },
+    { name: 'only disableBackdropClose false', attrs: '[disableBackdropClose]="false"', backdropCloses: true },
+    { name: 'only disableBackdropClose true', attrs: '[disableBackdropClose]="true"', backdropCloses: false },
+    { name: 'only enableBackdropClose true', attrs: '[enableBackdropClose]="true"', backdropCloses: true },
     {
       name: 'enableBackdropClose true wins over disableBackdropClose true',
       attrs: '[enableBackdropClose]="true" [disableBackdropClose]="true"',
-      disableClose: false,
+      backdropCloses: true,
     },
     {
       name: 'enableBackdropClose false wins over disableBackdropClose false',
       attrs: '[enableBackdropClose]="false" [disableBackdropClose]="false"',
-      disableClose: true,
+      backdropCloses: false,
     },
-    { name: 'bare enableBackdropClose attribute is true', attrs: 'enableBackdropClose', disableClose: false },
+    { name: 'bare enableBackdropClose attribute is true', attrs: 'enableBackdropClose', backdropCloses: true },
     {
       name: 'enableBackdropClose undefined counts as not passed',
       attrs: '[enableBackdropClose]="undefined" [disableBackdropClose]="false"',
-      disableClose: false,
+      backdropCloses: true,
     },
-    { name: 'enableBackdropClose null counts as not passed', attrs: '[enableBackdropClose]="null"', disableClose: true },
+    { name: 'enableBackdropClose null counts as not passed', attrs: '[enableBackdropClose]="null"', backdropCloses: false },
   ];
 
-  function openWith(view: 'dialog' | 'bottom-sheet', attrs: string): { dialogOpen: jasmine.Spy; sheetOpen: jasmine.Spy } {
+  function openWith(view: 'dialog' | 'bottom-sheet', attrs: string) {
     @Component({
       changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
       standalone: true,
@@ -981,22 +986,27 @@ describe('SdModal — enableBackdropClose', () => {
     const fixture = TestBed.createComponent(FlagHostComponent);
     fixture.detectChanges();
     const modalDe = fixture.debugElement.query(By.directive(SdModal));
-    const dialogOpen = spyOn(modalDe.injector.get(MatDialog), 'open').and.returnValue(makeFakeDialogRef().ref);
-    const sheetOpen = spyOn(modalDe.injector.get(MatBottomSheet), 'open').and.returnValue(makeFakeBottomSheetRef().ref);
+    const fake = makeFakeDialogRef();
+    const close = fake.ref.close as jasmine.Spy;
+    const sheetRef = { ...fake.ref, afterDismissed: () => fake.afterClosed$.asObservable(), dismiss: close };
+    const dialogOpen = spyOn(modalDe.injector.get(MatDialog), 'open').and.returnValue(fake.ref);
+    const sheetOpen = spyOn(modalDe.injector.get(MatBottomSheet), 'open').and.returnValue(sheetRef as unknown as MatBottomSheetRef<any>);
     (modalDe.componentInstance as SdModal).open();
-    return { dialogOpen, sheetOpen };
+    const options = (view === 'dialog' ? dialogOpen : sheetOpen).calls.mostRecent().args[1] as { disableClose?: boolean };
+    return { options, close, backdropClick$: fake.backdropClick$ };
   }
 
-  for (const row of FLAG_TABLE) {
-    it(`dialog: ${row.name} → disableClose ${row.disableClose}`, () => {
-      const { dialogOpen } = openWith('dialog', row.attrs);
-      expect((dialogOpen.calls.mostRecent().args[1] as any).disableClose).toBe(row.disableClose);
-    });
-
-    it(`bottom sheet: ${row.name} → disableClose ${row.disableClose}`, () => {
-      const { sheetOpen } = openWith('bottom-sheet', row.attrs);
-      expect((sheetOpen.calls.mostRecent().args[1] as any).disableClose).toBe(row.disableClose);
-    });
+  // why: Material luôn bị tắt tự đóng (disableClose: true); modal tự nghe nền và Esc để mọi đường đóng đều qua cùng một
+  // chỗ (beforeClose, Esc đã được control con xử lý).
+  for (const view of ['dialog', 'bottom-sheet'] as const) {
+    for (const row of FLAG_TABLE) {
+      it(`${view}: ${row.name} → backdrop ${row.backdropCloses ? 'closes' : 'stays'}`, () => {
+        const { options, close, backdropClick$ } = openWith(view, row.attrs);
+        expect(options.disableClose).toBeTrue();
+        backdropClick$.next(new MouseEvent('click'));
+        expect(close).toHaveBeenCalledTimes(row.backdropCloses ? 1 : 0);
+      });
+    }
   }
 
   it('defaults enableBackdropClose to undefined and keeps disableBackdropClose true', () => {
@@ -1059,4 +1069,166 @@ describe('SdModal — enableBackdropClose', () => {
     const { guard } = await openGuarded(undefined, false);
     expect(guard).toHaveBeenCalledTimes(1);
   });
+});
+
+// ---------------------------------------------------------------------------
+// Escape is its own flag, separate from the backdrop
+// ---------------------------------------------------------------------------
+
+describe('SdModal — Escape closes independently of the backdrop', () => {
+  function openWith(view: 'dialog' | 'bottom-sheet', attrs: string) {
+    @Component({
+      changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+      standalone: true,
+      imports: [SdModal],
+      template: `<sd-modal view="${view}" ${attrs}><span>body</span></sd-modal>`,
+    })
+    class EscapeHostComponent {}
+
+    TestBed.configureTestingModule({ imports: [EscapeHostComponent, NoopAnimationsModule] });
+    const fixture = TestBed.createComponent(EscapeHostComponent);
+    fixture.detectChanges();
+    const modalDe = fixture.debugElement.query(By.directive(SdModal));
+    const fake = makeFakeDialogRef();
+    const close = fake.ref.close as jasmine.Spy;
+    if (view === 'dialog') {
+      spyOn(modalDe.injector.get(MatDialog), 'open').and.returnValue(fake.ref);
+    } else {
+      const sheetRef = Object.assign(fake.ref, { afterDismissed: () => fake.afterClosed$.asObservable(), dismiss: close });
+      spyOn(modalDe.injector.get(MatBottomSheet), 'open').and.returnValue(sheetRef as unknown as MatBottomSheetRef<any>);
+    }
+    (modalDe.componentInstance as SdModal).open();
+    return { ...fake, close };
+  }
+
+  const escape = (init: KeyboardEventInit = {}) => new KeyboardEvent('keydown', { key: 'Escape', cancelable: true, ...init });
+
+  for (const view of ['dialog', 'bottom-sheet'] as const) {
+    it(`${view}: Escape closes by default while the backdrop stays blocked`, () => {
+      const { keydownEvents$, backdropClick$, close } = openWith(view, '');
+      backdropClick$.next(new MouseEvent('click'));
+      expect(close).not.toHaveBeenCalled();
+
+      const event = escape();
+      keydownEvents$.next(event);
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(event.defaultPrevented).toBeTrue();
+    });
+
+    it(`${view}: disableEscapeClose keeps the modal open on Escape`, () => {
+      const { keydownEvents$, close } = openWith(view, 'disableEscapeClose');
+      keydownEvents$.next(escape());
+      expect(close).not.toHaveBeenCalled();
+    });
+
+    it(`${view}: enableBackdropClose=false still blocks Escape`, () => {
+      const { keydownEvents$, close } = openWith(view, '[enableBackdropClose]="false"');
+      keydownEvents$.next(escape());
+      expect(close).not.toHaveBeenCalled();
+    });
+
+    it(`${view}: disableEscapeClose with an open backdrop closes only on the backdrop`, () => {
+      const { keydownEvents$, backdropClick$, close } = openWith(view, 'enableBackdropClose disableEscapeClose');
+      keydownEvents$.next(escape());
+      expect(close).not.toHaveBeenCalled();
+      backdropClick$.next(new MouseEvent('click'));
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+  }
+
+  it('handles Escape itself when the backdrop closes too, so a handled Escape inside does not close the modal', () => {
+    // why: Material tự đóng thì không xét defaultPrevented — Esc đã dùng để huỷ sửa ô bên trong cũng đóng luôn modal.
+    const { keydownEvents$, backdropClick$, close } = openWith('dialog', 'enableBackdropClose');
+    const handled = escape();
+    handled.preventDefault();
+    keydownEvents$.next(handled);
+    expect(close).not.toHaveBeenCalled();
+
+    keydownEvents$.next(escape());
+    expect(close).toHaveBeenCalledTimes(1);
+    backdropClick$.next(new MouseEvent('click'));
+    expect(close).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores an Escape another handler already handled or typed with a modifier', () => {
+    const { keydownEvents$, close } = openWith('dialog', '');
+    const handled = escape();
+    handled.preventDefault();
+    keydownEvents$.next(handled);
+    keydownEvents$.next(escape({ shiftKey: true }));
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it('passes disableClose=true when only Escape is allowed, so Material does not close on the backdrop', () => {
+    @Component({
+      changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+      standalone: true,
+      imports: [SdModal],
+      template: `<sd-modal view="dialog"></sd-modal>`,
+    })
+    class DefaultHostComponent {}
+    TestBed.configureTestingModule({ imports: [DefaultHostComponent, NoopAnimationsModule] });
+    const fixture = TestBed.createComponent(DefaultHostComponent);
+    fixture.detectChanges();
+    const modalDe = fixture.debugElement.query(By.directive(SdModal));
+    const open = spyOn(modalDe.injector.get(MatDialog), 'open').and.returnValue(makeFakeDialogRef().ref);
+    (modalDe.componentInstance as SdModal).open();
+    expect((open.calls.mostRecent().args[1] as any).disableClose).toBeTrue();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Close button without a title
+// ---------------------------------------------------------------------------
+
+describe('SdModal — header close button', () => {
+  function openReal(attrs: string): ComponentFixture<unknown> {
+    @Component({
+      changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+      standalone: true,
+      imports: [SdModal],
+      template: `<sd-modal view="dialog" ${attrs}><span>body</span></sd-modal>`,
+    })
+    class CloseHostComponent {}
+
+    TestBed.configureTestingModule({ imports: [CloseHostComponent, NoopAnimationsModule] });
+    const fixture = TestBed.createComponent(CloseHostComponent);
+    fixture.detectChanges();
+    (fixture.debugElement.query(By.directive(SdModal)).componentInstance as SdModal).open();
+    fixture.detectChanges();
+    flush();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  function closeButton(): HTMLButtonElement | null {
+    return document.querySelector('.cdk-overlay-container .sd-modal-close-btn');
+  }
+
+  afterEach(fakeAsync(() => {
+    document.querySelectorAll('.cdk-overlay-container').forEach(container => (container.innerHTML = ''));
+  }));
+
+  it('renders the close button even when the modal has no title', fakeAsync(() => {
+    const fixture = openReal('');
+    expect(closeButton()).not.toBeNull();
+    fixture.destroy();
+    flush();
+  }));
+
+  it('renders no header when there is neither a title nor a close button', fakeAsync(() => {
+    const fixture = openReal('hideClose');
+    expect(document.querySelector('.cdk-overlay-container .sd-modal-header')).toBeNull();
+    fixture.destroy();
+    flush();
+  }));
+
+  it('labels the close button through i18n instead of a fixed English word', fakeAsync(() => {
+    localStorage.setItem('sd-core.language', 'vi');
+    const fixture = openReal('title="Detail"');
+    expect(TestBed.inject(I18nService).t('core.common.close')).toBe('Đóng');
+    expect(closeButton()?.getAttribute('aria-label')).toBe('Đóng');
+    fixture.destroy();
+    flush();
+  }));
 });

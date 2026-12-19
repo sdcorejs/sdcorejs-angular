@@ -256,6 +256,58 @@ describe('SdTime (validation message is interaction-gated)', () => {
     expect(errorIcon()).toBeNull();
   });
 
+  describe('digits typed without ":" on a numeric keyboard', () => {
+    function type(text: string, init: InputEventInit = { inputType: 'insertText' }): HTMLInputElement {
+      const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+      input.value = text;
+      input.dispatchEvent(new InputEvent('input', init));
+      fixture.detectChanges();
+      return input;
+    }
+
+    it('does not put the ":" back while the user deletes', async () => {
+      await mount();
+      type('0905');
+      // Backspace right after ':' leaves four digits; completing them again would make the ':' impossible to delete.
+      const input = type('0905', { inputType: 'deleteContentBackward' });
+      expect(input.value).toBe('0905');
+    });
+
+    it('waits for an IME composition to end', async () => {
+      await mount();
+      const input = type('0905', { inputType: 'insertCompositionText', isComposing: true });
+      expect(input.value).toBe('0905');
+    });
+
+    it('completes three digits on Enter, which submits a form without leaving the field', async () => {
+      await mount();
+      const input = type('930');
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      fixture.detectChanges();
+      expect(fixture.componentInstance.value).toBe('09:30');
+    });
+
+    it('turns four digits into HH:mm as soon as they are typed', async () => {
+      await mount();
+      const input = type('0905');
+      expect(input.value).toBe('09:05');
+      expect(fixture.componentInstance.value).toBe('09:05');
+    });
+
+    it('completes three digits and a bare hour when the field is left', async () => {
+      await mount();
+      const input = type('930');
+      input.dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      expect(input.value).toBe('09:30');
+      expect(fixture.componentInstance.value).toBe('09:30');
+
+      type('7').dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      expect(fixture.componentInstance.value).toBe('07:00');
+    });
+  });
+
   it('shows the required error once the field is blurred', async () => {
     await mount();
 

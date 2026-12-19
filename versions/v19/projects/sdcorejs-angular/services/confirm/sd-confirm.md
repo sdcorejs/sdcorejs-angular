@@ -194,6 +194,36 @@ withDatetime(
 ): Promise<string | Date>;
 ```
 
+### `withActions(message, option): Promise<TValue>`
+A dialog with several action buttons instead of yes/no, for a choice such as "Ở lại / Bỏ thay đổi / Lưu và rời". Resolves the `value` of the clicked button; closing without a choice (ESC or a click on the backdrop, both only with `enableBackdropClose`) rejects `'CANCEL'`. An empty `actions` list rejects with an error without opening a dialog.
+
+```typescript
+interface SdConfirmAction<TValue extends string = string> {
+  value: TValue;   // what the promise resolves to
+  title: string;
+  color?: Color;   // default: 'primary' for the last action, 'secondary' for the others
+}
+
+withActions<TValue extends string>(
+  message: string,
+  option: {
+    actions: readonly SdConfirmAction<TValue>[];
+    title?: string;                  // default: 'Xác nhận'
+    icon?: string;                   // optional; blank uses the contextual default
+    iconShape?: SdIconShape;
+    width?: string;                  // default: '480px'
+    view?: 'dialog' | 'bottom-sheet'; // default: auto (bottom-sheet on mobile, dialog on desktop)
+    enableBackdropClose?: boolean;   // default: false
+    disableBackdropClose?: boolean;  // @deprecated — use enableBackdropClose; default: true
+  }
+): Promise<TValue>;
+```
+
+- Put the main action **last**: it is the filled button, on the right of a dialog and on top of a bottom sheet (actions are stacked in reverse order there). The other actions are light buttons.
+- The **first** action gets the focus, so make it the safe one (Enter does not drop data).
+- The icon takes the color of an `error` or `warning` action when there is one, else the color of the main action.
+- Buttons carry `data-confirm-action="<value>"` and `data-confirm-action-index="<i>"` for tests.
+
 ## Configuration / DI tokens
 None. The service depends on `MatDialog` from `@angular/material/dialog` and `MatBottomSheet` from `@angular/material/bottom-sheet` (both provided in root), so the host app must include Angular Material's animation setup in its bootstrap (typically already done by the SD shell).
 
@@ -292,6 +322,20 @@ const scheduledAt = await confirmSvc.withDatetime('Schedule at', {
   required: true,
   placeholder: 'dd/MM/yyyy HH:mm',
 });
+```
+
+### 7. Choose between three actions
+```typescript
+const choice = await confirmSvc
+  .withActions('Bạn có thay đổi chưa lưu.', {
+    title: 'Rời đi khi chưa lưu?',
+    actions: [
+      { value: 'stay', title: 'Ở lại' },
+      { value: 'discard', title: 'Bỏ thay đổi', color: 'warning' },
+      { value: 'save', title: 'Lưu và rời' },
+    ],
+  })
+  .catch(() => 'stay');
 ```
 
 ## Testing

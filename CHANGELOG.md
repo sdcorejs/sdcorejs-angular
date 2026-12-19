@@ -36,6 +36,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed (BREAKING for consumers)
 
+#### Modal
+
+- ESC closes `sd-modal` by default, as the WAI-ARIA dialog pattern expects. It used to share the backdrop flag, so a modal without `enableBackdropClose` could not be closed with ESC. `beforeClose` still decides, and an ESC that inner content already handled (`defaultPrevented`) or typed with a modifier is ignored. `enableBackdropClose="false"` still blocks both; to keep ESC blocked otherwise, set the new `disableEscapeClose`.
+
+```diff
+-<sd-modal title="Ký hợp đồng">
++<sd-modal title="Ký hợp đồng" disableEscapeClose>
+```
+
+- The deprecated `disableBackdropClose` no longer blocks ESC; use `disableEscapeClose`.
+- The modal handles the backdrop and ESC itself (Material's `disableClose` is always `true`), so an ESC a child control already handled never closes it, also when the backdrop closes it.
+- A modal without a `title` now shows its header with the close button, unless `hideClose` is set. Its accessible name comes from i18n `core.common.close`.
+
 #### Preview PDF
 
 - `sd-preview-pdf` defaults to fit width and continuous scrolling. The sidebar starts open only from 960px; below 560px it opens over the page. To retain the previous zoom and reading mode, set both inputs explicitly.
@@ -67,7 +80,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `[clearable]="false"` also hides the clear button of the box, which then keeps its chevron. It used to apply only to `viewed="inline"`. Remove the input where users still need to clear the value.
 
+#### Unsaved changes
+
+- The default `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER` opens the Core confirm dialog instead of `window.confirm`: it follows the theme and the app language, and it no longer blocks the page. It offers "Ở lại" and "Bỏ thay đổi", plus "Lưu và rời" when every changed watcher can save; ESC or a click on the backdrop closes it and stays. The default message `core.service.unsaved-changes.message` no longer asks a question ("Bạn có thay đổi chưa lưu."), the question is the new title. Tests that stubbed `window.confirm` to answer the prompt now provide an adapter; apps that want the browser prompt back provide their own.
+- Watchers that already have a `save` callback now get the "Lưu và rời" button. Set `canSave: false` on a watcher whose `save` does not store the changes. `save` reports a failure by returning `false` or throwing, and shows its own error: the prompt then stays on the page.
+- The default adapter opens a Material dialog, so it needs the animation setup that `SdConfirmService` needs (already part of the SD shell).
+
+```ts
+{ provide: SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER, useValue: { confirm: ({ message }) => (window.confirm(message) ? 'discard' : 'cancel') } }
+```
+
 ### Added
+
+#### Confirm
+
+- `SdConfirmService.withActions(message, { actions })` asks to pick one of several buttons and resolves the `value` of the clicked one (type `SdConfirmAction`). The last action is the main, filled button; the first gets the focus. Closing without a choice rejects `'CANCEL'`, like the other methods; an empty `actions` list rejects without opening a dialog.
+
+#### Modal
+
+- `disableEscapeClose` blocks closing by ESC, with the same name as `sd-window`.
+
+#### Pattern
+
+- The status tabs of `/pattern/order` are an `sd-view-tabs` with one system view per status and the counts on each tab. With `syncQueryParams` the open status is in the URL (`view-order-status`), so a copied link, a reload or a return from the detail page keeps it. `docs/list.md` describes the rule.
 
 #### Preview PDF
 
@@ -75,15 +110,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - New action and method `openInNewTab()` opens the file in a browser tab, separate from download.
   - Details: auto IDs `open-new-tab` and `more`, i18n keys `core.component.preview-pdf.open-new-tab` and `core.component.preview-pdf.more`, optional adapter members `openInNewTab` and `devicePixelRatio`.
 
+#### Table
+
+- Output `sdDataStateAction` re-emits the action of the empty or error state, so an `sdDataStateTemplate` button wired to `action()` reaches the page.
+- Row controls on desktop have accessible names that say which row they act on: the select-all checkbox ("select page"), each row checkbox or radio the expand button, and icon commands ("Sửa, ĐH-1"). The row is named by `mobile.rowLabel`, else a primitive `rowKey`, else its number, with the existing `core.component.table.mobile.*` i18n keys. Group rows name their checkbox and their collapse button after the group values (new keys `core.component.table.select-group` and `core.component.table.toggle-group`).
+
+#### Textarea
+
+- `readonly` input, like `sd-input`: the value can be selected and copied but not edited.
+
+#### Time
+
+- `sdCompleteTimeDigits(text, final?)` completes digits typed without `:`. `sd-time` uses it, see Fixed.
+
+#### Unsaved changes
+
+- "Lưu và rời" in the leave prompt (default adapter and `sdPageFormLeaveGuard`) when every changed part can save. A watcher says so with the new optional `canSave`, which defaults to `true` when `save` is set; `registerSdUnsavedChangesForm` sets it from its `save` option. `SdUnsavedChangesPromptContext.canSave` gives the result to custom adapters.
+  - Details: i18n keys `core.service.unsaved-changes.title`, `.stay`, `.discard` and `.save`.
+
+#### View Tabs
+
+- `syncQueryParams` writes the open view's id to the query param `view-<autoId>` and opens that view again from a link, like `sd-table`, `sd-tab-group` and `sd-anchor`. Needs `autoId`. The default view keeps a clean URL; a personal view opens once the store has listed it.
+
+### Changed
+
+#### Entity picker
+
+- `label` now renders a visible `sd-label` above the picker (the view label in viewed mode); it used to only name the trigger. Remove a label the page draws itself above the picker.
+
 ### Fixed
 
 #### Anchor
 
 - After scrolling to a section, that section is marked instead of the one above it, when that one ends exactly at the top edge. With `syncQueryParams` the address names the right section too.
 
+#### Code editor
+
+- The copy button is `type="button"`, so copying inside a form no longer submits it. Its text is translated (it is the button's name), and the tooltip that repeated it is gone.
+
 #### Dispatch Board
 
 - Changing the queue source cancels a pending search from the previous source.
+
+#### Entity picker
+
+- The trigger's accessible name is the label (or `ariaLabel`) followed by the selected value; `ariaLabel` used to replace the value.
+- A `readonly` picker stays focusable with `aria-disabled="true"` and does not open; it used to be removed from the tab order. The clear button is hidden while readonly.
 
 #### Excel
 
@@ -95,6 +167,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - The fragment of an internal link goes to the router as `fragment` (`/orders?id=1#history`), and a link that is only a fragment stays on the current page and its query.
   - `mailto:` and `tel:` links open the mail or phone app. `javascript:`, `data:`, `file:` and `//host` links open nothing.
 
+#### Input number
+
+- `sd-input-number` no longer blocks keys that do not type a character: Enter (form submit), Escape, arrows, Home, End, Tab, Backspace, Delete, function keys, and shortcuts with Ctrl or Cmd (copy, cut, select all, undo, redo). Typed characters that break the format are still blocked, also with AltGr; a keydown without a key (autofill) is ignored.
+
 #### Map Panel
 
 - Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.
@@ -102,6 +178,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Notify
 
 - `clearAll()` and `clearByType()` also drop the warnings and errors still being collected. A cleared message no longer comes back with the next one.
+- A toast is never wider than the viewport minus 40px, so it fits a 360px phone screen.
+- Clicking the action of a toast runs `onAction` and closes the toast, so an action such as Undo cannot run twice, also with a held Enter during the exit animation. The toast closes even when `onAction` throws.
 
 #### Preview PDF
 
@@ -149,6 +227,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - When a tab before the selected one is added or removed, `selectedIndex` follows the selected tab. It kept the old place, which named another tab than the one shown.
 - Closing a tab with its close button keeps the focus on the tabs instead of sending it to the top of the page.
 - With `syncQueryParams`, a link to a disabled tab no longer opens it when the tabs come from `@for`.
+
+#### Time
+
+- On a phone numeric keyboard, which has no `:` key, digits are completed: four digits become `HH:mm` while typing (`0905` → `09:05`, not while deleting or during an IME composition); on blur or Enter, three digits read as `H:mm` (`930` → `09:30`) and one or two digits as a whole hour (`9` → `09:00`).
 
 #### View Tabs
 

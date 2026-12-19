@@ -19,6 +19,7 @@ import {
 import { AbstractControl, FormGroup } from '@angular/forms';
 import { SdDataState } from '@sdcorejs/angular/components/data-state';
 import { SdModal } from '@sdcorejs/angular/components/modal';
+import { SdLabel } from '@sdcorejs/angular/forms/label';
 import { SdQuery, SdQueryBar, SdQueryField } from '@sdcorejs/angular/components/query-bar';
 import { SdTable, SdTableColumn, SdTableFilterRequest, SdTableOption } from '@sdcorejs/angular/components/table';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
@@ -107,7 +108,7 @@ export class SdEntityPickerDetailTemplateDirective<T, TKey> {
 @Component({
   selector: 'sd-entity-picker',
   standalone: true,
-  imports: [NgTemplateOutlet, SdTranslatePipe, SdModal, SdQueryBar, SdTable, SdDataState],
+  imports: [NgTemplateOutlet, SdTranslatePipe, SdLabel, SdModal, SdQueryBar, SdTable, SdDataState],
   templateUrl: './entity-picker.component.html',
   styleUrl: './entity-picker.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -127,6 +128,8 @@ export class SdEntityPicker<T = unknown, TKey = string | number> {
   readonly detailTemplate = contentChild(SdEntityPickerDetailTemplateDirective<T, TKey>);
 
   readonly errorId = `sd-entity-picker-error-${Utilities.generateUuid()}`;
+  readonly labelId = `sd-entity-picker-label-${Utilities.generateUuid()}`;
+  readonly valueId = `sd-entity-picker-value-${Utilities.generateUuid()}`;
 
   readonly autoIdInput = input<string | null | undefined>(undefined, { alias: 'autoId' });
   readonly autoId = computed(() => (this.autoIdInput() ? `forms-entity-picker-${this.autoIdInput()}` : undefined));
@@ -211,6 +214,9 @@ export class SdEntityPicker<T = unknown, TKey = string | number> {
 
   readonly modelKeys = computed(() => normalizePickerKeys(this.model(), this.multiple()));
   readonly effectivePlaceholder = computed(() => this.placeholder() ?? this.#i18n.t('core.form.entity-picker.placeholder'));
+  // why: aria-label cũ đè nội dung nút nên screen reader chỉ đọc nhãn, không đọc giá trị đã chọn.
+  // aria-labelledby ghép nhãn (hoặc ariaLabel) với phần giá trị để đọc cả hai.
+  readonly ariaLabelledBy = computed(() => (this.ariaLabel() || this.label() ? `${this.labelId} ${this.valueId}` : null));
   readonly effectiveModalTitle = computed(() => this.modalTitle() ?? this.#i18n.t('core.form.entity-picker.modal-title'));
   readonly selectedEntities = computed(() => this.#entitiesForKeys(this.modelKeys()));
   readonly draftEntities = computed(() => this.#entitiesForKeys(this.draftKeys()));

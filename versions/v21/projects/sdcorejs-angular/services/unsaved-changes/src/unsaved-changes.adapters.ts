@@ -99,6 +99,8 @@ export function registerSdUnsavedChangesForm<TValue extends Record<string, unkno
     scope: options.scope,
     message: options.message,
     isDirty: dirty,
+    // Without `options.save`, save() only takes the current value as the new baseline: nothing is stored.
+    canSave: !!options.save,
     save: async () => {
       const result = options.save ? await Promise.resolve(options.save(form.getRawValue() as TValue)) : undefined;
       if (result === false) return false;
