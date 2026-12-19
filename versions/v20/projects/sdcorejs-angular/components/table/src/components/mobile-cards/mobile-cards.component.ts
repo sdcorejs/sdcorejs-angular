@@ -20,7 +20,6 @@ import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { SdModal } from '@sdcorejs/angular/components/modal';
 import { SdSideDrawer } from '@sdcorejs/angular/components/side-drawer';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
-import { Utilities } from '@sdcorejs/utils/fns';
 import type { SdTable } from '../../table.component';
 import type { SdTableItem } from '../../models/table-item.model';
 import type { SdTableRowMobileDefContext } from '../../directives/sd-table-row-mobile-def.directive';
@@ -34,6 +33,7 @@ import type { AggregateRow } from '../../services/table-aggregate.util';
 import { TABLE_SKELETON_ROWS } from '../../services/table-loading/table-loading.util';
 import type { SdTableColumnAnyRow } from '../../models/table-column.model';
 import { leafColumns } from '../../services/column-leaf.util';
+import { sdTableRowLabel } from '../../pipes/sd-row-label.pipe';
 import {
   autoMobileView,
   resolveMobileView,
@@ -190,12 +190,8 @@ export class SdTableMobileCardsComponent<T = unknown> implements OnDestroy {
           expandDisabled: true,
           context: { item: row.data, index: -1, selected: false, selectionDisabled: true, autoId: undefined },
         };
-      const rawKey = option.rowKey ? Utilities.getNestedValue(row.data as Record<string, unknown>, option.rowKey) : undefined;
-      const keyLabel = rawKey != null && ['string', 'number', 'bigint', 'boolean'].includes(typeof rawKey) ? String(rawKey) : '';
       const label =
-        option.mobile?.rowLabel?.(row.data)?.trim() ||
-        keyLabel ||
-        this.#i18n.t('core.component.table.mobile.row', { index: table.pageOffset() + dataIndex + 1 });
+        sdTableRowLabel(option, row.data) || this.#i18n.t('core.component.table.mobile.row', { index: table.pageOffset() + dataIndex + 1 });
       const selected = !!row.meta.selector?.isSelected;
       let body: CardBody<T> | undefined;
       if (mobileBody?.kind === 'template') body = { kind: 'template', templateRef: mobileBody.templateRef };

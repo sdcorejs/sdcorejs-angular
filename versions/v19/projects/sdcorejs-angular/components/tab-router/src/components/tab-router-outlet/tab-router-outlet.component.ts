@@ -34,6 +34,7 @@ import { defer, EMPTY, ReplaySubject, Subscription, isObservable, lastValueFrom 
 import { catchError, concatMap, filter, map, startWith } from 'rxjs/operators';
 
 import { SdNotifyService } from '@sdcorejs/angular/services/notify';
+import { ɵSD_UNSAVED_CHANGES_OWNER, type ɵSdUnsavedChangesOwner } from '@sdcorejs/angular/services/unsaved-changes';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { Utilities } from '@sdcorejs/utils/fns';
 import { SdTabActivated, SdTabDeactivated } from '../../events/tab-router.event';
@@ -97,6 +98,13 @@ export class SdTabRouterOutletComponent implements OnDestroy {
   #pendingNavigationStates = new Map<number, Record<string, any>>();
   // Serialize mọi #activeRoute (router events + initial sync) để tránh race tạo duplicate tab.
   #activationQueue: Promise<void> = Promise.resolve();
+  // why: tab mà router vừa tới (NavigationEnd) nhưng hàng đợi kích hoạt chưa dựng xong (vd đang nạp module lazy). Trong
+  // lúc đó tabs() vẫn đánh dấu tab cũ là active; guard rời trang của route mới không được hỏi về tab cũ. Gắn theo id của
+  // navigation để chỉ đúng lần kích hoạt đó xoá được.
+  #incoming: { readonly id: number; readonly key: string } | null = null;
+  #destroyed = false;
+  // Route render ra outlet (route của component chứa nó; root khi outlet nằm ở AppComponent).
+  readonly #hostRoute = inject(ActivatedRoute, { optional: true });
 
   constructor() {
     this.#subscription.add(
@@ -130,6 +138,9 @@ export class SdTabRouterOutletComponent implements OnDestroy {
               const route = this.#getActivatedRouteSnapshot(this.#router.routerState.snapshot.root);
               context.route = route;
               context.activatedRoute = route ? this.#findActivatedRouteForSnapshot(this.#router.routerState.root, route) : null;
+            }
+            if (event instanceof NavigationEnd && !this.disabled()) {
+              this.#incoming = { id: event.id, key: tabKey(event.urlAfterRedirects || event.url) };
             }
             return context;
           }),
@@ -187,6 +198,7 @@ export class SdTabRouterOutletComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.#destroyed = true;
     this.#restoreTitle();
     this.#subscription.unsubscribe();
     this.#pendingNavigationStates.clear();
@@ -203,6 +215,8 @@ export class SdTabRouterOutletComponent implements OnDestroy {
   #handleEvent = async ({ event, navigationState, route, activatedRoute }: TabRouterNavigationContext): Promise<void> => {
     if (this.disabled()) {
       this.#pendingNavigationStates.clear();
+      // Không xoá marker của navigation mới hơn (outlet có thể bật lại giữa chừng).
+      if (this.#incoming && this.#incoming.id <= event.id) this.#incoming = null;
       return;
     }
     if (event instanceof RoutesRecognized) {
@@ -230,10 +244,15 @@ export class SdTabRouterOutletComponent implements OnDestroy {
       fullUrl = event.urlAfterRedirects || event.url;
     }
 
-    await this.#scheduleActivation(async () => {
-      this.#rootRoute = this.#router.routerState.root;
-      await this.#activeRoute(fullUrl, route ?? null, state, activatedRoute ?? null);
-    });
+    try {
+      await this.#scheduleActivation(async () => {
+        this.#rootRoute = this.#router.routerState.root;
+        await this.#activeRoute(fullUrl, route ?? null, state, activatedRoute ?? null);
+      });
+    } finally {
+      // Navigation sau đã ghi marker của nó thì giữ nguyên.
+      if (this.#incoming?.id === event.id) this.#incoming = null;
+    }
   };
 
   // Bù initial navigation nếu NavigationEnd đã fire trước khi outlet subscribe.
@@ -456,7 +475,18 @@ export class SdTabRouterOutletComponent implements OnDestroy {
     this.#rootRoute = this.#router.routerState.root;
     const activatedRoute = this.#findActivatedRouteForSnapshot(this.#rootRoute, route) ?? capturedActivatedRoute;
 
-    const sdInjector = new SdOutletInjector(activatedRoute, finalInjector);
+    // why: trang của tab nền vẫn sống; prompt rời trang (SdUnsavedChangesService) chỉ hỏi về tab đang mở. Đọc tabs()
+    // lúc hỏi vì object tab bị thay (spread) mỗi lần đổi tab active; so injector để bản cũ của tab đã forceReload không
+    // còn được tính là đang mở.
+    const sdInjector: SdOutletInjector = new SdOutletInjector(activatedRoute, finalInjector, {
+      active: () => {
+        if (this.#destroyed) return false;
+        if (this.#incoming) return this.#incoming.key === key;
+        return this.tabs().some(tab => tab.injector === sdInjector && tab.isActive);
+      },
+      // Outlet đã huỷ: trang của nó đã mất, không còn gì để hỏi.
+      keptAlive: next => this.#destroyed || rendersHost(next.root, this.#hostRoute?.pathFromRoot ?? []),
+    });
     const newTab: SdTabRouterTab = {
       key,
       component,
@@ -547,6 +577,19 @@ const shallowEqualParams = (a: Record<string, unknown> | undefined, b: Record<st
   );
 };
 
+// why: điều hướng ra khỏi route chủ của outlet (vd đăng xuất khỏi shell) huỷ outlet cùng mọi tab nền. Router (RouteReuseStrategy
+// mặc định) chỉ giữ component khi mọi cấp từ root tới route chủ có cùng Route config và outlet, nên so từng cấp của
+// pathFromRoot với cây đích. Outlet ở root (pathFromRoot chỉ có root) luôn còn. Outlet bị gỡ bằng `@if` hay `[disabled]`
+// thì không biết được ở đây (xem sd-tab-router.md).
+const rendersHost = (root: ActivatedRouteSnapshot, hostPath: readonly ActivatedRoute[]): boolean => {
+  let level: ActivatedRouteSnapshot | undefined = root;
+  for (const host of hostPath.slice(1)) {
+    level = level?.children.find(child => child.routeConfig === host.routeConfig && child.outlet === host.outlet);
+    if (!level) return false;
+  }
+  return true;
+};
+
 // Custom Injector cho từng tab: override ActivatedRoute thành route của TAB ĐÓ
 // (không phải route hiện tại của router). Nếu không override, mọi tab sẽ inject ActivatedRoute
 // của route đang active → component cũ trong tab inactive nhận data sai khi user navigate.
@@ -557,7 +600,8 @@ class SdOutletInjector implements Injector {
 
   constructor(
     route: ActivatedRoute | null,
-    private parentInjector: Injector
+    private parentInjector: Injector,
+    private readonly unsavedOwner: ɵSdUnsavedChangesOwner
   ) {
     this.#routeRef = route ? new SdTabActivatedRouteRef(route) : null;
   }
@@ -578,6 +622,9 @@ class SdOutletInjector implements Injector {
     }
     if (token === SD_TAB) {
       return this.#tab ?? notFoundValue;
+    }
+    if (token === ɵSD_UNSAVED_CHANGES_OWNER) {
+      return this.unsavedOwner;
     }
     return this.parentInjector.get(token, notFoundValue);
   }

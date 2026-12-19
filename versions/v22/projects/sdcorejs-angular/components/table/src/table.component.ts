@@ -151,6 +151,7 @@ import { SdTableItem } from './models/table-item.model';
 import { ConfiguredTable, ConfiguredTableResult } from './models/table-option-config.model';
 import { SdGroupPipe } from './pipes/sd-group.pipe';
 import { SdTreePipe } from './pipes/sd-tree.pipe';
+import { SdTableRowLabelPipe } from './pipes/sd-row-label.pipe';
 import { SdTableExportContext, TableExportService, TableFormatService } from './services';
 import { ConfigService } from './services/config.service';
 import { sdTableHasCustomSetup } from './services/config-custom.util';
@@ -346,6 +347,7 @@ const EMPTY_COMMANDS: SdTableCommand[] = [];
     MobileFilterComponent,
     SdGroupPipe,
     SdTreePipe,
+    SdTableRowLabelPipe,
     SdAggregateRowsPipe,
     SdAggregateLayoutDirective,
     SdTableFooterRowDefDirective,
@@ -382,6 +384,11 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
    */
   readonly syncQueryParams = input(false, { transform: booleanAttribute });
   readonly sdReadStateChange = output<SdReadState>();
+  /**
+   * Fires when a custom `sdDataStateTemplate` calls its `action()` context function (an empty or error state button such
+   * as "Create order"). Same meaning as `sdAction` of `sd-data-state`.
+   */
+  readonly sdDataStateAction = output<void>();
   readonly #read = new SdReadChannel('TABLE', state => {
     if (!this.#destroyed) {
       this.loadError.set(state.status === 'error');
@@ -2518,6 +2525,15 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
     context.isExpanded = group.isExpanded ?? true;
     return context;
   };
+
+  /** Group name for the group checkbox label: the resolved group values, e.g. "Hà Nội, Online". */
+  // why: giá trị nhóm có thể là object/Date/null; chỉ đọc giá trị nguyên thủy để không ra "[object Object]" hay chuỗi
+  // ngày tiếng Anh. Nhóm không có giá trị đọc được thì dùng "—".
+  groupLabel = (header: SdTableItem<T>): string =>
+    Object.values(header.meta.group?.values ?? {})
+      .filter(value => (typeof value === 'string' && value.trim() !== '') || typeof value === 'number' || typeof value === 'boolean')
+      .map(value => String(value))
+      .join(', ') || '—';
 
   rowStyle = (row: SdTableItem<T>, index?: number): Record<string, string> | null => {
     const fn = this.tableOption()?.style?.rowCss;

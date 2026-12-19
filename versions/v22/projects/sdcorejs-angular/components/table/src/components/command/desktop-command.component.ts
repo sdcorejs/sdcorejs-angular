@@ -25,6 +25,8 @@ export class DesktopCommand {
   readonly item = input.required<SdTableItem>();
   readonly itemIndex = input.required<number>();
   readonly commands = input<SdTableCommand[] | null | undefined>([]);
+  /** Row name appended to icon command labels ("Sửa, ĐH-1024") so a screen reader knows which row they act on. */
+  readonly rowLabel = input<string>('');
 
   // Row key for autoId: prefer id, then code, then value, then itemIndex.
   readonly itemKey = computed(() => {

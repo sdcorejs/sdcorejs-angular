@@ -129,7 +129,7 @@ async save(): Promise<void> {
 }
 ```
 
-- `sdPageFormLeaveGuard` is a `CanDeactivateFn` over `SdUnsavedChangesService`. When a watcher is dirty it asks with the Core confirm dialog (`SdConfirmService`): "Rời trang khi chưa lưu?", "Thay đổi chưa lưu sẽ bị mất.", "Ở lại" / "Rời trang". The watcher's own `message` replaces the default text.
+- `sdPageFormLeaveGuard` is a `CanDeactivateFn` over `SdUnsavedChangesService`. When a watcher is dirty it asks with the Core confirm dialog (`SdConfirmService`): "Rời trang khi chưa lưu?", "Thay đổi chưa lưu sẽ bị mất.", "Ở lại" / "Rời trang". When every changed watcher can save (`registerSdUnsavedChangesForm(..., { save })`, or a watcher with `save`), it adds "Lưu và rời", which saves and leaves only if the save succeeds. The watcher's own `message` replaces the default text.
 - The guard passes its own adapter for that one prompt, so the app-wide `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER` (and `sdUnsavedChangesGuard`) keep their behaviour.
 - `dirty: 'value'` counts the form as changed only while its value differs from the last saved value: a field typed back to what it was is no change.
 - Closing the browser tab while dirty triggers the browser's `beforeunload` prompt (`SdUnsavedChangesService`).

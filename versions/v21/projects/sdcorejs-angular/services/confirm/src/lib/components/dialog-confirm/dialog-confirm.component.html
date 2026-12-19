@@ -76,28 +76,45 @@
     <ng-container [ngTemplateOutlet]="body" />
   </div>
   <div class="sd-dialog-confirm__actions sd-dialog-confirm__actions--sheet">
-    @if (data.yesTitle) {
-      <sd-button
-        data-confirm-accept
-        block
-        size="lg"
-        type="fill"
-        htmlType="button"
-        [color]="data.yesButtonColor || 'primary'"
-        [disabled]="acceptDisabled"
-        [title]="data.yesTitle"
-        (click)="onAccept()"></sd-button>
-    }
-    @if (data.noTitle) {
-      <sd-button
-        data-confirm-cancel
-        block
-        size="lg"
-        type="light"
-        htmlType="button"
-        [color]="data.noButtonColor || 'secondary'"
-        [title]="data.noTitle"
-        (click)="onCancel()"></sd-button>
+    @if (data.actions; as actions) {
+      <!-- why: trên bottom sheet nút chính đứng trên cùng, nên các action hiện theo thứ tự ngược. -->
+      @for (index of sheetActionOrder; track index) {
+        @let action = actions[index];
+        <sd-button
+          block
+          size="lg"
+          htmlType="button"
+          [attr.data-confirm-action]="action.value"
+          [attr.data-confirm-action-index]="index"
+          [type]="index === actions.length - 1 ? 'fill' : 'light'"
+          [color]="action.color || (index === actions.length - 1 ? 'primary' : 'secondary')"
+          [title]="action.title"
+          (click)="onAction(action.value)"></sd-button>
+      }
+    } @else {
+      @if (data.yesTitle) {
+        <sd-button
+          data-confirm-accept
+          block
+          size="lg"
+          type="fill"
+          htmlType="button"
+          [color]="data.yesButtonColor || 'primary'"
+          [disabled]="acceptDisabled"
+          [title]="data.yesTitle"
+          (click)="onAccept()"></sd-button>
+      }
+      @if (data.noTitle) {
+        <sd-button
+          data-confirm-cancel
+          block
+          size="lg"
+          type="light"
+          htmlType="button"
+          [color]="data.noButtonColor || 'secondary'"
+          [title]="data.noTitle"
+          (click)="onCancel()"></sd-button>
+      }
     }
   </div>
 } @else {
@@ -105,26 +122,41 @@
     <ng-container [ngTemplateOutlet]="body" />
   </div>
   <div mat-dialog-actions align="end" class="sd-dialog-confirm__actions">
-    @if (data.noTitle) {
-      <sd-button
-        data-confirm-cancel
-        size="sm"
-        type="light"
-        htmlType="button"
-        [color]="data.noButtonColor || 'secondary'"
-        [title]="data.noTitle"
-        (click)="onCancel()"></sd-button>
-    }
-    @if (data.yesTitle) {
-      <sd-button
-        data-confirm-accept
-        size="sm"
-        type="fill"
-        htmlType="button"
-        [color]="data.yesButtonColor || 'primary'"
-        [disabled]="acceptDisabled"
-        [title]="data.yesTitle"
-        (click)="onAccept()"></sd-button>
+    @if (data.actions; as actions) {
+      @for (index of dialogActionOrder; track index) {
+        @let action = actions[index];
+        <sd-button
+          size="sm"
+          htmlType="button"
+          [attr.data-confirm-action]="action.value"
+          [attr.data-confirm-action-index]="index"
+          [type]="index === actions.length - 1 ? 'fill' : 'light'"
+          [color]="action.color || (index === actions.length - 1 ? 'primary' : 'secondary')"
+          [title]="action.title"
+          (click)="onAction(action.value)"></sd-button>
+      }
+    } @else {
+      @if (data.noTitle) {
+        <sd-button
+          data-confirm-cancel
+          size="sm"
+          type="light"
+          htmlType="button"
+          [color]="data.noButtonColor || 'secondary'"
+          [title]="data.noTitle"
+          (click)="onCancel()"></sd-button>
+      }
+      @if (data.yesTitle) {
+        <sd-button
+          data-confirm-accept
+          size="sm"
+          type="fill"
+          htmlType="button"
+          [color]="data.yesButtonColor || 'primary'"
+          [disabled]="acceptDisabled"
+          [title]="data.yesTitle"
+          (click)="onAccept()"></sd-button>
+      }
     }
   </div>
 }

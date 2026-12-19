@@ -54,12 +54,12 @@ readonly employees: SdEntityPickerDataProvider<Employee, number> = {
 | `disabledEntity`                                  | `(item) => boolean`                   | `undefined`          | Disables individual rows.                                                       |
 | `multiple`                                        | `boolean`                             | `false`              | Enables key-array selection and page select-all.                                |
 | `form` / `name`                                   | `FormGroup` / `string`                | — / UUID             | Registers through the shared SDCoreJS form connector.                           |
-| `required`, `disabled`, `readonly`                | `boolean`                             | `false`              | Standard form-control policies. `required` renders a validation message (below). |
+| `required`, `disabled`, `readonly`                | `boolean`                             | `false`              | Standard form-control policies. `required` renders a validation message (below). A `readonly` trigger stays focusable (`aria-disabled="true"`) but does not open the picker. |
 | `inlineError`                                     | `string \| undefined`                 | `undefined`          | Component-local error text; forces the control invalid and renders the message. |
 | `viewed`                                          | `boolean \| 'inline'`                 | `false`              | Static display policy shared by SDCoreJS controls.                              |
 | `clearable`                                       | `boolean`                             | `true`               | Shows the clear action when a value exists.                                     |
 | `addable`                                         | `boolean`                             | `false`              | Shows an Add action and emits `sdAdd`; business creation stays in the host app. |
-| `placeholder`, `modalTitle`, `ariaLabel`, `label` | `string`                              | localized / optional | Presentation and accessibility labels.                                          |
+| `placeholder`, `modalTitle`, `ariaLabel`, `label` | `string`                              | localized / optional | `label` renders a visible `sd-label` above the control (with `*` when `required`); in viewed mode it is the plain view label of the other controls. The trigger's accessible name is the label (or `ariaLabel`, which wins) followed by the selected value. |
 
 ## Provider contract
 
@@ -120,7 +120,7 @@ The control box `.sd-entity-picker__control` is drawn like an outlined form fiel
 
 ## Error and accessibility behavior
 
-Provider errors render the compact error `SdDataState` with Retry — that is a **data-loading** failure and is separate from the validation message described above. Aborted/stale failures never replace the current result. The trigger uses `aria-haspopup="dialog"`, the modal owns focus containment, translated actions are available in en/vi/ja/ko/zh, and focus returns to the trigger after close.
+Provider errors render the compact error `SdDataState` with Retry — that is a **data-loading** failure and is separate from the validation message described above. Aborted/stale failures never replace the current result. The trigger uses `aria-haspopup="dialog"` and `aria-labelledby` pointing at the label (or a hidden `ariaLabel` text) and at the value element, so a screen reader announces both the field name and the current selection; without `label` or `ariaLabel` the trigger content alone names it. The modal owns focus containment, translated actions are available in en/vi/ja/ko/zh, and focus returns to the trigger after close.
 
 ## Anti-patterns
 

@@ -128,7 +128,7 @@ export interface SdToastData {
   - Immediate (`success`/`info`): uses `option.title` verbatim if provided.
   - Buffered (`warning`/`error`): default title is `'Warning'` / `'Error'`; if N > 1, suffix `" (N)"` is appended.
 - **Position / styling**: rendered by the internal `ToastContainerComponent` (fixed, `top: 20px; right: 20px`) — not configurable through the service API. Override with global CSS targeting `toast-container` / `.toast-container` to change position or animation.
-- **`actionLabel` + `onAction`**: passed through to the toast; the container calls `onAction()` on click. `onAction` is an **app-authored callback** (the consuming app writes it) — it is not untrusted/attacker input. Don't build it from untrusted data.
+- **`actionLabel` + `onAction`**: passed through to the toast; the container calls `onAction()` on click and then closes the toast, so an action such as Undo cannot run twice. `onAction` is an **app-authored callback** (the consuming app writes it) — it is not untrusted/attacker input. Don't build it from untrusted data.
 - **Message rendering (XSS-safe by default)**: `message` is rendered as **plain text** (auto-escaped via Angular interpolation) by default — safe for any string, including user-derived content. Pass `html: true` only for **trusted, developer-authored markup**; in that mode the message is rendered via `[innerHTML]` after an explicit `DomSanitizer.sanitize(SecurityContext.HTML, …)` pass (strips `<script>`, `on*` handlers, `javascript:` URLs — no JS execution). **Never** put user-supplied content in an `html: true` toast.
   ```typescript
   notify.success('Đã lưu <b>hồ sơ #123</b>', { html: true });   // trusted markup → bold renders
@@ -298,4 +298,4 @@ Covers:
 
 The status icon uses an outlined SVG (22px) centered in a 32px circular background, matching the compact data-state presentation. Success, info, warning and error use their existing semantic `--sd-<type>-dark` / `--sd-<type>-light` tokens. The decorative icon is hidden from assistive technology; the visible title and message convey the status. Long messages wrap beside the fixed-size tile.
 
-Notification timing, grouping, actions and sanitized HTML behavior are unchanged. Enter/leave animations continue to respect `prefers-reduced-motion: reduce`.
+Notification timing, grouping, actions and sanitized HTML behavior are unchanged. A toast is 350px wide but never wider than the viewport minus 40px, so it fits a 360px phone screen. Enter/leave animations continue to respect `prefers-reduced-motion: reduce`.

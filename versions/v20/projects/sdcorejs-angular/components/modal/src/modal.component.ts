@@ -23,6 +23,7 @@ import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dial
 import { MatDividerModule } from '@angular/material/divider';
 import { BrowserUtilities } from '@sdcorejs/utils/fns';
 import { Color, Size } from '@sdcorejs/utils/models';
+import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { Observable } from 'rxjs';
 
@@ -42,7 +43,7 @@ interface SdModalDismissRef {
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [SdIcon, CommonModule, MatBottomSheetModule, MatDialogModule, MatDividerModule, MatButtonModule],
+  imports: [SdIcon, SdTranslatePipe, CommonModule, MatBottomSheetModule, MatDialogModule, MatDividerModule, MatButtonModule],
 })
 export class SdModal implements OnDestroy {
   static index = signal(0);
@@ -71,18 +72,24 @@ export class SdModal implements OnDestroy {
   lazyLoadContent = input(true, { transform: booleanAttribute });
   hideClose = input<boolean, boolean | ''>(false, { transform: booleanAttribute });
   /**
-   * Allow closing by a backdrop click or the Esc key. Not passed (`undefined`/`null`): `disableBackdropClose` decides.
-   * When passed, it decides. A bare attribute means `true`. With `beforeClose`, an allowed close still goes through the guard.
+   * Allow closing by a backdrop click. Not passed (`undefined`/`null`): `disableBackdropClose` decides. When passed, it
+   * decides; `false` also blocks the Esc key. A bare attribute means `true`. With `beforeClose`, an allowed close still
+   * goes through the guard.
    */
   enableBackdropClose = input<boolean | undefined, boolean | '' | null | undefined>(undefined, {
     // why: phải giữ được trạng thái "không truyền" nên không dùng booleanAttribute trực tiếp (nó ép undefined thành false).
     transform: v => (v === undefined || v === null ? undefined : booleanAttribute(v)),
   });
   /**
-   * Block closing by a backdrop click and the Esc key. Default `true` to keep backward compatibility.
+   * Block closing by a backdrop click. Default `true` to keep backward compatibility.
    * @deprecated Use `enableBackdropClose` (the opposite meaning). Only applies when `enableBackdropClose` is not passed.
    */
   disableBackdropClose = input<boolean, boolean | ''>(true, { transform: booleanAttribute });
+  /**
+   * Block closing by the Esc key. Default `false`: Esc closes the modal (through `beforeClose` when set), as the WAI-ARIA
+   * dialog pattern expects. Same name as `sd-window`. `enableBackdropClose` set to `false` also blocks Esc.
+   */
+  disableEscapeClose = input<boolean, boolean | ''>(false, { transform: booleanAttribute });
   beforeClose = input<SdModalBeforeClose | undefined>(undefined);
   /**
    * Close when the browser history changes (Back, a route change). `false` lets the content handle Back itself, e.g.
@@ -116,7 +123,9 @@ export class SdModal implements OnDestroy {
       const container = root?.closest('[role="dialog"]');
       if (!root || !container) return;
       const bind = (): void => {
-        const label = title ? this.#labelOf(root) : undefined;
+        // why: không title thì header vẫn hiện (nút đóng); chỉ đặt tên khi `sdHeaderLeft` có chữ, không trỏ vào ô rỗng.
+        const projected = !!root.querySelector('.sd-modal-header-left')?.textContent?.trim();
+        const label = title || projected ? this.#labelOf(root) : undefined;
         if (label) container.setAttribute('aria-labelledby', label);
         else container.removeAttribute('aria-labelledby');
       };
@@ -124,7 +133,8 @@ export class SdModal implements OnDestroy {
       const left = root.querySelector('.sd-modal-header-left');
       if (!left || typeof MutationObserver === 'undefined') return;
       const observer = new MutationObserver(bind);
-      observer.observe(left, { childList: true, subtree: true });
+      // characterData: chữ của heading có thể tới sau (binding đổi nội dung text node, không thêm node).
+      observer.observe(left, { childList: true, subtree: true, characterData: true });
       onCleanup(() => observer.disconnect());
     });
   }
@@ -169,10 +179,17 @@ export class SdModal implements OnDestroy {
     this.sdClosed.emit();
   };
 
-  // why: một chỗ duy nhất quyết định nền/Esc có được đóng hay không, dùng cho cả `disableClose` lẫn điều kiện gắn guard
-  // `beforeClose`; cùng công thức với SdConfirmService — có truyền enableBackdropClose thì theo nó, không thì theo cờ cũ.
+  // why: một chỗ duy nhất quyết định nền có được đóng hay không; cùng công thức với SdConfirmService — có truyền
+  // enableBackdropClose thì theo nó, không thì theo cờ cũ.
   #backdropCloseAllowed(): boolean {
     return this.enableBackdropClose() ?? !this.disableBackdropClose();
+  }
+
+  // why: Esc tách khỏi cờ nền. Trước đây cả hai đi chung `disableClose` của Material nên mặc định (nền bị chặn) Esc
+  // cũng không đóng được, trái mẫu dialog của WAI-ARIA. Chỉ khi consumer chủ động truyền enableBackdropClose=false
+  // (tài liệu cũ hứa "chặn cả hai") mới chặn Esc theo.
+  #escapeCloseAllowed(): boolean {
+    return !this.disableEscapeClose() && this.enableBackdropClose() !== false;
   }
 
   #resolveWidth(): string {
@@ -204,10 +221,12 @@ export class SdModal implements OnDestroy {
       this.#bottomSheetRef = this.#bottomSheet.open(this.templateRef(), {
         panelClass: this.#resolvePanelClass('sd-modal-bottom-sheet-panel'),
         ariaLabel: this.title() || undefined,
-        disableClose: !this.#backdropCloseAllowed() || !!this.beforeClose(),
+        // why: Material không bao giờ tự đóng: nó không xét Esc đã được control con xử lý (defaultPrevented) và bỏ qua
+        // beforeClose. Modal tự nghe nền và Esc trong #bindDismiss.
+        disableClose: true,
         closeOnNavigation: this.closeOnNavigation(),
       });
-      this.#bindGuardedDismiss(this.#bottomSheetRef);
+      this.#bindDismiss(this.#bottomSheetRef);
       this.#bottomSheetRef.afterDismissed().pipe(takeUntilDestroyed(this.#destroyRef)).subscribe(this.#markClosed);
     } else {
       this.#dialogRef = this.#dialog.open(this.templateRef(), {
@@ -215,10 +234,12 @@ export class SdModal implements OnDestroy {
         maxWidth: 'calc(100vw - 32px)',
         panelClass: this.#resolvePanelClass('sd-modal-panel'),
         ariaLabelledBy: this.title() ? this.titleId : undefined,
-        disableClose: !this.#backdropCloseAllowed() || !!this.beforeClose(),
+        // why: Material không bao giờ tự đóng: nó không xét Esc đã được control con xử lý (defaultPrevented) và bỏ qua
+        // beforeClose. Modal tự nghe nền và Esc trong #bindDismiss.
+        disableClose: true,
         closeOnNavigation: this.closeOnNavigation(),
       });
-      this.#bindGuardedDismiss(this.#dialogRef);
+      this.#bindDismiss(this.#dialogRef);
       this.#dialogRef.afterClosed().pipe(takeUntilDestroyed(this.#destroyRef)).subscribe(this.#markClosed);
     }
   };
@@ -263,20 +284,27 @@ export class SdModal implements OnDestroy {
     this.#dialogRef?.close();
   };
 
-  #bindGuardedDismiss(ref: MatDialogRef<any> | MatBottomSheetRef<any>): void {
-    if (!this.beforeClose() || !this.#backdropCloseAllowed()) return;
-
+  #bindDismiss(ref: MatDialogRef<any> | MatBottomSheetRef<any>): void {
     const dismissRef = ref as SdModalDismissRef;
-    dismissRef
-      .backdropClick?.()
-      .pipe(takeUntilDestroyed(this.#destroyRef))
-      .subscribe(() => this.close());
-    dismissRef
-      .keydownEvents?.()
-      .pipe(takeUntilDestroyed(this.#destroyRef))
-      .subscribe((event: KeyboardEvent) => {
-        if (event.key === 'Escape') this.close();
-      });
+    if (this.#backdropCloseAllowed()) {
+      dismissRef
+        .backdropClick?.()
+        .pipe(takeUntilDestroyed(this.#destroyRef))
+        .subscribe(() => this.close());
+    }
+    if (this.#escapeCloseAllowed()) {
+      dismissRef
+        .keydownEvents?.()
+        .pipe(takeUntilDestroyed(this.#destroyRef))
+        .subscribe((event: KeyboardEvent) => {
+          // why: control con (combobox, editor…) đã xử lý Esc thì gọi preventDefault; tổ hợp phím có modifier
+          // không phải lệnh đóng — cùng điều kiện với xử lý Esc có sẵn của Material.
+          if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          this.close();
+        });
+    }
   }
 
   #resolvePanelClass(baseClass: string): string[] {

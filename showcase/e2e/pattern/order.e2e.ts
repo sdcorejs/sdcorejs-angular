@@ -27,6 +27,27 @@ test.describe('order list', () => {
     await expect(page.locator('sd-page-list .mat-mdc-paginator-range-label')).toContainText(/^\s*1 ?[-–]/);
   });
 
+  test('keeps the open status in the URL, through the detail drawer and a reload', async ({ page }) => {
+    await openPattern(page, cfg({ tabs: true }));
+    await tableRows(page);
+    await tabs(page).nth(2).click();
+    await expect(page).toHaveURL(/[?&]view-order-status=shipping/);
+
+    // The link to a detail page drops the query; the strip keeps its view and writes it back.
+    await page.locator('sd-table tr.c-row a').first().click();
+    await expect(page).toHaveURL(/\/detail(\?|$)/);
+    await page.goBack();
+    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true');
+
+    await page.reload();
+    const rows = await tableRows(page);
+    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true');
+    for (const text of await rows.allInnerTexts()) expect(text).toContain('Đang giao');
+
+    await tabs(page).nth(0).click();
+    await expect(page).not.toHaveURL(/view-order-status/);
+  });
+
   test('reports a bulk confirmation per order, keeps the failed rows selected and retries them', async ({ page }) => {
     await openPattern(page, cfg({ selector: true }));
     const rows = await tableRows(page);
@@ -72,6 +93,19 @@ test.describe('order list', () => {
 
     await settings.getByRole('button', { name: 'Mặc định' }).click();
     await expect(tabs(page)).toHaveCount(0);
+  });
+
+  test('drops the status of the tabs from the URL when the tabs are turned off', async ({ page }) => {
+    await openPattern(page, cfg({ tabs: true }));
+    await tableRows(page);
+    await tabs(page).nth(2).click();
+    await expect(page).toHaveURL(/[?&]view-order-status=/);
+
+    await page.getByRole('button', { name: 'Tuỳ chỉnh hiển thị' }).click();
+    const settings = page.locator('.sd-side-drawer-active');
+    await settings.getByRole('switch').first().click();
+    await expect(tabs(page)).toHaveCount(0);
+    await expect(page).not.toHaveURL(/view-order-status=/);
   });
 });
 

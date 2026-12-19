@@ -20,7 +20,7 @@ const isNavigationDone = (event: RouterEvent): boolean =>
 
 /**
  * Đọc/ghi một query param làm nơi giữ state của component (`syncQueryParams` của `sd-table`, `sd-tab-group`,
- * `sd-anchor`). Nội bộ: tên và hình dạng có thể đổi mà không báo trước.
+ * `sd-anchor`, `sd-view-tabs`). Nội bộ: tên và hình dạng có thể đổi mà không báo trước.
  */
 export interface ɵSdQueryParamSync {
   /** `false` khi app không có Router: mọi hàm khác là no-op. */

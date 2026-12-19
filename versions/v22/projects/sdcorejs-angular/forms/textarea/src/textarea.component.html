@@ -65,6 +65,7 @@
           [placeholder]="_placeholder"
           [formControl]="formControl"
           [required]="_required"
+          [readonly]="readonly()"
           autocomplete="off"
           (focus)="onFocus()"
           (blur)="onBlur()"
@@ -89,7 +90,6 @@
         }
         @if (_hideInlineError && _errorVisible) {
           <span class="sd-visually-hidden" [id]="errorId" matSuffix>{{ _errorMessage }}</span>
-
         }
 
         @if (_showInlineError) {

@@ -187,6 +187,74 @@ describe('SdEntityPicker', () => {
     expect(fixture.nativeElement.querySelector('[data-entity-picker-view]')).not.toBeNull();
   });
 
+  it('shows the view label without the required mark in viewed mode, like the other controls', () => {
+    fixture.componentRef.setInput('label', 'Owner');
+    fixture.componentRef.setInput('required', true);
+    fixture.componentRef.setInput('viewed', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.sd-view-label')?.textContent?.trim()).toBe('Owner');
+    expect(fixture.nativeElement.querySelector('sd-label')).toBeNull();
+  });
+
+  describe('accessible name and readonly', () => {
+    function trigger(): HTMLButtonElement {
+      return fixture.nativeElement.querySelector('[data-entity-picker-trigger]');
+    }
+
+    function accessibleName(element: HTMLElement): string {
+      const ids = element.getAttribute('aria-labelledby')?.split(' ') ?? [];
+      return ids.map(id => document.getElementById(id)?.textContent?.trim() ?? '').join(' ');
+    }
+
+    beforeEach(() => document.body.appendChild(fixture.nativeElement));
+    afterEach(() => fixture.nativeElement.remove());
+
+    it('shows the label and names the trigger with label and selected value', async () => {
+      fixture.componentRef.setInput('label', 'Owner');
+      fixture.componentRef.setInput('model', 2);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('sd-label')?.textContent).toContain('Owner');
+      expect(trigger().hasAttribute('aria-label')).toBeFalse();
+      expect(accessibleName(trigger())).toBe('Owner Grace');
+    });
+
+    it('uses ariaLabel as the name part while still reading the value', async () => {
+      fixture.componentRef.setInput('ariaLabel', 'Project owner');
+      fixture.componentRef.setInput('model', 1);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('sd-label')).toBeNull();
+      expect(accessibleName(trigger())).toBe('Project owner Ada');
+    });
+
+    it('leaves the name to the trigger content when there is neither label nor ariaLabel', () => {
+      fixture.detectChanges();
+      expect(trigger().hasAttribute('aria-labelledby')).toBeFalse();
+      expect(trigger().hasAttribute('aria-label')).toBeFalse();
+    });
+
+    it('keeps a readonly trigger focusable but does not open the picker', () => {
+      fixture.componentRef.setInput('readonly', true);
+      fixture.componentRef.setInput('model', 1);
+      fixture.detectChanges();
+
+      expect(trigger().disabled).toBeFalse();
+      expect(trigger().getAttribute('aria-disabled')).toBe('true');
+      trigger().focus();
+      expect(document.activeElement).toBe(trigger());
+
+      trigger().click();
+      expect(component.modal()?.isOpened()).toBeFalsy();
+      expect(fixture.nativeElement.querySelector('.sd-entity-picker__clear')).toBeNull();
+    });
+  });
+
   // why: RED trước fix — `[required]` đã nối Validators.required nhưng template chỉ render
   // `loadError`, không có bất kỳ surface báo lỗi validation nào. Picker bắt buộc bỏ trống
   // làm form submit fail hoàn toàn im lặng: người dùng không thấy trường nào sai.

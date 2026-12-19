@@ -165,6 +165,8 @@ export class SdTextarea implements OnInit, OnDestroy {
   hideInlineError = input(false, { transform: booleanAttribute });
   required = input(false, { transform: booleanAttribute });
   disabled = input(false, { transform: booleanAttribute });
+  /** HTML `readonly`: the textarea stays focusable and its value is submitted, but it cannot be edited. */
+  readonly = input(false, { transform: booleanAttribute });
   /** Display mode: `false` edit · `true` static view · `'inline'` borderless inline-edit (textarea reads like text). */
   viewed = input<SdViewed, SdViewedInput>(false, { transform: sdViewedTransform });
   autoHeight = input(false, { transform: booleanAttribute });
@@ -267,6 +269,7 @@ export class SdTextarea implements OnInit, OnDestroy {
     validators: this.#validators,
     asyncValidators: this.#asyncValidators,
     required: this.required,
+    readonly: this.readonly,
   });
 
   constructor() {

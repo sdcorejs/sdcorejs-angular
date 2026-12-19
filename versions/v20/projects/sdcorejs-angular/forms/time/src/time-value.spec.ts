@@ -1,4 +1,4 @@
-import { sdNormalizeTime, sdParseTime, sdTimeToMinutes, sdValidateTime } from './time-value';
+import { sdCompleteTimeDigits, sdNormalizeTime, sdParseTime, sdTimeToMinutes, sdValidateTime } from './time-value';
 
 describe('time-only value contract', () => {
   describe('parsing and normalization', () => {
@@ -47,6 +47,32 @@ describe('time-only value contract', () => {
 
     it('reports malformed non-empty values as time errors', () => {
       expect(sdValidateTime('25:00')).toBe('time');
+    });
+  });
+
+  describe('digits typed without ":" (phone numeric keyboards)', () => {
+    it('completes four digits while typing', () => {
+      expect(sdCompleteTimeDigits('0905')).toBe('09:05');
+      expect(sdCompleteTimeDigits('2359')).toBe('23:59');
+    });
+
+    it('waits for more digits while typing fewer than four', () => {
+      expect(sdCompleteTimeDigits('9')).toBeNull();
+      expect(sdCompleteTimeDigits('930')).toBeNull();
+    });
+
+    it('reads three digits as H:mm and one or two digits as a whole hour on commit', () => {
+      expect(sdCompleteTimeDigits('930', true)).toBe('09:30');
+      expect(sdCompleteTimeDigits('9', true)).toBe('09:00');
+      expect(sdCompleteTimeDigits('17', true)).toBe('17:00');
+    });
+
+    it('leaves text that is not digits only, or not a valid time, alone', () => {
+      expect(sdCompleteTimeDigits('09:05', true)).toBeNull();
+      expect(sdCompleteTimeDigits('2460', true)).toBeNull();
+      expect(sdCompleteTimeDigits('99', true)).toBeNull();
+      expect(sdCompleteTimeDigits('ab', true)).toBeNull();
+      expect(sdCompleteTimeDigits('', true)).toBeNull();
     });
   });
 });

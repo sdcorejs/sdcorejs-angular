@@ -1,6 +1,7 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { I18nService } from '@sdcorejs/angular/i18n';
 
 import { SdCodeEditor } from './code-editor.component';
 import { queryByCss, setInput } from '../../../testing/test-utils';
@@ -257,6 +258,31 @@ describe('SdCodeEditor', () => {
     it('shows copy button in the header', () => {
       fixture.detectChanges();
       expect(queryByCss(fixture, 'button.copy-btn')).not.toBeNull();
+    });
+
+    it('labels the copy button with translated text', () => {
+      fixture.detectChanges();
+      const i18n = TestBed.inject(I18nService);
+      // sd-icon là aria-hidden, nên tên của nút là chữ trong span.
+      expect(queryByCss<HTMLElement>(fixture, 'button.copy-btn span')!.textContent!.trim()).toBe(i18n.t('core.component.code-editor.copy'));
+    });
+
+    it('copy button is type="button" so it never submits an enclosing form', () => {
+      fixture.detectChanges();
+      const button = queryByCss<HTMLButtonElement>(fixture, 'button.copy-btn')!;
+      expect(button.type).toBe('button');
+
+      const form = document.createElement('form');
+      const submitted = jasmine.createSpy('submit').and.callFake((event: Event) => event.preventDefault());
+      form.addEventListener('submit', submitted);
+      form.appendChild(fixture.nativeElement);
+      document.body.appendChild(form);
+      try {
+        button.click();
+        expect(submitted).not.toHaveBeenCalled();
+      } finally {
+        form.remove();
+      }
     });
   });
 

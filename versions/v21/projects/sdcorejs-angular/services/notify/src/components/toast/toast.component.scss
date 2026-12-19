@@ -1,6 +1,8 @@
 :host {
   display: flex;
   width: 350px;
+  // why: container đặt cách mép phải 20px; không chặn thì màn 360px bị toast 350px tràn ra mép trái.
+  max-width: calc(100vw - 40px);
   border-radius: var(--sd-radius-8, 8px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   margin-bottom: 12px;

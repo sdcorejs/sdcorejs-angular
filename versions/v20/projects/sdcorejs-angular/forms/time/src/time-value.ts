@@ -29,6 +29,21 @@ export function sdNormalizeTime(value: unknown): string | null {
   return `${String(parsed.hour).padStart(2, '0')}:${String(parsed.minute).padStart(2, '0')}`;
 }
 
+/**
+ * Turns digits typed without ':' into `HH:mm`, because numeric keyboards on phones have no ':' key. Four digits are
+ * unambiguous and complete while typing (`0905` → `09:05`). On commit (`final`), three digits read as `H:mm`
+ * (`930` → `09:30`) and one or two digits as a whole hour (`9` → `09:00`). Returns `null` when the text is not one to
+ * four digits or does not form a valid time, so the caller leaves it as typed.
+ */
+export function sdCompleteTimeDigits(text: string, final = false): string | null {
+  const digits = text.trim();
+  if (!/^\d{1,4}$/.test(digits)) return null;
+  if (digits.length === 4) return sdNormalizeTime(`${digits.slice(0, 2)}:${digits.slice(2)}`);
+  if (!final) return null;
+  if (digits.length === 3) return sdNormalizeTime(`${digits[0]}:${digits.slice(1)}`);
+  return sdNormalizeTime(`${digits}:00`);
+}
+
 /** Returns minutes since midnight for ordering and range validation. */
 export function sdTimeToMinutes(value: unknown): number | null {
   const parsed = sdParseTime(value);

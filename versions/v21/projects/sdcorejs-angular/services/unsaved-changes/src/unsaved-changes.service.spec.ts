@@ -79,10 +79,12 @@ describe('SdUnsavedChangesService', () => {
     const first = service.confirmLeave({ reason: 'navigation' });
     const second = service.confirmLeave({ reason: 'close' });
 
-    expect(second).toBe(first);
+    // why: mỗi caller nhận promise riêng (mỗi caller có thể cần hỏi thêm phần của nó), nhưng chỉ một dialog và cùng kết quả.
     expect(confirm).toHaveBeenCalledTimes(1);
     pending.resolve('save');
     expect(await first).toBeTrue();
+    expect(await second).toBeTrue();
+    expect(confirm).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledTimes(1);
 
     dirty.set(true);

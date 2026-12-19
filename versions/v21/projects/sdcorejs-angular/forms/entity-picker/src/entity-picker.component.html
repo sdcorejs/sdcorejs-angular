@@ -1,9 +1,26 @@
 @let _selectedTemplate = selectedTemplate();
 @let _detailTemplate = detailTemplate();
 @let _errorMessage = visibleErrorMessage();
+@let _label = label();
+@let _ariaLabel = ariaLabel();
+@let _readonly = readonly();
+@let _viewed = connectorState().isViewed;
+
+@if (_label) {
+  @if (_viewed) {
+    <!-- why: chế độ xem dùng nhãn xem như các control khác (không có dấu * bắt buộc). -->
+    <div class="sd-view-label T14R">{{ _label }}</div>
+  } @else {
+    <!-- why: ariaLabel (nếu có) thay nhãn hiện trong tên truy cập, nên id chỉ gắn vào nhãn khi không có ariaLabel. -->
+    <sd-label [label]="_label" [required]="required()" [labelId]="_ariaLabel ? null : labelId"></sd-label>
+  }
+}
+@if (_ariaLabel) {
+  <span hidden [id]="labelId">{{ _ariaLabel }}</span>
+}
 
 <div class="sd-entity-picker__control" [class.sd-entity-picker__control--invalid]="!!_errorMessage">
-  @if (connectorState().isViewed) {
+  @if (_viewed) {
     <div data-entity-picker-view class="sd-entity-picker__view">
       @if (_selectedTemplate) {
         <ng-container [ngTemplateOutlet]="_selectedTemplate.template" [ngTemplateOutletContext]="selectedTemplateContext()"></ng-container>
@@ -18,19 +35,26 @@
       data-entity-picker-trigger
       class="sd-entity-picker__trigger"
       aria-haspopup="dialog"
-      [attr.aria-label]="ariaLabel() || label() || effectivePlaceholder()"
+      [attr.aria-labelledby]="ariaLabelledBy()"
       [attr.aria-expanded]="modal()?.isOpened() ?? false"
       [attr.aria-invalid]="_errorMessage ? 'true' : null"
       [attr.aria-describedby]="_errorMessage ? errorId : null"
-      [disabled]="formControl.disabled || readonly()"
+      [disabled]="formControl.disabled"
+      [attr.aria-disabled]="_readonly ? 'true' : null"
       (click)="open()">
-      @if (_selectedTemplate) {
-        <ng-container [ngTemplateOutlet]="_selectedTemplate.template" [ngTemplateOutletContext]="selectedTemplateContext()"></ng-container>
-      } @else {
-        <span [class.sd-entity-picker__placeholder]="!displayText()">{{ displayText() || effectivePlaceholder() }}</span>
-      }
+      <!-- why: readonly không dùng [disabled] để nút vẫn nhận focus và được đọc; open() tự chặn readonly. -->
+      <span [id]="valueId" class="sd-entity-picker__value">
+        @if (_selectedTemplate) {
+          <ng-container
+            [ngTemplateOutlet]="_selectedTemplate.template"
+            [ngTemplateOutletContext]="selectedTemplateContext()"></ng-container>
+        } @else {
+          @let _displayText = displayText();
+          <span [class.sd-entity-picker__placeholder]="!_displayText">{{ _displayText || effectivePlaceholder() }}</span>
+        }
+      </span>
     </button>
-    @if (clearable() && modelKeys().length > 0 && !formControl.disabled && !readonly()) {
+    @if (clearable() && modelKeys().length > 0 && !formControl.disabled && !_readonly) {
       <button
         type="button"
         class="sd-entity-picker__clear"

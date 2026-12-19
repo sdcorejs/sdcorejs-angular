@@ -57,7 +57,7 @@ interface SdTableBaseOption<T = any> {
    * warning when `template` is set too), `template`, or `SD_TABLE_CONFIGURATION.mobile.autoTemplate`.
    */
   mobile?: {
-    /** Row command title and accessible labels; falls back to rowKey, then row number. */
+    /** Names the row in accessible labels of row controls (desktop and phone) and the mobile command title; falls back to rowKey, then row number. */
     rowLabel?: (row: T) => string;
     /**
      * Card body on phones: a `TemplateRef`, or `{ data }` to build the card from row values. `false` keeps the desktop

@@ -175,7 +175,7 @@ export const routes: Routes = [
 ];
 ```
 
-Tab, score card và request dùng chung một state; đổi trạng thái thì đọc lại từ trang 1:
+Tab, score card và request dùng chung một state; đổi trạng thái thì đọc lại từ trang 1. Tab trạng thái là `sd-view-tabs` với một view hệ thống cho mỗi trạng thái (số đếm từ `counts`); `syncQueryParams` (cần `autoId`) giữ view đang mở trên URL (`view-order-status`), nên copy link, tải lại trang hay quay lại từ trang con vẫn đúng tab (E14):
 
 <!-- @source features/order/pages/list/list.component.html -->
 ```html
@@ -195,11 +195,15 @@ Tab, score card và request dùng chung một state; đổi trạng thái thì �
   </div>
 
   @if (_settings.tabs) {
-    <sd-tab-group sdSubheader [selectedIndex]="tabIndex()" (selectedIndexChange)="selectTab($event)">
-      @for (tab of tabs; track tab.label) {
-        <sd-tab [label]="tab.label" [badge]="counts()?.[tab.status ?? 'all']" />
-      }
-    </sd-tab-group>
+    <sd-view-tabs
+      sdSubheader
+      autoId="order-status"
+      syncQueryParams
+      ariaLabel="Trạng thái đơn hàng"
+      [views]="views"
+      [selectedId]="status() ?? 'all'"
+      [counts]="viewCounts()"
+      (sdChange)="openView($event)" />
   }
   @if (_settings.score) {
     <summary-cards [counts]="counts()" [(status)]="status" />
@@ -221,10 +225,19 @@ Tab, score card và request dùng chung một state; đổi trạng thái thì �
 
 <!-- @source features/order/pages/list/list.component.ts#state -->
 ```ts
-/** Một state cho tab, score card và request: đổi trạng thái thì đọc lại từ trang 1. */
+/**
+ * Một state cho tab, score card và request: đổi trạng thái thì đọc lại từ trang 1. Khi có tab, `sd-view-tabs` giữ
+ * view đang mở trên URL (`syncQueryParams`, E14) và mở lại nó khi vào bằng link.
+ */
 protected readonly status = signal<OrderStatus | null>(null);
-protected readonly tabIndex = computed(() => TABS.findIndex(tab => tab.status === this.status()));
 protected readonly counts = signal<OrderCounts | null>(null);
+readonly #countsFailed = signal(false);
+/** Số trên từng tab; chưa có số thì đang tải, lỗi thì tab báo lỗi nhưng vẫn mở được. */
+protected readonly viewCounts = computed<Record<string, SdViewTabCount>>(() => {
+  const counts = this.counts();
+  const fallback = this.#countsFailed() ? 'error' : 'loading';
+  return Object.fromEntries(VIEWS.map(view => [view.id, counts ? counts[view.id as keyof OrderCounts] : fallback]));
+});
 ```
 
 ## Quy tắc
@@ -238,6 +251,7 @@ protected readonly counts = signal<OrderCounts | null>(null);
 - MUST truyền nguyên `PagingReq` (tham số thứ hai của `items`) vào service; service chuyển sang định dạng của API.
 - SHOULD giữ mặc định `hideInlineFilter: false`; màn ít dữ liệu dùng `'auto'`; không dùng `true` (E7).
 - SHOULD gọi `reloadFirstPage()` của `sd-table` khi một điều kiện ngoài bảng (tab, score card) đổi; `reload()` giữ trang hiện tại.
+- MUST dựng tab trạng thái bằng `sd-view-tabs` (view hệ thống, `meta` mang trạng thái) và bật `syncQueryParams` kèm `autoId` để trạng thái lên URL; không tự ghi query param (E14). `sd-tab-group` dành cho tab có panel nội dung riêng.
 
 ## Lỗi hay gặp
 
