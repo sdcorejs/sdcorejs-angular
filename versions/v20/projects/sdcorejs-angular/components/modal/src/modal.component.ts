@@ -123,7 +123,9 @@ export class SdModal implements OnDestroy {
       const container = root?.closest('[role="dialog"]');
       if (!root || !container) return;
       const bind = (): void => {
-        const label = title ? this.#labelOf(root) : undefined;
+        // why: không title thì header vẫn hiện (nút đóng); chỉ đặt tên khi `sdHeaderLeft` có chữ, không trỏ vào ô rỗng.
+        const projected = !!root.querySelector('.sd-modal-header-left')?.textContent?.trim();
+        const label = title || projected ? this.#labelOf(root) : undefined;
         if (label) container.setAttribute('aria-labelledby', label);
         else container.removeAttribute('aria-labelledby');
       };
@@ -131,7 +133,8 @@ export class SdModal implements OnDestroy {
       const left = root.querySelector('.sd-modal-header-left');
       if (!left || typeof MutationObserver === 'undefined') return;
       const observer = new MutationObserver(bind);
-      observer.observe(left, { childList: true, subtree: true });
+      // characterData: chữ của heading có thể tới sau (binding đổi nội dung text node, không thêm node).
+      observer.observe(left, { childList: true, subtree: true, characterData: true });
       onCleanup(() => observer.disconnect());
     });
   }

@@ -287,6 +287,18 @@ describe('SdTime (validation message is interaction-gated)', () => {
       expect(fixture.componentInstance.value).toBe('09:30');
     });
 
+    it('leaves the Enter that confirms an IME composition to the IME', async () => {
+      await mount();
+      const input = type('930', { inputType: 'insertCompositionText', isComposing: true });
+      // Mỗi cách báo IME được kiểm riêng: isComposing, rồi keyCode 229 (một số trình duyệt chỉ có cái này).
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true } as KeyboardEventInit));
+      fixture.detectChanges();
+      expect(input.value).toBe('930');
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+      fixture.detectChanges();
+      expect(input.value).toBe('930');
+    });
+
     it('turns four digits into HH:mm as soon as they are typed', async () => {
       await mount();
       const input = type('0905');

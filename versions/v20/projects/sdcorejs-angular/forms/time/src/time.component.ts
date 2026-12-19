@@ -305,8 +305,10 @@ export class SdTime {
     this.#completeDigits((event.target as HTMLInputElement).value, false);
   }
 
-  // why: Enter (hay "Đi" trên bàn phím điện thoại) submit form mà không blur; "930" phải thành 09:30 trước lúc đó.
-  onEnter(): void {
+  // why: Enter (hay "Đi" trên bàn phím điện thoại) submit form mà không blur; "930" phải thành 09:30 trước lúc đó. Enter
+  // chốt chữ của IME (isComposing, keyCode 229 trên một số trình duyệt) thuộc về IME, chưa phải giá trị cuối.
+  onEnter(event?: KeyboardEvent): void {
+    if (event?.isComposing || event?.keyCode === 229) return;
     this.#completeDigits(String(this.formControl.value ?? ''), true);
   }
 

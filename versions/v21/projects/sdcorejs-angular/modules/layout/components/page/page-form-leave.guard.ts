@@ -16,7 +16,7 @@ import {
  * why: adapter của service là của cả app (mặc định dialog xác nhận chung của Core); guard này truyền adapter riêng cho
  * lần hỏi này để dùng chữ của trang ("Rời trang" / "Ở lại") mà không đổi adapter app đã cấu hình.
  */
-export const sdPageFormLeaveGuard: CanDeactivateFn<unknown> = () => {
+export const sdPageFormLeaveGuard: CanDeactivateFn<unknown> = (_component, _route, _state, next) => {
   const confirmService = inject(SdConfirmService);
   const i18n = inject(I18nService);
   const adapter: SdUnsavedChangesConfirmationAdapter = {
@@ -34,5 +34,5 @@ export const sdPageFormLeaveGuard: CanDeactivateFn<unknown> = () => {
       });
     },
   };
-  return inject(SdUnsavedChangesService).confirmLeave({ reason: 'navigation', adapter });
+  return inject(SdUnsavedChangesService).ɵconfirmNavigation(next, { adapter });
 };

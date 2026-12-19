@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { FormGroup, PristineChangeEvent, type AbstractControl, type ControlEvent } from '@angular/forms';
 import { CanDeactivateFn } from '@angular/router';
 import { SdUnsavedChangesConfirmOptions, SdUnsavedChangesMaybeAsync, SdUnsavedChangesRegistration } from './unsaved-changes.model';
+import { ɵcaptureSdUnsavedChangesOwner } from './unsaved-changes.owner';
 import { SdUnsavedChangesService } from './unsaved-changes.service';
 import { inject } from '@angular/core';
 
@@ -152,10 +153,14 @@ export function createSdUnsavedChangesCloseGuard(
   service: SdUnsavedChangesService,
   options: Omit<SdUnsavedChangesConfirmOptions, 'reason'> = {}
 ): () => Promise<boolean> {
-  return () => service.confirmLeave({ ...options, reason: 'close' });
+  // why: guard tạo trong trang của một tab (field initializer) chỉ hỏi về tab đó; đóng tab nền không được bỏ hay lưu thay
+  // đổi của tab đang mở. Tạo ngoài injection context thì hỏi mọi watcher như trước.
+  const owner = ɵcaptureSdUnsavedChangesOwner();
+  return () => service.ɵconfirmClose(owner, options);
 }
 
-export const sdUnsavedChangesGuard: CanDeactivateFn<unknown> = () => inject(SdUnsavedChangesService).confirmLeave({ reason: 'navigation' });
+export const sdUnsavedChangesGuard: CanDeactivateFn<unknown> = (_component, _route, _state, next) =>
+  inject(SdUnsavedChangesService).ɵconfirmNavigation(next);
 
 function cloneValue<T>(value: T): T {
   if (value instanceof Date) return new Date(value.getTime()) as T;

@@ -8,6 +8,7 @@ import { SdUnsavedChangesConfirmationAdapter, SdUnsavedChangesDecision, SdUnsave
 export interface SdUnsavedChangesWindow {
   addEventListener(type: 'beforeunload', listener: (event: BeforeUnloadEvent) => void): void;
   removeEventListener(type: 'beforeunload', listener: (event: BeforeUnloadEvent) => void): void;
+  /** @deprecated No longer called: the default prompt is the Core dialog. Provide `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER` to drive the prompt in tests. */
   confirm?(message?: string): boolean;
 }
 

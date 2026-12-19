@@ -857,6 +857,24 @@ class HeadingHost {
   readonly page = signal<string | undefined>(undefined);
 }
 
+// why: modal không title giờ vẫn có header (nút đóng), nên heading tự chiếu vào `sdHeaderLeft` hiện ra và phải đặt tên.
+@Component({
+  changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+  imports: [SdModal],
+  template: `
+    <sd-modal view="bottom-sheet">
+      @if (heading) {
+        <h2 sdHeaderLeft>{{ name() }}</h2>
+      }
+      body
+    </sd-modal>
+  `,
+})
+class TitlelessHost {
+  heading = true;
+  readonly name = signal('Chọn kho');
+}
+
 describe('SdModal — real overlay teardown', () => {
   let fixture: ComponentFixture<HostComponent>;
   let component: SdModal;
@@ -929,6 +947,50 @@ describe('SdModal — real overlay teardown', () => {
     own.destroy();
     await new Promise(resolve => setTimeout(resolve));
   });
+
+  it('names a sheet without title once the text of its heading arrives', async () => {
+    const own = TestBed.createComponent(TitlelessHost);
+    own.componentInstance.name.set('');
+    own.detectChanges();
+    const modal = own.debugElement.query(By.directive(SdModal)).componentInstance as SdModal;
+    modal.open();
+    own.detectChanges();
+    await own.whenStable();
+    own.detectChanges();
+    const dialog = document.querySelector('.cdk-overlay-container [role="dialog"]')!;
+    expect(dialog.getAttribute('aria-labelledby')).toBeNull();
+
+    own.componentInstance.name.set('Chọn kho');
+    own.detectChanges();
+    // why: MutationObserver chạy ở microtask sau khi DOM đổi.
+    await new Promise(resolve => setTimeout(resolve));
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')?.textContent?.trim()).toBe('Chọn kho');
+
+    modal.forceClose();
+    own.destroy();
+    await new Promise(resolve => setTimeout(resolve));
+  });
+
+  for (const heading of [true, false]) {
+    it(`names a sheet without title ${heading ? 'by the heading of its custom header' : 'by nothing rather than an empty cell'}`, async () => {
+      const own = TestBed.createComponent(TitlelessHost);
+      own.componentInstance.heading = heading;
+      own.detectChanges();
+      const modal = own.debugElement.query(By.directive(SdModal)).componentInstance as SdModal;
+      modal.open();
+      own.detectChanges();
+      await own.whenStable();
+      own.detectChanges();
+      const dialog = document.querySelector('.cdk-overlay-container [role="dialog"]')!;
+      const labelledBy = dialog.getAttribute('aria-labelledby');
+      if (heading) expect(document.getElementById(labelledBy ?? '')?.textContent?.trim()).toBe('Chọn kho');
+      else expect(labelledBy).toBeNull();
+
+      modal.forceClose();
+      own.destroy();
+      await new Promise(resolve => setTimeout(resolve));
+    });
+  }
 
   it('leaves no orphaned overlay or backdrop in the CDK container after the host is destroyed', fakeAsync(() => {
     component.open();

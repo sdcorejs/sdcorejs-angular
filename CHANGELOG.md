@@ -47,7 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The deprecated `disableBackdropClose` no longer blocks ESC; use `disableEscapeClose`.
 - The modal handles the backdrop and ESC itself (Material's `disableClose` is always `true`), so an ESC a child control already handled never closes it, also when the backdrop closes it.
-- A modal without a `title` now shows its header with the close button, unless `hideClose` is set. Its accessible name comes from i18n `core.common.close`.
+- A modal without a `title` now shows its header with the close button, unless `hideClose` is set. The button's accessible name comes from i18n `core.common.close`, and a heading projected into `sdHeaderLeft` names the modal.
 
 #### Preview PDF
 
@@ -113,7 +113,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Table
 
 - Output `sdDataStateAction` re-emits the action of the empty or error state, so an `sdDataStateTemplate` button wired to `action()` reaches the page.
-- Row controls on desktop have accessible names that say which row they act on: the select-all checkbox ("select page"), each row checkbox or radio the expand button, and icon commands ("Sửa, ĐH-1"). The row is named by `mobile.rowLabel`, else a primitive `rowKey`, else its number, with the existing `core.component.table.mobile.*` i18n keys. Group rows name their checkbox and their collapse button after the group values (new keys `core.component.table.select-group` and `core.component.table.toggle-group`).
+- Row controls on desktop have accessible names that say which row they act on: the select-all checkbox ("select page"), each row checkbox or radio, the expand button, and icon commands ("Sửa, ĐH-1"). The row is named by `mobile.rowLabel`, else a primitive `rowKey`, else its number, with the existing `core.component.table.mobile.*` i18n keys. Group rows name their checkbox and their collapse button after the group values (new keys `core.component.table.select-group` and `core.component.table.toggle-group`).
 
 #### Textarea
 
@@ -146,7 +146,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Code editor
 
-- The copy button is `type="button"`, so copying inside a form no longer submits it. Its text is translated (it is the button's name), and the tooltip that repeated it is gone.
+- The copy button is `type="button"`, so copying inside a form no longer submits it. Its text is translated (it is the button's name; Vietnamese "Sao chép mã" / "Đã sao chép!"), and the tooltip that repeated it is gone.
+
+#### Confirm
+
+- While another bottom sheet is open (for example an `sd-modal` on a phone), every method opens a dialog, also with `view: 'bottom-sheet'`. Opening a second sheet closed the first, so a `beforeClose` prompt closed the modal it was guarding before the user answered.
 
 #### Dispatch Board
 
@@ -230,7 +234,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Time
 
-- On a phone numeric keyboard, which has no `:` key, digits are completed: four digits become `HH:mm` while typing (`0905` → `09:05`, not while deleting or during an IME composition); on blur or Enter, three digits read as `H:mm` (`930` → `09:30`) and one or two digits as a whole hour (`9` → `09:00`).
+- On a phone numeric keyboard, which has no `:` key, digits are completed: four digits become `HH:mm` while typing (`0905` → `09:05`, not while deleting or during an IME composition, nor on the Enter that ends one); on blur or Enter, three digits read as `H:mm` (`930` → `09:30`) and one or two digits as a whole hour (`9` → `09:00`).
+
+#### Unsaved changes
+
+- With `sd-tab-router-outlet`, leaving the open tab no longer asks about the changes of pages kept alive in other tabs, and no longer discards them. "Lưu và rời" saves only the open tab and watchers registered outside any tab. The tab of a page is known when the page registers its watcher while it is created (a field initializer or the constructor); a watcher registered later, for example in `ngOnInit`, is asked about on every navigation. A navigation that leaves the route rendering the outlet (logging out of the shell, for example) still asks about every tab through `sdUnsavedChangesGuard` and `sdPageFormLeaveGuard`. An outlet removed by an `@if` or `[disabled]` is not detected; call `confirmLeave({ reason: 'manual' })` first.
+- `createSdUnsavedChangesCloseGuard` created inside a tab page asks only about that tab and about watchers registered outside any tab, so closing a background tab no longer discards the changes of the open one.
+- Two tabs of the same screen that register the same `id` while the page is created (for example `product/1/update` and `product/2/update`) get their own registration. The second tab used to share the first one's, so its edits were not tracked and closing it removed the protection of the first.
+- A prompt that needs watchers a prompt already showing did not ask about asks again after it, instead of reusing its answer.
+- An answer saves or discards only the watchers the prompt asked about. A watcher that changed while the dialog was open is asked about in one more prompt instead of being dropped; watchers already answered are not asked again.
 
 #### View Tabs
 

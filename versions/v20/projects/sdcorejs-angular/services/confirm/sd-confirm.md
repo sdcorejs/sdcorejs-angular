@@ -20,6 +20,8 @@ Opens a confirm/input/radio/select/date/datetime prompt — a Material dialog on
 
 Every method settles on every close path. Anything that is not an explicit Accept — the Cancel button, the ESC key or a backdrop click (when `enableBackdropClose: true`), or a programmatic close — **rejects with the string `'CANCEL'`**. This holds for the dialog and the bottom sheet alike.
 
+ESC follows `enableBackdropClose` here: without it, ESC does not close the confirm dialog. This differs from `sd-modal`, where ESC closes by default and has its own `disableEscapeClose`.
+
 This changed in release 1.7. Previously the result was only inspected via `if (result) { … }`, so any close that did not come from one of the two buttons produced `undefined` and the promise **never settled**: `await` hung forever and the caller's closure (plus everything it captured) stayed pinned for the rest of the session. If you were relying on that hang, you were relying on a leak.
 
 ```typescript
@@ -229,7 +231,7 @@ None. The service depends on `MatDialog` from `@angular/material/dialog` and `Ma
 
 ## Behavior notes
 - **Default labels are Vietnamese**: "Xác nhận", "Đồng ý", "Hủy bỏ", "Có", "Không". Override with `title` / `yesTitle` / `noTitle`.
-- **Mobile uses a bottom sheet**: when `BrowserUtilities.isMobile()` is true (read once when the service is created, the same source `sd-modal` uses) every method opens a `MatBottomSheet` instead of a dialog. Pass `view: 'dialog'` or `view: 'bottom-sheet'` to force one. In the bottom sheet the two actions are full-width, 48px tall and stacked, with the accept button on top; the panel class is `sd-confirm-bottom-sheet`, and each method keeps its initial focus target.
+- **Mobile uses a bottom sheet**: when `BrowserUtilities.isMobile()` is true (read once when the service is created, the same source `sd-modal` uses) every method opens a `MatBottomSheet` instead of a dialog. Pass `view: 'dialog'` or `view: 'bottom-sheet'` to force one. While another bottom sheet is open (for example an `sd-modal` on a phone), every method opens a dialog, even with `view: 'bottom-sheet'`: Material keeps one sheet at a time and opening a second one would close the first. In the bottom sheet the two actions are full-width, 48px tall and stacked, with the accept button on top; the panel class is `sd-confirm-bottom-sheet`, and each method keeps its initial focus target.
 - **Backdrop click and Esc**: blocked by default. Pass `enableBackdropClose: true` to allow both. The flag controls the backdrop click **and** the Esc key, for the dialog and the bottom sheet.
 - **`disableBackdropClose` is deprecated**: it still works while `enableBackdropClose` is not passed. When both are passed, `enableBackdropClose` decides.
 

@@ -72,7 +72,10 @@ export class SdConfirmService {
   #open(option: SdConfirmDisplayOption | undefined, width: string, autoFocus: string, data: DialogData): Observable<any> {
     const closeAllowed = option?.enableBackdropClose ?? option?.disableBackdropClose === false;
     const disableClose = !closeAllowed;
-    const view = option?.view ?? (this.#isMobile ? 'bottom-sheet' : 'dialog');
+    // why: MatBottomSheet chỉ giữ một sheet — mở sheet mới đóng sheet đang hiện. Trên điện thoại `sd-modal` là bottom sheet,
+    // nên confirm mở từ trong nó (vd `beforeClose` hỏi thay đổi chưa lưu) phải là dialog, kể cả khi được yêu cầu sheet.
+    const sheetOpen = !!this.#bottomSheet._openedBottomSheetRef;
+    const view = sheetOpen ? 'dialog' : (option?.view ?? (this.#isMobile ? 'bottom-sheet' : 'dialog'));
 
     if (view === 'bottom-sheet') {
       return this.#bottomSheet

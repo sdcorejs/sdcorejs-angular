@@ -450,8 +450,8 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.form-builder.collapsible': 'Cho phép thu gọn/mở rộng',
 
   // ---- Component: code-editor ----
-  'core.component.code-editor.copied': 'Đã copy!',
-  'core.component.code-editor.copy': 'Copy code',
+  'core.component.code-editor.copied': 'Đã sao chép!',
+  'core.component.code-editor.copy': 'Sao chép mã',
 
   // ---- Component: import-excel ----
   'core.component.import-excel.choose-hint': 'Chọn tệp .xlsx theo mẫu, tối đa {limit} dòng.',

@@ -163,8 +163,7 @@ export class DialogConfirmComponent {
     this.#close({ action: 'CANCEL', value: null });
   };
 
-  /** Indexes of `data.actions` in render order: as given in a dialog, main action first on a bottom sheet. */
-  /** Index of each action in display order; the data never changes, so the order is built once. */
+  /** Indexes of `data.actions` in render order: as given in a dialog, main action first on a bottom sheet. Built once. */
   readonly dialogActionOrder: readonly number[] = (this.data.actions ?? []).map((_, index) => index);
   readonly sheetActionOrder: readonly number[] = [...this.dialogActionOrder].reverse();
 

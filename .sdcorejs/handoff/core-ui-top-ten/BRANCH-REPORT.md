@@ -1,7 +1,7 @@
 # Báo cáo branch `fix/core-ui-top-ten`
 
 Sửa 10 lỗi ưu tiên tìm thấy trong đợt review UI/UX từng component (Design artifact "Core UI review"). Branch cắt từ
-`origin/main` tại `7e584c66c` (#210). Cập nhật: 2026-12-19.
+`origin/main` tại `7e584c66c` (#210). Cập nhật: 2026-12-19 (commit thứ hai: phạm vi prompt rời trang + hai vòng review sau).
 
 Mọi thay đổi chung nằm ở `versions/v19/**`, sau đó rollout sang v20/v21/v22 bằng `npm run sync`. CHANGELOG ghi ở
 `## [Unreleased]` (chưa gán release suffix).
@@ -27,8 +27,11 @@ npm run pattern:docs -- --check
 npm --prefix versions/v19 run check:i18n-parity
 npm --prefix showcase run link:library
 cd showcase
-npx playwright test e2e/pattern/order.e2e.ts e2e/pattern/product.e2e.ts e2e/pattern/settings.e2e.ts e2e/components/view-tabs.e2e.ts --project=asia-bangkok --reporter=line
+npx playwright test e2e/pattern e2e/components/view-tabs.e2e.ts e2e/components/kanban.e2e.ts e2e/mobile-viewport.e2e.ts --project=asia-bangkok --reporter=line
 ```
+
+e2e `kanban` và `view-tabs` ghi đè ảnh PNG đã commit trong `.sdcorejs/handoff/schedule-kanban` và
+`.sdcorejs/handoff/issue-184`; chạy xong thì `git checkout -- .sdcorejs/handoff`.
 
 Chạy riêng một nhóm spec thì phải thêm `--include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts`;
 thiếu file này i18n trả chuỗi rỗng và khoảng 12 spec form báo lỗi giả.
@@ -40,7 +43,11 @@ Xem bằng mắt trong showcase (`npm --prefix showcase start`):
 - Form có `sd-input-number`: Cmd/Ctrl+C/X/A/Z, Enter (submit), Esc đều chạy.
 - `sd-time` trên điện thoại (DevTools mobile): gõ `0905` → `09:05`, gõ `930` rồi Enter → `09:30`.
 - Modal không có `title`: có nút đóng; Esc đóng modal.
+- Điện thoại (DevTools mobile): modal có `beforeClose` hỏi thay đổi chưa lưu → bấm X: prompt mở dạng dialog phía trên,
+  modal bottom sheet vẫn còn; chọn "Ở lại" thì modal giữ nguyên.
 - Rời trang form có thay đổi: dialog Core (theo theme, theo ngôn ngữ) thay cho `window.confirm`.
+- Trong `sd-tab-router-outlet`: sửa form ở tab A, mở tab B, sửa form B rồi chuyển về A: prompt chỉ nhắc form B; form A
+  vẫn còn thay đổi khi quay lại.
 
 ## Thay đổi theo từng lỗi
 
@@ -54,7 +61,7 @@ Xem bằng mắt trong showcase (`npm --prefix showcase start`):
 | 6 | `sd-textarea` không có readonly | Input `readonly` như `sd-input`. |
 | 7 | `sd-time` trên điện thoại không có phím `:` | `sdCompleteTimeDigits`: 4 chữ số điền `:` khi gõ (không khi xoá, không khi IME đang ghép); 1–3 chữ số hoàn tất khi blur hoặc Enter. |
 | 8 | Toast tràn 360px; bấm action không đóng | `max-width: calc(100vw - 40px)`; action chạy một lần rồi đóng toast (kể cả giữ Enter trong lúc đóng, kể cả khi `onAction` ném lỗi). |
-| 9 | Rời trang dùng `window.confirm` | Adapter mặc định dùng dialog Core: "Ở lại / Bỏ thay đổi", thêm "Lưu và rời" khi mọi watcher đang sửa có save thật (`canSave`). Esc/nền = ở lại. `sdPageFormLeaveGuard` dùng chung helper, giữ chữ của trang. API mới `SdConfirmService.withActions()`. |
+| 9 | Rời trang dùng `window.confirm` | Adapter mặc định dùng dialog Core: "Ở lại / Bỏ thay đổi", thêm "Lưu và rời" khi mọi watcher đang sửa có save thật (`canSave`). Esc/nền = ở lại. `sdPageFormLeaveGuard` dùng chung helper, giữ chữ của trang. API mới `SdConfirmService.withActions()`. Với `sd-tab-router-outlet`, prompt điều hướng chỉ hỏi, lưu và bỏ thay đổi của tab đang mở; tab chạy nền giữ nguyên. |
 | 10 | Màn order tự dựng tab trạng thái | Dùng `sd-view-tabs` (một view hệ thống mỗi trạng thái, có số đếm). Input mới `syncQueryParams` cho `sd-view-tabs`: view đang mở nằm trên URL `view-<autoId>`, mở lại từ link, giữ khi vào trang con. |
 
 ## API công khai
@@ -68,7 +75,12 @@ Thêm (tương thích ngược):
 - `sd-view-tabs`: `syncQueryParams`.
 - `SdConfirmService.withActions(message, { actions })` và type `SdConfirmAction`.
 - Unsaved changes: `SdUnsavedChangesWatcher.canSave`, `SdUnsavedChangesPromptContext.canSave`; i18n
-  `core.service.unsaved-changes.{title,stay,discard,save}`. Helper nội bộ `ɵsdAskUnsavedChanges` (export với tiền tố ɵ).
+  `core.service.unsaved-changes.{title,stay,discard,save}`. Nội bộ (export với tiền tố ɵ): helper `ɵsdAskUnsavedChanges`,
+  token `ɵSD_UNSAVED_CHANGES_OWNER` (file `unsaved-changes.owner.ts`, không import confirm; tab-router cấp cho mỗi tab để
+  service biết watcher thuộc tab nào), method `SdUnsavedChangesService.ɵconfirmClose` (dùng bởi
+  `createSdUnsavedChangesCloseGuard`) và `ɵconfirmNavigation(nextState, options)` (dùng bởi `sdUnsavedChangesGuard`,
+  `sdPageFormLeaveGuard`).
+- `SdUnsavedChangesWindow.confirm` đánh dấu `@deprecated` (adapter mặc định không còn gọi).
 
 Breaking (đã ghi trong CHANGELOG, mục "Changed (BREAKING for consumers)"):
 
@@ -90,7 +102,7 @@ một major. Cách xử lý:
 
 | Phát hiện | Mức | Xử lý |
 | --- | --- | --- |
-| "Lưu và rời" lưu cả watcher của trang khác đang sống trong `sd-tab-router-outlet` | major | **Chưa sửa kiến trúc** (xem "Còn mở"). Bỏ thay đổi vốn đã tác động mọi watcher từ trước. Đã ghi giới hạn và cách dùng `scope` trong `sd-unsaved-changes.md`. |
+| "Lưu và rời" lưu cả watcher của trang khác đang sống trong `sd-tab-router-outlet` | major | Sửa ở vòng hai: tab-router cấp owner cho mỗi tab; prompt điều hướng chỉ hỏi / lưu / bỏ tab đang mở. Spec service + spec tích hợp tab-router (đỏ khi tắt bản sửa). |
 | `sdChange` phát hai lần khi mở link vào view khác view mặc định | minor | Sửa: lần chọn đầu ưu tiên view trên URL; spec kiểm cả danh sách `sdChange`. |
 | View cá nhân trong link mất khi `storeKey` đến muộn | minor | Ghi vào doc: đặt `store`/`storeKey` từ lần render đầu. |
 | Param trạng thái còn trên URL khi tắt tab | minor | Sửa trong màn order + e2e mới. |
@@ -109,22 +121,67 @@ một major. Cách xử lý:
 | `inline-text` không `preventDefault` Esc; `ai-chat` nghe Esc ở `document` | minor | Chưa sửa (xem "Còn mở"). |
 | Dấu phân cách `', '` cứng trong tên lệnh dòng; `_rowOffset` trùng `_pageOffset`; số dòng dự phòng của cây; `aria-expanded` của nút mở rộng | nit | Chưa sửa. |
 
-Sau khi sửa, chưa có lượt review độc lập thứ hai trên bản cuối.
+### Vòng hai
+
+Hai reviewer độc lập mới: một soi sâu bản sửa phạm vi prompt, một rà lại toàn branch (tự đưa phát hiện trước, sau đó mới
+đọc báo cáo này để bỏ mục đã biết). Không blocker; mỗi reviewer một major. Mọi bản sửa có spec, và đã kiểm spec đỏ khi tắt
+bản sửa.
+
+| Phát hiện | Mức | Xử lý |
+| --- | --- | --- |
+| Điện thoại: prompt (bottom sheet) đóng luôn modal bottom sheet nó đang giữ, vì Material chỉ giữ một sheet | major | Sửa: `SdConfirmService` mở dialog khi đã có sheet đang mở (kể cả `view: 'bottom-sheet'`). |
+| Hai tab cùng màn (`product/1/update`, `product/2/update`) dùng chung registration cùng `id` | major (có từ trước) | Sửa: khớp registration theo cả owner. |
+| Close guard (`beforeClose`) của một tab hỏi và bỏ thay đổi của mọi tab | minor | Sửa: guard tạo trong trang chỉ hỏi tab đó + watcher ngoài tab. |
+| Prompt đóng đến khi prompt điều hướng đang mở dùng lại câu trả lời của nó | minor | Sửa: chỉ dùng lại khi đã hỏi đủ; không thì hỏi tiếp sau khi prompt trước cho đi. |
+| Trong lúc tab lazy đang dựng, guard hỏi nhầm tab cũ | minor | Sửa: outlet ghi key tab sắp mở ngay lúc NavigationEnd. |
+| Đóng tab đang mở không qua guard rời trang | minor | Ghi doc: đóng tab chỉ được `beforeClose` bảo vệ; `forceReload` không hỏi (vốn có chủ đích). |
+| `sd-time`: Enter chốt IME bị coi là Enter hoàn tất | minor | Sửa + spec. |
+| Modal không title, heading riêng ở `sdHeaderLeft` không thành tên | minor | Sửa + spec. |
+| Chữ Copy tiếng Việt vẫn là "Copy code" | minor | Sửa: "Sao chép mã" / "Đã sao chép!". |
+| `enableBackdropClose` của confirm và modal xử lý Esc khác nhau | minor | Ghi rõ trong `sd-confirm.md` và `sd-modal.md`; không đổi hành vi confirm. |
+| Owner giữ outlet sau khi huỷ; doc "runs `saveAll()`"; câu CHANGELOG; `confirm?` của window; JSDoc chồng; dấu phẩy CHANGELOG | nit | Sửa. |
+| Tab-router kéo theo `services/confirm` qua entry `unsaved-changes` | nit | Token owner ra file riêng không import confirm; build production tự đánh dấu pure các `new InjectionToken` cấp cao nên phần confirm bị tree-shake khi không dùng. |
+| `action()` của data state trong `sd-select` / `sd-autocomplete` không chạy | minor (có từ trước) | Chưa sửa (xem "Còn mở"). |
+
+### Vòng xác nhận
+
+Reviewer độc lập thứ năm đọc riêng các bản sửa của vòng hai. Không blocker; một major.
+
+| Phát hiện | Mức | Xử lý |
+| --- | --- | --- |
+| Điều hướng ra khỏi route chứa outlet (vd đăng xuất khỏi shell) làm mất thay đổi của tab nền mà không hỏi | major | Sửa: `sdUnsavedChangesGuard` / `sdPageFormLeaveGuard` truyền `nextState`; outlet trả lời route chủ của nó còn trong cây đích không, không còn thì prompt hỏi mọi tab. Spec tích hợp với shell lồng. |
+| Marker tab sắp mở kẹt khi outlet chuyển `disabled` | minor | Sửa: marker gắn id navigation, xoá cả ở nhánh disabled. |
+| Thay đổi xảy ra trong lúc dialog mở bị bỏ qua | minor | Sửa: câu trả lời cho đi thì hỏi thêm về phần đó. |
+| Doc: đóng tab đang mở vẫn chạy guard; câu "close prompts cover every watcher"; "theo trang" chỉ đúng khi đăng ký lúc tạo trang | minor | Sửa doc + CHANGELOG. |
+| Modal không title: chữ heading tới sau không thành tên | minor | Sửa: observer theo dõi cả `characterData`; spec. |
+| Outlet lồng outlet: tab trong của tab ngoài đang nền vẫn coi là đang mở | nit | Chưa sửa (xem "Còn mở"). |
+| Comment file owner nói sai về bundle; spec IME không kiểm riêng keyCode 229; `#runAll` ném đồng bộ | nit | Sửa. |
+
+Reviewer độc lập thứ sáu đọc lại riêng các bản sửa trên. Không blocker; một major.
+
+| Phát hiện | Mức | Xử lý |
+| --- | --- | --- |
+| Outlet bị gỡ bằng `@if` (layout theo đăng nhập) hay `[disabled]` vẫn được coi là còn, tab nền mất không hỏi | major | Không phát hiện được tổng quát ở guard. Ghi giới hạn trong `sd-tab-router.md`, `sd-unsaved-changes.md`, CHANGELOG: gọi `confirmLeave({ reason: 'manual' })` (hỏi mọi tab) trước khi đăng xuất / tắt outlet. |
+| Route chủ khớp ở bất kỳ đâu trong cây đích, sai khi cùng Route object nằm dưới hai cha | minor | Sửa: so từng cấp `pathFromRoot` (Route config + outlet), như luật reuse mặc định. Spec `/vi/shell` → `/en/shell`. |
+| Prompt hỏi thêm liệt kê lại phần đã trả lời; có thể lặp vô hạn | minor | Sửa: chỉ hỏi phần chưa hỏi, tối đa một lần. |
+| Caller dùng lại prompt không được hỏi thêm phần của nó | minor | Sửa: mỗi caller tự hỏi thêm phần còn lại của nó (vẫn một dialog chung). Spec gốc kiểm "cùng instance promise" đổi sang kiểm hành vi: một dialog, cùng kết quả. |
+| Outlet đã huỷ: trang chết lọt vào mọi prompt | nit | Sửa: outlet đã huỷ coi như không còn gì để hỏi. |
+| Đọc watcher / owner ném lỗi làm guard ném lỗi | nit | Sửa: giữ trang lại (fail closed). |
+| Nhánh disabled xoá marker của navigation mới hơn; doc "cùng id" thiếu điều kiện; CHANGELOG close guard thiếu ý | nit | Sửa. |
 
 ## Kết quả kiểm tra (local, Node 26)
 
 | Kiểm tra | Kết quả |
 | --- | --- |
-| Full suite v19 có coverage | 10897/10897, exit 0; Statements 88.37%, Branches 80.42%, Functions 87.23%, Lines 90.62% |
+| Full suite v19 có coverage | 10927/10927, exit 0; Statements 88.39%, Branches 80.46%, Functions 87.27%, Lines 90.64% |
 | `npm run build` (v19) | exit 0 |
-| e2e `pattern/order` | 13/13 (có test mới: URL giữ tab qua chi tiết và tải lại; tắt tab thì bỏ param) |
-| e2e `pattern/product`, `pattern/settings`, `view-tabs`, `table-filter-menus` | 29/29 |
+| e2e `pattern/**`, `view-tabs`, `kanban`, `mobile-viewport` | 85/85 (order có test mới: URL giữ tab qua chi tiết và tải lại; tắt tab thì bỏ param) |
 | `npm run sync` + `npm run check:sync` | pass (v20, v21, v22 khớp v19) |
 | `npm run test:scripts` | exit 0 |
 | `npm run pattern:docs -- --check` | fresh |
 | `check:i18n-parity` | 1753 key × 5 ngôn ngữ |
 | `test:showcase-changelog` | 10 pass |
-| Quét mojibake 73 file đã chạm | 0 |
+| Quét mojibake các file đã chạm | 0 |
 | ESLint các vùng đã sửa | sạch |
 
 Chưa chạy local: build v20/v21/v22 (CI chạy), e2e toàn bộ showcase, ảnh chụp trước/sau.
@@ -132,9 +189,15 @@ Chưa chạy local: build v20/v21/v22 (CI chạy), e2e toàn bộ showcase, ản
 
 ## Còn mở
 
-- **Phạm vi prompt rời trang** (review major): service đăng ký toàn cục, prompt không có `scope` tác động mọi watcher
-  đang bẩn, kể cả trang chạy nền trong `sd-tab-router-outlet`. Hướng sửa: ghi route sở hữu lúc đăng ký và để guard chỉ
-  hỏi các watcher của route đang rời. Nên làm ở PR riêng vì đổi cách guard hoạt động.
+- Watcher đăng ký ngoài injection context (vd trong `ngOnInit`) không biết thuộc tab nào nên vẫn có trong mọi prompt.
+- Guard riêng gọi `confirmLeave({ reason: 'navigation' })` không biết đích nên luôn bỏ tab nền (kể cả khi đăng xuất);
+  dùng guard có sẵn hoặc đặt guard trên route shell.
+- `sd-tab-router-outlet` lồng trong tab của một outlet khác: tab trong của tab ngoài đang nền vẫn được coi là đang mở.
+- Outlet bị gỡ bằng `@if` hay `[disabled]` (không phải bằng routing): guard không biết, tab nền không được hỏi; cách tránh
+  đã ghi trong doc. `RouteReuseStrategy` tuỳ biến có thể làm phép so route chủ sai.
+- Chưa có thêm vòng review sau các bản sửa của reviewer thứ sáu.
+- `sd-select` / `sd-autocomplete`: nút gọi `action()` trong `sdDataStateTemplate` không chạy (cùng loại lỗi đã sửa ở
+  bảng); cần output mới, để PR riêng.
 - Màn mẫu `/pattern` chưa truyền `save` cho form, nên "Lưu và rời" chưa xuất hiện ở đó và chưa có e2e.
 - Lưu view cá nhân ở màn order chưa làm: `sd-table.setFilter` chưa đặt được toán tử theo cột cho một `SdQuery`.
 - Esc trong modal: `sd-inline-text` không biết consumer có xử lý Esc hay không nên chưa `preventDefault`; `ai-chat` nghe

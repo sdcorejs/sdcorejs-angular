@@ -65,7 +65,7 @@
       [attr.data-error-message]="dataErrorMessage()"
       (focus)="onFocus()"
       (input)="onInput($event)"
-      (keydown.enter)="onEnter()"
+      (keydown.enter)="onEnter($event)"
       (blur)="onBlur()"
       (keydown.arrowUp)="stepBy(1, $event)"
       (keydown.alt.arrowDown)="$event.preventDefault(); open()"
