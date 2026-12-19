@@ -428,6 +428,62 @@ $sd-button-black-color: map.get(color.$basic_color_map, 'black');
   }
 }
 
+// --- NÚT CÓ MŨI TÊN (vừa có (click) vừa có menu) ---
+// Hai thẻ button ghép liền, giữa là một vạch ngăn 1px. Chiều rộng mũi tên: 26 / 32 / 38px.
+$button-arrow-widths: (
+  sm: 26px,
+  md: 32px,
+  lg: 38px,
+);
+
+:host(.sd-split) {
+  display: inline-flex;
+  gap: 1px;
+}
+
+:host(.sd-split.sd-block) {
+  display: flex;
+}
+
+:host(.sd-split) ::ng-deep button.c-button {
+  // why: vòng focus của phần này không bị phần kia che.
+  &:focus-visible {
+    z-index: 1;
+  }
+
+  &:not(.c-arrow) {
+    flex: 0 1 auto;
+    min-width: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+
+    &.c-block {
+      flex-grow: 1;
+    }
+  }
+
+  &.c-arrow {
+    flex: 0 0 auto;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    box-shadow: -1px 0 0 color-mix(in srgb, currentColor 30%, transparent);
+
+    @each $size, $width in $button-arrow-widths {
+      &.c-#{$size} {
+        width: $width !important;
+        min-width: $width;
+        padding: 0 2px 0 0 !important;
+      }
+    }
+  }
+
+  // Hai viền kề nhau chồng lên một, thay cho vạch ngăn.
+  &.c-arrow.c-outline {
+    margin-left: -2px;
+    box-shadow: none;
+  }
+}
+
 // --- LOGIC LOADING ---
 // Khi host có class .sd-loading thì tác động vào button con
 :host.sd-loading ::ng-deep button.c-button:not([disabled]) {
@@ -556,7 +612,9 @@ $button-indicator-sizes: (
   }
 }
 
-.sd-button__indicator-label {
+// Chữ chỉ dành cho trình đọc màn hình.
+.sd-button__indicator-label,
+.sd-button__menu-hint {
   position: absolute;
   width: 1px;
   height: 1px;

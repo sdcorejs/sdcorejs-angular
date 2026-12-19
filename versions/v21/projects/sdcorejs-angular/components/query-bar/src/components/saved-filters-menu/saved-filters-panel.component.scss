@@ -1,0 +1,190 @@
+@use '../../../../../assets/scss/core/popover-panel' as panel;
+
+// Không có nút mở: nội dung nằm trong template và được vẽ ở overlay, nên host không chiếm chỗ cạnh nút của nơi dùng.
+:host {
+  display: none;
+}
+
+// Panel (handoff mục 5.2) — nằm trong template của component nên style áp cả khi nội dung gắn vào overlay.
+.c-saved-filters-menu {
+  @include panel.panel-list;
+  width: min(280px, calc(100vw - 16px));
+
+  // Không mục nào bấm được thì cả khung nhận focus; không vẽ vòng focus lên khung.
+  &:focus {
+    outline: none;
+  }
+}
+
+.c-sf-heading {
+  @include panel.heading;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.c-sf-count {
+  font-variant-numeric: tabular-nums;
+}
+
+// Số đếm viết thành câu cho tên của menu.
+.c-sf-count-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.c-sf-divider {
+  @include panel.divider;
+}
+
+.c-sf-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--sd-radius-6, 6px);
+
+  &:hover,
+  &:focus-within {
+    background: color-mix(in srgb, var(--sd-text, #1a1b1f) 8%, transparent);
+  }
+}
+
+// Nút áp: phần chính của hàng; nền nhấn nằm trên cả hàng nên nút không tự tô.
+.c-sf-apply {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 4px 8px 12px;
+  border: 0;
+  border-radius: var(--sd-radius-6, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--sd-font-size-14, 14px);
+  line-height: var(--sd-line-height-20, 20px);
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, var(--sd-primary));
+    outline-offset: -2px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+}
+
+.c-sf-lead {
+  @include panel.icon;
+}
+
+.c-sf-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Nút xoá: ẩn (vẫn focus được) tới khi hàng được rê chuột hoặc chứa focus; luôn hiện ở cỡ chạm.
+.c-sf-del {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  // Xoá hẳn một bộ lọc đã lưu: đỏ ngay khi nút hiện ra, không chờ rê chuột lên chính nó.
+  color: var(--sd-error);
+  cursor: pointer;
+  opacity: 0;
+
+  sd-icon {
+    width: 18px;
+    height: 18px;
+    font-size: var(--sd-font-size-18, 18px);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--sd-error) 8%, transparent);
+  }
+
+  &:focus-visible {
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, var(--sd-primary));
+    outline-offset: -2px;
+  }
+}
+
+.c-sf-row:hover .c-sf-del,
+.c-sf-row:focus-within .c-sf-del,
+.c-saved-filters-menu--coarse .c-sf-del {
+  opacity: 1;
+}
+
+.c-saved-filters-menu--coarse .c-sf-del {
+  width: 40px;
+  height: 40px;
+}
+
+.c-sf-clear,
+.c-sf-save {
+  @include panel.item;
+
+  sd-icon {
+    @include panel.icon;
+  }
+}
+
+// Bỏ lọc: đỏ khi bấm được; lúc khoá thì màu khoá của mục.
+.c-sf-clear:not(:disabled) {
+  &,
+  sd-icon {
+    color: var(--sd-error);
+  }
+}
+
+.c-sf-full {
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  color: var(--sd-text-secondary, #555);
+  font-size: var(--sd-font-size-12, 12px);
+  white-space: nowrap;
+}
+
+// Trạng thái trống / đọc lỗi (handoff mục 5.6).
+.c-sf-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  font-size: var(--sd-font-size-13, 13px);
+  line-height: var(--sd-line-height-18, 18px);
+  color: var(--sd-text-secondary, #555);
+
+  sd-icon {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    font-size: var(--sd-font-size-16, 16px);
+    color: var(--sd-error);
+  }
+}
+
+.c-sf-state--error {
+  color: var(--sd-text, #1a1b1f);
+}

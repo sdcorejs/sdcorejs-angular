@@ -2547,7 +2547,7 @@ import { SdButton, SdButtonItem, SdButtonItemDivider } from '@sdcorejs/angular/c
 })
 export class ButtonActionPopoverExampleComponent {
   readonly showActions = signal(true);
-  readonly result = signal('Chọn một action để kiểm tra callback.');
+  readonly result = signal('Bấm một nút hoặc chọn một mục trong menu.');
 }`,
     scss: `:host {
   display: flex;
@@ -12996,7 +12996,7 @@ import { ORDER_STATUSES, ORDERS, type Order } from './page-list-demo.data';
       }
 
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-man-song-toan-trang') {
-      <demo-section heading="Màn sống toàn trang" [props]="[{ name: 'detail', value: 'page | drawer' }, { name: 'route', value: '/pattern/order' }]" note="Mở màn đơn hàng của @sdcorejs/angular/modules/pattern; cấu hình đổi bằng ?cfg= hoặc drawer Tuỳ chỉnh hiển thị (tab, score card, external filter, chọn nhiều, autoCompact, cách mở chi tiết).">
+      <demo-section heading="Màn sống toàn trang" [props]="[{ name: 'detail', value: 'page | drawer' }, { name: 'route', value: '/pattern/order' }]" note="Mở màn đơn hàng của @sdcorejs/angular/modules/pattern; cấu hình đổi bằng ?cfg= hoặc drawer Tuỳ chỉnh hiển thị (tab, score card, thêm ô lọc, chọn nhiều, autoCompact, cách mở chi tiết).">
         <div class="links">
           @for (link of links; track link.label) {
             <a class="link" [routerLink]="base" [queryParams]="{ cfg: link.cfg }">{{ link.label }}</a>
@@ -13037,10 +13037,10 @@ export class PageListDemoComponent {
   readonly links = [
     { label: 'Mặc định (drawer)', cfg: JSON.stringify({}) },
     { label: 'Tab + score card', cfg: JSON.stringify({ tabs: true, score: true }) },
-    { label: 'External filter', cfg: JSON.stringify({ quickSearch: false, externalFilter: true }) },
+    { label: 'Thêm ô lọc', cfg: JSON.stringify({ moreFilters: true }) },
     { label: 'Chọn nhiều', cfg: JSON.stringify({ selector: true }) },
     { label: 'Chi tiết dạng trang', cfg: JSON.stringify({ detail: 'page' }) },
-    { label: 'Tắt autoCompact', cfg: JSON.stringify({ tabs: true, score: true, externalFilter: true, quickSearch: false, autoCompact: false }) },
+    { label: 'Tắt autoCompact', cfg: JSON.stringify({ tabs: true, score: true, moreFilters: true, autoCompact: false }) },
   ];
   readonly option: SdTableOption<Order> = {
     type: 'local',
@@ -14546,13 +14546,13 @@ interface Employee {
   template: \`
     <demo-page #demoPage
       title="Query Bar"
-      description="Thanh chip lọc thống nhất (Jira / Linear style) — gọn nhẹ, hỗ trợ AND/OR, lưu bộ lọc, popover hoặc inline mode. Thay thế bộ lọc rời rạc trên đầu trang danh sách.">
+      description="Một ô nhập cho cả từ khóa và điều kiện lọc (Jira / Linear style): hỗ trợ AND/OR, lưu bộ lọc, sửa chip bằng popover hoặc ngay trên thanh. Dùng cho danh sách không phải sd-table; sd-table đã có sẵn thanh này ở filter.mode.">
 
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-che-do-popover') {
       <demo-section
         heading="Chế độ popover"
-        [props]="[{ name: 'mode', value: 'popover' }, { name: 'savedFiltersKey', value: 'showcase.query-bar.popover' }]"
-        note="Nút + mở danh sách field; bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Nút bookmark: lưu bộ lọc hiện tại, chọn để áp, xoá có Hoàn tác.">
+        [props]="[{ name: 'mode', value: 'popover' }, { name: 'showSearch', value: 'true' }, { name: 'savedFiltersKey', value: 'showcase.query-bar.popover' }]"
+        note="Bấm vào ô để mở danh sách điều kiện; gõ chữ rồi Enter thì chữ đó thành từ khóa, là chip cuối. Bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Nút Tìm kiếm chuyển nền đậm khi còn thay đổi chưa áp dụng, có chấm đỏ khi đang lọc. Rê chuột vào nút (cảm ứng thì bấm mũi tên) để mở menu: Bỏ lọc, Lưu bộ lọc hiện tại, các bộ lọc đã lưu (chọn để áp dụng, xoá có Hoàn tác).">
         <div class="bar-box">
           <sd-query-bar
             autoId="query-bar-popover"
@@ -14575,8 +14575,8 @@ interface Employee {
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-che-do-inline') {
       <demo-section
         heading="Chế độ inline"
-        [props]="[{ name: 'mode', value: 'inline' }, { name: 'required', value: 'Phòng ban' }]"
-        note="Bấm vào thanh hoặc gõ vào ô Thêm điều kiện để chọn field (gõ “kh”, Enter); Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Xoá lọc giữ nguyên. Chip values bấm vào giá trị để sửa inline (sd-select [viewed]='inline').">
+        [props]="[{ name: 'mode', value: 'inline' }, { name: 'density', value: 'compact' }, { name: 'required', value: 'Phòng ban' }]"
+        note="Gõ “kh” rồi ↓ Enter để chọn điều kiện Khu vực; Enter ngay thì “kh” thành từ khóa. Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Bỏ lọc giữ nguyên. Bấm vào giá trị của chip để sửa ngay trên thanh (sd-select [viewed]='inline'). density compact: thanh cao 32px.">
         <div class="bar-box">
           <sd-query-bar
             autoId="query-bar-inline"
@@ -17348,8 +17348,8 @@ interface FileTab {
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-tab-chua-bang') {
       <demo-section heading="Tab chứa bảng"
         data-example-typescript="./examples/tab-table.example.ts" data-example-template="./examples/tab-table.example.html" data-example-style="./examples/tab-pattern-example.scss"
-        [props]="[{ name: 'filter.quickSearch', value: 'containFields' }, { name: 'paginate', value: 'pageSize / pages' }]"
-        note="Dùng quickSearch từ option Core Table; bảng tự quản lý trang và số dòng.">
+        [props]="[{ name: 'filter.search', value: 'containFields' }, { name: 'paginate', value: 'pageSize / pages' }]"
+        note="Dùng filter.search từ option Core Table; bảng tự quản lý trang và số dòng.">
         <app-tab-table-example />
       </demo-section>
       }
@@ -18345,7 +18345,7 @@ const REGIONS = ['Miền Bắc', 'Miền Trung', 'Miền Nam'];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabTableExampleComponent {
-  // Quick search and paging come from the Core table option; the tab only hosts the table.
+  // The keyword box and paging come from the Core table option; the tab only hosts the table.
   readonly ordersOption: SdTableOption<Order> = {
     type: 'local',
     items: () =>
@@ -18357,7 +18357,7 @@ export class TabTableExampleComponent {
       })),
     rowKey: 'id',
     paginate: { pageSize: 6, pages: [6, 12, 24] },
-    filter: { hideInlineFilter: true, quickSearch: { containFields: ['code', 'name'], placeholder: 'Tìm mã đơn hoặc khách hàng' } },
+    filter: { hideInlineFilter: true, search: { containFields: ['code', 'name'], placeholder: 'Tìm mã đơn hoặc khách hàng' } },
     columns: [
       { field: 'code', title: 'Mã đơn', type: 'string', width: '120px' },
       { field: 'name', title: 'Khách hàng', type: 'string', width: '200px' },
@@ -18375,7 +18375,7 @@ export class TabTableExampleComponent {
       })),
     rowKey: 'id',
     paginate: { pageSize: 6, pages: [6, 12] },
-    filter: { hideInlineFilter: true, quickSearch: { containFields: ['code', 'name'], placeholder: 'Tìm mã hoặc tên khách hàng' } },
+    filter: { hideInlineFilter: true, search: { containFields: ['code', 'name'], placeholder: 'Tìm mã hoặc tên khách hàng' } },
     columns: [
       { field: 'code', title: 'Mã KH', type: 'string', width: '120px' },
       { field: 'name', title: 'Khách hàng', type: 'string', width: '220px' },
@@ -18560,10 +18560,11 @@ import {
   SdTableGroupDefDirective,
   SdMaterialFooterDefDirective,
   SdTableItem,
-  SdTableQuickSearchRightDefDirective,
+  SdTableSearchRightDefDirective,
 } from '@sdcorejs/angular/components/table';
+import { FilterUtilities } from '@sdcorejs/utils/fns';
 
-interface QuickSearchCustomer {
+interface Customer {
   code: string;
   name: string;
   phone: string;
@@ -18571,7 +18572,7 @@ interface QuickSearchCustomer {
   tenantId: string;
 }
 
-const QUICK_SEARCH_CUSTOMERS: QuickSearchCustomer[] = [
+const CUSTOMERS: Customer[] = [
   { code: 'KH-001', name: 'Nguyễn Minh An', phone: '0900000001', email: 'an@example.com', tenantId: 'north' },
   { code: 'KH-002', name: 'Trần Thanh Bình', phone: '0900000002', email: 'binh@example.com', tenantId: 'north' },
   { code: 'KH-003', name: 'Lê Hoàng An', phone: '0900000003', email: 'hoang@example.com', tenantId: 'south' },
@@ -18721,7 +18722,7 @@ const TASKS: Task[] = [
     SdModal,
     SdSideDrawer,
     SdCheckbox,
-    SdTableQuickSearchRightDefDirective,
+    SdTableSearchRightDefDirective,
     TableAggregateDemoComponent,
     TableMobileDataDemoComponent,
     TableMobileAutoDemoComponent,
@@ -18741,40 +18742,45 @@ const TASKS: Task[] = [
       title="Table"
       description="Bảng dữ liệu mặc định của SDCoreJS — phân trang, sắp xếp, lọc, chọn nhiều, lệnh dòng, export Excel/CSV. Hỗ trợ chế độ local và server.">
 
-      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-quick-search') {
-      <demo-section heading="Quick search"
-        [props]="[{ name: 'filter.quickSearch', value: 'containFields / equalFields / filters' }, { name: 'default', value: 'Signal' }, { name: 'sdTableQuickSearchRightDef', value: 'template' }]"
-        note="Chọn tenant áp dụng ngay; nhập từ khóa rồi nhấn Enter. Tên/email tìm chứa, mã/SĐT tìm chính xác; email không cần có cột. Đổi tenant ở màn A rồi chuyển màn B để thấy lựa chọn được giữ bằng signal chung. Checkbox bên phải là UI do consumer chèn vào.">
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-search-bar') {
+      <demo-section heading="Search bar"
+        [props]="[{ name: 'filter.search', value: 'containFields / equalFields / filters' }, { name: 'filter.applyOn', value: 'commit (mặc định)' }, { name: 'search.filters[].default', value: 'Signal' }, { name: 'search.filters[].hidden', value: 'Signal' }, { name: 'sdTableSearchRightDef', value: 'template' }]"
+        note="Chọn tenant là lọc ngay; nhập từ khóa rồi nhấn Enter. Tên/email tìm chứa, mã/SĐT tìm chính xác; email không cần có cột. Đổi tenant ở màn A rồi chuyển màn B để thấy lựa chọn được giữ bằng signal chung. Tenant là ô bắt buộc nên Bỏ lọc giữ nguyên. Bảng không đặt savedFilters nên cuối hàng chỉ có nút Bỏ lọc, hiện khi đang lọc. Checkbox bên phải là UI do consumer chèn vào.">
         <div class="d-flex gap-8 mb-16">
-          <sd-button title="Màn A" size="sm" [type]="quickScreen() === 'A' ? 'fill' : 'outline'" (click)="quickScreen.set('A')" />
-          <sd-button title="Màn B" size="sm" [type]="quickScreen() === 'B' ? 'fill' : 'outline'" (click)="quickScreen.set('B')" />
+          <sd-button title="Màn A" size="sm" [type]="tenantScreen() === 'A' ? 'fill' : 'outline'" (click)="tenantScreen.set('A')" />
+          <sd-button title="Màn B" size="sm" [type]="tenantScreen() === 'B' ? 'fill' : 'outline'" (click)="tenantScreen.set('B')" />
         </div>
-        @for (screen of quickScreens; track screen) {
-          @if (quickScreen() === screen) {
-            <sd-table [autoId]="'quick-search-' + screen" [option]="quickSearchOptions[screen]">
-              <ng-template sdTableQuickSearchRightDef>
-                <sd-checkbox label="Ẩn bộ chọn tenant" size="sm" [model]="hideQuickTenant()" (sdChange)="hideQuickTenant.set(!!$event)" />
+        @for (screen of tenantScreens; track screen) {
+          @if (tenantScreen() === screen) {
+            <sd-table [autoId]="'tenant-' + screen" [option]="tenantOptions[screen]">
+              <ng-template sdTableSearchRightDef>
+                <sd-checkbox label="Ẩn bộ chọn tenant" size="sm" [model]="hideTenant()" (sdChange)="hideTenant.set(!!$event)" />
               </ng-template>
             </sd-table>
           }
         }
-        <p class="T12R text-secondary mt-12" role="status">{{ quickSearchLog() }}</p>
+        <p class="T12R text-secondary mt-12" role="status">{{ tenantLog() }}</p>
       </demo-section>
       }
 
-      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-external-filters') {
-      <demo-section heading="External filters"
-        [props]="[{ name: 'filter.externalFilters', value: 'string / values / number / daterange' }, { name: 'filter.manualFilter', value: 'true' }]"
-        note="Bộ lọc gọn, có khoảng đệm với mép section. Nhập điều kiện rồi nhấn Tìm kiếm; nút xóa và thiết lập nằm trên header. Bảng bo nhẹ ở các góc ngoài, vẫn cuộn và giữ header cố định.">
-        <sd-table autoId="external-filters" [option]="externalFilterOption" />
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-search-bar-voi-nut-tim-kiem') {
+      <demo-section heading="Search bar với nút Tìm kiếm"
+        [props]="[{ name: 'filter.applyOn', value: 'search / commit' }, { name: 'filter.savedFilters', value: '{ key }' }, { name: 'filter.hideInlineFilter', value: 'true / false' }, { name: 'search.filters[].invisible', value: 'true' }, { name: 'config.visible', value: 'true' }]"
+        note="applyOn search: mọi thay đổi, kể cả lọc dưới cột, chờ nút Tìm kiếm hoặc Enter; nút chuyển nền đậm khi còn thay đổi chưa áp dụng và có chấm đỏ khi đang lọc. savedFilters: rê chuột vào nút (cảm ứng thì bấm mũi tên) để mở menu Bỏ lọc, Lưu bộ lọc hiện tại và các bộ lọc đã lưu, tối đa 10 bộ; chọn một bộ là áp dụng ngay. Tắt applyOn search thì chọn là lọc ngay và nút đổi thành icon lưu. Bật Lọc dưới cột để thấy hàng ô lọc trong tiêu đề; tắt thì tiêu đề chỉ cao 40px. Chức vụ đặt invisible nên ban đầu ẩn; bật lại ở Thiết lập › Bộ lọc.">
+        <div class="d-flex align-items-center flex-wrap gap-16 mb-16">
+          <sd-checkbox label="applyOn: 'search'" size="sm" [model]="searchApplyOn() === 'search'" (sdChange)="searchApplyOn.set($event ? 'search' : 'commit')" />
+          <sd-checkbox label="Lọc dưới cột" size="sm" [model]="searchInlineFilter()" (sdChange)="searchInlineFilter.set(!!$event)" />
+        </div>
+        @let _searchBarOption = searchBarOption();
+        <sd-table autoId="search-bar" [option]="_searchBarOption" />
       </demo-section>
       }
 
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-loc-bang-query-bar') {
       <demo-section heading="Lọc bằng query bar"
         data-example-typescript="./examples/table-query-bar.example.ts" data-example-template="./examples/table-query-bar.example.html" data-example-style="./examples/table-pattern-example.scss"
-        [props]="[{ name: 'filter.mode', value: 'query-bar' },{ name: 'filter.queryBar.editor', value: 'inline (mặc định) / popover' }, { name: 'filter.manualFilter', value: 'true' }, { name: 'config.visible', value: 'true' }]"
-        note="Quick search, external filter và filter dưới cột gộp vào một thanh chip; chip sửa ngay trên thanh (editor mặc định inline), nút Editor popover đổi sang popover. Kho xuất, Ưu tiên, Trạng thái và Ngày tạo ghim sẵn; các field khác ở nút +. Icon phễu cạnh tiêu đề cột mở chip của cột đó. Thiết lập › Bộ lọc cho người dùng chọn Khung hay Thanh bộ lọc và bộ lọc nào hiện / ghim; lựa chọn được lưu theo key, Khôi phục mặc định xoá nó. Đổi kiểu lọc để so pagingReq: cùng thao tác cho ra cùng payload. Giá trị được cache, tải lại trang vẫn còn. Trên mobile bảng giữ giao diện mặc định.">
+        [props]="[{ name: 'filter.mode', value: 'query-bar' },{ name: 'filter.queryBar.editor', value: 'inline (mặc định) / popover' }, { name: 'filter.applyOn', value: 'commit (mặc định) / search' }, { name: 'filter.queryBar.pinned', value: 'field[]' }, { name: 'filter.savedFilters', value: '{ key }' }, { name: 'config.visible', value: 'true' }]"
+        note="Một ô nhập cho từ khóa, các ô của filter.search và lọc theo cột. Bấm vào ô để chọn điều kiện; gõ chữ rồi Enter thì chữ đó thành từ khóa, đứng cuối hàng chip. Kho xuất bắt buộc nên luôn có chip, Trạng thái có sẵn chip nhờ queryBar.pinned, các điều kiện khác nằm trong danh sách. Chip sửa ngay trên thanh (editor mặc định inline), nút Editor popover đổi sang popover. applyOn search giữ thay đổi làm nháp đến khi nhấn Tìm kiếm. Query bar không có hàng lọc dưới cột; icon phễu cạnh tiêu đề cột mở chip của cột đó. Thiết lập › Bộ lọc cho người dùng chọn Thanh tìm kiếm hay Thanh bộ lọc; lựa chọn được lưu theo key, Khôi phục mặc định xoá nó. Đổi kiểu lọc để so pagingReq: cùng thao tác cho ra cùng payload. Giá trị được cache, tải lại trang vẫn còn. Trên điện thoại bảng luôn dùng giao diện lọc của điện thoại.">
         <app-table-query-bar-example />
       </demo-section>
       }
@@ -18783,7 +18789,7 @@ const TASKS: Task[] = [
       <demo-section heading="Thiết lập cột"
         data-example-typescript="./examples/table-settings.example.ts" data-example-template="./examples/table-settings.example.html"
         [props]="[{ name: 'config.visible', value: 'true' }, { name: 'config.resizable', value: 'true' }, { name: 'key', value: 'showcase-table-settings' }]"
-        note="Nút Thiết lập ở footer mở modal hai tab. Cột: tìm cột (bảng có hơn 8 cột), bấm dòng để sửa tiêu đề, độ rộng và bật / tắt cố định, rút gọn; kéo ⠿ hoặc chọn ⠿ rồi dùng ↑ ↓ để đổi thứ tự. Bộ lọc: chọn Khung hay Thanh bộ lọc. Áp dụng lưu cả hai tab. Nút có chấm khi bảng đang dùng thiết lập riêng; Khôi phục mặc định tắt chấm. Cột Khách hàng có minWidth/maxWidth, cột Ghi chú rộng 20%.">
+        note="Nút Thiết lập ở footer mở modal hai tab. Cột: tìm cột (bảng có hơn 8 cột), bấm dòng để sửa tiêu đề, độ rộng và bật / tắt cố định, rút gọn; kéo ⠿ hoặc chọn ⠿ rồi dùng ↑ ↓ để đổi thứ tự. Bộ lọc: chọn Thanh tìm kiếm hay Thanh bộ lọc. Áp dụng lưu cả hai tab. Nút có chấm khi bảng đang dùng thiết lập riêng; Khôi phục mặc định tắt chấm. Cột Khách hàng có minWidth/maxWidth, cột Ghi chú rộng 20%.">
         <app-table-settings-example />
       </demo-section>
       }
@@ -18823,7 +18829,7 @@ const TASKS: Task[] = [
 
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-loc-va-sap-xep-tren-dien-thoai') {
       <demo-section heading="Lọc và sắp xếp trên điện thoại"
-        [props]="[{ name: 'mobile.template', value: '{ data }' }, { name: 'filter.externalFilters', value: '[…]' }, { name: 'sort.enable', value: 'true' }, { name: 'reload.visible', value: 'true' }]"
+        [props]="[{ name: 'mobile.template', value: '{ data }' }, { name: 'filter.search.filters', value: '[…]' }, { name: 'sort.enable', value: 'true' }, { name: 'reload.visible', value: 'true' }]"
         data-example-typescript="./table-mobile-data-example.component.ts" data-example-template="./table-mobile-data-example.component.html"
         note="Xem ở bề rộng điện thoại. Thẻ dựng từ data (title, badge, highlight, fields, nút Thêm). Hàng chip: Bộ lọc, Sắp xếp, rồi từng trường; chip mở sheet một trường, Bộ lọc mở sheet hai cấp. Sắp xếp chọn một cột, kể cả cột ẩn. ⋮ mở Công cụ; kéo danh sách xuống để tải lại.">
         <app-table-mobile-data-demo />
@@ -19254,7 +19260,7 @@ const TASKS: Task[] = [
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-loading-empty-error') {
       <demo-section heading="Loading / empty / error"
         data-example-typescript="./examples/table-states.example.ts" data-example-template="./examples/table-states.example.html" data-example-style="./examples/table-pattern-example.scss"
-        [props]="[{ name: 'loading', value: 'showDelay / minDuration' }, { name: 'sdDataStateTemplate', value: 'template' }, { name: 'filter.quickSearch', value: 'containFields' }, { name: 'retry', value: 'keeps query' }]"
+        [props]="[{ name: 'loading', value: 'showDelay / minDuration' }, { name: 'sdDataStateTemplate', value: 'template' }, { name: 'filter.search', value: 'containFields' }, { name: 'retry', value: 'keeps query' }]"
         note="Dùng luồng tải của SdTable: khung xương khi chưa có dòng, thanh tiến trình và dòng mờ khi tải lại quá 300ms, empty/no-results từ kết quả trả về, lỗi có retry giữ query. Tùy chỉnh nội dung bằng sdDataStateTemplate và SdDataState.">
         <app-table-states-example />
       </demo-section>
@@ -19342,25 +19348,25 @@ const TASKS: Task[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TableDemoComponent {
-  readonly quickScreens = ['A', 'B'] as const;
-  readonly quickScreen = signal<'A' | 'B'>('A');
-  readonly quickTenant = signal<string | null>('north');
-  readonly hideQuickTenant = signal(false);
-  readonly quickSearchLog = signal('Tenant dùng chung: Miền Bắc. Dữ liệu minh họa.');
-  readonly quickSearchOptions = { A: this.createQuickSearchOption('A'), B: this.createQuickSearchOption('B') };
-  private createQuickSearchOption(screen: 'A' | 'B'): SdTableOption<QuickSearchCustomer> {
+  readonly tenantScreens = ['A', 'B'] as const;
+  readonly tenantScreen = signal<'A' | 'B'>('A');
+  readonly tenant = signal<string | null>('north');
+  readonly hideTenant = signal(false);
+  readonly tenantLog = signal('Tenant dùng chung: Miền Bắc. Dữ liệu minh họa.');
+  readonly tenantOptions = { A: this.createTenantOption('A'), B: this.createTenantOption('B') };
+  private createTenantOption(screen: 'A' | 'B'): SdTableOption<Customer> {
     return {
-    type: 'local', rowKey: 'code', items: () => QUICK_SEARCH_CUSTOMERS,
-    filter: { key: \`demo-quick-search-\${screen}\`, cacheable: true, quickSearch: {
+    type: 'local', rowKey: 'code', items: () => CUSTOMERS,
+    filter: { key: \`demo-tenant-\${screen}\`, cacheable: true, search: {
       containFields: ['name', 'email'], equalFields: ['code', 'phone'],
       placeholder: 'Tên, email, mã KH hoặc số điện thoại…',
       filters: [{
         field: 'tenantId', title: 'Tenant', type: 'values', required: true,
-        default: this.quickTenant, hidden: this.hideQuickTenant,
+        default: this.tenant, hidden: this.hideTenant,
         option: { valueField: 'id', displayField: 'name', items: [{ id: 'north', name: 'Miền Bắc' }, { id: 'south', name: 'Miền Nam' }] },
         onChange: value => {
-          this.quickTenant.set(typeof value === 'string' ? value : null);
-          this.quickSearchLog.set(\`Màn \${screen} đã chọn tenant: \${value || '(chưa chọn)'}. Màn còn lại sẽ dùng lựa chọn này.\`);
+          this.tenant.set(typeof value === 'string' ? value : null);
+          this.tenantLog.set(\`Màn \${screen} đã chọn tenant: \${value || '(chưa chọn)'}. Màn còn lại sẽ dùng lựa chọn này.\`);
         },
       }],
     } },
@@ -19369,50 +19375,54 @@ export class TableDemoComponent {
       { field: 'name', title: 'Khách hàng', type: 'string', width: '240px' },
       { field: 'phone', title: 'Số điện thoại', type: 'string', width: '180px' },
     ],
-    reload: { visible: true }, export: { visible: 'ALL', fileName: 'quick-search-customers' },
+    reload: { visible: true }, export: { visible: 'ALL', fileName: 'customers' },
     };
   }
 
-  readonly externalFilterOption: SdTableOption<Employee> = {
+  /** \`'search'\`: changes wait for the Search button; \`'commit'\` (the default) filters at once. */
+  readonly searchApplyOn = signal<'commit' | 'search'>('search');
+  readonly searchInlineFilter = signal(false);
+  // why: option mới mỗi lần đổi một trong hai checkbox → bảng dựng lại; cùng \`filter.key\` + \`cacheable\` nên giá trị đã lọc được giữ.
+  readonly searchBarOption = computed<SdTableOption<Employee>>(() => ({
     type: 'server',
-    items: async ({ rawExternalFilter, pageNumber, pageSize }) => {
-      // Mock API: consumer xử lý external filters từ request của table.
-      const { name, department, salary, joinDate } = rawExternalFilter;
-      const term = String(name ?? '').trim().toLocaleLowerCase();
-      const from = joinDate?.from ? new Date(joinDate.from).setHours(0, 0, 0, 0) : undefined;
-      const to = joinDate?.to ? new Date(joinDate.to).setHours(23, 59, 59, 999) : undefined;
-      const rows = EMPLOYEES.filter(row =>
-        (!term || row.name.toLocaleLowerCase().includes(term)) &&
-        (!department || row.department === department) &&
-        (salary === undefined || salary === null || salary === '' || row.salary === Number(salary)) &&
-        (from === undefined || row.joinDate.getTime() >= from) &&
-        (to === undefined || row.joinDate.getTime() <= to)
-      );
+    items: async (_filterReq, pagingReq) => {
+      // Mock API: lọc theo pagingReq.filters (từ khóa, ô lọc và lọc dưới cột) như API thật, rồi phân trang.
+      const rows = EMPLOYEES.filter(row => FilterUtilities.match(pagingReq.filters ?? [], row));
+      const { pageNumber = 0, pageSize = 10 } = pagingReq;
       return { items: rows.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize), total: rows.length };
     },
     filter: {
-      hideInlineFilter: true, manualFilter: true, externalFilterPerRow: 4,
-      externalFilters: [
-        { field: 'name', title: 'Họ và tên', type: 'string', defaultShowing: true },
-        { field: 'department', title: 'Phòng ban', type: 'values', defaultShowing: true,
-          option: { valueField: 'value', displayField: 'display', items: [
-            { value: 'TECH', display: 'Công nghệ' }, { value: 'SALES', display: 'Kinh doanh' },
-            { value: 'HR', display: 'Nhân sự' }, { value: 'FINANCE', display: 'Tài chính' },
-            { value: 'MARKETING', display: 'Marketing' },
-          ] } },
-        { field: 'salary', title: 'Lương', type: 'number', defaultShowing: true },
-        { field: 'joinDate', title: 'Ngày vào làm', type: 'daterange', defaultShowing: true },
-      ],
+      key: 'showcase-search-bar', cacheable: true,
+      applyOn: this.searchApplyOn(),
+      hideInlineFilter: !this.searchInlineFilter(),
+      savedFilters: { key: 'showcase-search-bar' },
+      search: {
+        containFields: ['name', 'email'],
+        placeholder: 'Họ tên, email…',
+        filters: [
+          { field: 'department', title: 'Phòng ban', type: 'values',
+            option: { valueField: 'value', displayField: 'display', items: [
+              { value: 'TECH', display: 'Công nghệ' }, { value: 'SALES', display: 'Kinh doanh' },
+              { value: 'HR', display: 'Nhân sự' }, { value: 'FINANCE', display: 'Tài chính' },
+              { value: 'MARKETING', display: 'Marketing' },
+            ] } },
+          { field: 'joinDate', title: 'Ngày vào làm', type: 'daterange' },
+          // Ban đầu ẩn; người dùng bật lại ở Thiết lập › Bộ lọc (config.visible).
+          { field: 'position', title: 'Chức vụ', type: 'string', invisible: true },
+        ],
+      },
     },
     columns: [
       { field: 'name', title: 'Họ và tên', type: 'string', width: '220px', fixed: true },
       { field: 'department', title: 'Phòng ban', type: 'string', width: '180px' },
       { field: 'position', title: 'Chức vụ', type: 'string', width: '220px' },
       { field: 'salary', title: 'Lương', type: 'number', width: '180px' },
-      { field: 'joinDate', title: 'Ngày vào làm', type: 'date', width: '180px' },
+      // Cột không lọc được: ô xám trong hàng lọc dưới tiêu đề.
+      { field: 'joinDate', title: 'Ngày vào làm', type: 'date', width: '180px', filter: { disabled: true } },
     ],
-    reload: { visible: true }, style: { maxHeight: '240px' },
-  };
+    config: { visible: true },
+    reload: { visible: true }, style: { maxHeight: '280px' },
+  }));
 
   readonly filterOnChangeEvent = signal('Chưa có thay đổi');
 
@@ -20181,7 +20191,7 @@ export class TableAggregateDemoComponent {
       items: () => RECORDS,
       rowKey: 'name',
       paginate: { pageSize: 3 },
-      filter: { quickSearch: { containFields: ['name', 'group'] } },
+      filter: { search: { containFields: ['name', 'group'] } },
       group: { fields: ['group'], collapsible: true },
       aggregate: { scope: this.scope(), group: true },
       columns: [
@@ -20439,7 +20449,7 @@ export class TableSyncQueryParamsExampleComponent {
       { field: 'status', title: 'Trạng thái', type: 'string', filter: {} },
       { field: 'total', title: 'Tổng tiền', type: 'number', sortable: true, filter: {} },
     ],
-    filter: { quickSearch: { containFields: ['code', 'customer'], placeholder: 'Tìm số hóa đơn, khách hàng' } },
+    filter: { search: { containFields: ['code', 'customer'], placeholder: 'Tìm số hóa đơn, khách hàng' } },
     sort: { enable: true },
     paginate: { pageSize: 5, pages: [5, 10, 20] },
   };
@@ -20687,13 +20697,13 @@ export class TableStatesExampleComponent {
   readonly option: SdTableOption<Order> = {
     type: 'server',
     rowKey: 'id',
-    items: async ({ quickSearch, pageNumber, pageSize, orderBy, orderDirection }) => {
+    items: async ({ search, pageNumber, pageSize, orderBy, orderDirection }) => {
       await new Promise(resolve => setTimeout(resolve, this.delay()));
       if (this.failNext()) {
         this.failNext.set(false);
         throw new Error('Không thể tải đơn hàng mẫu.');
       }
-      const term = normalize(quickSearch?.term ?? '');
+      const term = normalize(search?.term ?? '');
       const rows = this.scenario() === 'empty' ? [] : ORDERS.filter(row => normalize(\`\${row.code} \${row.name}\`).includes(term));
       if (orderBy === 'code' || orderBy === 'amount') {
         const direction = orderDirection === 'DESC' ? -1 : 1;
@@ -20709,7 +20719,7 @@ export class TableStatesExampleComponent {
     filter: {
       cacheable: false,
       hideInlineFilter: true,
-      quickSearch: { containFields: ['code', 'name'], placeholder: 'Tìm mã hoặc tên khách hàng' },
+      search: { containFields: ['code', 'name'], placeholder: 'Tìm mã hoặc tên khách hàng' },
     },
     columns: [
       { field: 'code', title: 'Mã đơn', type: 'string', width: '120px', sortable: true },
@@ -20825,7 +20835,7 @@ export class TableStatesExampleComponent {
     typescript: `import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { SdButton } from '@sdcorejs/angular/components/button';
-import { SdTable, SdTableOption, SdTableQuickSearchRightDefDirective } from '@sdcorejs/angular/components/table';
+import { SdTable, SdTableOption, SdTableSearchRightDefDirective } from '@sdcorejs/angular/components/table';
 import { SdCheckbox } from '@sdcorejs/angular/forms/checkbox';
 import { FilterUtilities } from '@sdcorejs/utils/fns';
 import { PagingReq } from '@sdcorejs/utils/models';
@@ -20898,7 +20908,7 @@ const ORDERS: Order[] = Array.from({ length: 36 }, (_, index) => ({
 @Component({
   selector: 'app-table-query-bar-example',
   standalone: true,
-  imports: [JsonPipe, SdButton, SdCheckbox, SdTable, SdTableQuickSearchRightDefDirective],
+  imports: [JsonPipe, SdButton, SdCheckbox, SdTable, SdTableSearchRightDefDirective],
   templateUrl: './table-query-bar.example.html',
   styleUrl: './table-pattern-example.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20906,7 +20916,8 @@ const ORDERS: Order[] = Array.from({ length: 36 }, (_, index) => ({
 export class TableQueryBarExampleComponent {
   /** Chip editor of the bar; sd-table defaults to \`'inline'\`. */
   readonly editor = signal<'inline' | 'popover'>('inline');
-  readonly manualFilter = signal(false);
+  /** \`'search'\` keeps chip edits as a draft until the Search button; sd-table defaults to \`'commit'\`. */
+  readonly applyOn = signal<'commit' | 'search'>('commit');
   /** Last \`pagingReq\` sent by the table — the same edit must give the same payload in both modes. */
   readonly pagingReq = signal<PagingReq | undefined>(undefined);
 
@@ -20923,18 +20934,21 @@ export class TableQueryBarExampleComponent {
       return { items: rows.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize), total: rows.length };
     },
     paginate: { pageSize: 8, pages: [8, 16, 36] },
-    // Thiết lập > Bộ lọc: người dùng tự chọn khung hay thanh bộ lọc, và bộ lọc nào hiện / ghim.
+    // Thiết lập › Bộ lọc: người dùng tự chọn Thanh tìm kiếm hay Thanh bộ lọc, và ô nào hiện trên Thanh tìm kiếm.
     config: { visible: true },
     sort: { enable: true },
     filter: {
       // why: kiểu lọc là mặc định của ứng dụng; người dùng đổi trong Thiết lập › Bộ lọc và lựa chọn đó được lưu theo \`key\`.
       mode: 'query-bar',
-      // Bộ lọc đã lưu của thanh (nút bookmark), lưu trên trình duyệt theo key riêng của bảng.
-      queryBar: { editor: this.editor(), savedFilters: { key: 'showcase-table-query-bar' } },
-      manualFilter: this.manualFilter(),
+      // Trạng thái có sẵn chip dù chưa có giá trị; Kho xuất là ô bắt buộc nên luôn có chip.
+      queryBar: { editor: this.editor(), pinned: ['status'] },
+      applyOn: this.applyOn(),
+      // Bộ lọc đã lưu nằm trong menu của nút cuối thanh, lưu trên trình duyệt theo key này, dùng chung cho cả hai kiểu lọc.
+      savedFilters: { key: 'showcase-table-query-bar' },
       key: 'showcase-table-query-bar',
       cacheable: true,
-      quickSearch: {
+      // Cùng một khai báo cho cả hai kiểu lọc: hàng ô của Thanh tìm kiếm, điều kiện trong danh sách của Thanh bộ lọc.
+      search: {
         containFields: ['code', 'customer'],
         placeholder: 'Mã đơn, khách hàng…',
         filters: [
@@ -20952,32 +20966,31 @@ export class TableQueryBarExampleComponent {
             type: 'values',
             option: { items: PRIORITIES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
           },
+          {
+            field: 'status',
+            title: 'Trạng thái',
+            type: 'values',
+            option: { items: STATUSES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
+          },
+          { field: 'createdAt', title: 'Ngày tạo', type: 'daterange', default: { from: day(0), to: day(30) } },
+          {
+            field: 'channel',
+            title: 'Kênh bán',
+            type: 'lazy-values',
+            // Ở Thanh tìm kiếm ô này ban đầu ẩn; ở Thanh bộ lọc nó vẫn nằm trong danh sách điều kiện.
+            invisible: true,
+            option: {
+              valueField: 'id',
+              displayField: 'name',
+              items: async ({ type, searchText, value }) =>
+                type === 'VALUE'
+                  ? CHANNELS.filter(item => ([] as unknown[]).concat(value).includes(item.id))
+                  : CHANNELS.filter(item => item.name.toLowerCase().includes((searchText ?? '').toLowerCase())),
+            },
+          },
+          { field: 'note', title: 'Ghi chú', type: 'string', invisible: true },
         ],
       },
-      externalFilters: [
-        {
-          field: 'status',
-          title: 'Trạng thái',
-          type: 'values',
-          defaultShowing: true,
-          option: { items: STATUSES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
-        },
-        { field: 'createdAt', title: 'Ngày tạo', type: 'daterange', defaultShowing: true, default: { from: day(0), to: day(30) } },
-        {
-          field: 'channel',
-          title: 'Kênh bán',
-          type: 'lazy-values',
-          option: {
-            valueField: 'id',
-            displayField: 'name',
-            items: async ({ type, searchText, value }) =>
-              type === 'VALUE'
-                ? CHANNELS.filter(item => ([] as unknown[]).concat(value).includes(item.id))
-                : CHANNELS.filter(item => item.name.toLowerCase().includes((searchText ?? '').toLowerCase())),
-          },
-        },
-        { field: 'note', title: 'Ghi chú', type: 'string' },
-      ],
     },
     columns: [
       {
@@ -21200,16 +21213,20 @@ export class TableMobileDataDemoComponent {
     filter: {
       // Sheet lọc chỉ sửa bản nháp: callback chạy một lần khi bấm Áp dụng, cho từng filter đã đổi.
       operatorChange: (column, operator) => this.log.set(\`Toán tử của \${column?.title}: \${operator}\`),
-      externalFilters: [
-        { field: 'customer', type: 'string', title: 'Khách hàng' },
-        {
-          field: 'channel',
-          type: 'values',
-          title: 'Kênh bán',
-          option: { items: CHANNELS, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
-          onChange: (value: string[] | null) => this.log.set(\`Kênh bán: \${value?.length ? value.join(', ') : 'tất cả'}\`),
-        },
-      ],
+      search: {
+        // Chỉ có các ô lọc, không có ô từ khóa.
+        hideTerm: true,
+        filters: [
+          { field: 'customer', type: 'string', title: 'Khách hàng' },
+          {
+            field: 'channel',
+            type: 'values',
+            title: 'Kênh bán',
+            option: { items: CHANNELS, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
+            onChange: (value: string[] | null) => this.log.set(\`Kênh bán: \${value?.length ? value.join(', ') : 'tất cả'}\`),
+          },
+        ],
+      },
     },
     columns: [
       { field: 'code', type: 'string', title: 'Mã đơn', sortable: true, filter: { operator: { enable: true, list: ['CONTAIN', 'EQUAL'] } } },
@@ -31786,7 +31803,7 @@ const ROWS: Row[] = [{ id: 1, day: '1960-05-19T16:00:00Z', at: '1960-05-19T16:00
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-bang-va-bo-loc-server') {
         <demo-section
           heading="Bảng và bộ lọc server"
-          [props]="[{ name: 'type', value: 'server' }, { name: 'filter.externalFilters', value: 'daterange' }]"
+          [props]="[{ name: 'type', value: 'server' }, { name: 'filter.search.filters', value: 'daterange' }]"
           note="Dòng mẫu là instant 1960-05-19T16:00:00Z. Chọn khoảng ngày để xem pagingReq.filters: một ngày là [đầu ngày, đầu ngày kế tiếp) trong múi giờ đang dùng.">
           <div class="w-100" data-e2e="table">
             <sd-table autoId="tz-table" [option]="tableOption" />
@@ -31811,7 +31828,7 @@ export class DateTimeDemoComponent {
       return { items: ROWS, total: ROWS.length };
     },
     filter: {
-      externalFilters: [{ field: 'period', title: 'Khoảng ngày', type: 'daterange', defaultShowing: true }],
+      search: { hideTerm: true, filters: [{ field: 'period', title: 'Khoảng ngày', type: 'daterange' }] },
     },
     columns: [
       { field: 'day', title: 'Ngày (date)', type: 'date', width: '180px' },
@@ -34102,15 +34119,8 @@ Bởi Nguyễn Văn A"></sd-badge>
   },
   "components/button/example-action-popover": {
     ...SHOWCASE_PAGE_SOURCES["components/button/example-action-popover"],
-    html: `<div class="d-flex align-items-center gap-8 flex-wrap">
-  <sd-button type="text" prefixIcon="more_vert" tooltip="Action chỉ có icon" autoId="popover-icon-only">
-    <sd-button-item prefixIcon="edit" (click)="result.set('Đã chọn action từ icon button')">Chỉnh sửa</sd-button-item>
-  </sd-button>
-  <sd-button openOnHover title="Hover để mở" autoId="popover-hover">
-    <sd-button-item prefixIcon="edit" (click)="result.set('Đã chọn action từ menu hover')">Chỉnh sửa</sd-button-item>
-    <sd-button-item disabled>Không khả dụng</sd-button-item>
-  </sd-button>
-  <sd-button title="Nút thường" (click)="result.set('Click nút thường')" />
+    html: `<div class="button-toolbar">
+  <span class="button-label">Không có (click)</span>
   <sd-button color="primary" prefixIcon="edit" autoId="popover-basic">
     Chỉnh sửa
     <sd-button-item prefixIcon="check" color="success" (click)="result.set('Đã duyệt')">Duyệt</sd-button-item>
@@ -34120,17 +34130,48 @@ Bởi Nguyễn Văn A"></sd-badge>
     <sd-button-item prefixIcon="open_in_new" suffixIcon="chevron_right" (click)="result.set('Mở trang mới')">Mở trang mới</sd-button-item>
     <sd-button-item prefixIcon="delete" color="error" disabled tooltip="Chưa đủ quyền">Không khả dụng</sd-button-item>
   </sd-button>
-  <sd-button type="text" suffixIcon="edit" autoId="popover-dynamic" (click)="result.set('Không có item: click thường')">
-    Actions động
+  <sd-button openOnHover title="Rê chuột để mở" autoId="popover-hover">
+    <sd-button-item prefixIcon="edit" (click)="result.set('Đã chọn từ menu mở bằng rê chuột')">Chỉnh sửa</sd-button-item>
+    <sd-button-item disabled>Không khả dụng</sd-button-item>
+  </sd-button>
+  <sd-button type="text" prefixIcon="more_vert" tooltip="Tác vụ khác" autoId="popover-icon-only">
+    <sd-button-item prefixIcon="edit" (click)="result.set('Đã chọn từ nút chỉ có icon')">Chỉnh sửa</sd-button-item>
+  </sd-button>
+</div>
+<div class="button-toolbar">
+  <span class="button-label">Có (click)</span>
+  <sd-button title="Duyệt" type="fill" color="primary" autoId="popover-split" (click)="result.set('Đã duyệt')">
+    <sd-button-item prefixIcon="playlist_add_check" (click)="result.set('Duyệt và chuyển bước')">Duyệt và chuyển bước</sd-button-item>
+    <sd-button-item prefixIcon="undo" (click)="result.set('Trả lại người lập')">Trả lại người lập</sd-button-item>
+    <sd-button-item prefixIcon="close" color="error" (click)="result.set('Đã từ chối')">Từ chối</sd-button-item>
+  </sd-button>
+  <sd-button openOnHover title="Lưu" type="light" color="primary" autoId="popover-split-hover" (click)="result.set('Đã lưu')">
+    <sd-button-item prefixIcon="exit_to_app" (click)="result.set('Đã lưu và đóng')">Lưu và đóng</sd-button-item>
+    <sd-button-item prefixIcon="edit_note" (click)="result.set('Đã lưu nháp')">Lưu nháp</sd-button-item>
+  </sd-button>
+  <sd-button
+    openOnHover
+    prefixIcon="search"
+    tooltip="Tìm kiếm"
+    type="light"
+    color="primary"
+    autoId="popover-split-icon"
+    (click)="result.set('Đã tìm')">
+    <sd-button-item prefixIcon="cleaning_services" color="error" (click)="result.set('Đã bỏ lọc')">Bỏ lọc</sd-button-item>
+  </sd-button>
+</div>
+<div class="button-toolbar">
+  <span class="button-label">Menu theo điều kiện</span>
+  <sd-button type="light" color="secondary" title="Xác nhận" autoId="popover-dynamic" (click)="result.set('Đã xác nhận')">
     @if (showActions()) {
-      <sd-button-item prefixIcon="check" color="success" (click)="result.set('Action động đã chạy')">Xác nhận</sd-button-item>
+      <sd-button-item prefixIcon="schedule" (click)="result.set('Đã hẹn xác nhận sau')">Xác nhận sau</sd-button-item>
       <sd-button-item-divider />
-      <sd-button-item (click)="showActions.set(false)">Ẩn tất cả item</sd-button-item>
+      <sd-button-item (click)="showActions.set(false)">Ẩn menu này</sd-button-item>
     }
   </sd-button>
-  <sd-button [title]="showActions() ? 'Ẩn item' : 'Thêm item'" (click)="showActions.set(!showActions())" />
+  <sd-button [title]="showActions() ? 'Bỏ menu' : 'Thêm menu'" (click)="showActions.set(!showActions())" />
 </div>
-<p role="status">{{ result() }}</p>`,
+<p class="button-note" role="status">{{ result() }}</p>`,
   },
   "components/button/example-bang-mau": {
     ...SHOWCASE_PAGE_SOURCES["components/button/example-bang-mau"],
@@ -36736,7 +36777,7 @@ Bởi Nguyễn Văn A"></sd-badge>
   },
   "components/page-list/example-man-song-toan-trang": {
     ...SHOWCASE_PAGE_SOURCES["components/page-list"],
-    html: `<demo-section heading="Màn sống toàn trang" [props]="[{ name: 'detail', value: 'page | drawer' }, { name: 'route', value: '/pattern/order' }]" note="Mở màn đơn hàng của @sdcorejs/angular/modules/pattern; cấu hình đổi bằng ?cfg= hoặc drawer Tuỳ chỉnh hiển thị (tab, score card, external filter, chọn nhiều, autoCompact, cách mở chi tiết).">
+    html: `<demo-section heading="Màn sống toàn trang" [props]="[{ name: 'detail', value: 'page | drawer' }, { name: 'route', value: '/pattern/order' }]" note="Mở màn đơn hàng của @sdcorejs/angular/modules/pattern; cấu hình đổi bằng ?cfg= hoặc drawer Tuỳ chỉnh hiển thị (tab, score card, thêm ô lọc, chọn nhiều, autoCompact, cách mở chi tiết).">
     <div class="links">
       @for (link of links; track link.label) {
         <a class="link" [routerLink]="base" [queryParams]="{ cfg: link.cfg }">{{ link.label }}</a>
@@ -37084,8 +37125,8 @@ Bởi Nguyễn Văn A"></sd-badge>
     ...SHOWCASE_PAGE_SOURCES["components/query-bar"],
     html: `<demo-section
     heading="Chế độ inline"
-    [props]="[{ name: 'mode', value: 'inline' }, { name: 'required', value: 'Phòng ban' }]"
-    note="Bấm vào thanh hoặc gõ vào ô Thêm điều kiện để chọn field (gõ “kh”, Enter); Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Xoá lọc giữ nguyên. Chip values bấm vào giá trị để sửa inline (sd-select [viewed]='inline').">
+    [props]="[{ name: 'mode', value: 'inline' }, { name: 'density', value: 'compact' }, { name: 'required', value: 'Phòng ban' }]"
+    note="Gõ “kh” rồi ↓ Enter để chọn điều kiện Khu vực; Enter ngay thì “kh” thành từ khóa. Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Bỏ lọc giữ nguyên. Bấm vào giá trị của chip để sửa ngay trên thanh (sd-select [viewed]='inline'). density compact: thanh cao 32px.">
     <div class="bar-box">
       <sd-query-bar
         autoId="query-bar-inline"
@@ -37108,8 +37149,8 @@ Bởi Nguyễn Văn A"></sd-badge>
     ...SHOWCASE_PAGE_SOURCES["components/query-bar"],
     html: `<demo-section
     heading="Chế độ popover"
-    [props]="[{ name: 'mode', value: 'popover' }, { name: 'savedFiltersKey', value: 'showcase.query-bar.popover' }]"
-    note="Nút + mở danh sách field; bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Nút bookmark: lưu bộ lọc hiện tại, chọn để áp, xoá có Hoàn tác.">
+    [props]="[{ name: 'mode', value: 'popover' }, { name: 'showSearch', value: 'true' }, { name: 'savedFiltersKey', value: 'showcase.query-bar.popover' }]"
+    note="Bấm vào ô để mở danh sách điều kiện; gõ chữ rồi Enter thì chữ đó thành từ khóa, là chip cuối. Bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Nút Tìm kiếm chuyển nền đậm khi còn thay đổi chưa áp dụng, có chấm đỏ khi đang lọc. Rê chuột vào nút (cảm ứng thì bấm mũi tên) để mở menu: Bỏ lọc, Lưu bộ lọc hiện tại, các bộ lọc đã lưu (chọn để áp dụng, xoá có Hoàn tác).">
     <div class="bar-box">
       <sd-query-bar
         autoId="query-bar-popover"
@@ -38801,14 +38842,6 @@ Bởi Nguyễn Văn A"></sd-badge>
     </div>
   </demo-section>`,
   },
-  "components/table/example-external-filters": {
-    ...SHOWCASE_PAGE_SOURCES["components/table"],
-    html: `<demo-section heading="External filters"
-    [props]="[{ name: 'filter.externalFilters', value: 'string / values / number / daterange' }, { name: 'filter.manualFilter', value: 'true' }]"
-    note="Bộ lọc gọn, có khoảng đệm với mép section. Nhập điều kiện rồi nhấn Tìm kiếm; nút xóa và thiết lập nằm trên header. Bảng bo nhẹ ở các góc ngoài, vẫn cuộn và giữ header cố định.">
-    <sd-table autoId="external-filters" [option]="externalFilterOption" />
-  </demo-section>`,
-  },
   "components/table/example-filter-onchange": {
     ...SHOWCASE_PAGE_SOURCES["components/table"],
     html: `<demo-section
@@ -38960,15 +38993,15 @@ Bởi Nguyễn Văn A"></sd-badge>
     html: `<div class="d-flex align-items-center flex-wrap gap-8 mb-16">
   <sd-button title="Editor inline" size="sm" [type]="editor() === 'inline' ? 'fill' : 'outline'" (click)="editor.set('inline')" />
   <sd-button title="Editor popover" size="sm" [type]="editor() === 'popover' ? 'fill' : 'outline'" (click)="editor.set('popover')" />
-  <sd-checkbox label="manualFilter" size="sm" [model]="manualFilter()" (sdChange)="manualFilter.set(!!$event)" />
+  <sd-checkbox label="applyOn: 'search'" size="sm" [model]="applyOn() === 'search'" (sdChange)="applyOn.set($event ? 'search' : 'commit')" />
 </div>
 @let _option = option();
 <sd-table autoId="query-bar-demo" [option]="_option">
-  <ng-template sdTableQuickSearchRightDef>
+  <ng-template sdTableSearchRightDef>
     <sd-button title="Xuất" size="sm" type="outline" prefixIcon="download" />
   </ng-template>
 </sd-table>
-<p class="table-note">pagingReq gửi đi (đổi Khung / Thanh bộ lọc trong Thiết lập › Bộ lọc: cùng thao tác cho ra cùng payload):</p>
+<p class="table-note">pagingReq gửi đi (đổi Thanh tìm kiếm / Thanh bộ lọc trong Thiết lập › Bộ lọc: cùng thao tác cho ra cùng payload):</p>
 <pre class="table-paging-req" data-autoid="query-bar-demo-paging-req">{{ pagingReq()?.filters | json }}</pre>`,
   },
   "components/table/example-loc-va-sap-xep-tren-dien-thoai": {
@@ -39160,25 +39193,38 @@ Bởi Nguyễn Văn A"></sd-badge>
     </div>
   </demo-section>`,
   },
-  "components/table/example-quick-search": {
+  "components/table/example-search-bar": {
     ...SHOWCASE_PAGE_SOURCES["components/table"],
-    html: `<demo-section heading="Quick search"
-    [props]="[{ name: 'filter.quickSearch', value: 'containFields / equalFields / filters' }, { name: 'default', value: 'Signal' }, { name: 'sdTableQuickSearchRightDef', value: 'template' }]"
-    note="Chọn tenant áp dụng ngay; nhập từ khóa rồi nhấn Enter. Tên/email tìm chứa, mã/SĐT tìm chính xác; email không cần có cột. Đổi tenant ở màn A rồi chuyển màn B để thấy lựa chọn được giữ bằng signal chung. Checkbox bên phải là UI do consumer chèn vào.">
+    html: `<demo-section heading="Search bar"
+    [props]="[{ name: 'filter.search', value: 'containFields / equalFields / filters' }, { name: 'filter.applyOn', value: 'commit (mặc định)' }, { name: 'search.filters[].default', value: 'Signal' }, { name: 'search.filters[].hidden', value: 'Signal' }, { name: 'sdTableSearchRightDef', value: 'template' }]"
+    note="Chọn tenant là lọc ngay; nhập từ khóa rồi nhấn Enter. Tên/email tìm chứa, mã/SĐT tìm chính xác; email không cần có cột. Đổi tenant ở màn A rồi chuyển màn B để thấy lựa chọn được giữ bằng signal chung. Tenant là ô bắt buộc nên Bỏ lọc giữ nguyên. Bảng không đặt savedFilters nên cuối hàng chỉ có nút Bỏ lọc, hiện khi đang lọc. Checkbox bên phải là UI do consumer chèn vào.">
     <div class="d-flex gap-8 mb-16">
-      <sd-button title="Màn A" size="sm" [type]="quickScreen() === 'A' ? 'fill' : 'outline'" (click)="quickScreen.set('A')" />
-      <sd-button title="Màn B" size="sm" [type]="quickScreen() === 'B' ? 'fill' : 'outline'" (click)="quickScreen.set('B')" />
+      <sd-button title="Màn A" size="sm" [type]="tenantScreen() === 'A' ? 'fill' : 'outline'" (click)="tenantScreen.set('A')" />
+      <sd-button title="Màn B" size="sm" [type]="tenantScreen() === 'B' ? 'fill' : 'outline'" (click)="tenantScreen.set('B')" />
     </div>
-    @for (screen of quickScreens; track screen) {
-      @if (quickScreen() === screen) {
-        <sd-table [autoId]="'quick-search-' + screen" [option]="quickSearchOptions[screen]">
-          <ng-template sdTableQuickSearchRightDef>
-            <sd-checkbox label="Ẩn bộ chọn tenant" size="sm" [model]="hideQuickTenant()" (sdChange)="hideQuickTenant.set(!!$event)" />
+    @for (screen of tenantScreens; track screen) {
+      @if (tenantScreen() === screen) {
+        <sd-table [autoId]="'tenant-' + screen" [option]="tenantOptions[screen]">
+          <ng-template sdTableSearchRightDef>
+            <sd-checkbox label="Ẩn bộ chọn tenant" size="sm" [model]="hideTenant()" (sdChange)="hideTenant.set(!!$event)" />
           </ng-template>
         </sd-table>
       }
     }
-    <p class="T12R text-secondary mt-12" role="status">{{ quickSearchLog() }}</p>
+    <p class="T12R text-secondary mt-12" role="status">{{ tenantLog() }}</p>
+  </demo-section>`,
+  },
+  "components/table/example-search-bar-voi-nut-tim-kiem": {
+    ...SHOWCASE_PAGE_SOURCES["components/table"],
+    html: `<demo-section heading="Search bar với nút Tìm kiếm"
+    [props]="[{ name: 'filter.applyOn', value: 'search / commit' }, { name: 'filter.savedFilters', value: '{ key }' }, { name: 'filter.hideInlineFilter', value: 'true / false' }, { name: 'search.filters[].invisible', value: 'true' }, { name: 'config.visible', value: 'true' }]"
+    note="applyOn search: mọi thay đổi, kể cả lọc dưới cột, chờ nút Tìm kiếm hoặc Enter; nút chuyển nền đậm khi còn thay đổi chưa áp dụng và có chấm đỏ khi đang lọc. savedFilters: rê chuột vào nút (cảm ứng thì bấm mũi tên) để mở menu Bỏ lọc, Lưu bộ lọc hiện tại và các bộ lọc đã lưu, tối đa 10 bộ; chọn một bộ là áp dụng ngay. Tắt applyOn search thì chọn là lọc ngay và nút đổi thành icon lưu. Bật Lọc dưới cột để thấy hàng ô lọc trong tiêu đề; tắt thì tiêu đề chỉ cao 40px. Chức vụ đặt invisible nên ban đầu ẩn; bật lại ở Thiết lập › Bộ lọc.">
+    <div class="d-flex align-items-center flex-wrap gap-16 mb-16">
+      <sd-checkbox label="applyOn: 'search'" size="sm" [model]="searchApplyOn() === 'search'" (sdChange)="searchApplyOn.set($event ? 'search' : 'commit')" />
+      <sd-checkbox label="Lọc dưới cột" size="sm" [model]="searchInlineFilter()" (sdChange)="searchInlineFilter.set(!!$event)" />
+    </div>
+    @let _searchBarOption = searchBarOption();
+    <sd-table autoId="search-bar" [option]="_searchBarOption" />
   </demo-section>`,
   },
   "components/table/example-server-khong-biet-tong": {
@@ -42660,7 +42706,7 @@ Bởi Nguyễn Văn A"></sd-badge>
     ...SHOWCASE_PAGE_SOURCES["services/date-time"],
     html: `<demo-section
       heading="Bảng và bộ lọc server"
-      [props]="[{ name: 'type', value: 'server' }, { name: 'filter.externalFilters', value: 'daterange' }]"
+      [props]="[{ name: 'type', value: 'server' }, { name: 'filter.search.filters', value: 'daterange' }]"
       note="Dòng mẫu là instant 1960-05-19T16:00:00Z. Chọn khoảng ngày để xem pagingReq.filters: một ngày là [đầu ngày, đầu ngày kế tiếp) trong múi giờ đang dùng.">
       <div class="w-100" data-e2e="table">
         <sd-table autoId="tz-table" [option]="tableOption" />

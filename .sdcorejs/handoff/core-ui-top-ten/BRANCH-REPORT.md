@@ -3,6 +3,9 @@
 Sửa 10 lỗi ưu tiên tìm thấy trong đợt review UI/UX từng component (Design artifact "Core UI review"). Branch cắt từ
 `origin/main` tại `7e584c66c` (#210). Cập nhật: 2026-12-19 (commit thứ hai: phạm vi prompt rời trang + hai vòng review sau).
 
+PR: https://github.com/sdcorejs/sdcorejs-angular/pull/211. Đã merge `main` (#207, table/query-bar) vào branch; cách gỡ
+xung đột ở mục "Merge main".
+
 Mọi thay đổi chung nằm ở `versions/v19/**`, sau đó rollout sang v20/v21/v22 bằng `npm run sync`. CHANGELOG ghi ở
 `## [Unreleased]` (chưa gán release suffix).
 
@@ -169,17 +172,32 @@ Reviewer độc lập thứ sáu đọc lại riêng các bản sửa trên. Kh�
 | Đọc watcher / owner ném lỗi làm guard ném lỗi | nit | Sửa: giữ trang lại (fail closed). |
 | Nhánh disabled xoá marker của navigation mới hơn; doc "cùng id" thiếu điều kiện; CHANGELOG close guard thiếu ý | nit | Sửa. |
 
+## Merge main
+
+`main` có thêm #207 (hai dạng bộ lọc của `sd-table`, query bar một ô) sau khi cắt branch. Xung đột ở bốn file, mỗi file
+trên cả bốn version:
+
+| File | Cách gỡ |
+| --- | --- |
+| `table.component.html` | #207 bỏ `@let _quickSearch` (không còn `quickSearchOption`), branch thêm `@let _rowOffset` ngay cạnh: giữ `_rowOffset`, bỏ `_quickSearch`. |
+| `CHANGELOG.md` `[Unreleased]` | Gộp theo section → component bằng script ba phía (base `7e584c66c`); dựng lại từng phía khớp nguyên văn, không mất bullet. Chỉ `Added / Table` đổi ở cả hai phía: giữ cả hai (của #207 trước). Thêm vào khối "Before upgrading" của #207 các bước cho Modal và Unsaved changes, một dòng Highlights, và các key i18n mới của branch vào mục General. |
+| `pattern-source.generated.ts` | Sinh lại bằng `npm run pattern:docs` từ code đã merge. |
+| `SYNC-STATUS.md` | Chỉ khác giờ; `npm run sync` ghi lại. |
+
+v20–v22 lấy lại từ v19 bằng `npm run sync`. Màn order: #207 đổi bộ lọc trong `.ts`, branch đổi tab trạng thái; Git tự gộp,
+hai phần không chạm nhau. Ba `sd-data-state` của bảng sau merge đều nối `sdDataStateAction`.
+
 ## Kết quả kiểm tra (local, Node 26)
 
 | Kiểm tra | Kết quả |
 | --- | --- |
-| Full suite v19 có coverage | 10927/10927, exit 0; Statements 88.39%, Branches 80.46%, Functions 87.27%, Lines 90.64% |
-| `npm run build` (v19) | exit 0 |
-| e2e `pattern/**`, `view-tabs`, `kanban`, `mobile-viewport` | 85/85 (order có test mới: URL giữ tab qua chi tiết và tải lại; tắt tab thì bỏ param) |
+| Full suite v19 có coverage | Sau merge: 11432/11432, exit 0; Statements 88.55%, Branches 80.90%, Functions 87.60%, Lines 90.75% (trước merge 10927/10927) |
+| `npm run build` (v19) | exit 0 (sau merge) |
+| e2e `pattern/**`, `view-tabs`, `kanban`, `mobile-viewport`, cùng các spec #207 sửa (`table-filter-menus`, `table-header-height`, `page-list`, `query-bar`, `forms/date-panels`, `time-zone`) | 136/136 sau merge (order có test mới: URL giữ tab qua chi tiết và tải lại; tắt tab thì bỏ param) |
 | `npm run sync` + `npm run check:sync` | pass (v20, v21, v22 khớp v19) |
 | `npm run test:scripts` | exit 0 |
 | `npm run pattern:docs -- --check` | fresh |
-| `check:i18n-parity` | 1753 key × 5 ngôn ngữ |
+| `check:i18n-parity` | 1768 key × 5 ngôn ngữ (sau merge) |
 | `test:showcase-changelog` | 10 pass |
 | Quét mojibake các file đã chạm | 0 |
 | ESLint các vùng đã sửa | sạch |

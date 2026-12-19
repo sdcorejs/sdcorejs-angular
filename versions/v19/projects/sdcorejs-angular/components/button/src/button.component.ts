@@ -1,10 +1,14 @@
 import { SD_BUTTON_ENTRY, SdActionPopover } from './action-popover';
 import { SdButtonItem } from './button-item.component';
+import type { ɵSdButtonMenu, ɵSdButtonMenuHandle } from './button-menu';
+import { SdHoverCapability } from './hover-capability';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  NgZone,
   OnDestroy,
   OnInit,
   booleanAttribute,
@@ -23,6 +27,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Color } from '@sdcorejs/utils/models';
+import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdIcon, type SdIconSet } from '@sdcorejs/angular/modules/icon';
 import { Subject, Subscription } from 'rxjs';
 import { filter, throttleTime } from 'rxjs/operators';
@@ -33,7 +38,12 @@ export type SdButtonSize = 'sm' | 'md' | 'lg';
 export type SdButtonHtmlType = 'button' | 'submit' | 'reset';
 export type SdButtonColor = Color | 'black';
 
-let nextIndicatorId = 0;
+/** Nút vừa chạy lệnh vừa có menu: rê lướt qua, hoặc rê tới để bấm, không bật menu. */
+const HOVER_OPEN_DELAY = 200;
+/** Đủ để con trỏ đi qua khe giữa nút và menu. */
+const HOVER_CLOSE_DELAY = 150;
+
+let nextButtonId = 0;
 
 @Component({
   selector: 'sd-button',
@@ -46,38 +56,142 @@ let nextIndicatorId = 0;
     '[class.sd-disabled]': 'disabled()',
     '[class.sd-loading]': 'loading()',
     '[class.sd-block]': 'block()',
+    '[class.sd-split]': 'split()',
     '[attr.disabled]': 'disabled() ? "true" : null',
   },
 })
 export class SdButton implements OnInit, OnDestroy {
   readonly entries = contentChildren(SD_BUTTON_ENTRY);
   readonly hasActions = computed(() => this.entries().some(entry => entry.kind === 'item'));
+  /** The main part: the whole button, or everything but the arrow when the two are split. */
   readonly trigger = viewChild<ElementRef<HTMLButtonElement>, ElementRef<HTMLButtonElement>>('trigger', { read: ElementRef });
+  protected readonly arrow = viewChild<ElementRef<HTMLButtonElement>, ElementRef<HTMLButtonElement>>('arrow', { read: ElementRef });
   readonly definitions = viewChild.required<ElementRef<HTMLElement>>('definitions');
   readonly projectedLabel = viewChild<ElementRef<HTMLElement>>('projectedLabel');
-  readonly hasProjectedLabel = signal(false);
+  readonly #projectedText = signal('');
+  readonly hasProjectedLabel = computed(() => !!this.#projectedText());
   readonly isIconOnly = computed(() => !!(this.prefixIcon() || this.suffixIcon()) && !this.title() && !this.hasProjectedLabel());
   readonly menuTemplate = viewChild.required<TemplateRef<unknown>>('actionMenu');
   readonly popover = new SdActionPopover();
 
+  // ==========================================
+  // MENU: `sd-button-item` hoặc một panel gắn bằng ɵattachMenu()
+  // ==========================================
+  readonly #items: ɵSdButtonMenu = {
+    opened: this.popover.opened,
+    id: signal(this.popover.id),
+    hoverable: () => true,
+    open: (trigger, focus) => this.popover.open(this.menuTemplate(), trigger, focus === 'last', focus !== 'none'),
+    focus: target => this.popover.focus(target === 'last' ? -1 : 0),
+    close: restoreFocus => this.popover.close(restoreFocus),
+  };
+  readonly #attached = signal<ɵSdButtonMenu | undefined>(undefined);
+  readonly #menu = computed(() => this.#attached() ?? (this.hasActions() ? this.#items : undefined));
+  readonly #listeners = signal(0);
+  readonly #hover = inject(SdHoverCapability);
+  /** Có menu mà không gắn `(click)`: bấm cả nút là mở menu. */
+  protected readonly menuOnly = computed(() => !!this.#menu() && !this.#listeners());
+  /** Nút có cả `(click)` lẫn menu, và không mở được menu bằng rê chuột: menu có nút mũi tên riêng. */
+  readonly split = computed(() => !!this.#menu() && !this.menuOnly() && (!this.openOnHover() || this.#hover.none()));
+  /** Phần chính là nơi mở menu, nên mang ARIA của menu. */
+  protected readonly triggerHasMenu = computed(() => !!this.#menu() && !this.split());
+  protected readonly menuOpened = computed(() => !!this.#menu()?.opened());
+  protected readonly menuControls = computed(() => (this.menuOpened() ? this.#menu()!.id() : null));
+  #opener?: HTMLButtonElement;
+  /** Menu đang mở do rê chuột: tự đóng khi con trỏ rời đi. */
+  #openedByHover = false;
+  #openTimer?: ReturnType<typeof setTimeout>;
+  #closeTimer?: ReturnType<typeof setTimeout>;
+  #pointerInside = false;
+  /** Vừa bấm `(click)`: thôi mở bằng rê chuột cho tới khi con trỏ rời nút. */
+  #hoverPaused = false;
+
+  /** Gắn một menu ngoài (`sdQueryPanelButton`); menu này thắng các `sd-button-item`. */
+  ɵattachMenu(menu: ɵSdButtonMenu): ɵSdButtonMenuHandle {
+    untracked(() => this.#attached.set(menu));
+    return {
+      pointer: inside => this.onMenuPointer(inside),
+      retain: () => this.onMenuFocus(),
+      detach: () => {
+        if (menu.opened()) menu.close();
+        untracked(() => this.#attached.update(current => (current === menu ? undefined : current)));
+      },
+    };
+  }
+
   onTriggerPointerEnter(event: PointerEvent): void {
-    if (event.pointerType !== 'mouse' || !this.openOnHover() || !this.hasActions() || this.disabled() || this.loading()) return;
-    const trigger = this.trigger()?.nativeElement;
-    if (trigger) this.popover.open(this.menuTemplate(), trigger, false, true);
+    if (event.pointerType !== 'mouse' || !this.openOnHover() || this.split() || this.#hoverPaused) return;
+    this.#stopTimers();
+    if (this.menuOnly()) this.#openByHover();
+    else this.#openTimer = setTimeout(() => this.#openByHover(), HOVER_OPEN_DELAY);
+  }
+
+  onTriggerPointerLeave(): void {
+    this.onMenuPointer(false);
+  }
+
+  protected onMenuPointer(inside: boolean): void {
+    this.#stopTimers();
+    if (!inside && this.#openedByHover) this.#closeTimer = setTimeout(() => this.#menu()?.close(), HOVER_CLOSE_DELAY);
+  }
+
+  protected onMenuFocus(): void {
+    this.#stopTimers();
+    this.#openedByHover = false;
   }
 
   onTriggerKeydown(event: KeyboardEvent): void {
-    if (!this.hasActions() || this.disabled() || this.loading()) return;
-    if (this.popover.opened() && (event.key === 'Escape' || event.key === 'Tab')) {
-      this.popover.keydown(event);
+    const menu = this.#usableMenu();
+    if (!menu) return;
+    if (menu.opened() && (event.key === 'Escape' || event.key === 'Tab')) {
+      menu.close(true);
+      if (event.key === 'Escape') event.preventDefault();
+      event.stopPropagation();
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       event.stopPropagation();
-      const trigger = this.trigger()?.nativeElement;
-      if (trigger) this.popover.open(this.menuTemplate(), trigger, event.key === 'ArrowUp');
+      this.#open(menu, event.currentTarget as HTMLButtonElement, event.key === 'ArrowUp' ? 'last' : 'first');
     }
+  }
+
+  protected onArrowClick(event: Event): void {
+    event.stopPropagation();
+    this.#toggle(event.currentTarget as HTMLButtonElement);
+  }
+
+  #usableMenu(): ɵSdButtonMenu | undefined {
+    return this.disabled() || this.loading() ? undefined : this.#menu();
+  }
+
+  #openByHover(): void {
+    const menu = this.#usableMenu();
+    const trigger = this.trigger()?.nativeElement;
+    if (!menu || menu.opened() || !menu.hoverable() || !trigger) return;
+    this.#opener = trigger;
+    this.#openedByHover = true;
+    menu.open(trigger, 'none');
+  }
+
+  #open(menu: ɵSdButtonMenu, trigger: HTMLButtonElement, focus: 'first' | 'last'): void {
+    this.onMenuFocus();
+    if (menu.opened()) return menu.focus(focus);
+    this.#opener = trigger;
+    menu.open(trigger, focus);
+  }
+
+  #toggle(trigger: HTMLButtonElement): void {
+    const menu = this.#usableMenu();
+    if (!menu) return;
+    // Lần bấm đầu lên menu đang mở do rê chuột là để giữ nó lại, không phải để đóng.
+    if (menu.opened() && !this.#openedByHover) menu.close(true);
+    else this.#open(menu, trigger, 'first');
+  }
+
+  #stopTimers(): void {
+    clearTimeout(this.#openTimer);
+    clearTimeout(this.#closeTimer);
   }
 
   activateItem(item: SdButtonItem, event: Event): void {
@@ -92,6 +206,7 @@ export class SdButton implements OnInit, OnDestroy {
   // 1. INJECTS
   // ==========================================
   private el = inject(ElementRef);
+  readonly #injector = inject(Injector);
 
   // ==========================================
   // 2. SIGNAL INPUTS (Bảo mật 100% với Null/Undefined)
@@ -148,17 +263,28 @@ export class SdButton implements OnInit, OnDestroy {
   // ==========================================
   autoId = computed(() => (this.autoIdInput() ? `components-button-${this.autoIdInput()}` : undefined));
 
+  protected readonly arrowAutoId = computed(() => (this.autoId() ? `${this.autoId()}-menu` : undefined));
+
   /**
-   * Accessible name of the trigger. Menu triggers use title/tooltip; icon-only buttons use the tooltip
+   * Accessible name of the trigger. Buttons that only open their menu use title/tooltip; icon-only buttons use the tooltip
    * because their icon is `aria-hidden` and they have no visible text.
    */
   readonly ariaLabel = computed(() => {
-    if (this.hasActions()) return this.title() || this.tooltip() || null;
+    if (this.menuOnly()) return this.title() || this.tooltip() || null;
     // why: nút chỉ có icon thì icon bị aria-hidden → không set aria-label là nút không có tên với screen reader.
     return this.isIconOnly() ? this.tooltip() || null : null;
   });
 
-  protected readonly indicatorId = `sd-button-indicator-${++nextIndicatorId}`;
+  protected readonly arrowLabel = computed(() => {
+    const label = this.title() || this.#projectedText() || this.tooltip();
+    return label ? this.#i18n().t('core.component.button.menu-of', { label }) : this.#i18n().t('core.component.button.menu');
+  });
+  /** Nhãn ẩn cho biết ↓ mở menu; chỉ khi không có mũi tên, vì lúc đó không có gì khác nói ra điều này. */
+  protected readonly menuHint = computed(() => (this.triggerHasMenu() ? this.#i18n().t('core.component.button.menu-hint') : null));
+
+  readonly #id = ++nextButtonId;
+  protected readonly menuHintId = `sd-button-menu-hint-${this.#id}`;
+  protected readonly indicatorId = `sd-button-indicator-${this.#id}`;
   /** Indicator đang hiện: chấm (`text` rỗng) hoặc số đã chặn trên; `null` khi ẩn. */
   protected readonly indicatorView = computed<{ dot: boolean; text: string } | null>(() => {
     const value = this.indicator();
@@ -172,8 +298,12 @@ export class SdButton implements OnInit, OnDestroy {
   /** Id của nhãn ẩn khi indicator đang hiện và có `indicatorLabel`. Số đổi không dùng live region. */
   protected readonly indicatorDescribedBy = computed(() => (this.indicatorView() && this.indicatorLabel() ? this.indicatorId : null));
 
-  buttonClasses = computed(() => ({
-    'c-square': this.isIconOnly(),
+  protected readonly describedBy = computed(
+    () => [this.indicatorDescribedBy(), this.menuHint() && this.menuHintId].filter(Boolean).join(' ') || null
+  );
+
+  buttonClasses = computed(() => ({ ...this.arrowClasses(), 'c-square': this.isIconOnly() }));
+  protected readonly arrowClasses = computed(() => ({
     'c-sm': this.size() === 'sm',
     'c-md': this.size() === 'md',
     'c-lg': this.size() === 'lg',
@@ -191,12 +321,13 @@ export class SdButton implements OnInit, OnDestroy {
   #subscription = new Subscription();
 
   constructor() {
+    this.#countListeners();
     // Projected text can change without changing our content queries or inputs.
     afterRenderEffect(onCleanup => {
       const label = this.trigger()?.nativeElement.querySelector<HTMLElement>('.c-projected-label');
       if (!label) return;
       const update = () => {
-        this.hasProjectedLabel.set(!!label.textContent?.trim());
+        this.#projectedText.set(label.textContent?.trim() ?? '');
         // Entry hosts share this slot (the button has no other), directly or through @if/@for blocks. They must stay where
         // Angular put them (moving them breaks keyed @for moves) and render nothing, so, as for `:empty`, only text or
         // another element gives the label a place in the trigger.
@@ -220,14 +351,27 @@ export class SdButton implements OnInit, OnDestroy {
           entry.suffixIcon();
         }
       }
-      const actionable = this.hasActions() && !this.disabled() && !this.loading();
-      const hover = this.openOnHover();
-      const trigger = this.trigger()?.nativeElement;
+      const menu = this.#usableMenu();
+      const attached = this.#attached();
+      const hover = this.openOnHover() && !this.split();
+      // why: menu còn tự đóng được (Esc, bấm ra ngoài, chọn mục); lần mở sau không được coi là do rê chuột.
+      if (!this.menuOpened()) this.#openedByHover = false;
+      // Both parts are read so that the effect runs again when one of them is drawn or removed.
+      this.trigger();
+      this.arrow();
       untracked(() => {
-        if (!hover) this.popover.disableHover();
-        if (!actionable) this.popover.close();
-        else this.popover.reconcile(trigger);
+        if (!menu || !hover) this.#stopTimers();
+        if (menu !== this.#items) this.popover.close();
+        if (attached && (menu !== attached || this.#opener?.isConnected === false || (!hover && this.#openedByHover))) attached.close();
+        if (!hover && this.#openedByHover) this.popover.close();
+        this.popover.reconcile();
       });
+    });
+    const element = this.el.nativeElement as HTMLElement;
+    // why: chỉ ghi một cờ, không cần change detection; mỗi lần con trỏ lướt qua một nút đừng chạy cả ứng dụng.
+    inject(NgZone).runOutsideAngular(() => {
+      element.addEventListener('pointerenter', () => (this.#pointerInside = true));
+      element.addEventListener('pointerleave', () => (this.#pointerInside = this.#hoverPaused = false));
     });
     // Kỹ thuật Đánh chặn sự kiện (Capture Phase)
     // Tóm sống mọi sự kiện click ngay khi nó vừa chạm vào component
@@ -266,17 +410,46 @@ export class SdButton implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.hasActions()) {
+    if (this.menuOnly()) {
       event.preventDefault();
-      const trigger = this.trigger()?.nativeElement;
-      if (this.popover.opened()) this.popover.close(true);
-      else if (trigger) this.popover.open(this.menuTemplate(), trigger);
+      this.#toggle(event.currentTarget as HTMLButtonElement);
       return;
     }
+    this.#stopTimers();
+    this.#hoverPaused = this.#pointerInside;
+    if (this.menuOpened()) this.#menu()!.close();
     this.#clickSubject.next(event);
   }
 
+  /**
+   * Đếm người nghe của `click`: `(click)` trong template, `subscribe()`, `outputToObservable()`. Nhờ vậy nút biết nó có lệnh
+   * riêng hay chỉ để mở menu mà không cần thêm input, và `click` vẫn là `output()` thường.
+   */
+  #countListeners(): void {
+    const subscribe = this.click.subscribe.bind(this.click);
+    // why: `(click)` được gắn trong lúc Angular dựng view cha, nơi không được ghi signal nếu không untracked.
+    const count = (step: 1 | -1) => untracked(() => this.#listeners.update(value => value + step));
+    this.click.subscribe = callback => {
+      const subscription = subscribe(callback);
+      let active = true;
+      count(1);
+      return {
+        unsubscribe: () => {
+          if (active) count(-1);
+          active = false;
+          subscription.unsubscribe();
+        },
+      };
+    };
+  }
+
+  // why: chỉ nút có menu mới cần chữ; nút thường không kéo theo việc tải bộ ngôn ngữ.
+  #i18n(): I18nService {
+    return untracked(() => this.#injector.get(I18nService));
+  }
+
   ngOnDestroy() {
+    this.#stopTimers();
     this.#subscription.unsubscribe();
   }
 }

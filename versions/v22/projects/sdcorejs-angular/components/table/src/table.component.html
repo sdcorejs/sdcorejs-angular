@@ -29,6 +29,7 @@
 @let _queryBarMode = queryBarMode();
 @let _queryBarKeys = queryBarModel()?.columnKeys;
 @let _queryBarActive = queryBarActiveKeys();
+@let _columnOperator = filterSession.draft().columnOperator;
 @let _showInlineFilter =
   !_queryBarMode &&
   !_isMobile &&
@@ -37,7 +38,6 @@
   !(_tableOption?.filter?.hideInlineFilter === 'auto' && !_isFiltered && knownRowCount()! <= 10);
 @let _commandHeaderDef = sdCommandHeaderDef();
 @let _rowOffset = pageOffset();
-@let _quickSearch = quickSearchOption();
 @let _aggregate = aggregateSnapshot();
 @let _aggregateColumns = aggregateColumns();
 @let _aggregateColumnIds = aggregateColumnIds();
@@ -50,18 +50,6 @@
      trước khi screen reader kịp đọc và không báo được "đã tải xong". -->
 <span class="sd-table-live" role="status" aria-live="polite" aria-atomic="true">{{ liveMessage() }}</span>
 @if (_configuration) {
-  @if (
-    !_queryBarMode && !_mobileCards && !_tableOption.filter?.disabled && !!_tableOption.filter?.externalFilters?.length && filterRegister
-  ) {
-    <external-filter
-      class="mb-16"
-      [autoId]="_autoId"
-      [filterRegister]="filterRegister"
-      [filter]="_tableOption.filter!"
-      [externalFilters]="_tableOption.filter?.externalFilters!"
-      [collapsedByDefault]="externalFilterCollapsedByDefault()">
-    </external-filter>
-  }
   @let groupedItems = _items | sdTree: _tableOption.tree : treeRevision() | sdGroup: _tableOption : groupExpandState : groupHost;
   @let renderItems = groupedItems | sdAggregateRows: _aggregate : _tableOption : aggregateRenderHost;
 
@@ -77,14 +65,14 @@
   <ng-template #inlineColumnFilter let-column>
     <column-filter
       [autoId]="_autoId"
-      [value]="columnFilter?.[column.field!]!"
-      [operator]="columnOperator[column.field]"
-      (operatorChange)="columnOperator[column.field] = $event!; onOperatorChange(column, $event)"
-      [columnFilter]="columnFilter!"
-      [cacheValues]="cacheValues"
       [column]="column"
-      (filterChange)="onFilterChange()"
-      (filterCommit)="onFilterCommit()">
+      [columnFilter]="columnFilter"
+      [operator]="_columnOperator[column.field]"
+      [cacheValues]="cacheValues"
+      [syncRevision]="filterSession.rebuilt()"
+      (operatorChange)="filterSession.changeOperator(column.field, $event)"
+      (filterInput)="filterSession.touch()"
+      (filterChange)="filterSession.change('column:' + column.field, $event)">
     </column-filter>
   </ng-template>
   <!-- Icon lọc ở header cột (mode query-bar): mở chip của field trên thanh. why: nằm cạnh .c-header-title chứ không
@@ -191,10 +179,8 @@
 
   <ng-content select="[sdTableTop]"></ng-content>
   @let _queryBarOption = queryBarOption();
-  <div
-    class="sd-table-surface"
-    [class.sd-table-surface--quick-search]="!!_quickSearch && !_queryBarMode"
-    [class.sd-table-surface--query-bar]="_queryBarMode && !!_queryBarOption">
+  @let _searchRight = sdSearchRightDef()?.templateRef;
+  <div class="sd-table-surface" [class.sd-table-surface--filter-row]="filterRowVisible()">
     @if (_queryBarMode) {
       <!-- why: thanh nằm trên .c-container, ngoài lớp loading (làm mờ .c-table) — luôn bấm được khi đang tải. -->
       @if (_queryBarOption) {
@@ -204,43 +190,44 @@
           [attr.aria-label]="'core.component.table.filter' | sdTranslate"
           [attr.data-autoid]="_autoId ? _autoId + '-query-bar' : null"
           [option]="_queryBarOption"
-          [(filters)]="barFilters"
-          [(search)]="barSearch"
-          (apply)="onQueryBarApply($event)">
-          @if (sdQuickSearchRightDef(); as _right) {
-            <div sdQueryBarEnd class="sd-table-query-bar-end"><ng-container [ngTemplateOutlet]="_right.templateRef" /></div>
+          [ɵactions]="filterSession.actions"
+          [filters]="barFilters()"
+          [search]="barSearch()"
+          (filtersChange)="onQueryBarFilters($event)"
+          (searchChange)="onQueryBarSearch($event)">
+          @if (_searchRight) {
+            <div sdQueryBarEnd class="sd-table-query-bar-end"><ng-container [ngTemplateOutlet]="_searchRight" /></div>
           }
         </sd-query-bar>
       }
-    } @else if (_quickSearch && !_mobileCards) {
-      <sd-table-quick-search
-        [option]="_quickSearch"
-        [value]="quickSearchValue()"
+    } @else if (filterSession.row() || (!_mobileCards && mobileSearchRow())) {
+      <sd-table-search-bar
+        [session]="filterSession"
+        [mobile]="_isMobile"
         [autoId]="_autoId"
-        [rightTemplate]="sdQuickSearchRightDef()?.templateRef"
-        [requiredHintId]="requiredHintId"
-        (valueChange)="onQuickSearchChange($event)" />
+        [rightTemplate]="_searchRight"
+        [requiredHintId]="requiredHintId" />
     }
     @if (_mobileCards) {
       @let _tools = mobileToolsActions();
       @let _hasChips = !!mobileFilterModel()?.items?.length;
       @let _sortable = mobileSortAvailable();
-      <!-- Phone top row (handoff table-mobile 2): the search, Reload for keyboards (shown on focus), the sort button
+      @let _searchRow = mobileSearchRow();
+      <!-- Phone top row (handoff table-mobile 2): the search bar, Reload for keyboards (shown on focus), the sort button
            when there is no chip row, and ⋮ Tools. -->
       <div
         class="sd-mobile-top"
         [class.sd-mobile-top--chips]="_hasChips"
-        [class.sd-mobile-top--no-search]="!_quickSearch"
-        [class.sd-mobile-top--empty]="!_quickSearch && (_hasChips || !_sortable) && !_tools.length">
-        @if (_quickSearch) {
-          <sd-table-quick-search
+        [class.sd-mobile-top--no-search]="!_searchRow"
+        [class.sd-mobile-top--empty]="!_searchRow && (_hasChips || !_sortable) && !_tools.length">
+        @if (_searchRow) {
+          <sd-table-search-bar
             class="sd-mobile-top-search"
-            [option]="_quickSearch"
-            [value]="quickSearchValue()"
+            mobile
+            [session]="filterSession"
             [autoId]="_autoId"
-            [rightTemplate]="sdQuickSearchRightDef()?.templateRef"
-            [requiredHintId]="requiredHintId"
-            (valueChange)="onQuickSearchChange($event)" />
+            [rightTemplate]="_searchRight"
+            [requiredHintId]="requiredHintId" />
         }
         @if (_tableOption.reload?.visible) {
           <button
@@ -249,7 +236,7 @@
             class="sd-mobile-top-button sd-mobile-reload"
             [attr.aria-label]="'core.component.table.reload' | sdTranslate"
             [attr.data-autoid]="_autoId ? _autoId + '-mobile-reload' : null"
-            (click)="reload()">
+            (click)="onReload()">
             <sd-icon name="refresh" size="22px"></sd-icon>
           </button>
         }
@@ -283,8 +270,8 @@
         <!-- Phone: filter chips under the search (handoff table-mobile 3). -->
         <sd-table-mobile-filter-chips
           [table]="this"
+          [session]="filterSession"
           [model]="mobileFilterModel()"
-          [value]="mobileFilterValue()"
           [sortAvailable]="_sortable"
           [sortLabel]="mobileSortLabel()"
           (sortOpen)="mobileSortSheet.open()"></sd-table-mobile-filter-chips>
@@ -312,7 +299,7 @@
             [target]="cTable"
             [enabled]="!!_tableOption.reload?.visible"
             [loading]="_loading"
-            (refresh)="reload()"></sd-table-pull-refresh>
+            (refresh)="onReload()"></sd-table-pull-refresh>
           @if (_commandHeaderDef) {
             <div class="sd-mobile-command-header"><ng-container *ngTemplateOutlet="_commandHeaderDef.templateRef"></ng-container></div>
           }
@@ -348,6 +335,7 @@
           <table
             mat-table
             [class.sd-table-grouped-header]="_configuration.multipleHeader"
+            [class.sd-table-titles-only]="!_showInlineFilter"
             sdAggregateLayout
             [dataSource]="renderItems"
             [trackBy]="trackBy"
@@ -907,7 +895,7 @@
                 class="mr-8"
                 [title]="'core.component.table.reload' | sdTranslate"
                 prefixIcon="refresh"
-                (click)="reload()"
+                (click)="onReload()"
                 type="text">
               </sd-button>
             }
@@ -984,13 +972,12 @@
                 [title]="'core.component.table.setup-short' | sdTranslate"
                 prefixIcon="settings"
                 [indicator]="!_isMobile && hasCustomSetup()"
-                indicatorColor="primary"
                 [indicatorLabel]="'core.component.table.config.customized' | sdTranslate"
                 (click)="_configComponent.open()"
                 type="text">
               </sd-button>
             }
-            <!-- Mobile: nút Filter mở mobile-filter drawer (inline filter ẩn trên mobile) -->
+            <!-- Mobile: nút Filter mở bottom sheet của mobile-filter (inline filter ẩn trên mobile) -->
             @if (_isMobile) {
               @if (!_tableOption.filter?.disabled && _mobileFilter) {
                 <sd-button
@@ -1057,16 +1044,7 @@
   }
   <!-- Mobile filter sheet (bottom sheet, two levels) — opened by the Filters chip or the footer filter button -->
   @if (!_tableOption.filter?.disabled && filterRegister) {
-    <mobile-filter
-      [autoId]="_autoId"
-      [filter]="_tableOption.filter!"
-      [externalFilters]="_tableOption.filter?.externalFilters!"
-      [columns]="mobileColumns()"
-      [filterDefs]="sdFilterDefs()"
-      [filterRegister]="filterRegister"
-      [cacheValues]="cacheValues"
-      [model]="mobileFilterModel()">
-    </mobile-filter>
+    <mobile-filter [autoId]="_autoId" [session]="filterSession" [cacheValues]="cacheValues" [model]="mobileFilterModel()"> </mobile-filter>
   }
 } @else if (_readState.status === 'error' && !_hideReadError) {
   <!-- why: lookup có thể lỗi trước khi có configuration; vẫn phải có lối retry và custom error template. -->

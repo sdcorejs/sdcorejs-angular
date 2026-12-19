@@ -266,7 +266,7 @@ export class SdEntityPicker<T = unknown, TKey = string | number> {
         },
         onSelectAll: selectedItems => this.onTableSelectAll(selectedItems),
       },
-      filter: { hideInlineFilter: true, hideExternalFilterToolbar: true },
+      filter: { hideInlineFilter: true },
     };
   });
 
@@ -359,9 +359,8 @@ export class SdEntityPicker<T = unknown, TKey = string | number> {
 
   onQueryChange(query: SdQuery<T>): void {
     this.query.set(query);
-    this.table()?.setFilter({
-      externalFilter: { search: query.search ?? '', filters: query.filters, logic: query.logic ?? 'AND' },
-    });
+    // why: điều kiện nằm ở `query()`, bảng không giữ bản nào; gọi không tham số chỉ để bảng về trang đầu và đọc lại.
+    this.table()?.setFilter();
   }
 
   async loadPage(filterRequest: SdTableFilterRequest<T>, pagingRequest: PagingReq<T>): Promise<SdEntityPickerPage<T>> {
@@ -372,13 +371,9 @@ export class SdEntityPicker<T = unknown, TKey = string | number> {
     const controller = new AbortController();
     this.#loadController = controller;
     const version = ++this.#loadVersion;
-    const rawExternal = filterRequest.rawExternalFilter as Record<string, unknown>;
-    const currentQuery = this.query();
+    const query = this.query();
     const request: SdEntityPickerRequest<T> = {
-      query: {
-        ...currentQuery,
-        search: typeof rawExternal['search'] === 'string' ? rawExternal['search'] : currentQuery.search,
-      },
+      query: { ...query, search: query.search ?? '' },
       pageIndex: pagingRequest.pageNumber ?? filterRequest.pageNumber ?? 0,
       pageSize: pagingRequest.pageSize ?? filterRequest.pageSize ?? this.pageSize(),
       orderBy: filterRequest.orderBy || undefined,

@@ -1,7 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
 
-import { ɵSdSearchField, ɵSdSearchFieldInputDirective } from '@sdcorejs/angular/forms/directives';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { sdNormalizeSearchText } from '@sdcorejs/angular/utilities/extensions';
@@ -9,24 +8,24 @@ import { sdNormalizeSearchText } from '@sdcorejs/angular/utilities/extensions';
 import { SdQueryField, sdQueryFieldIcon } from '../../query-bar.model';
 import { ɵSdQueryPanelCloseReason, ɵSdQueryPanelDirective } from '../panel/query-panel';
 
-/** From this many fields the picker gets a find box at the top (PD after R1, G-2). */
-const FIND_MIN_FIELDS = 10;
-
 let nextListId = 0;
+
+/** A row of the list. Without `field`: the Find “text” row. */
+interface PickerRow {
+  id: string;
+  field?: SdQueryField;
+}
 
 interface FieldGroup {
   label: string;
   headingId: string;
-  fields: SdQueryField[];
+  rows: PickerRow[];
 }
 
 /**
- * Field picker of `sd-query-bar`: a listbox panel (handoff section 3). The "+" button opens it with
- * `[sdQueryPanelTrigger]="picker.panel()"`; the chosen field comes back through `(pick)`. Fields in `[usedKeys]`
- * render disabled with a check.
- *
- * Keyboard: without a find box focus moves over the options (↑ ↓ Home End, Enter picks). With the find box focus stays
- * in it and the arrows move `aria-activedescendant` (combobox). No typeahead.
+ * The list under the input of `sd-query-bar`: Find “text” first (with `searchable`), then the conditions that can still be
+ * added and whose name matches the text. Focus never enters the list: the input is its combobox, types the text through
+ * `setQuery()` and moves the active row through `move()`. Closing the list keeps the text.
  */
 @Component({
   selector: 'sd-query-field-picker',
@@ -34,189 +33,116 @@ interface FieldGroup {
   styleUrl: './field-picker.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, SdIcon, ɵSdQueryPanelDirective, ɵSdSearchField, ɵSdSearchFieldInputDirective],
+  imports: [NgTemplateOutlet, SdIcon, ɵSdQueryPanelDirective],
 })
 export class SdQueryFieldPicker {
   readonly #i18n = inject(I18nService);
   readonly emptyLabel = computed(() => this.#i18n.t('core.component.query-bar.field-empty'));
-  readonly findLabel = computed(() => this.#i18n.t('core.component.query-bar.find-field'));
-  /**
-   * Name of the listbox: the label of what opens it — the + button in popover mode, the Add condition box inline. The
-   * find box label is a command ("Tìm kiếm"), not a name for the list.
-   */
-  readonly listLabel = computed(() =>
-    this.#i18n.t(this.findBox() ? 'core.component.query-bar.add-filter' : 'core.component.query-bar.add-condition')
-  );
+  /** Name of the listbox, and the heading of the conditions under Find “text”. */
+  readonly listLabel = computed(() => this.#i18n.t('core.component.query-bar.add-condition'));
+  readonly searchLabel = computed(() => this.#i18n.t('core.component.query-bar.search-for', { term: this.query().trim() }));
 
-  /** Field list shown in the panel (caller-supplied; rendered in input order). */
+  /** Fields that can be added, in the order they are shown. */
   readonly fields = input<SdQueryField[]>([]);
 
-  /** Set of keys already in use — those render disabled with a check. */
-  readonly usedKeys = input<Set<string>>(new Set<string>());
+  /** Offer Find “text” as the first row while there is text. */
+  readonly searchable = input(false, { transform: booleanAttribute });
 
   /** Prefix of `data-autoid` (handoff section 12). */
   readonly autoId = input<string | undefined>(undefined);
 
-  /**
-   * `false`: no find box in the panel — an input outside (the inline "Add condition" combobox) types the filter through
-   * `setQuery()` and moves the active option.
-   */
-  readonly findBox = input(true);
-
   /** Emits when the user picks an enabled field. */
   readonly pick = output<SdQueryField>();
+  /** Emits when the user picks Find “text”. */
+  readonly search = output<void>();
   /** The panel closed. */
   readonly closed = output<ɵSdQueryPanelCloseReason>();
 
-  /** The panel — the trigger binds `[sdQueryPanelTrigger]="picker.panel()"`. */
+  /** The panel — the input opens it with `focus: false`. */
   readonly panel = viewChild.required<ɵSdQueryPanelDirective>('panel');
 
   readonly iconFor = sdQueryFieldIcon;
   readonly listId = `sd-query-field-list-${nextListId++}`;
 
-  /** Text typed in the find box; reset when the panel closes. */
+  /** Text of the input. */
   readonly query = signal('');
-  /** Key of the option the arrows point at (`aria-activedescendant` / roving focus). */
-  readonly activeKey = signal<string | null>(null);
+  /** Id of the row the arrows point at, for `aria-activedescendant`. */
+  readonly activeId = signal<string | null>(null);
 
-  /** Find box from ten fields (not when an outside input types the filter). */
-  readonly searchable = computed(() => this.findBox() && this.fields().length >= FIND_MIN_FIELDS);
-  /** The list follows the typed text: with the find box, or with the outside combobox. */
-  readonly #filterable = computed(() => this.searchable() || !this.findBox());
+  readonly searchRow = computed<PickerRow | undefined>(() =>
+    this.searchable() && this.query().trim() ? { id: `${this.listId}-search` } : undefined
+  );
 
-  /** Fields grouped by `field.group` in order of first appearance, filtered by the find box. */
+  /** Fields grouped by `field.group` in order of first appearance, filtered by the text. */
   readonly groups = computed<FieldGroup[]>(() => {
-    const term = this.#filterable() ? sdNormalizeSearchText(this.query().trim()) : '';
+    const term = sdNormalizeSearchText(this.query().trim());
     const groups: FieldGroup[] = [];
     const byLabel = new Map<string, FieldGroup>();
-    for (const field of this.fields()) {
-      if (term && !sdNormalizeSearchText(field.label).includes(term)) continue;
+    this.fields().forEach((field, index) => {
+      if (term && !sdNormalizeSearchText(field.label).includes(term)) return;
       const label = field.group ?? '';
       let group = byLabel.get(label);
       if (!group) {
-        group = { label, headingId: `${this.listId}-group-${groups.length}`, fields: [] };
+        group = { label, headingId: `${this.listId}-group-${groups.length}`, rows: [] };
         byLabel.set(label, group);
         groups.push(group);
       }
-      group.fields.push(field);
-    }
+      group.rows.push({ id: `${this.listId}-option-${index}`, field });
+    });
     return groups;
   });
 
   /** One group needs no heading. Counted on the whole list so filtering does not hide headings. */
   readonly showGroupHeadings = computed(() => new Set(this.fields().map(field => field.group ?? '')).size > 1);
 
-  /** Visible fields in order, with the id of their option element. */
-  readonly #visible = computed(() => {
-    const ids = new Map<string, string>();
-    const list = this.groups().flatMap(group => group.fields);
-    list.forEach((field, index) => ids.set(field.key as string, `${this.listId}-option-${index}`));
-    return { list, ids };
+  /** The list shows at least one row. */
+  readonly hasRows = computed(() => !!this.searchRow() || this.groups().length > 0);
+
+  readonly #enabled = computed<PickerRow[]>(() => {
+    const search = this.searchRow();
+    const fields = this.groups()
+      .flatMap(group => group.rows)
+      .filter(row => !row.field!.disabled);
+    return search ? [search, ...fields] : fields;
   });
 
-  /** Id of the active option, for `aria-activedescendant`. */
-  readonly activeId = computed(() => {
-    const key = this.activeKey();
-    return key === null ? null : (this.#visible().ids.get(key) ?? null);
-  });
-
-  optionId(field: SdQueryField): string {
-    return this.#visible().ids.get(field.key as string) ?? '';
-  }
-
-  isDisabled(field: SdQueryField): boolean {
-    return field.disabled === true || this.usedKeys().has(field.key as string);
-  }
-
-  /** "Used" check icon — when the field is in `usedKeys`. */
-  isUsed(field: SdQueryField): boolean {
-    return this.usedKeys().has(field.key as string);
-  }
-
-  /** Find box typed: filter, then point at the first enabled match (none while the box is empty). */
+  /** The text changed: filter, then point at Find “text” or the first match (at nothing while there is no text). */
   setQuery(text: string): void {
     this.query.set(text);
-    this.activeKey.set(text.trim() ? ((this.#enabled()[0]?.key as string | undefined) ?? null) : null);
+    this.activeId.set(text.trim() ? (this.#enabled()[0]?.id ?? null) : null);
   }
 
-  /**
-   * Moves the active option over the enabled ones, wrapping: `1` / `-1`, or `'first'` / `'last'`. With `focus`, the
-   * option also takes focus (no find box).
-   */
-  move(step: 1 | -1 | 'first' | 'last', focus = false): void {
-    const enabled = this.#enabled();
-    if (!enabled.length) return;
-    const current = enabled.findIndex(field => field.key === this.activeKey());
-    let index: number;
-    if (step === 'first') index = 0;
-    else if (step === 'last') index = enabled.length - 1;
-    else if (current < 0) index = step > 0 ? 0 : enabled.length - 1;
-    else index = (current + step + enabled.length) % enabled.length;
-    const key = enabled[index].key as string;
-    this.activeKey.set(key);
-    if (focus)
-      this.panel()
-        .element()
-        ?.querySelector<HTMLElement>(`#${CSS.escape(this.#visible().ids.get(key) ?? '')}`)
-        ?.focus();
+  /** Moves the active row over the enabled ones, wrapping. */
+  move(step: 1 | -1): void {
+    const rows = this.#enabled();
+    if (!rows.length) return;
+    const current = rows.findIndex(row => row.id === this.activeId());
+    const index = current < 0 ? (step > 0 ? 0 : rows.length - 1) : (current + step + rows.length) % rows.length;
+    this.activeId.set(rows[index].id);
+    this.panel()
+      .element()
+      ?.querySelector(`#${CSS.escape(rows[index].id)}`)
+      ?.scrollIntoView({ block: 'nearest' });
   }
 
-  /** Picks the active option; `false` when there is none. */
+  /** Picks the active row; `false` when there is none. */
   pickActive(): boolean {
-    const field = this.#enabled().find(item => item.key === this.activeKey());
-    if (!field) return false;
-    this.select(field);
+    const row = this.#enabled().find(item => item.id === this.activeId());
+    if (!row) return false;
+    this.select(row);
     return true;
   }
 
-  /** Picks `field` unless it is disabled: the panel closes first, then `(pick)` fires. */
-  select(field: SdQueryField): void {
-    if (this.isDisabled(field)) return;
+  /** Picks a row unless its field is disabled: the panel closes first, then `(pick)` or `(search)` fires. */
+  select(row: PickerRow): void {
+    if (row.field?.disabled) return;
     this.panel().close('select');
-    this.pick.emit(field);
+    if (row.field) this.pick.emit(row.field);
+    else this.search.emit();
   }
 
-  /** Keys inside the panel (find box or an option). */
-  onKeydown(event: KeyboardEvent): void {
-    const inFind = (event.target as HTMLElement).tagName === 'INPUT';
-    switch (event.key) {
-      case 'ArrowDown':
-        this.move(1, !inFind);
-        break;
-      case 'ArrowUp':
-        this.move(-1, !inFind);
-        break;
-      case 'Home':
-      case 'End':
-        // In the find box Home / End move the caret.
-        if (inFind) return;
-        this.move(event.key === 'Home' ? 'first' : 'last', true);
-        break;
-      case 'Enter':
-        if (inFind) this.pickActive();
-        else {
-          const field = this.#visible().list.find(item => this.optionId(item) === (event.target as HTMLElement).id);
-          if (field) this.select(field);
-        }
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-  }
-
-  /** An option took focus (roving focus, or a click): it becomes the active one. */
-  onOptionFocus(field: SdQueryField): void {
-    this.activeKey.set(field.key as string);
-  }
-
-  /** Panel closed: forget the find text and the active option. */
-  reset(): void {
-    this.query.set('');
-    this.activeKey.set(null);
-  }
-
-  #enabled(): SdQueryField[] {
-    return this.#visible().list.filter(field => !this.isDisabled(field));
+  onClosed(reason: ɵSdQueryPanelCloseReason): void {
+    this.activeId.set(null);
+    this.closed.emit(reason);
   }
 }

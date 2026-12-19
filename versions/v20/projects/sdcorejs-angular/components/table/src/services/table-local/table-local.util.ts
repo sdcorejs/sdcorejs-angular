@@ -1,11 +1,11 @@
-import { ɵSD_LOCAL_DATE_TIME, type SdDateTimeService } from '@sdcorejs/angular/services/date-time';
+import { ɵSD_LOCAL_DATE_TIME } from '@sdcorejs/angular/services/date-time';
 import { NumberUtilities, Utilities } from '@sdcorejs/utils/fns';
 import { Operator } from '@sdcorejs/utils/models';
 import { SdTableColumn, SdTableColumnLazyValues, SdTableColumnValues } from '../../models/table-column.model';
 import { SdTableItem } from '../../models/table-item.model';
 import { SdTableOptionTree } from '../../models/table-option-tree.model';
 import { SdTableFilterRequest, SdTableOptionFilter } from '../table-filter/table-filter.model';
-import { matchesQuickSearch, quickSearchConditions } from '../table-filter/table-quick-search.util';
+import { createSearchMatcher, type TableFilterDateTime } from '../table-filter/table-search.util';
 import { resolveFieldValue } from '../field-value.util';
 import { leafColumns } from '../column-leaf.util';
 import { isNoDataColumnOperator } from '../table-filter/table-filter-operator.util';
@@ -18,10 +18,8 @@ export interface FilterLocalItemsOption<T> {
   tree?: SdTableOptionTree<T>;
   filter?: SdTableOptionFilter;
   /** Date math of `ISdCoreConfiguration.timeZone`; omitted or `'local'` keeps the machine zone. */
-  dateTime?: LocalDateTime;
+  dateTime?: TableFilterDateTime;
 }
-
-type LocalDateTime = Pick<SdDateTimeService, 'timeZone' | 'begin' | 'end' | 'parse'>;
 
 export interface FilterLocalItemsResult<T, TItem> {
   items: TItem[];
@@ -128,7 +126,7 @@ export const matchesColumnFilter = <T>(
   columns: SdTableColumn<T>[] = [],
   rawColumnFilter: Partial<Record<string, any>> = {},
   columnOperator: Partial<Record<string, Operator>> = {},
-  dateTime?: LocalDateTime
+  dateTime?: TableFilterDateTime
 ): boolean => {
   const zoned = dateTime && dateTime.timeZone !== 'local' ? dateTime : undefined;
   for (const column of columns) {
@@ -218,16 +216,19 @@ export const filterLocalItems = <T, TItem extends LocalFilterItem<T>>(
   // why: cột con của header nhóm mới có giá trị để lọc / sort; header nhóm thì không.
   const columns = leafColumns(option.columns);
   const { rawColumnFilter, orderBy, orderDirection, pageSize, pageNumber } = filterInfo;
-  const quickSearch = option.filter?.disabled ? undefined : option.filter?.quickSearch;
+  const matchesSearch = createSearchMatcher(
+    option.filter?.disabled ? undefined : option.filter?.search,
+    filterInfo.search,
+    option.dateTime
+  );
   const matchesData = (data: T) =>
     matchesColumnFilter(data, columns, rawColumnFilter, filterInfo.columnOperator, option.dateTime) &&
-    matchesQuickSearch(data, quickSearch, filterInfo.quickSearch);
+    (!matchesSearch || matchesSearch(data));
   const treeOpt = option.tree;
   const treeSearch =
     option.type === 'local' &&
     treeOpt?.loadType === 'static' &&
-    (hasActiveColumnFilter(rawColumnFilter, columns, filterInfo.columnOperator) ||
-      quickSearchConditions(quickSearch, filterInfo.quickSearch).length > 0);
+    (hasActiveColumnFilter(rawColumnFilter, columns, filterInfo.columnOperator) || !!matchesSearch);
   const treeSearchPredicate = treeSearch ? matchesData : undefined;
 
   const items = treeSearch

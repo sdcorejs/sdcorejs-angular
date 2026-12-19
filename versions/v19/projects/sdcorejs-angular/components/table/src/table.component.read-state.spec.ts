@@ -131,7 +131,7 @@ describe('SdTable server read state', () => {
     const { f, table } = setup(loader);
     const filter = {
       ...table.getFilterRequest(),
-      rawExternalFilter: { date: new Date('2026-09-01'), nested: { codes: ['A'] } },
+      search: { term: '', filters: { date: new Date('2026-09-01'), nested: { codes: ['A'] } } },
       pageNumber: 3,
       pageSize: 25,
       orderBy: 'name',
@@ -141,8 +141,8 @@ describe('SdTable server read state', () => {
     const captured: unknown[] = [];
     loader.and.callFake((args, paging) => {
       captured.push({ args: JSON.parse(JSON.stringify(args)), paging: JSON.parse(JSON.stringify(paging)) });
-      args.rawExternalFilter.date.setFullYear(2000);
-      args.rawExternalFilter.nested.codes.push('mutated');
+      args.search.filters.date.setFullYear(2000);
+      args.search.filters.nested.codes.push('mutated');
       paging.pageNumber = 99;
       throw new Error('failed');
     });
@@ -152,8 +152,8 @@ describe('SdTable server read state', () => {
     flushMicrotasks();
     expect(captured.length).toBe(2);
     expect(captured[1]).toEqual(captured[0]);
-    expect(filter.rawExternalFilter.date.getFullYear()).toBe(2026);
-    expect(filter.rawExternalFilter.nested.codes).toEqual(['A']);
+    expect(filter.search.filters.date.getFullYear()).toBe(2026);
+    expect(filter.search.filters.nested.codes).toEqual(['A']);
     expect(table.readState().status).toBe('error');
     f.destroy();
   }));
@@ -297,7 +297,7 @@ describe('SdTable server read state', () => {
 
   describe('empty states (NSP-5551)', () => {
     const empty = () => jasmine.createSpy('loader').and.resolveTo({ items: [], total: 0 });
-    const t = (key: string) => TestBed.inject(I18nService).t(key);
+    const t = (key: string, params?: Record<string, string>) => TestBed.inject(I18nService).t(key, params);
 
     function noDataRow(f: ComponentFixture<SdTable<Row>>) {
       const row: HTMLElement | null = f.nativeElement.querySelector('.c-no-data-row');
@@ -331,13 +331,13 @@ describe('SdTable server read state', () => {
       f.destroy();
     }));
 
-    it('shows the filter-required illustration when a required external filter has no value', fakeAsync(() => {
+    it('shows the filter-required illustration and the name of the filter when a required filter has no value', fakeAsync(() => {
       const f = TestBed.createComponent(SdTable<Row>);
       f.componentRef.setInput('option', {
         type: 'server',
         items: empty(),
         columns: [{ field: 'name', type: 'string', title: 'Name' }],
-        filter: { externalFilters: [{ field: 'code', type: 'string', title: 'Code', required: true }] },
+        filter: { search: { filters: [{ field: 'code', type: 'string', title: 'Code', required: true }] } },
         paginate: { pageSize: 10 },
       } as SdTableOption<Row>);
       f.detectChanges();
@@ -345,7 +345,7 @@ describe('SdTable server read state', () => {
       f.detectChanges();
       const { image, text } = noDataRow(f);
       expect(image?.getAttribute('alt')).toBe('filter-required');
-      expect(text).toContain(t('core.component.table.choose-filter-hint'));
+      expect(text).toContain(t('core.component.query-bar.required', { label: 'Code' }));
       expect(f.nativeElement.querySelector('sd-data-state')).toBeNull();
       f.destroy();
     }));

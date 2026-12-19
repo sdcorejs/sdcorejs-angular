@@ -20,7 +20,6 @@
   [attr.aria-required]="required() ? 'true' : null"
   [attr.aria-invalid]="invalid() ? 'true' : null"
   [attr.aria-describedby]="describedByIds()">
-  <sd-icon class="c-token-icon" [name]="iconName()"></sd-icon>
   <span class="c-token-field">{{ _field.label }}</span>
 
   @if (!_isNoData && showOperator()) {
@@ -33,7 +32,7 @@
     @if (_field.type === 'boolean') {
       @if (_editing) {
         <!-- why: native button thay sd-button — mat-button MDC baseline 36px buộc
-             phải hack height/padding overrides; chip 28/32px nhỏ hơn nhiều. Tự vẽ
+             phải hack height/padding overrides; chip 24/28px nhỏ hơn nhiều. Tự vẽ
              pill nhỏ với CSS scoped trong chip, không qua MDC, gọn + chuẩn baseline. -->
         <span class="c-token-value c-token-value-edit c-bool-toggle">
           <button
@@ -122,7 +121,7 @@
 
   @if (!pinned()) {
     <button type="button" class="c-token-remove" [attr.aria-label]="removeLabel()" (click)="remove.emit()">
-      <sd-icon name="close"></sd-icon>
+      <sd-icon name="close" size="14px" aria-hidden="true"></sd-icon>
     </button>
   }
 </div>

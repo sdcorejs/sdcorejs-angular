@@ -1,6 +1,17 @@
+import { TestBed } from '@angular/core/testing';
+import { SD_CORE_CONFIGURATION } from '@sdcorejs/angular/configurations';
+import { SdDateTimeService } from '@sdcorejs/angular/services/date-time';
 import { MapToSdTableItem } from '../../models/table-item.model';
 import { SdTableOption } from '../../models/table-option.model';
-import { SdTableFilterRequest } from '../table-filter/table-filter.model';
+import {
+  fromV314Table,
+  fromV314Value,
+  V314_LOCAL_CASES,
+  V314_LOCAL_RESULTS,
+  V314_LOCAL_ROWS,
+} from '../table-filter/table-filter-v314.testing';
+import { SdTableFilterRequest, SdTableOptionFilter } from '../table-filter/table-filter.model';
+import { SdTableOptionSearch, SdTableSearchFilter } from '../table-filter/table-search.model';
 import { filterLocalItems, hasActiveColumnFilter, matchesColumnFilter } from './table-local.util';
 
 interface TableLocalTestRow {
@@ -49,7 +60,7 @@ const request = (
 ): SdTableFilterRequest<TableLocalTestRow> => ({
   columnOperator: {} as SdTableFilterRequest<TableLocalTestRow>['columnOperator'],
   rawColumnFilter: rawColumnFilter as SdTableFilterRequest<TableLocalTestRow>['rawColumnFilter'],
-  rawExternalFilter: {},
+  search: { term: '', filters: {} },
   pageNumber: 0,
   pageSize: 20,
   ...overrides,
@@ -212,7 +223,7 @@ describe('table-local.util', () => {
     const result = filterLocalItems(rows, { type: 'local', columns: importColumns }, {
       columnOperator: {},
       rawColumnFilter: { 'Hướng ban công': 'tây' },
-      rawExternalFilter: {},
+      search: { term: '', filters: {} },
       orderBy: 'Số tầng',
       orderDirection: 'ASC',
       pageNumber: 0,
@@ -313,5 +324,119 @@ describe('table-local.util', () => {
       expect(namesFor('ce', 'END_WITH')).toEqual(['Alice']);
       expect(namesFor('ia', 'NOT_END_WITH')).toEqual(['Alice', 'Bob']);
     });
+  });
+});
+
+describe('filterLocalItems with filter.search', () => {
+  type Row = Record<string, unknown>;
+  const request = (term: string, filters: Row = {}, rawColumnFilter: Row = {}): SdTableFilterRequest<Row> =>
+    ({ columnOperator: {}, rawColumnFilter, search: { term, filters }, pageNumber: 0, pageSize: 50 }) as SdTableFilterRequest<Row>;
+
+  const zone = (timeZone: string) => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: SD_CORE_CONFIGURATION, useValue: { timeZone } }] });
+    return TestBed.inject(SdDateTimeService);
+  };
+
+  afterEach(() => TestBed.resetTestingModule());
+
+  describe('same rows as 3.14', () => {
+    for (const item of V314_LOCAL_CASES) {
+      it(item.name, () => {
+        const { columns, search } = fromV314Table(item.table);
+        const { columnFilter, columnOperator, ...value } = fromV314Value(item.value);
+        const result = filterLocalItems(
+          V314_LOCAL_ROWS,
+          { type: 'local', columns, filter: { search }, dateTime: zone(item.timeZone!) } as never,
+          { columnOperator, rawColumnFilter: columnFilter, search: value.search, pageNumber: 0, pageSize: 50 } as never
+        );
+        expect(result.items.map(row => (row as Row)['id'])).toEqual(V314_LOCAL_RESULTS[item.name]);
+      });
+    }
+  });
+
+  describe('every type of search filter', () => {
+    const rows: Row[] = [
+      { id: 1, 'Mã căn': 'A-01', total: 0, paid: true, day: '2026-12-09T17:00:00.000Z', status: 'new' },
+      { id: 2, 'Mã căn': 'B-02', total: 10, paid: false, day: '2026-12-10T16:59:59.000Z', status: 'paid' },
+      { id: 3, 'Mã căn': 'a-03', total: 20, paid: null, day: '2026-12-10T17:00:00.000Z', status: null },
+      { id: 4 },
+    ];
+    const option = { items: [], valueField: 'id', displayField: 'name' };
+    const ids = (item: Row, value: unknown, filter: SdTableOptionFilter = {}) => {
+      const search: SdTableOptionSearch = { filters: [{ title: '', ...item } as unknown as SdTableSearchFilter] };
+      return filterLocalItems(
+        rows,
+        { type: 'local', columns: [], filter: { search, ...filter }, dateTime: zone('Asia/Ho_Chi_Minh') } as never,
+        request('', { [item['field'] as string]: value })
+      ).items.map(row => (row as Row)['id']);
+    };
+
+    // 10/12/2026 in Asia/Ho_Chi_Minh runs from 2026-12-09T17:00Z: the days below differ from those of a UTC machine.
+    const day = new Date('2026-12-10T03:00:00.000Z');
+    const cases: [string, Row, unknown, number[]][] = [
+      ['string', { field: 'Mã căn', type: 'string' }, 'a-', [1, 3]],
+      ['string EQUAL', { field: 'Mã căn', type: 'string', defaultOperator: 'EQUAL' }, 'B-02', [2]],
+      ['number zero', { field: 'total', type: 'number' }, 0, [1]],
+      ['number >=', { field: 'total', type: 'number', defaultOperator: 'GREATER_OR_EQUAL' }, 10, [2, 3]],
+      ['boolean true', { field: 'paid', type: 'boolean' }, true, [1]],
+      ['boolean false', { field: 'paid', type: 'boolean' }, false, [2]],
+      ['date >=', { field: 'day', type: 'date', defaultOperator: 'GREATER_OR_EQUAL' }, day, [1, 2, 3]],
+      ['date <=', { field: 'day', type: 'date', defaultOperator: 'LESS_OR_EQUAL' }, day, [1, 2]],
+      ['date without a bound operator', { field: 'day', type: 'date' }, day, [1, 2, 3, 4]],
+      ['datetime <=', { field: 'day', type: 'datetime', defaultOperator: 'LESS_OR_EQUAL' }, new Date('2026-12-10T00:00:00.000Z'), [1]],
+      ['daterange, one day', { field: 'day', type: 'daterange' }, { from: day, to: day }, [1, 2]],
+      ['daterange, open end', { field: 'day', type: 'daterange' }, { from: new Date('2026-12-11T03:00:00.000Z'), to: null }, [3]],
+      ['daterange, empty', { field: 'day', type: 'daterange' }, { from: null, to: null }, [1, 2, 3, 4]],
+      ['values', { field: 'status', type: 'values', option }, 'new', [1]],
+      ['values, several', { field: 'status', type: 'values', option }, ['new', 'paid'], [1, 2]],
+      ['lazy-values', { field: 'status', type: 'lazy-values', option: {} }, 'paid', [2]],
+      ['custom, which the application applies itself', { field: 'status', type: 'custom' }, 'paid', [1, 2, 3, 4]],
+    ];
+    for (const [name, item, value, expected] of cases) {
+      it(`${name} keeps ${expected.join(', ')}`, () => expect(ids(item, value)).toEqual(expected));
+    }
+
+    it('keeps every row with filter.disabled', () => {
+      expect(ids({ field: 'total', type: 'number' }, 10, { disabled: true })).toEqual([1, 2, 3, 4]);
+    });
+  });
+
+  it('finds a keyword before paging, in fields that are not columns or not valid paths (NSP-5745)', () => {
+    const rows: Row[] = [
+      { id: 1, 'Mã căn': 'A-01', 'Hướng ban công': 'Tây' },
+      { id: 2, 'Mã căn': 'B-02', 'Hướng ban công': 'Đông' },
+    ];
+    const option = {
+      type: 'local' as const,
+      columns: [{ field: 'Mã căn', title: 'Mã căn', type: 'string' as const }],
+      filter: { search: { containFields: ['Hướng ban công'], equalFields: ['Mã căn'] } },
+    };
+    const search = (term: string) => filterLocalItems(rows, option as never, request(term)).items.map(row => (row as Row)['id']);
+    expect(search('tây')).toEqual([1]);
+    expect(search('b-02')).toEqual([2]);
+    expect(search('02')).toEqual([]);
+  });
+
+  it('filters a tree by the rows whose subtree matches', () => {
+    const rows: Row[] = [
+      {
+        id: 1,
+        total: 1,
+        children: [
+          { id: 11, total: 5 },
+          { id: 12, total: 6 },
+        ],
+      },
+      { id: 2, total: 2, children: [{ id: 21, total: 7 }] },
+    ];
+    const option = {
+      type: 'local' as const,
+      columns: [{ field: 'total', title: 'Total', type: 'number' as const }],
+      filter: { search: { filters: [{ field: 'total', title: 'Total', type: 'number' }] } },
+      tree: { loadType: 'static', childrenKey: 'children' },
+    };
+    const result = filterLocalItems(rows, option as never, request('', { total: 7 }));
+    expect(result.items.map(row => (row as Row)['id'])).toEqual([2]);
   });
 });

@@ -118,7 +118,7 @@ test.describe('services/date-time demo with ?timeZone=Asia/Ho_Chi_Minh', () => {
 
     // The table has its rows before the filter is used, so the section no longer grows while the calendar is open.
     await expect((await reveal(page, TABLE)).locator('[data-e2e="table"]')).toContainText('20/05/1960');
-    await pick(page, host(page, 'forms-date-range-components-table-tz-table-external-period', 'sd-date-range'), 1975, 'June', day);
+    await pick(page, host(page, 'forms-date-range-components-table-tz-table-search-period', 'sd-date-range'), 1975, 'June', day);
     await calendar(page).getByRole('button', { name: day }).first().click();
     await expect
       .poll(() => pagingFilters(page))

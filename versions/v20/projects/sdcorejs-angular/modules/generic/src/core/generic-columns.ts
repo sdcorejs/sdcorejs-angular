@@ -1,4 +1,4 @@
-import type { SdTableColumn, SdTableExternalFilter } from '@sdcorejs/angular/components/table';
+import type { SdTableColumn, SdTableSearchFilter } from '@sdcorejs/angular/components/table';
 import type { SdSearch } from '@sdcorejs/angular/forms/models';
 import type { SdGenericListColumn, SdGenericProperty, SdGenericRecord, SdGenericSchema } from '../models';
 import { sdGenericListColumns, sdGenericPropertyMap } from './generic-defaults';
@@ -114,8 +114,11 @@ export const sdGenericTableColumns = (
   });
 };
 
-/** sd-table external filters of the list, shown by default; json and file properties cannot be filtered. */
-export const sdGenericExternalFilters = (schema: SdGenericSchema, deps: SdGenericColumnDeps): SdTableExternalFilter[] => {
+/**
+ * `list.externalFilters` of the schema as `filter.search.filters` of sd-table, all shown; json and file properties cannot be
+ * filtered.
+ */
+export const sdGenericSearchFilters = (schema: SdGenericSchema, deps: SdGenericColumnDeps): SdTableSearchFilter[] => {
   const properties = sdGenericPropertyMap(schema);
   return (schema.list?.externalFilters ?? []).flatMap(config => {
     const property = properties.get(config.key);
@@ -123,8 +126,6 @@ export const sdGenericExternalFilters = (schema: SdGenericSchema, deps: SdGeneri
     const base = {
       field: property.key,
       title: property.label,
-      // why: a configured filter is shown right away; the list hides the toolbar that would let users pick it.
-      defaultShowing: true,
       ...(config.required ? { required: true } : {}),
       ...(config.operator ? { defaultOperator: config.operator } : {}),
       ...(config.default !== undefined ? { default: config.default } : {}),
@@ -133,21 +134,21 @@ export const sdGenericExternalFilters = (schema: SdGenericSchema, deps: SdGeneri
       case 'string':
       case 'text':
       case 'time':
-        return [{ ...base, type: 'string' } as SdTableExternalFilter];
+        return [{ ...base, type: 'string' } as SdTableSearchFilter];
       case 'number':
-        return [{ ...base, type: 'number' } as SdTableExternalFilter];
+        return [{ ...base, type: 'number' } as SdTableSearchFilter];
       case 'boolean':
-        return [{ ...base, type: 'boolean' } as SdTableExternalFilter];
+        return [{ ...base, type: 'boolean' } as SdTableSearchFilter];
       case 'date':
       case 'datetime':
-        return [{ ...base, type: 'daterange', ...(property.dataType === 'datetime' ? { enableTime: true } : {}) } as SdTableExternalFilter];
+        return [{ ...base, type: 'daterange', ...(property.dataType === 'datetime' ? { enableTime: true } : {}) } as SdTableSearchFilter];
       case 'enum':
         return [
           {
             ...base,
             type: 'values',
             option: { items: property.enums ?? [], valueField: 'value', displayField: 'label', selection: 'MULTIPLE' },
-          } as SdTableExternalFilter,
+          } as SdTableSearchFilter,
         ];
       case 'relation': {
         const info = sdGenericRelationInfo(property, schema.module);
@@ -161,7 +162,7 @@ export const sdGenericExternalFilters = (schema: SdGenericSchema, deps: SdGeneri
               displayField: relationDisplayField(property, schema),
               selection: 'MULTIPLE',
             },
-          } as SdTableExternalFilter,
+          } as SdTableSearchFilter,
         ];
       }
       default:

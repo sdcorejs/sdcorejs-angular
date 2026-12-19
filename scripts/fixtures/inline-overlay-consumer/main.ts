@@ -54,8 +54,9 @@ const tableOption = (editor: 'inline' | 'popover'): SdTableOption<Order> => ({
   filter: {
     mode: 'query-bar',
     modeSelectable: false,
-    queryBar: { editor },
-    quickSearch: {
+    // Both chips are on the bar from the start, empty.
+    queryBar: { editor, pinned: ['warehouseId', 'priority'] },
+    search: {
       containFields: ['code'],
       filters: [
         { field: 'warehouseId', title: 'Kho xuất', type: 'values', option: { items: WAREHOUSES, valueField: 'id', displayField: 'name' } },

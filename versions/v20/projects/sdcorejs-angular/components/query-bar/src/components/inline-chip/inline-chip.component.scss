@@ -4,7 +4,7 @@
 // so they don't cross into this child's DOM. Styles are mirrored here (kept in sync
 // with query-bar.component.scss + build-chip.component.scss).
 //
-// Density-aware rules read `:host-context(.c-density-*)` from the bar host.
+// The bar sets the chip height (`--qb-chip-height`) per density.
 
 // Local tokens — kept in sync with query-bar.component.scss.
 $qb-primary:        var(--sd-primary);
@@ -12,10 +12,9 @@ $qb-primary-light:  var(--sd-primary-light);
 $qb-primary-faint:  var(--sd-primary-light);
 $qb-border:         var(--sd-query-bar-border, #d6d8db);
 $qb-text-secondary: var(--sd-query-bar-text-secondary, #5f6368);
-$qb-text-muted:     var(--sd-query-bar-text-muted, #7a7a7a);
 $qb-danger:         var(--sd-query-bar-chip-danger, #d23535);
 $qb-danger-bg:      var(--sd-query-bar-chip-danger-bg, #fff5f5);
-$qb-radius-chip:    999px;
+$qb-radius-chip:    var(--sd-radius-6, 6px);
 
 :host { display: contents; }
 
@@ -23,7 +22,9 @@ $qb-radius-chip:    999px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 0 0 0 12px;
+  box-sizing: border-box;
+  height: var(--qb-chip-height, 24px);
+  padding: 0 0 0 7px; // + viền 1px
   border: 1px solid $qb-primary-light;
   border-radius: $qb-radius-chip;
   background: $qb-primary-faint;
@@ -32,11 +33,8 @@ $qb-radius-chip:    999px;
   white-space: nowrap;
   overflow: hidden;
 
-  :host-context(.c-density-compact) & { height: 28px; }
-  :host-context(.c-density-comfortable) & { height: 32px; }
-
   // Ghim: không có nút × nên chừa lề phải bằng lề trái.
-  &.c-token-pinned { padding-right: 12px; }
+  &.c-token-pinned { padding-right: 7px; }
 
   // Bắt buộc mà rỗng: cùng token lỗi với chip seamless.
   &.c-token-invalid {
@@ -46,10 +44,9 @@ $qb-radius-chip:    999px;
   }
 }
 
-// Backspace trên ô Thêm điều kiện trỏ tới chip cuối (focus bằng script, tabindex -1).
-.c-token:focus-visible {
+// Backspace ở ô nhập vừa chọn chip này; tiêu điểm vẫn ở ô nhập.
+:host(.c-selected) .c-token {
   outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, var(--sd-primary));
-  outline-offset: 2px;
 }
 
 // B3: dòng "Chọn ít nhất một giá trị." khi chip bắt buộc nhiều giá trị bị từ chối bỏ chọn hết.
@@ -60,14 +57,7 @@ $qb-radius-chip:    999px;
   white-space: nowrap;
 }
 
-.c-token-icon {
-  font-size: var(--sd-font-size-14, 14px);
-  width: 14px;
-  height: 14px;
-  line-height: 14px;
-  color: inherit;
-}
-.c-token-field { font-weight: var(--sd-font-weight-medium, 500); line-height: 1; }
+.c-token-field { line-height: 1; }
 
 .c-token-op {
   display: inline-flex;
@@ -75,7 +65,8 @@ $qb-radius-chip:    999px;
   color: inherit; // sd-operator size="xs" follows currentColor
 }
 
-.c-token-sep { color: $qb-text-muted; }
+// Dấu hai chấm dính liền nhãn.
+.c-token-sep { margin-left: -4px; }
 
 .c-token-value {
   border: none;
@@ -143,7 +134,7 @@ $qb-radius-chip:    999px;
 
 // Boolean true/false toggle — pill native buttons (NOT sd-button).
 // why: mat-button MDC layer hardcodes 36px baseline + internal paddings — không thể
-// thu nhỏ gọn để vừa chip (28/32px) mà vẫn giữ font đẹp. Tự vẽ pill native button
+// thu nhỏ gọn để vừa chip (24/28px) mà vẫn giữ font đẹp. Tự vẽ pill native button
 // có scope hẹp, height 18/20px ăn khớp chip, không qua MDC.
 .c-bool-toggle {
   display: inline-flex;
@@ -184,22 +175,19 @@ $qb-radius-chip:    999px;
 .c-bool-btn:hover:not(.c-bool-active).c-bool-true  { background: var(--sd-success-light); }
 .c-bool-btn:hover:not(.c-bool-active).c-bool-false { background: var(--sd-warning-light); }
 
-// × cancel — square segment with faint left divider.
+// × segment — flush with the chip edge.
 .c-token-remove {
   align-self: stretch;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 24px;
+  padding: 0;
   border: none;
-  border-left: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 0;
   background: transparent;
   cursor: pointer;
   color: inherit;
 
-  :host-context(.c-density-compact) & { width: 26px; }
-  :host-context(.c-density-comfortable) & { width: 28px; }
-
-  sd-icon { font-size: var(--sd-font-size-14, 14px); width: 14px; height: 14px; }
-  &:hover { background: rgba(0, 0, 0, 0.05); }
+  &:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 }

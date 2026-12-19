@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { confirmDialog, openPattern, quickSearch, tableRows, throttleGap } from './pattern.support';
+import { confirmDialog, openPattern, searchTable, tableRows, throttleGap } from './pattern.support';
 
 // /pattern/customer: CRUD in drawers opened on the list (the URL never changes), score cards that filter, 360° profile with tabs.
 
@@ -117,7 +117,7 @@ test.describe('customer drawers', () => {
     await throttleGap(page);
     await save.click();
     await expect(drawer(page)).toHaveCount(0);
-    await quickSearch(page, 'Khách thử nghiệm');
+    await searchTable(page, 'Khách thử nghiệm');
     await expect((await tableRows(page)).first()).toContainText('Khách thử nghiệm');
   });
 });

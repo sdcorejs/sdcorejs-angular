@@ -16,8 +16,8 @@ import { ɵSdQueryPanelDirective } from '../panel/query-panel';
     <ng-template sdQueryPanel="dialog" #m="sdQueryPanel">
       <div class="sd-query-panel sd-query-panel--form probe" role="dialog" aria-label="Edit"><input aria-label="Value" /></div>
     </ng-template>
-    <!-- why: chip đo trong khung mật độ thật (28px) như khi nằm trên thanh. -->
-    <div class="c-density-compact">
+    <!-- why: thanh đặt chiều cao chip theo mật độ (comfortable: 28px). -->
+    <div style="--qb-chip-height: 28px">
       <sd-query-popover-chip
         [field]="field"
         [filter]="filter"
@@ -52,8 +52,9 @@ describe('SdQueryPopoverChip', () => {
     fixture.detectChanges();
   });
 
-  it('renders icon + label + value when active', () => {
+  it('renders label + value when active, without a field icon or an arrow', () => {
     const chip = fixture.nativeElement.querySelector('.c-chip')!;
+    expect(chip.querySelector('sd-icon')).toBeNull();
     expect(chip.querySelector('.c-chip-label')?.textContent).toContain('Name');
     expect(chip.querySelector('.c-chip-value')?.textContent).toContain('abc');
     expect(chip.classList.contains('c-chip-active')).toBe(true);
@@ -133,7 +134,7 @@ describe('SdQueryPopoverChip', () => {
   });
 
   // R1 G-4: nút × nằm trong div[role=button] của chip — nút lồng nút, trình đọc màn hình gộp làm một.
-  it('QB-B-11 the remove button sits beside the chip trigger, not inside it, and keeps its place in the pill', () => {
+  it('QB-B-11 the remove button sits beside the chip trigger, not inside it, and fills the end of the chip', () => {
     const el = fixture.nativeElement as HTMLElement;
     const trigger = el.querySelector('.c-chip') as HTMLElement;
     const remove = el.querySelector('.c-chip-remove') as HTMLElement;
@@ -144,22 +145,16 @@ describe('SdQueryPopoverChip', () => {
       .withContext('nested buttons')
       .toBe(0);
 
-    // Hình dạng giữ nguyên: × 20px trong viền chip, cách chevron 4px (gap) và mép phải 5px (viền 1px + đệm 4px), giữa theo chiều dọc.
+    // × rộng 24px, cao bằng chip, sát mép phải và không đè lên giá trị.
     const pill = trigger.getBoundingClientRect();
-    const chevron = trigger.querySelector('.c-chip-chevron')!.getBoundingClientRect();
+    const value = trigger.querySelector('.c-chip-value')!.getBoundingClientRect();
     const x = remove.getBoundingClientRect();
-    // why: Karma không nạp style toàn cục (box-sizing) — đọc chiều cao đã khai, không phải hộp viền.
-    expect(getComputedStyle(trigger).height).withContext('chip height (compact)').toBe('28px');
-    expect([x.width, x.height]).withContext('× size').toEqual([20, 20]);
-    expect(Math.round(x.left - chevron.right))
-      .withContext('gap after the chevron')
-      .toBe(4);
+    expect([pill.height, x.height]).withContext('chip and × height').toEqual([28, 28]);
+    expect(x.width).withContext('× width').toBe(24);
     expect(Math.round(pill.right - x.right))
       .withContext('× to the right edge')
-      .toBe(5);
-    expect(Math.abs(x.top + x.height / 2 - (pill.top + pill.height / 2)))
-      .withContext('× centred')
-      .toBeLessThan(1);
+      .toBe(0);
+    expect(x.left).withContext('× does not cover the value').toBeGreaterThanOrEqual(value.right);
 
     // Bấm × chỉ xoá, không mở popover của chip.
     remove.click();

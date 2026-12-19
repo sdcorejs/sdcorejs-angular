@@ -40,8 +40,8 @@ export async function tableRows(page: Page, scope: Locator | Page = page): Promi
   return rows;
 }
 
-/** Types a quick search term and applies it with Enter (sd-table applies quick search on Enter). */
-export async function quickSearch(page: Page, term: string): Promise<void> {
+/** Types a keyword in the search bar of the table and applies it with Enter. */
+export async function searchTable(page: Page, term: string): Promise<void> {
   const input = page
     .locator('sd-table')
     .getByPlaceholder(/Tìm theo/)

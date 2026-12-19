@@ -11,11 +11,9 @@ import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { Filter, Operator } from '@sdcorejs/utils/models';
 
 import { ɵsdQueryFilterActive } from '../../query-bar-filter';
-import { SdQueryField, sdQueryFieldIcon } from '../../query-bar.model';
+import { SdQueryField } from '../../query-bar.model';
 
 let nextHintId = 0;
-
-type Density = 'compact' | 'comfortable';
 
 /**
  * Completed inline chip (non-string/number — those use `<sd-query-inline-value-chip>`).
@@ -61,9 +59,6 @@ export class SdQueryInlineChip {
 
   /** The chip's Filter — used for `data` + `operator`. */
   readonly filter = input.required<Filter>();
-
-  /** Density preset — sizes the `.c-token` row. */
-  readonly density = input<Density>('compact');
 
   /** Whether the active operator is a multi-select (IN/NOT_IN). */
   readonly multiple = input(false);
@@ -123,8 +118,6 @@ export class SdQueryInlineChip {
   // ---------------------------------------------------------------------------
   // Template helpers
   // ---------------------------------------------------------------------------
-
-  readonly iconName = computed<string>(() => sdQueryFieldIcon(this.field()));
 
   /** Operator code — convenience accessor for template. */
   readonly operator = computed<Operator>(() => (this.filter() as any).operator as Operator);

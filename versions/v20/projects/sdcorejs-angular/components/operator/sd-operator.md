@@ -133,6 +133,6 @@ startChoosingOperator(): void {
 
 - `<sd-query-bar>` — uses this picker for filter chips (`readonly` `xs` on chips, interactive `xs` in the build flow, `sm` in the popover header).
 - `<sd-query-builder>` — uses this picker for rule operators.
-- `<sd-table>` — column/external filters share the same `Operator` vocabulary, in the order of `filter.operator.list`. Default column-filter controls with two or more operators show the operator as a chip inside the field; `filterDef` templates, split filters and single-operator lists keep this standalone picker at `size="sm"`.
+- `<sd-table>` — column filters share the same `Operator` vocabulary, in the order of `filter.operator.list`; fields of `filter.search` name theirs in `defaultOperator`. Default column-filter controls with two or more operators show the operator as a chip inside the field; `filterDef` templates, split filters and single-operator lists keep this standalone picker at `size="sm"`.
 - `<sd-input>`, `<sd-input-number>`, `<sd-select>`, `<sd-date>`, `<sd-date-range>` — `[operators]` / `[(operator)]` render the same chip and menu inside the field.
 - `OPERATORS` / `Operator` from `@sdcorejs/utils` — source of truth for allowed operator codes, icons, and i18n keys.

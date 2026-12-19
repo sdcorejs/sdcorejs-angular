@@ -54,7 +54,7 @@ export class ɵSdSearchFieldInputDirective implements DoCheck {
 }
 
 /**
- * Khung ô tìm kiếm dùng chung cho các ô tự viết (kanban, quick search của table, palette form builder,
+ * Khung ô tìm kiếm dùng chung cho các ô tự viết (kanban, ô từ khoá trên Search bar của table, palette form builder,
  * ô lọc trong panel sd-select). Primitive chỉ lo hình dạng: cỡ, viền/focus theo token control, icon
  * `search`, nút xoá và slot cuối `[sdSearchFieldEnd]`. Logic (debounce, Enter để áp dụng, Escape để xoá)
  * thuộc component dùng nó.

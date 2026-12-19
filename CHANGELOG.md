@@ -34,7 +34,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+> [!IMPORTANT]
+> **Before upgrading:** Move `externalFilters` and `quickSearch` of every `sd-table` to `filter.search` with the conversion table under **Table**, give tables whose users turned filters on `config: { visible: true }`, then go through the changes there that compile without an error. Rename `inlineExternal` to `visible` where code reads `filterRegister.configuration`. Remove `externalFilterCollapsed` from `sd-page-list`. Remove `(click)` from an `sd-button` with `sd-button-item` where it was dead code: it now runs. Move `sd-query-bar` code and tests to its one input: `(searchChange)` fires when the term is confirmed, and its `data-autoid`s and classes changed. Set `initialZoom="page-fit"` and `scrollMode="page"` on `sd-preview-pdf` to keep its previous view. Set `disableEscapeClose` on an `sd-modal` that ESC must not close, in place of the deprecated `disableBackdropClose`. Give tests that stub `window.confirm` to answer the unsaved-changes prompt an `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER`, and set `canSave: false` on a watcher whose `save` does not store the changes. Custom i18n catalogs need the new keys listed under **General**, must take `{count}` out of `core.component.query-bar.clear-all`, and must turn `core.service.unsaved-changes.message` into a statement.
+
+**Highlights**
+
+- `sd-table` has two filter forms: a search bar with fields, and a query bar that is one input. Both come from the same option `filter.search`, and users can switch between them.
+- `filter.applyOn: 'search'` makes every filter of a table wait for the Search button. `filter.savedFilters` lets users save up to 10 filters and pick them again in either form.
+- `sd-button` can run a command and have a menu at the same time.
+- Leaving a page with unsaved changes asks in a Core dialog that can save, and inside `sd-tab-router-outlet` it asks only about the open tab.
+
 ### Changed (BREAKING for consumers)
+
+#### Button
+
+- An `sd-button` with `sd-button-item` now runs its `(click)`, which never fired before. An arrow joined at its right opens the menu; with `openOnHover` the menu opens on hover and there is no arrow. Remove a `(click)` that was dead code.
+  - Listening from code (`click.subscribe()`) counts too. Such a button keeps its `htmlType`, so `htmlType="submit"` submits the form.
+  - A button with a menu and no `(click)` opens the menu as before.
 
 #### Modal
 
@@ -49,36 +65,123 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The modal handles the backdrop and ESC itself (Material's `disableClose` is always `true`), so an ESC a child control already handled never closes it, also when the backdrop closes it.
 - A modal without a `title` now shows its header with the close button, unless `hideClose` is set. The button's accessible name comes from i18n `core.common.close`, and a heading projected into `sdHeaderLeft` names the modal.
 
+#### Page List
+
+- `SdPageList.externalFilterCollapsed` is removed: the table has no panel to collapse. Set `invisible: true` on fields that take too much room on short screens.
+
 #### Preview PDF
 
 - `sd-preview-pdf` defaults to fit width and continuous scrolling. The sidebar starts open only from 960px; below 560px it opens over the page. To retain the previous zoom and reading mode, set both inputs explicitly.
 
-```diff
--<sd-preview-pdf [source]="file" />
-+<sd-preview-pdf [source]="file" initialZoom="page-fit" scrollMode="page" />
-```
+  ```diff
+  -<sd-preview-pdf [source]="file" />
+  +<sd-preview-pdf [source]="file" initialZoom="page-fit" scrollMode="page" />
+  ```
 
 - The floating toolbar and the header of `sd-preview-pdf` are now one toolbar on top. Tests that use its auto IDs need an update: `first`, `last` and `scroll-mode` are in the **More options** menu (`more`), `prev` and `next` exist only with `scrollMode="page"`, and one button carries `fit-page` or `fit-width`, whichever it will apply. `showToolbar` now hides the page, zoom and view controls, not the toolbar. `downloadable="false"` also hides open in new tab.
+
+#### Query Bar
+
+- `sd-query-bar` is one input. Each condition is a chip, and text confirmed with Enter becomes the search term, the last chip. The separate search box, the **+** button and the **Add condition** box are gone.
+  - `search` and `(searchChange)` change when the term is entered, edited or removed, no longer on every key.
+  - Tests that fill the search box type into `<autoId>-search` and press Enter. `<autoId>-search-clear` is now `<autoId>-term-clear`; `<autoId>-add-condition` is gone, since the list of conditions opens from the input.
+  - `.c-clear-all`, `.c-search-trigger` and `.c-saved-filters` are gone. Search, Clear and the menu are `sd-button`s with `data-autoid` `<autoId>-submit`, `<autoId>-clear` and `<autoId>-saved-filters`, and the real `button` is inside them.
+  - Members of `SdQueryBar` that only its template used are removed: `searchPlaceholder`, `searchLabel`, `searchClearLabel`, `addConditionLabel`, `addFilterLabel`, `addDisabled`, `addQuery`, `usedFieldKeys`, `openAddList`, `onAddInput`, `onAddKeydown`, `onMainKeydown`, `clearSearch` and `onSearchEscape`.
+- `core.component.query-bar.clear-all` no longer gets `{count}`: a custom catalog that still has it shows the text `{count}`.
+- At most 10 filters can be saved under one `savedFiltersKey`. A longer list from before stays and can still be picked.
 
 #### Query builder
 
 - The AND/OR connector of `sd-query-builder` is now an `sd-segmented`: its two choices are `role="radio"` with `aria-checked`, and the `active` class is gone. Tests that find them as buttons need an update; the AND and OR texts are the same.
 
-```diff
--page.getByRole('button', { name: 'OR' })
-+page.getByRole('radio', { name: 'OR' })
-```
+  ```diff
+  -page.getByRole('button', { name: 'OR' })
+  +page.getByRole('radio', { name: 'OR' })
+  ```
 
 - The `+` and remove buttons of `sd-query-builder` are now `sd-button`s, and the `+` menu uses `sd-button-item`. The `qb-btn*` and `qb-dropdown` classes are gone and the menu actions are `role="menuitem"` without the "+" in their text. The component methods `toggleDropdown` and `closeAllDropdowns`, the computed `addLabel` and the `open` field of `SdQbGroup` are removed.
 
-```diff
--page.getByRole('button', { name: '+ Điều kiện' })
-+page.getByRole('menuitem', { name: 'Điều kiện' })
-```
+  ```diff
+  -page.getByRole('button', { name: '+ Điều kiện' })
+  +page.getByRole('menuitem', { name: 'Điều kiện' })
+  ```
 
 #### Select
 
 - `[clearable]="false"` also hides the clear button of the box, which then keeps its chevron. It used to apply only to `viewed="inline"`. Remove the input where users still need to clear the value.
+
+#### Table
+
+- The external filter panel is removed. Its fields and quick search are one option, `filter.search`, shown as `filter.mode: 'search-bar'` (default) or `'query-bar'`. The compiler reports every row below except the rows for `hidden` and for filters without `defaultShowing`.
+
+  | 3.14 | Now |
+  | --- | --- |
+  | `externalFilters: [...]` | `search: { filters: [...], hideTerm: true }`, or add them to `search.filters` when the table also had quick search |
+  | external filter with `defaultShowing: true` | delete the line |
+  | external filter without `defaultShowing`, or with `false` | `invisible: true`; users turn it on in the settings, so the table needs `config: { visible: true }` |
+  | external filter with `hidden` (had no effect) | delete the line: `hidden: true` now removes the field for good |
+  | `quickSearch: {...}` | `search: {...}` |
+  | `mode: 'default'` | delete the line, or `mode: 'search-bar'` |
+  | `manualFilter: true` | `applyOn: 'search'`, also in `SD_TABLE_CONFIGURATION.filter` |
+  | `hideExternalFilterToolbar`, `externalFilterPerRow`, `collapsible`, `externalFilterCollapsed` | delete the line, also in `SD_TABLE_CONFIGURATION.filter` and `SD_TABLE_LAYOUT` |
+  | `queryBar: { savedFilters: { key } }` | `savedFilters: { key }` |
+  | `TableFilterConfiguration.inlineExternal` (`filterRegister.configuration`) | `visible` |
+  | `filterReq.rawExternalFilter.x` | `filterReq.search?.filters['x']` |
+  | `filterReq.quickSearch` | `filterReq.search` |
+  | `onFilter(req, { externalFilterValid, quickSearchValid })` | `onFilter(req, { searchValid })` |
+  | `setFilter({ externalFilter, quickSearch })` | `setFilter({ search: { term, filters } })` |
+  | `SdConvertToPagingReq(req, { externalFilters, quickSearch })` | `SdConvertToPagingReq(req, { search })` |
+  | `sdTableQueryParams(id, { quickSearch: 'a', externalFilter: x })` | `sdTableQueryParams(id, { search: { term: 'a', filters: x } })` |
+  | `sdTableQuickSearchRightDef`, `SdTableQuickSearchRightDefDirective` | `sdTableSearchRightDef`, `SdTableSearchRightDefDirective` |
+  | `SdTableExternalFilter`, `SdTableQuickFilter`, `SdTableQuickSearchFilter` | `SdTableSearchFilter` |
+  | `SdTableOptionQuickSearch` | `SdTableOptionSearch` |
+  | `SdTableQuickSearchValue`, `SdTableQuickSearchFilterValue` | `SdTableSearchValue` and its `filters` |
+
+  ```diff
+    filter: {
+  -   manualFilter: true,
+  -   hideExternalFilterToolbar: false,
+  -   quickSearch: { containFields: ['code', 'name'] },
+  -   externalFilters: [
+  -     { field: 'status', title: 'Status', type: 'string', defaultShowing: true },
+  -     { field: 'note', title: 'Note', type: 'string' },
+  -   ],
+  +   applyOn: 'search',
+  +   search: {
+  +     containFields: ['code', 'name'],
+  +     filters: [
+  +       { field: 'status', title: 'Status', type: 'string' },
+  +       { field: 'note', title: 'Note', type: 'string', invisible: true },
+  +     ],
+  +   },
+    }
+  ```
+
+- These changes compile without an error. Search the code for them:
+  - **Templates of `custom` fields and `sdTableFilterDef`** get `filters` instead of `externalFilter`: change `let-externalFilter="externalFilter"` to `let-filters="filters"`. `autoId` in them ends with `-search-<field>` instead of `-external-<field>`.
+  - **`reload()`** of a table with `applyOn: 'search'` reads with the applied values. With `manualFilter: true` it also applied what the user was still entering. Call `setFilter()` to apply values of your own. The Reload button still applies everything.
+  - **`setFilter({ columnFilter })`** keeps the fields of `search`. It used to empty the external filters. Add `search: { filters: {} }` to empty them.
+  - **Local tables** filter their rows by every field of `search.filters` except `custom`; external filters used to leave that to the application. Drop your own filtering in `items()`, or use a `custom` field. A `required` field without a value shows no rows.
+  - **Query bar:** only `required` fields have a chip from the start. Shown external filters and dropdowns used to have one too; list them in `queryBar.pinned`. Columns are offered also with `hideInlineFilter: true`; leave them out with `queryBar.exclude` or `filter.disabled` of the column. `onChange` and `operatorChange` run when a chip is finished, not when the values apply.
+  - **Clear** leaves `hidden` and `disabled` fields, hidden columns and columns with `filter.disabled` alone. They used to go back to their default.
+  - **Phones** keep only `required` `values` and `lazy-values` fields in the top row. Other dropdowns of quick search are in the filter sheet and the chips.
+  - **`pagingReq.filters`** lists the fields of `search.filters` before the columns. The quick-search dropdowns used to come after them.
+  - **`sdViewsFromSavedFilters('sd-table:<key>')`** of `sd-view-tabs` only finds filters saved before the upgrade.
+- The header is 40px high without the filters under the column titles, instead of 56px. With them it stays 88px. Grouped titles take 32px per row.
+- Tests that use `data-autoid` need an update. Unless a row says otherwise, the part before these endings is the same.
+
+  | 3.14 | Now |
+  | --- | --- |
+  | `-quick-search-term`, `-quick-search-clear` | `-search-term`, `-search-clear`, also on phones |
+  | `-quick-search-<field>`, `-external-<field>` | `-search-<field>` |
+  | `components-button-<B>-external-submit`, `components-button-<B>-external-clear` on the `button` | `<B>-filter-submit`, `<B>-filter-clear` on the `sd-button`; the `button` inside has `components-button-<B>-filter-submit` only with `savedFilters` |
+  | — | `<B>-filter-options`: the menu button with `savedFilters` and `applyOn: 'commit'` |
+  | `-external-setting` and its entries | gone; users turn fields on in the settings modal, tab **Bộ lọc** |
+  | `-query-bar-add-condition`, `-query-bar-search-clear` | see **Query Bar** |
+  | `-query-bar-saved-filters` | `-query-bar-options`; with `applyOn: 'search'` the menu is on `-query-bar-submit` |
+  | `data-filter-mode="default"` | `data-filter-mode="search-bar"` |
+
+- Members of `SdTable` that its templates used are removed: `externalFilter`, `quickSearchOption`, `quickSearchValue`, `quickSearchValid`, `externalFilterCollapsedByDefault`, `sdQuickSearchRightDef`, `onQuickSearchChange`, `onFilterChange`, `onFilterCommit`, `onOperatorChange` and `onQueryBarApply`. `columnFilter` and `columnOperator` are read-only references. Read the applied values from `filterReq` or `filterRegister.value.get()` and write them with `setFilter()`.
 
 #### Unsaved changes
 
@@ -91,6 +194,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ```
 
 ### Added
+
+#### Button
+
+- `openOnHover` also works on a button with `(click)`: hovering for 0.2 s opens the menu, clicking runs the command. On a device that cannot hover, an arrow opens the menu.
+- The part that opens a menu can be used from the keyboard: ↓ and ↑ open it at the first or last item. Screen readers are told about the menu, and the arrow has its own name.
 
 #### Confirm
 
@@ -110,8 +218,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - New action and method `openInNewTab()` opens the file in a browser tab, separate from download.
   - Details: auto IDs `open-new-tab` and `more`, i18n keys `core.component.preview-pdf.open-new-tab` and `core.component.preview-pdf.more`, optional adapter members `openInNewTab` and `devicePixelRatio`.
 
+#### Query Bar
+
+- With `applyOn: 'search'`, the Search button turns solid while chips, AND/OR or the search term are not applied; `pending()` holds the same state. A value written by the host counts as applied.
+- A red dot on the Search or menu button tells that something is being filtered.
+- Typing in the input narrows the list of conditions, ignoring case and Vietnamese accents. Backspace in the empty input selects the last chip; pressed again, it removes the chip.
+- `focusInput()`, `openList()` and `removeTerm()`.
+
 #### Table
 
+- Search bar: `filter.search` has the keyword and the filter fields in one row at the top of the card, with any type a filter field can have.
+  - `hideTerm: true` leaves only the fields.
+  - `invisible: true` hides a field until the user turns it on in the settings, `hidden` removes it and `disabled` makes it read-only. `hidden` and `disabled` also take a `Signal`, and so does `default` of every type.
+- Query bar: one input for the keyword and the conditions, as described under **Query Bar**.
+- `filter.applyOn: 'commit' | 'search'` covers the whole table: fields, keyword and filters under the columns.
+- `filter.savedFilters: { key }` works in both forms and on a table that only has column filters. It keeps up to 10 filters in this browser under `sd-table:savedFilters:<key>`. Picking one reads the data once, also with `applyOn: 'search'`.
+- One block of buttons in both forms: Search, or the menu of saved filters, with Clear. Clear puts every filter of the table back to its default. A red dot tells that the table is filtered; Search turns solid while values are not applied.
+- A field that is turned off shows itself while it has a value. A condition that a form cannot show is dropped when the user switches to that form, and a toast names it.
 - Output `sdDataStateAction` re-emits the action of the empty or error state, so an `sdDataStateTemplate` button wired to `action()` reaches the page.
 - Row controls on desktop have accessible names that say which row they act on: the select-all checkbox ("select page"), each row checkbox or radio, the expand button, and icon commands ("Sửa, ĐH-1"). The row is named by `mobile.rowLabel`, else a primitive `rowKey`, else its number, with the existing `core.component.table.mobile.*` i18n keys. Group rows name their checkbox and their collapse button after the group values (new keys `core.component.table.select-group` and `core.component.table.toggle-group`).
 
@@ -132,11 +255,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `syncQueryParams` writes the open view's id to the query param `view-<autoId>` and opens that view again from a link, like `sd-table`, `sd-tab-group` and `sd-anchor`. Needs `autoId`. The default view keeps a clean URL; a personal view opens once the store has listed it.
 
+#### General
+
+- New i18n keys in the five locales: `core.component.button.menu`, `.menu-of` and `.menu-hint`; `core.component.query-bar.active`, `.chip-selected`, `.edit-term`, `.pending`, `.placeholder.add`, `.placeholder.search-or-add`, `.saved-filters.count`, `.saved-filters.full` and `.search-for`; `core.component.table.filters-dropped`, `.select-group` and `.toggle-group`; `core.component.table.config.mode-search-bar` and `.mode-search-bar-hint`; `core.service.unsaved-changes.title`, `.stay`, `.discard` and `.save`; `core.component.preview-pdf.more`, `.open-new-tab`, `.renewal.title`, `.renewal.body` and `.retrying`.
+
 ### Changed
 
 #### Entity picker
 
 - `label` now renders a visible `sd-label` above the picker (the view label in viewed mode); it used to only name the trigger. Remove a label the page draws itself above the picker.
+
+#### Pattern
+
+- The list pages use `filter.search`. The display settings of `/pattern/order` choose the keyword, the filter fields and `filter.applyOn`. Stored settings and `?cfg=` links from before still work.
+- Decision E6 allows the keyword and filter fields on one screen, since they share one row; each field still has one place to filter. The warning in the display settings is gone.
+
+#### Query Bar
+
+- Clear applies at once with the default `applyOn: 'search'` too. Before, it removed the chips and locked Search, so the list stayed filtered. A host that applied by itself after Clear can drop that code; `onClearAll` and `clearAll()` from code still apply nothing.
+- Clear, Search and the saved filters are one block of round buttons at the end of the bar. With saved filters, hovering Search opens the menu; with `applyOn: 'commit'` there is the menu button alone. Clear reads “Bỏ lọc” / “Clear filters”.
+- Search is locked only while a `required` field is empty. Before, it was also locked on an empty bar, so removing the last chip could not be applied; `canSearch()` follows.
+
+#### Table
+
+- Filter values, the fields users turned on or off, the filter form, links and saved filters of 3.14 are still read. Links made by this version and opened in 3.14 lose the former external filters.
+  - Stored values and choices start over when the same release also changes default values, columns or the list of filters, or when a table had more than four `values` fields spread over quick search and the external filters. Saved filters and links are not affected.
+- The settings modal names the forms **Thanh tìm kiếm** and **Thanh bộ lọc**. Its list of fields is for the search bar only, since the query bar offers every field.
+- Callbacks of a column get the column object of the option instead of the copy with the user's settings.
+- The dot on the footer settings button is red instead of primary.
+
+### Deprecated
+
+#### Table
+
+- `defaultShowing` of `sdTableFilterDef` has no effect.
 
 ### Fixed
 
@@ -196,6 +348,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Opening a PDF with selectable text in `sd-preview-pdf` no longer adds an extra scrollbar to a full-height page. The document still scrolls inside the viewer.
 - The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable.
 - The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.
+
+#### Query Bar
+
+- In `sd-table` with `filter.mode: 'query-bar'` and `applyOn: 'search'`, edits that were not applied yet can be cleared. A `required` value changed but not applied no longer goes back to the old one on Clear.
+- Clear also drops a chip that is still being built. Before, `sd-table` kept the old chips on the bar until that chip was closed.
+- In `sd-table`, a pinned column whose `operator.list` has no `default` no longer calls `operatorChange` when another chip applies.
+- Saving, deleting and Undo of a saved filter keep the filters another browser tab or page has saved under the same key in the meantime.
 
 #### Query builder
 

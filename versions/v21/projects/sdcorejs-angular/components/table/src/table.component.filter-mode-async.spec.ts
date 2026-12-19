@@ -73,16 +73,17 @@ describe('SdTable filter mode with asynchronous reads', () => {
       { field: 'status', title: 'Trạng thái', type: 'values', option: { items: STATUSES, valueField: 'id', displayField: 'name' } },
     ],
     filter: {
-      externalFilters: [
-        {
-          field: 'status',
-          title: 'Trạng thái',
-          type: 'values',
-          defaultShowing: true,
-          option: { items: STATUSES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
-        },
-        { field: 'note', title: 'Ghi chú', type: 'string' },
-      ],
+      search: {
+        filters: [
+          {
+            field: 'status',
+            title: 'Trạng thái',
+            type: 'values',
+            option: { items: STATUSES, valueField: 'id', displayField: 'name', selection: 'MULTIPLE' },
+          },
+          { field: 'note', title: 'Ghi chú', type: 'string', invisible: true },
+        ],
+      },
       ...filter,
     } as ServerOption['filter'],
   });
@@ -130,10 +131,22 @@ describe('SdTable filter mode with asynchronous reads', () => {
   const chipOf = (field: string) => bar().filters()[indexOf(field)];
   const pagingOf = (call: jasmine.CallInfo<jasmine.Func>): PagingReq => call.args[1];
   const config = (): ConfigComponent => fixture.debugElement.query(By.directive(ConfigComponent)).componentInstance;
+  /** Enters a value the way the user does: in the chip on the bar, or in the chip being built when there is none yet. */
+  const commit = (field: string, data: unknown) => {
+    if (indexOf(field) >= 0) {
+      bar().onInlineCommit(indexOf(field), data);
+      return;
+    }
+    bar().openField(field);
+    fixture.detectChanges();
+    bar().commitBuildValue(data);
+  };
   const inlineChip = (field: string): InlineValueChip =>
     fixture.debugElement.queryAll(By.css('sd-query-bar sd-query-inline-value-chip, sd-query-bar sd-query-inline-chip'))[indexOf(field)]
       .componentInstance;
-  const pickMode = (next: 'default' | 'query-bar' | undefined) => {
+  /** The box of a filter on the search bar. */
+  const field = (name: string) => el().querySelector(`.sd-search-bar-field[data-field="${name}"]`);
+  const pickMode = (next: 'search-bar' | 'query-bar' | undefined) => {
     table.filterRegister!.configuration.set({ mode: next });
     settle();
   };
@@ -167,51 +180,51 @@ describe('SdTable filter mode with asynchronous reads', () => {
       answer(0, [row('DH-1')]);
       expect(codes()).toEqual(['DH-1']);
       pickMode(undefined);
-      expect(mode()).toBe('default');
+      expect(mode()).toBe('search-bar');
       expect(loader).toHaveBeenCalledTimes(1);
       expect(codes()).toEqual(['DH-1']);
     }));
 
-    it('carries the applied values onto the bar and back, and an edit there sends what the default controls send', fakeAsync(() => {
+    it('carries the applied values onto the bar and back, and an edit there sends what the search bar sends', fakeAsync(() => {
       loader.and.callFake(() => Promise.resolve({ items: [], total: 0 }));
       mount(buildOption());
-      table.setFilter({ columnFilter: { total: 5 }, externalFilter: { status: ['new'] } });
+      table.setFilter({ columnFilter: { total: 5 }, search: { filters: { status: ['new'] } } });
       settle();
       const before = loader.calls.count();
       pickMode('query-bar');
       expect(loader.calls.count()).withContext('switching reads nothing').toBe(before);
       expect(chipOf('column:total')).toEqual(jasmine.objectContaining({ data: 5 }));
-      expect(chipOf('external:status')).toEqual(jasmine.objectContaining({ data: ['new'] }));
+      expect(chipOf('search:status')).toEqual(jasmine.objectContaining({ data: ['new'] }));
 
-      bar().onInlineCommit(indexOf('external:status'), ['new', 'paid']);
+      commit('search:status', ['new', 'paid']);
       settle();
       expect(loader.calls.count()).toBe(before + 1);
       const viaBar = pagingOf(loader.calls.mostRecent()).filters;
 
-      pickMode('default');
-      expect(table.getFilterRequest().rawExternalFilter).toEqual(jasmine.objectContaining({ status: ['new', 'paid'] }));
+      pickMode('search-bar');
+      expect(table.getFilterRequest().search?.filters).toEqual(jasmine.objectContaining({ status: ['new', 'paid'] }));
       expect(table.getFilterRequest().rawColumnFilter).toEqual(jasmine.objectContaining({ total: 5 }));
-      table.setFilter({ columnFilter: { total: 5 }, externalFilter: { status: ['new'] } });
+      table.setFilter({ columnFilter: { total: 5 }, search: { filters: { status: ['new'] } } });
       settle();
-      table.setFilter({ columnFilter: { total: 5 }, externalFilter: { status: ['new', 'paid'] } });
+      table.setFilter({ columnFilter: { total: 5 }, search: { filters: { status: ['new', 'paid'] } } });
       settle();
       expect(pagingOf(loader.calls.mostRecent()).filters).toEqual(viaBar);
     }));
 
-    it('flips to the default controls on mobile and back to the bar on desktop without a read', fakeAsync(() => {
+    it('flips to the search bar on mobile and back to the bar on desktop without a read', fakeAsync(() => {
       mount(buildOption({ mode: 'query-bar' }));
       answer(0, []);
-      bar().onInlineCommit(indexOf('external:status'), ['new']);
+      commit('search:status', ['new']);
       settle();
       answer(1, [row('DH-NEW')]);
       const calls = loader.calls.count();
       mobile.set(true);
       settle();
-      expect(mode()).toBe('default');
+      expect(mode()).toBe('search-bar');
       mobile.set(false);
       settle();
       expect(mode()).toBe('query-bar');
-      expect(chipOf('external:status')).toEqual(jasmine.objectContaining({ data: ['new'] }));
+      expect(chipOf('search:status')).toEqual(jasmine.objectContaining({ data: ['new'] }));
       expect(loader.calls.count()).toBe(calls);
       expect(codes()).toEqual(['DH-NEW']);
     }));
@@ -223,23 +236,23 @@ describe('SdTable filter mode with asynchronous reads', () => {
     it('renders the latest edit when an earlier read answers late', fakeAsync(() => {
       mount(buildOption({ mode: 'query-bar' }));
       answer(0, [row('DH-0')]);
-      bar().onInlineCommit(indexOf('external:status'), ['new']);
+      commit('search:status', ['new']);
       settle();
       expect(reads.length).toBe(2);
-      bar().onInlineCommit(indexOf('external:status'), ['paid']);
+      commit('search:status', ['paid']);
       settle();
       expect(reads.length).toBe(3);
       answer(2, [row('DH-PAID')]);
       answer(1, [row('DH-NEW')]);
       expect(codes()).withContext('the late answer of the replaced read is dropped').toEqual(['DH-PAID']);
-      expect(table.getFilterRequest().rawExternalFilter).toEqual(jasmine.objectContaining({ status: ['paid'] }));
+      expect(table.getFilterRequest().search?.filters).toEqual(jasmine.objectContaining({ status: ['paid'] }));
     }));
 
     it('sends one read for edits made inside the debounce', fakeAsync(() => {
       mount(buildOption({ mode: 'query-bar' }));
       answer(0, []);
       loader.calls.reset();
-      bar().onInlineCommit(indexOf('external:status'), ['new']);
+      commit('search:status', ['new']);
       fixture.detectChanges();
       tick(300);
       bar().openField('column:total');
@@ -248,7 +261,7 @@ describe('SdTable filter mode with asynchronous reads', () => {
       settle();
       expect(loader).toHaveBeenCalledTimes(1);
       const request = table.getFilterRequest();
-      expect(request.rawExternalFilter).toEqual(jasmine.objectContaining({ status: ['new'] }));
+      expect(request.search?.filters).toEqual(jasmine.objectContaining({ status: ['new'] }));
       expect(request.rawColumnFilter).toEqual(jasmine.objectContaining({ total: 5 }));
     }));
 
@@ -262,7 +275,7 @@ describe('SdTable filter mode with asynchronous reads', () => {
       fixture.detectChanges();
       expect(bar().building()?.field.key).toBe('column:code');
 
-      table.setFilter({ columnFilter: { total: 6 }, externalFilter: { status: ['paid'] } });
+      table.setFilter({ columnFilter: { total: 6 }, search: { filters: { status: ['paid'] } } });
       settle();
       expect(indexOf('column:total')).withContext('waits while a chip is built').toBe(-1);
       expect(bar().building()?.field.key).withContext('the chip being built stays').toBe('column:code');
@@ -270,31 +283,29 @@ describe('SdTable filter mode with asynchronous reads', () => {
       bar().cancelBuild();
       settle();
       expect(chipOf('column:total')).toEqual(jasmine.objectContaining({ data: 6 }));
-      expect(chipOf('external:status')).toEqual(jasmine.objectContaining({ data: ['paid'] }));
+      expect(chipOf('search:status')).toEqual(jasmine.objectContaining({ data: ['paid'] }));
     }));
 
     it('keeps the text typed in a chip when another field changes from outside', fakeAsync(() => {
-      mount(buildOption({ mode: 'query-bar' }));
+      mount(buildOption({ mode: 'query-bar', queryBar: { pinned: ['note'] } }));
       answer(0, []);
-      table.filterRegister!.configuration.set({ inlineExternal: { status: true, note: true } });
-      settle();
-      expect(indexOf('external:note')).toBeGreaterThan(-1);
+      expect(indexOf('search:note')).toBeGreaterThan(-1);
 
-      const typing = inlineChip('external:note');
+      const typing = inlineChip('search:note');
       typing.onFocus();
       typing.draft.set('giao gấp');
       fixture.detectChanges();
-      table.setFilter({ columnFilter: {}, externalFilter: { status: ['paid'] } });
+      table.setFilter({ columnFilter: {}, search: { filters: { status: ['paid'] } } });
       settle();
       answer(reads.length - 1, []);
-      expect(chipOf('external:status')).toEqual(jasmine.objectContaining({ data: ['paid'] }));
-      expect(inlineChip('external:note').draft()).withContext('the draft survives the outside change').toBe('giao gấp');
+      expect(chipOf('search:status')).toEqual(jasmine.objectContaining({ data: ['paid'] }));
+      expect(inlineChip('search:note').draft()).withContext('the draft survives the outside change').toBe('giao gấp');
 
       loader.calls.reset();
-      inlineChip('external:note').commitSingle();
+      inlineChip('search:note').commitSingle();
       settle();
       expect(loader).toHaveBeenCalledTimes(1);
-      expect(table.getFilterRequest().rawExternalFilter).toEqual(jasmine.objectContaining({ status: ['paid'], note: 'giao gấp' }));
+      expect(table.getFilterRequest().search?.filters).toEqual(jasmine.objectContaining({ status: ['paid'], note: 'giao gấp' }));
     }));
   });
 
@@ -311,20 +322,19 @@ describe('SdTable filter mode with asynchronous reads', () => {
 
     // why: Áp dụng chỉ ghi thiết lập cột khi nó đổi; tab Bộ lọc không đọc lại. Khôi phục mặc định luôn hydrate lại cấu
     // hình và đọc lại đúng một lần.
-    it('pins a filter on the bar from the settings without a read', fakeAsync(() => {
-      mount(buildOption({ mode: 'query-bar' }));
+    it('shows a filter on the search bar from the settings without a read', fakeAsync(() => {
+      mount(buildOption());
       answer(0, [row('DH-1')]);
-      expect(indexOf('external:note')).toBe(-1);
+      expect(field('note')).toBeNull();
       config().open();
       settle();
       config().selectTab('filters');
-      config().setInline('note', true);
+      config().setFilterShown('note', true);
       config().onSave();
       settle();
-      expect(indexOf('external:note')).toBeGreaterThan(-1);
+      expect(field('note')).not.toBeNull();
       expect(loader).toHaveBeenCalledTimes(1);
       expect(codes()).toEqual(['DH-1']);
-      expect(mode()).toBe('query-bar');
     }));
 
     it('switches the mode from the settings without a read, and the read in flight still renders', fakeAsync(() => {
@@ -343,12 +353,12 @@ describe('SdTable filter mode with asynchronous reads', () => {
 
     it('restores defaults while a read is in flight: the late answer is dropped and the new read renders', fakeAsync(() => {
       mount(buildOption());
-      table.filterRegister!.configuration.set({ mode: 'query-bar', inlineExternal: { status: true, note: true } });
+      table.filterRegister!.configuration.set({ mode: 'query-bar', visible: { status: true, note: true } });
       settle();
       expect(mode()).toBe('query-bar');
       restoreDefaults();
-      expect(mode()).toBe('default');
-      expect(table.filterRegister!.configuration.get()).toEqual({ inlineExternal: { status: true, note: false } });
+      expect(mode()).toBe('search-bar');
+      expect(table.filterRegister!.configuration.get()).toEqual({ visible: { status: true, note: false } });
       expect(loader).toHaveBeenCalledTimes(2);
       answer(0, [row('DH-OLD')]);
       expect(codes()).withContext('the read from before Restore defaults is dropped').toEqual([]);
@@ -364,16 +374,16 @@ describe('SdTable filter mode with asynchronous reads', () => {
       loader.and.callFake(() => Promise.resolve({ items: [], total: 0 }));
       mount(buildOption({ key, cacheable: true }));
       pickMode('query-bar');
-      bar().onInlineCommit(indexOf('external:status'), ['paid']);
+      commit('search:status', ['paid']);
       settle();
       fixture.destroy();
 
       loader.calls.reset();
       mount(buildOption({ key, cacheable: true }));
       expect(mode()).toBe('query-bar');
-      expect(chipOf('external:status')).toEqual(jasmine.objectContaining({ data: ['paid'] }));
+      expect(chipOf('search:status')).toEqual(jasmine.objectContaining({ data: ['paid'] }));
       expect(loader).toHaveBeenCalledTimes(1);
-      expect(table.getFilterRequest().rawExternalFilter).toEqual(jasmine.objectContaining({ status: ['paid'] }));
+      expect(table.getFilterRequest().search?.filters).toEqual(jasmine.objectContaining({ status: ['paid'] }));
     }));
 
     it('keeps the stored mode across a new option object with filter.key, and loses it without (documented)', fakeAsync(() => {
@@ -389,7 +399,7 @@ describe('SdTable filter mode with asynchronous reads', () => {
       pickMode('query-bar');
       fixture.componentInstance.option = buildOption();
       settle();
-      expect(mode()).withContext('without filter.key the setup lives as long as the option object').toBe('default');
+      expect(mode()).withContext('without filter.key the setup lives as long as the option object').toBe('search-bar');
     }));
   });
 });

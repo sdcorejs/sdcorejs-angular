@@ -5,12 +5,17 @@ import { By } from '@angular/platform-browser';
 import { SdTable } from './table.component';
 import { SdTableOption } from './models/table-option.model';
 import { SdTableItem } from './models/table-item.model';
-import { SdTableColumn } from './models/table-column.model';
 import { SdGroupPipe } from './pipes/sd-group.pipe';
 import { buildColumnWidthMap } from './services/column-width.util';
 import { SdTableCommandHeaderDefDirective } from './directives/sd-table-command-header-def.directive';
 import { SdViewportService } from '@sdcorejs/angular/services/viewport';
 import { I18nService } from '@sdcorejs/angular/i18n';
+
+/** Người dùng sửa ô lọc dưới cột `field`, rồi Enter hoặc rời ô. */
+const editColumn = <T>(table: SdTable<T>, field: string, value: unknown, edit: 'enter' | 'blur'): void => {
+  table.columnFilter[field] = value;
+  table['filterSession'].change(`column:${field}`, edit);
+};
 
 describe('buildColumnWidthMap', () => {
   it('trả map field → width cho mọi field có width', () => {
@@ -309,14 +314,13 @@ describe('Filter commit (blur) vs filter change (enter / reload)', () => {
     TestBed.configureTestingModule({ imports: [HostComponent, DefaultFilterHostComponent, LateDefaultFilterHostComponent] });
   });
 
-  it('onFilterCommit ghi columnFilter vào filterRegister với notReload:true — không trigger reload', fakeAsync(() => {
+  it('rời ô lọc dưới cột chỉ ghi vào filterRegister, không đọc lại', fakeAsync(() => {
     setupTable();
     expect(table.filterRegister).withContext('filterRegister đã init sau detectChanges + flush').toBeTruthy();
 
     const callsAfterInit = host.itemsSpy.calls.count();
 
-    table.columnFilter = { name: 'abc', id: null } as Record<string, unknown>;
-    table.onFilterCommit();
+    editColumn(table, 'name', 'abc', 'blur');
 
     // Giá trị đã commit vào storage
     expect(table.filterRegister.value.get().columnFilter?.['name']).toBe('abc');
@@ -329,12 +333,11 @@ describe('Filter commit (blur) vs filter change (enter / reload)', () => {
     expect(host.itemsSpy.calls.count()).toBe(callsAfterInit);
   }));
 
-  it('onFilterChange ghi columnFilter và trigger reload sau debounce 500ms', fakeAsync(() => {
+  it('Enter trong ô lọc dưới cột ghi vào filterRegister và đọc lại sau 500ms', fakeAsync(() => {
     setupTable();
     const callsAfterInit = host.itemsSpy.calls.count();
 
-    table.columnFilter = { name: 'xyz', id: null } as Record<string, unknown>;
-    table.onFilterChange();
+    editColumn(table, 'name', 'xyz', 'enter');
 
     expect(table.filterRegister.value.get().columnFilter?.['name']).toBe('xyz');
 
@@ -344,16 +347,14 @@ describe('Filter commit (blur) vs filter change (enter / reload)', () => {
     expect(host.itemsSpy.calls.count()).toBeGreaterThan(callsAfterInit);
   }));
 
-  it('onOperatorChange trên cột đã có giá trị thì lọc lại với operator mới', fakeAsync(() => {
+  it('đổi operator của cột đã có giá trị thì lọc lại với operator mới', fakeAsync(() => {
     setupTable();
-    table.columnFilter = { id: 5 } as Record<string, unknown>;
-    table.onFilterChange();
+    editColumn(table, 'id', 5, 'enter');
     tick(800);
     flush();
     host.itemsSpy.calls.reset();
 
-    table.columnOperator['id'] = 'GREATER_THAN';
-    table.onOperatorChange({ field: 'id', type: 'number', title: 'ID' } as SdTableColumn, 'GREATER_THAN');
+    table['filterSession'].changeOperator('id', 'GREATER_THAN');
     tick(800);
     flush();
 
@@ -363,12 +364,11 @@ describe('Filter commit (blur) vs filter change (enter / reload)', () => {
     expect(pagingReq.filters).toContain(jasmine.objectContaining({ field: 'id', operator: 'GREATER_THAN', data: 5 }));
   }));
 
-  it('onOperatorChange trên cột trống chỉ lưu operator, không reload', fakeAsync(() => {
+  it('đổi operator của cột trống chỉ lưu operator, không đọc lại', fakeAsync(() => {
     setupTable();
     const callsAfterInit = host.itemsSpy.calls.count();
 
-    table.columnOperator['id'] = 'LESS_THAN';
-    table.onOperatorChange({ field: 'id', type: 'number', title: 'ID' } as SdTableColumn, 'LESS_THAN');
+    table['filterSession'].changeOperator('id', 'LESS_THAN');
     tick(800);
     flush();
 
@@ -376,24 +376,21 @@ describe('Filter commit (blur) vs filter change (enter / reload)', () => {
     expect(host.itemsSpy.calls.count()).toBe(callsAfterInit);
   }));
 
-  it('onOperatorChange sang NULL trên cột trống thì lọc ngay, rời NULL thì lọc lại không còn filter đó', fakeAsync(() => {
+  it('đổi operator của cột trống sang NULL thì lọc ngay, rời NULL thì lọc lại không còn filter đó', fakeAsync(() => {
     setupTable();
     host.itemsSpy.calls.reset();
-    const column = { field: 'id', type: 'number', title: 'ID' } as SdTableColumn;
     interface Req {
       filters: { field: string; operator: string; data?: unknown }[];
     }
 
-    table.columnOperator['id'] = 'NULL';
-    table.onOperatorChange(column, 'NULL');
+    table['filterSession'].changeOperator('id', 'NULL');
     tick(800);
     flush();
     expect(host.itemsSpy).toHaveBeenCalled();
     expect((host.itemsSpy.calls.mostRecent().args[1] as Req).filters).toContain({ field: 'id', operator: 'NULL' });
 
     host.itemsSpy.calls.reset();
-    table.columnOperator['id'] = 'EQUAL';
-    table.onOperatorChange(column, 'EQUAL');
+    table['filterSession'].changeOperator('id', 'EQUAL');
     tick(800);
     flush();
     expect(host.itemsSpy).withContext('leaving NULL reloads').toHaveBeenCalled();
@@ -406,7 +403,7 @@ describe('Filter commit (blur) vs filter change (enter / reload)', () => {
 
     // Mô phỏng user gõ "pending" vào sd-input nhưng chưa enter, chưa blur:
     // columnFilter mutated in-place, filterRegister chưa được set.
-    table.columnFilter = { name: 'pending', id: null } as Record<string, unknown>;
+    table.columnFilter['name'] = 'pending';
 
     // User bấm nút tải lại
     table.reload(true, false);
@@ -421,24 +418,21 @@ describe('Filter commit (blur) vs filter change (enter / reload)', () => {
   }));
 
   // Regression: clear field rồi enter, giá trị cũ KHÔNG được persist.
-  // Bug cũ: observer gán clone mới vào this.columnFilter → column-filter giữ ref cũ
+  // Bug cũ: bảng gán clone mới vào this.columnFilter → column-filter giữ ref cũ
   // (OnPush + reload async lag) → clear ghi vào object orphan → giá trị stale gửi lên.
-  // Fix: #syncColumnFilterInPlace giữ reference ổn định.
-  it('observer sync GIỮ reference this.columnFilter ổn định qua nhiều filter cycle', fakeAsync(() => {
+  it('GIỮ reference của columnFilter ổn định qua nhiều lần lọc', fakeAsync(() => {
     setupTable();
     const stableRef = table.columnFilter;
 
     // type field1 = 'a' → enter
-    table.columnFilter!['name'] = 'a';
-    table.onFilterChange();
+    editColumn(table, 'name', 'a', 'enter');
     tick(800);
     flush();
     expect(table.columnFilter).withContext('ref ổn định sau cycle 1').toBe(stableRef);
     expect(table.filterRegister.value.get().columnFilter?.['name']).toBe('a');
 
     // clear field1 → enter
-    table.columnFilter!['name'] = '';
-    table.onFilterChange();
+    editColumn(table, 'name', '', 'enter');
     tick(800);
     flush();
     expect(table.columnFilter).withContext('ref vẫn ổn định sau clear').toBe(stableRef);
@@ -446,28 +440,27 @@ describe('Filter commit (blur) vs filter change (enter / reload)', () => {
     expect(table.filterRegister.value.get().columnFilter?.['name']).toBe('');
   }));
 
-  it('clear field XÓA hẳn key khỏi columnFilter khi observer sync (không stale)', fakeAsync(() => {
+  it('filterRegister.value.set() bỏ một field thì field đó biến mất khỏi ô lọc (không stale)', fakeAsync(() => {
     setupTable();
-    const stableRef = table.columnFilter!;
+    const stableRef = table.columnFilter;
 
     // Set 2 field rồi commit
-    table.columnFilter!['name'] = 'a';
-    table.columnFilter!['id'] = 5;
-    table.onFilterChange();
+    table.columnFilter['name'] = 'a';
+    editColumn(table, 'id', 5, 'enter');
     tick(800);
     flush();
     expect(table.filterRegister.value.get().columnFilter).toEqual(jasmine.objectContaining({ name: 'a', id: 5 }));
 
     // Storage value KHÔNG còn 'name' (giả lập filterRegister set lại object không có name)
-    // → observer sync phải delete key 'name' khỏi stableRef in place.
+    // → key 'name' phải bị xoá khỏi stableRef in place.
     table.filterRegister.value.set({ columnFilter: { id: 5 } });
     tick(800);
     flush();
     expect(table.columnFilter).withContext('ref ổn định').toBe(stableRef);
-    expect('name' in table.columnFilter!)
+    expect('name' in table.columnFilter)
       .withContext('key đã clear bị xóa in place')
       .toBe(false);
-    expect(table.columnFilter!['id']).toBe(5);
+    expect(table.columnFilter['id']).toBe(5);
   }));
 
   it('keeps a cached null clear instead of reapplying column filter default on re-create', fakeAsync(() => {
@@ -490,8 +483,7 @@ describe('Filter commit (blur) vs filter change (enter / reload)', () => {
     expect(filterReq.rawColumnFilter['name']).toBe('Alice');
     expect(pagingReq.filters).toContain(jasmine.objectContaining({ field: 'name', operator: 'CONTAIN', data: 'Alice' }));
 
-    firstTable.columnFilter!['name'] = null;
-    firstTable.onFilterChange();
+    editColumn(firstTable, 'name', null, 'enter');
     tick(800);
     flush();
     firstFixture.detectChanges();
@@ -1523,8 +1515,7 @@ describe('Tree search ở cấp con (static tree + type local)', () => {
   }
 
   function search(term: string) {
-    table.columnFilter = { name: term } as Record<string, unknown>;
-    table.onFilterChange();
+    editColumn(table, 'name', term, 'enter');
     tick(800);
     flush();
     fixture.detectChanges();
@@ -1939,22 +1930,18 @@ describe('Local column filter operator', () => {
     const amounts = () => table.items().map(item => item.data.amount);
     expect(amounts()).toEqual([0, 3, 5, 8, 12]);
 
-    table.columnFilter!['amount'] = 5;
-    table.onFilterChange();
+    editColumn(table, 'amount', 5, 'enter');
     tick(800);
     flush();
     expect(amounts()).toEqual([5]);
 
-    const column = { field: 'amount', type: 'number', title: 'Amount' } as SdTableColumn;
-    table.columnOperator['amount'] = 'GREATER_THAN';
-    table.onOperatorChange(column, 'GREATER_THAN');
+    table['filterSession'].changeOperator('amount', 'GREATER_THAN');
     tick(800);
     flush();
     expect(amounts()).toEqual([8, 12]);
 
-    table.columnFilter!['amount'] = 0;
-    table.columnOperator['amount'] = 'EQUAL';
-    table.onOperatorChange(column, 'EQUAL');
+    table.columnFilter['amount'] = 0;
+    table['filterSession'].changeOperator('amount', 'EQUAL');
     tick(800);
     flush();
     expect(amounts()).toEqual([0]);

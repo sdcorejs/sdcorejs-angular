@@ -80,7 +80,6 @@ export class SdPageList implements SdPageListContext, SdTableLayout, SdCardLayou
   readonly childActive = signal(false);
   /** Bảng chính: `[sdPageListMain]`, hoặc `sd-table` con trực tiếp cuối cùng của thân trang. */
   readonly fillTarget = signal<Element | null>(null);
-  readonly externalFilterCollapsed = this.compact;
   protected readonly hidesList = computed(() => this.childActive() && this.detail() === 'page');
 
   #savedScroll: readonly SavedScroll[] = [];

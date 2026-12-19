@@ -160,7 +160,7 @@ Multi-select gets the whole array:
 
 The entry point also exports `ɵSdSearchField` (selector `sd-search-field`), the directive `ɵSdSearchFieldInputDirective` (selector `input[sdSearchFieldInput]`) and the type `ɵSdSearchFieldSize`. **Everything with a `ɵ` prefix is internal and is NOT covered by SemVer**: it can be renamed, changed or removed in any release, including a patch. Application code must not import it. It is listed here only so maintainers can find it.
 
-It draws the library's self-built search boxes the same way: the `sd-kanban` board search, the `sd-table` quick-search keyword, the form builder palette search and the filter box of the `sd-select` panel. The primitive owns only the frame. Each consumer keeps its own logic (debounce, Enter to apply, Escape to clear), bindings, key handling, accessible name, `aria-describedby` and `data-autoid` on its real `<input>`.
+It draws the library's self-built search boxes the same way: the `sd-kanban` board search, the keyword box of the `sd-table` search bar, the form builder palette search and the filter box of the `sd-select` panel. The primitive owns only the frame. Each consumer keeps its own logic (debounce, Enter to apply, Escape to clear), bindings, key handling, accessible name, `aria-describedby` and `data-autoid` on its real `<input>`.
 
 ```html
 <sd-search-field size="sm" clearable [clearLabel]="clearLabel" [autoId]="autoId" (cleared)="clear()">
@@ -176,11 +176,11 @@ It draws the library's self-built search boxes the same way: the `sd-kanban` boa
 | `clearLabel` | `string` | Accessible name of the clear button. Default: key `core.form.search-field.clear`. |
 | `autoId` | `string` | The clear button gets `data-autoid="<autoId>-clear"`. |
 | `cleared` | output `void` | Emitted by the clear button. The primitive does not change the value; the consumer clears it (and moves focus if it wants). |
-| `[sdSearchFieldEnd]` | content slot | Trailing content after the clear button, for example the ↵ hint of the table quick search. |
+| `[sdSearchFieldEnd]` | content slot | Trailing content after the clear button, for example the ↵ hint of the table search bar. |
 
 - **Frame**: the host is the box. It uses the control tokens (see `assets/THEME.md`, "Control tokens"): `--sd-control-radius`, a 1px `--sd-control-border`, `--sd-control-border-hover` on hover, and on `:focus-within` `--sd-control-border-focus` plus `--sd-control-ring`. With forced colors the ring is a `Highlight` outline. Background `--sd-surface`; icon and placeholder `--sd-text-secondary`. Consumers set width, margin or background on the host with their own class.
 - **Disabled** follows the projected input: background `--sd-surface-muted`, text `--sd-disabled-text`, border `--sd-control-border-disabled`; the clear button is disabled too.
-- **Coarse pointer**: at least `--sd-control-height-coarse` (44px) high, 16px text (no iOS zoom on focus) and a 40px clear button. A context that switches to touch size on its own condition sets `min-height` and `font-size` on the host and the local variable `--sd-search-field-clear-size` (the table quick search does this at container widths of 550px or less).
+- **Coarse pointer**: at least `--sd-control-height-coarse` (44px) high, 16px text (no iOS zoom on focus) and a 40px clear button. A context that switches to touch size on its own condition sets `min-height` and `font-size` on the host and the local variable `--sd-search-field-clear-size` (the table search bar does this at container widths of 550px or less).
 - Clicking the icon or the padding focuses the input, as the former `<label>` wrappers did.
 - **Accessibility**: the search icon is `aria-hidden`; the input and the frame never are. The input must carry its own accessible name.
 

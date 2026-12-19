@@ -133,7 +133,6 @@ describe('SdPageList', () => {
     state.autoCompact.set(false);
     harness.detectChanges();
     expect(list().compact()).toBeFalse();
-    expect(list().externalFilterCollapsed()).toBeFalse();
   });
 
   describe('detail="page"', () => {

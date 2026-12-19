@@ -251,9 +251,8 @@ describe('SdQueryBar', () => {
       const queryChange = jasmine.createSpy('queryChange');
       component.queryChange.subscribe(queryChange);
 
-      // open the add-filter field picker
-      const addBtn = fixture.nativeElement.querySelector('.c-add-filter') as HTMLButtonElement;
-      addBtn.click();
+      // open the list of conditions
+      (fixture.nativeElement.querySelector('input[role="combobox"]') as HTMLInputElement).click();
       fixture.detectChanges();
 
       const overlay = TestBed.inject(OverlayContainer).getContainerElement();
@@ -290,14 +289,9 @@ describe('SdQueryBar', () => {
   describe('deferred apply (single trigger)', () => {
     const field = { key: 'name', label: 'Name', type: 'string', operators: true } as SdQueryField;
 
-    it('canSearch is false when no filters and blank search; true otherwise', () => {
-      expect(component.canSearch()).toBe(false);
-      component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'a' } as any]);
+    it('canSearch does not need a chip or text: an emptied bar must stay applicable', () => {
       expect(component.canSearch()).toBe(true);
-      component.filters.set([]);
-      component.search.set('  ');
-      expect(component.canSearch()).toBe(false);
-      component.search.set('hi');
+      component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'a' } as any]);
       expect(component.canSearch()).toBe(true);
     });
 
@@ -334,42 +328,35 @@ describe('SdQueryBar', () => {
   describe('search trigger button', () => {
     const field = { key: 'name', label: 'Name', type: 'string', operators: true } as SdQueryField;
 
-    it('renders the Search button disabled when no filters and blank search', () => {
+    it('keeps the Search button usable without filters and text: an emptied bar must stay applicable', () => {
       fixture.componentRef.setInput('fields', [field]);
       fixture.detectChanges();
-      const btn = fixture.nativeElement.querySelector('.c-search-trigger') as HTMLButtonElement;
+      const btn = fixture.nativeElement.querySelector('.c-search button') as HTMLButtonElement;
       expect(btn).not.toBeNull();
-      expect(btn.disabled).toBe(true);
+      expect(btn.disabled).toBe(false);
     });
 
-    it('enables the Search button once a filter exists and fires apply on click', () => {
+    it('fires apply once on a click on Search', () => {
       fixture.componentRef.setInput('fields', [field]);
       component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'a' } as any]);
       fixture.detectChanges();
       const apply = jasmine.createSpy('apply');
       component.apply.subscribe(apply);
 
-      const btn = fixture.nativeElement.querySelector('.c-search-trigger') as HTMLButtonElement;
+      const btn = fixture.nativeElement.querySelector('.c-search button') as HTMLButtonElement;
       expect(btn.disabled).toBe(false);
       btn.click();
 
       expect(apply).toHaveBeenCalledTimes(1);
     });
 
-    it('does not render the old inline search button', () => {
-      fixture.componentRef.setInput('mode', 'inline');
-      fixture.componentRef.setInput('fields', [field]);
-      fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.c-inline-search')).toBeNull();
-    });
-
-    it('pressing Enter in the free-text search input triggers apply', () => {
+    it('pressing Enter in the empty input triggers apply', () => {
       fixture.componentRef.setInput('showSearch', true);
       fixture.detectChanges();
       const apply = jasmine.createSpy('apply');
       component.apply.subscribe(apply);
 
-      const input = fixture.nativeElement.querySelector('sd-search-field input') as HTMLInputElement;
+      const input = fixture.nativeElement.querySelector('input[role="combobox"]') as HTMLInputElement;
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
       expect(apply).toHaveBeenCalledTimes(1);
@@ -484,18 +471,28 @@ describe('SdQueryBar', () => {
     });
   });
 
-  describe('search button placement', () => {
+  describe('button block placement', () => {
     const field = { key: 'name', label: 'Name', type: 'string', operators: true } as SdQueryField;
 
-    it('is the last child of the action toolbar (after clear-all)', () => {
+    it('comes last, after the input box and the AND/OR toggle; Search is its last button', () => {
       fixture.componentRef.setInput('fields', [field]);
-      component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'a' } as any]);
+      fixture.componentRef.setInput('showLogicToggle', true);
+      component.filters.set([
+        { field: 'name', operator: 'CONTAIN', data: 'a' } as any,
+        { field: 'name', operator: 'NOT_CONTAIN', data: 'b' } as any,
+      ]);
       fixture.detectChanges();
 
-      const actions = fixture.nativeElement.querySelector('.c-query-bar__actions');
-      const buttons = actions.querySelectorAll(':scope > button');
-      const last = buttons[buttons.length - 1] as HTMLElement;
-      expect(last.classList).toContain('c-search-trigger');
+      const parts = Array.from(
+        fixture.nativeElement.querySelectorAll('.c-query-bar__box, .c-logic-toggle, sd-filter-actions')
+      ) as HTMLElement[];
+      expect(parts.map(part => part.classList[0] ?? part.tagName.toLowerCase())).toEqual([
+        'c-query-bar__box',
+        'c-logic-toggle',
+        'sd-filter-actions',
+      ]);
+      const buttons = parts[2].querySelectorAll('sd-button');
+      expect(buttons[buttons.length - 1].classList).toContain('c-search');
     });
   });
 
@@ -970,30 +967,29 @@ describe('SdQueryBar (extras)', () => {
       i18n.setLanguage('vi', { reload: false });
     });
 
-    it('resolves the search placeholder + add-filter tooltips from the catalogue', () => {
-      expect(component.searchPlaceholder()).toBe(i18n.t('core.component.query-bar.search-placeholder'));
-      expect(component.noFieldsLabel()).toBe(i18n.t('core.component.query-bar.no-fields'));
-      expect(component.addFilterLabel()).toBe(i18n.t('core.component.query-bar.add-filter'));
-    });
-
-    it('re-renders the search placeholder into the DOM after a language switch', () => {
+    it('takes the placeholder from the catalogue and follows a language switch', () => {
+      const input = (): HTMLInputElement => fixture.nativeElement.querySelector('input[role="combobox"]');
+      expect(input().placeholder).toBe('Thêm bộ lọc…');
       fixture.componentRef.setInput('showSearch', true);
       fixture.detectChanges();
-
-      const input = (): HTMLInputElement => fixture.nativeElement.querySelector('sd-search-field input');
-      expect(input().placeholder).toBe('Tìm kiếm...');
+      expect(input().placeholder).toBe('Tìm hoặc thêm bộ lọc…');
 
       i18n.setLanguage('en', { reload: false });
       fixture.detectChanges();
-      expect(input().placeholder).toBe('Search...');
+      expect(input().placeholder).toBe(i18n.t('core.component.query-bar.placeholder.search-or-add'));
+      expect(input().placeholder).not.toBe('Tìm hoặc thêm bộ lọc…');
     });
 
-    it('translates both branches of the add-filter tooltip', () => {
+    it('locks the input and says why when there is nothing to type: no fields and no search', () => {
+      const input = (): HTMLInputElement => fixture.nativeElement.querySelector('input[role="combobox"]');
+      expect(input().disabled).toBeTrue();
       expect(component.noFieldsLabel()).toBe('Chưa cấu hình fields');
-
       i18n.setLanguage('en', { reload: false });
       expect(component.noFieldsLabel()).toBe('No fields configured');
-      expect(component.addFilterLabel()).toBe('Add filter');
+
+      fixture.componentRef.setInput('showSearch', true);
+      fixture.detectChanges();
+      expect(input().disabled).toBeFalse();
     });
 
     it('renders a boolean chip value through the catalogue, and lets the field override it', () => {
@@ -1029,6 +1025,11 @@ describe('SdQueryBar (host options)', () => {
     fixture.componentRef.setInput('option', { fields: component.resolvedFields(), ...option });
     fixture.detectChanges();
   };
+  const input = (): HTMLInputElement => fixture.nativeElement.querySelector('input[role="combobox"]');
+  /** Clear of the button block, or the ✕ in the box with `applyOn: 'commit'`. */
+  const clearButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('.c-clear button, .c-query-bar__clear');
+  /** The clear button keeps its place while it is hidden. */
+  const clearShown = (): boolean => getComputedStyle(clearButton()).visibility === 'visible';
 
   const name = { key: 'name', label: 'Name', type: 'string' } as SdQueryField;
   const status = {
@@ -1081,8 +1082,8 @@ describe('SdQueryBar (host options)', () => {
       expect(chips()[0].querySelector('.c-chip-value')?.textContent?.trim()).toBe(i18n.t('core.component.query-bar.all'));
     });
 
-    it('leaves pinned fields out of the field picker', () => {
-      (fixture.nativeElement.querySelector('.c-add-filter') as HTMLButtonElement).click();
+    it('leaves pinned fields out of the list of conditions', () => {
+      input().click();
       fixture.detectChanges();
       const labels = Array.from(overlay().querySelectorAll('[role="option"] .c-field-item-label')).map(el => el.textContent?.trim());
       expect(labels).toEqual(['Name']);
@@ -1170,10 +1171,7 @@ describe('SdQueryBar (host options)', () => {
       setOption({ showSearch: true });
       const apply = jasmine.createSpy('apply');
       component.apply.subscribe(apply);
-      const enter = () =>
-        (fixture.nativeElement.querySelector('sd-search-field input') as HTMLInputElement).dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
-        );
+      const enter = () => input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       component.setSearch('abc');
       enter();
       expect(apply).not.toHaveBeenCalled();
@@ -1208,14 +1206,14 @@ describe('SdQueryBar (host options)', () => {
       component.openChipPopover(1);
       component.onChipPopoverCommit({ field: 'name', operator: 'CONTAIN', data: 'y' } as any);
       expect(apply).not.toHaveBeenCalled();
-      expect(fixture.nativeElement.querySelector('.c-search-trigger')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.c-search button')).not.toBeNull();
     });
 
     describe("with applyOn: 'commit'", () => {
       beforeEach(() => setOption({ applyOn: 'commit', showSearch: true }));
 
       it('hides the Search button', () => {
-        expect(fixture.nativeElement.querySelector('.c-search-trigger')).toBeNull();
+        expect(fixture.nativeElement.querySelector('.c-search button')).toBeNull();
       });
 
       it('applies once when a popover commit changes the value', () => {
@@ -1262,21 +1260,21 @@ describe('SdQueryBar (host options)', () => {
         expect(apply).toHaveBeenCalledTimes(1);
       });
 
-      it('keeps the applied search text when a chip change applies; Enter applies the typed text', () => {
-        const enter = () =>
-          (fixture.nativeElement.querySelector('sd-search-field input') as HTMLInputElement).dispatchEvent(
-            new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
-          );
-        component.setSearch('abc');
+      it('a chip change applies without the text still being typed; Enter turns it into the term', () => {
+        const type = (text: string): void => {
+          input().value = text;
+          input().dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        type('abc');
         component.openChipPopover(1);
         component.onChipPopoverCommit({ field: 'name', operator: 'CONTAIN', data: 'y' } as any);
         expect(apply.calls.mostRecent().args[0].search).toBe('');
-        expect(component.search()).withContext('the typed text stays in the box').toBe('abc');
+        expect(component.text()).withContext('the typed text stays in the input').toBe('abc');
 
-        enter();
+        input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         expect(apply.calls.mostRecent().args[0].search).toBe('abc');
 
-        component.setSearch('abcd');
+        type('abcd');
         component.onInlineCommit(1, 'z');
         expect(apply.calls.mostRecent().args[0].search).toBe('abc');
         component.removeFilter(1);
@@ -1284,9 +1282,8 @@ describe('SdQueryBar (host options)', () => {
         expect(apply).toHaveBeenCalledTimes(4);
       });
 
-      it('applies on Enter in the search box', () => {
-        const input = fixture.nativeElement.querySelector('sd-search-field input') as HTMLInputElement;
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      it('applies on Enter in the empty input', () => {
+        input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         expect(apply).toHaveBeenCalledTimes(1);
       });
 
@@ -1302,7 +1299,7 @@ describe('SdQueryBar (host options)', () => {
 
   describe('Q4 field picker groups', () => {
     const openPicker = (): HTMLElement => {
-      (fixture.nativeElement.querySelector('.c-add-filter') as HTMLButtonElement).click();
+      input().click();
       fixture.detectChanges();
       return overlay();
     };
@@ -1323,7 +1320,7 @@ describe('SdQueryBar (host options)', () => {
       expect(openPicker().querySelector('.c-field-group')).toBeNull();
     });
 
-    it('adds a find box from ten fields and filters labels ignoring accents', () => {
+    it('has no find box of its own, also with many fields: the input filters the list', () => {
       const fields = [
         'Mã đơn',
         'Khách hàng',
@@ -1339,21 +1336,13 @@ describe('SdQueryBar (host options)', () => {
       fixture.componentRef.setInput('fields', fields);
       fixture.detectChanges();
       const panel = openPicker();
-      const find = panel.querySelector('sd-search-field input') as HTMLInputElement;
-      expect(find).not.toBeNull();
-      expect(find.placeholder).toBe(i18n.t('core.component.query-bar.find-field'));
+      expect(panel.querySelector('input')).toBeNull();
 
-      find.value = 'don';
-      find.dispatchEvent(new Event('input'));
+      input().value = 'don';
+      input().dispatchEvent(new Event('input', { bubbles: true }));
       fixture.detectChanges();
       const labels = Array.from(panel.querySelectorAll('[role="option"] .c-field-item-label')).map(el => el.textContent?.trim());
       expect(labels).toEqual(['Mã đơn', 'Đơn vị']);
-    });
-
-    it('has no find box below ten fields', () => {
-      fixture.componentRef.setInput('fields', [name]);
-      fixture.detectChanges();
-      expect(openPicker().querySelector('sd-search-field input')).toBeNull();
     });
   });
 
@@ -1446,8 +1435,8 @@ describe('SdQueryBar (host options)', () => {
     });
 
     it('QB-P-02 renders all three panels as sd-query-panel with their modifier, never a Material menu panel', async () => {
-      setOption({ fields: [status, name], showSavedFilters: true, savedFiltersKey: 'qb-p-02' });
-      (fixture.nativeElement.querySelector('.c-add-filter') as HTMLButtonElement).click();
+      setOption({ fields: [status, name], applyOn: 'commit', showSavedFilters: true, savedFiltersKey: 'qb-p-02' });
+      input().click();
       fixture.detectChanges();
       expect(overlay().querySelector('.sd-query-panel.sd-query-panel--list.c-field-picker-menu')).not.toBeNull();
 
@@ -1455,10 +1444,10 @@ describe('SdQueryBar (host options)', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       expect(overlay().querySelector('.sd-query-panel.sd-query-panel--form.c-chip-popover')).not.toBeNull();
-      // QB-P-06: the chip popover replaced the field picker.
+      // QB-P-06: the chip popover replaced the list of conditions.
       expect(overlay().querySelector('.c-field-picker-menu')).toBeNull();
 
-      (fixture.nativeElement.querySelector('.c-saved-filters') as HTMLButtonElement).click();
+      (fixture.nativeElement.querySelector('.c-menu button') as HTMLButtonElement).click();
       fixture.detectChanges();
       expect(overlay().querySelector('.sd-query-panel.sd-query-panel--list.c-saved-filters-menu')).not.toBeNull();
       expect(overlay().querySelectorAll('.sd-query-panel').length).toBe(1);
@@ -1466,10 +1455,9 @@ describe('SdQueryBar (host options)', () => {
       localStorage.removeItem('sd-query-bar:savedFilters:qb-p-02');
     });
 
-    it('QB-P-07 the add button announces a listbox and the chip a dialog', () => {
-      const add = fixture.nativeElement.querySelector('.c-add-filter') as HTMLElement;
-      expect(add.getAttribute('aria-haspopup')).toBe('listbox');
-      expect(add.getAttribute('aria-expanded')).toBe('false');
+    it('QB-P-07 the input announces a listbox and the chip a dialog', () => {
+      expect(input().getAttribute('aria-haspopup')).toBe('listbox');
+      expect(input().getAttribute('aria-expanded')).toBe('false');
       expect(chips()[0].getAttribute('aria-haspopup')).toBe('dialog');
     });
 
@@ -1502,30 +1490,35 @@ describe('SdQueryBar (host options)', () => {
       fixture.detectChanges();
     });
 
-    it('counts only chips with a value in the clear label', () => {
-      const button = fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement;
-      expect(button.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.clear-all', { count: 1 }));
+    it('names the clear button without a number', () => {
+      expect(clearButton().getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.clear-all'));
     });
 
     it('calls onClearAll instead of clearing the chips', () => {
       const onClearAll = jasmine.createSpy('onClearAll');
       setOption({ onClearAll });
-      (fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement).click();
+      clearButton().click();
       expect(onClearAll).toHaveBeenCalledTimes(1);
       expect(component.filters().length).toBe(2);
     });
 
-    it('disables the button and drops the count with clearDisabled', () => {
+    it('hides the button with clearDisabled', () => {
       setOption({ clearDisabled: true });
-      const button = fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement;
-      expect(button.disabled).toBe(true);
-      expect(button.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.clear'));
+      expect(clearShown()).toBeFalse();
+    });
+
+    it('shows only while the bar filters, also with onClearAll; clearDisabled can only hide it', () => {
+      const onClearAll = () => undefined;
+      component.filters.set([]);
+      setOption({ fields: [name], onClearAll, clearDisabled: false });
+      expect(clearShown()).withContext('no chip and no term').toBeFalse();
+      component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'x' } as any]);
+      fixture.detectChanges();
+      expect(clearShown()).toBeTrue();
     });
 
     describe("QB-B-07 the built-in Clear applies at once with applyOn: 'commit' (R2 G-10)", () => {
       let apply: jasmine.Spy;
-      const clearButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('.c-clear-all');
-
       beforeEach(() => {
         apply = jasmine.createSpy('apply');
         component.apply.subscribe(apply);
@@ -1538,7 +1531,7 @@ describe('SdQueryBar (host options)', () => {
         expect(apply.calls.mostRecent().args[0].filters).toEqual([{ field: 'status', operator: 'IN', data: [] } as any]);
       });
 
-      it('QB-B-07 keeps the required chip and the search text applied last', () => {
+      it('QB-B-07 keeps the required chip and drops the term', () => {
         const tenant = { ...status, key: 'tenant', label: 'Kho', required: true } as SdQueryField;
         fixture.componentRef.setInput('fields', [tenant, status, name]);
         component.filters.set([
@@ -1555,22 +1548,22 @@ describe('SdQueryBar (host options)', () => {
           { field: 'tenant', operator: 'IN', data: ['a'] } as any,
           { field: 'status', operator: 'IN', data: [] } as any,
         ]);
-        expect(query.search).withContext('the typed text is applied by Enter, as with a chip change').toBe('');
+        expect(query.search).toBe('');
       });
 
       it('QB-B-07 does not apply when nothing is left to clear', () => {
         setOption({ applyOn: 'commit' });
         component.filters.set([{ field: 'status', operator: 'IN', data: [] } as any]);
         fixture.detectChanges();
-        expect(clearButton().disabled).toBe(true);
+        expect(clearShown()).toBeFalse();
         component.onClearClick();
         expect(apply).not.toHaveBeenCalled();
       });
 
-      it("QB-B-07 does not apply with the default applyOn 'search'", () => {
+      it("QB-B-07 applies once with the default applyOn 'search' too", () => {
         clearButton().click();
         expect(component.filters().length).toBe(1);
-        expect(apply).not.toHaveBeenCalled();
+        expect(apply).toHaveBeenCalledTimes(1);
       });
 
       it('QB-B-07 leaves the apply to the host when it passes onClearAll', () => {
@@ -1593,16 +1586,16 @@ describe('SdQueryBar (host options)', () => {
   describe('Q8 search placeholder and end slot', () => {
     it('overrides the i18n placeholder', () => {
       setOption({ showSearch: true, searchPlaceholder: 'Mã đơn, khách hàng…' });
-      expect((fixture.nativeElement.querySelector('sd-search-field input') as HTMLInputElement).placeholder).toBe('Mã đơn, khách hàng…');
+      expect(input().placeholder).toBe('Mã đơn, khách hàng…');
     });
 
-    it('projects [sdQueryBarEnd] after the action toolbar', () => {
+    it('projects [sdQueryBarEnd] after the buttons', () => {
       const host = TestBed.createComponent(QueryBarEndHost);
       host.detectChanges();
       const bar = host.nativeElement.querySelector('.c-query-bar') as HTMLElement;
       const end = bar.querySelector('.qb-end') as HTMLElement;
       expect(end).not.toBeNull();
-      expect(end.previousElementSibling?.tagName.toLowerCase()).toBe('sd-query-actions-bar');
+      expect(end.previousElementSibling?.tagName.toLowerCase()).toBe('sd-filter-actions');
     });
   });
 
@@ -1852,8 +1845,7 @@ describe('SdQueryBar (host options)', () => {
       fixture.detectChanges();
       const tenantChip = component.filters()[0];
       expect(component.activeCount()).toBe(2);
-      const clear = fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement;
-      expect(clear.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.clear-all', { count: 2 }));
+      expect(clearShown()).toBeTrue();
 
       component.clearAll();
       fixture.detectChanges();
@@ -1863,7 +1855,7 @@ describe('SdQueryBar (host options)', () => {
         ['region', 'CONTAIN', null],
       ]);
       expect(component.activeCount()).toBe(0);
-      expect((fixture.nativeElement.querySelector('.c-clear-all') as HTMLButtonElement).disabled).toBeTrue();
+      expect(clearShown()).toBeFalse();
     });
 
     it('QB-R-03 drops NULL and NOT_NULL from the operators of a required field', () => {
@@ -2159,280 +2151,31 @@ describe('SdQueryBar (host options)', () => {
     });
   });
 
-  // Handoff section 7: the search box of the bar is the shared sd-search-field.
-  describe('QB-F search box', () => {
-    const searchField = (): HTMLElement => (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('sd-search-field')!;
-    const searchInput = (): HTMLInputElement => searchField().querySelector<HTMLInputElement>('input')!;
-    const keydown = (target: Element, key: string): KeyboardEvent => {
-      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-      target.dispatchEvent(event);
-      fixture.detectChanges();
-      return event;
-    };
-    let apply: jasmine.Spy;
-
-    beforeEach(() => {
-      apply = jasmine.createSpy('apply');
-      component.apply.subscribe(apply);
-      setOption({ fields: [name], showSearch: true, autoId: 'qb1' });
-    });
-
-    it('QB-F-02 is xs at compact density and sm at comfortable, at least 220px wide', () => {
-      expect(searchField().classList).toContain('sd-xs');
-      expect(searchField().getBoundingClientRect().height).toBe(28);
-      expect(searchField().getBoundingClientRect().width).toBeGreaterThanOrEqual(220);
-      setOption({ fields: [name], showSearch: true, density: 'comfortable' });
-      expect(searchField().classList).toContain('sd-sm');
-      expect(searchField().getBoundingClientRect().height).toBe(32);
-      expect((fixture.nativeElement as HTMLElement).querySelector('.c-search-icon, .c-search-kbd')).toBeNull();
-    });
-
-    it('QB-F-03 names the input with searchPlaceholder, else the search key; search-friendly attributes and autoIds', () => {
-      const input = searchInput();
-      expect(input.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.search'));
-      expect(input.placeholder).toBe(i18n.t('core.component.query-bar.search-placeholder'));
-      expect(input.getAttribute('enterkeyhint')).toBe('search');
-      expect(input.getAttribute('autocomplete')).toBe('off');
-      expect(input.getAttribute('data-autoid')).toBe('qb1-search');
-      component.setSearch('abc');
-      fixture.detectChanges();
-      const clear = searchField().querySelector<HTMLButtonElement>('button.sd-search-field__clear')!;
-      expect(clear.getAttribute('data-autoid')).toBe('qb1-search-clear');
-      expect(clear.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.search-clear'));
-
-      setOption({ fields: [name], showSearch: true, searchPlaceholder: 'Mã đơn…' });
-      expect(searchInput().getAttribute('aria-label')).toBe('Mã đơn…');
-      expect(searchInput().placeholder).toBe('Mã đơn…');
-    });
-
-    it('QB-F-04 the clear button empties the text and applies once', () => {
-      component.setSearch('abc');
-      fixture.detectChanges();
-      searchField().querySelector<HTMLButtonElement>('button.sd-search-field__clear')!.click();
-      fixture.detectChanges();
-      expect(component.search()).toBe('');
-      expect(searchInput().value).toBe('');
-      expect(apply).toHaveBeenCalledTimes(1);
-      expect(apply.calls.mostRecent().args[0].search).toBe('');
-    });
-
-    it('QB-F-04 Escape with text empties it and applies once; Escape on an empty box does nothing', () => {
-      const input = searchInput();
-      input.value = 'abc';
-      input.dispatchEvent(new Event('input'));
-      fixture.detectChanges();
-      expect(component.search()).toBe('abc');
-      keydown(input, 'Escape');
-      expect(component.search()).toBe('');
-      expect(apply).toHaveBeenCalledTimes(1);
-      keydown(input, 'Escape');
-      expect(apply).toHaveBeenCalledTimes(1);
-    });
-
-    it('QB-F-05 Enter applies the text; a required field still empty blocks it', () => {
-      const input = searchInput();
-      input.value = 'abc';
-      input.dispatchEvent(new Event('input'));
-      keydown(input, 'Enter');
-      expect(apply).toHaveBeenCalledTimes(1);
-      expect(apply.calls.mostRecent().args[0].search).toBe('abc');
-
-      setOption({ fields: [{ ...status, required: true } as SdQueryField, name], showSearch: true });
-      keydown(searchInput(), 'Enter');
-      expect(apply).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  // Handoff section 8: inline mode adds conditions from a combobox at the end of the chips.
-  describe('QB-I add condition (inline)', () => {
-    const code = { key: 'code', label: 'Mã đơn', type: 'string' } as SdQueryField;
-    const customer = { key: 'customer', label: 'Khách hàng', type: 'string' } as SdQueryField;
-    const region = { key: 'region', label: 'Khu vực', type: 'string' } as SdQueryField;
-    const host = (): HTMLElement => fixture.nativeElement as HTMLElement;
-    const addInput = (): HTMLInputElement => host().querySelector<HTMLInputElement>('.c-add-condition input')!;
-    const listbox = (): HTMLElement | null => overlay().querySelector<HTMLElement>('.c-field-picker-menu [role="listbox"]');
-    const optionLabels = (): string[] =>
-      Array.from(overlay().querySelectorAll('.c-field-picker-menu [role="option"] .c-field-item-label')).map(el => el.textContent!.trim());
-    const keydown = (key: string, init: KeyboardEventInit = {}): KeyboardEvent => {
-      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
-      addInput().dispatchEvent(event);
-      fixture.detectChanges();
-      return event;
-    };
-    // A real user types into a focused box.
-    const type = (text: string): void => {
-      addInput().focus();
-      addInput().value = text;
-      addInput().dispatchEvent(new Event('input'));
-      fixture.detectChanges();
-    };
-    let apply: jasmine.Spy;
-
-    beforeEach(() => {
-      apply = jasmine.createSpy('apply');
-      component.apply.subscribe(apply);
-      setOption({ fields: [code, customer, region], mode: 'inline', autoId: 'qb1' });
-    });
-
-    it('QB-I-01 replaces the + button with a combobox carrying the ARIA of a list popup', () => {
-      expect(host().querySelector('.c-add-filter')).toBeNull();
-      const input = addInput();
-      expect(input.getAttribute('role')).toBe('combobox');
-      expect(input.getAttribute('aria-autocomplete')).toBe('list');
-      expect(input.getAttribute('aria-expanded')).toBe('false');
-      expect(input.getAttribute('aria-label')).toBe(i18n.t('core.component.query-bar.add-condition'));
-      expect(input.placeholder).toBe(i18n.t('core.component.query-bar.add-condition'));
-      expect(input.getAttribute('data-autoid')).toBe('qb1-add-condition');
-      // A real click focuses the box first.
-      input.focus();
-      input.click();
-      fixture.detectChanges();
-      expect(input.getAttribute('aria-expanded')).toBe('true');
-      expect(input.getAttribute('aria-controls')).toBe(listbox()!.id);
-      expect(document.activeElement).toBe(input);
-      expect(overlay().querySelector('.c-field-picker-menu sd-search-field')).withContext('no find box inside the panel').toBeNull();
-    });
-
-    it('QB-I-02 opens on click, on a click on the empty bar, on typing, on ArrowDown and Alt+ArrowDown — not on Tab focus', () => {
-      addInput().focus();
-      fixture.detectChanges();
-      expect(listbox()).withContext('focus alone').toBeNull();
-
-      addInput().click();
-      fixture.detectChanges();
-      expect(listbox()).withContext('click').not.toBeNull();
-      keydown('Escape');
-
-      (host().querySelector('.c-query-bar__main') as HTMLElement).click();
-      fixture.detectChanges();
-      expect(listbox()).withContext('empty bar').not.toBeNull();
-      expect(document.activeElement).toBe(addInput());
-      keydown('Escape');
-
-      type('k');
-      expect(listbox()).withContext('typing').not.toBeNull();
-      keydown('Escape');
-
-      keydown('ArrowDown');
-      expect(listbox()).withContext('ArrowDown').not.toBeNull();
-      keydown('Escape');
-
-      keydown('ArrowDown', { altKey: true });
-      expect(listbox()).withContext('Alt+ArrowDown').not.toBeNull();
-    });
-
-    it('QB-I-03 typing filters without accents, points at the first match; Enter builds it and empties the box', () => {
-      type('kh');
-      expect(optionLabels()).toEqual(['Khách hàng', 'Khu vực']);
-      const first = Array.from(overlay().querySelectorAll<HTMLElement>('[role="option"]'))[0];
-      expect(addInput().getAttribute('aria-activedescendant')).toBe(first.id);
-      expect(document.activeElement).toBe(addInput());
-      keydown('ArrowDown');
-      keydown('ArrowUp');
-      keydown('Enter');
-      expect(component.building()?.field.key).toBe('customer');
-      expect(addInput().value).toBe('');
-      expect(listbox()).toBeNull();
-    });
-
-    it('QB-I-04 Enter on an empty box with the list closed applies; a required field still empty blocks it', () => {
-      keydown('Enter');
-      expect(apply).toHaveBeenCalledTimes(1);
-      setOption({ fields: [{ ...code, required: true } as SdQueryField, customer], mode: 'inline' });
-      keydown('Enter');
-      expect(apply).toHaveBeenCalledTimes(1);
-    });
-
-    it('QB-I-05 Backspace on an empty box focuses the last chip, then removes it; never a required or pinned chip', () => {
-      component.filters.set([
-        { field: 'code', operator: 'CONTAIN', data: 'a' } as any,
-        { field: 'customer', operator: 'CONTAIN', data: 'b' } as any,
-      ]);
-      fixture.detectChanges();
-      keydown('Backspace');
-      const last = host().querySelectorAll<HTMLElement>('sd-query-inline-value-chip .c-seamless')[1];
-      expect(document.activeElement).toBe(last);
-      last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
-      fixture.detectChanges();
-      expect(component.filters().map(f => (f as any).field)).toEqual(['code']);
-      expect(document.activeElement).toBe(addInput());
-      expect(apply).not.toHaveBeenCalled();
-
-      setOption({ fields: [{ ...code, pinned: true } as SdQueryField, customer], mode: 'inline' });
-      component.filters.set([{ field: 'code', operator: 'CONTAIN', data: 'a' } as any]);
-      fixture.detectChanges();
-      keydown('Backspace');
-      const pinned = host().querySelector<HTMLElement>('sd-query-inline-value-chip .c-seamless')!;
-      expect(document.activeElement).toBe(pinned);
-      pinned.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
-      fixture.detectChanges();
-      expect(component.filters().length).toBe(1);
-    });
-
-    it('QB-I-06 Escape closes the list and empties the box, keeping focus', () => {
-      type('kh');
-      const escape = keydown('Escape');
-      expect(escape.defaultPrevented).toBeTrue();
-      expect(listbox()).toBeNull();
-      expect(addInput().value).toBe('');
-      expect(document.activeElement).toBe(addInput());
-    });
-
-    it('QB-I-06 a finished chip sends focus back to the box without opening the list', async () => {
-      addInput().focus();
-      keydown('ArrowDown');
-      keydown('Enter');
-      expect(component.building()?.field.key).toBe('code');
-      component.onBuildSeamlessCommit('DH-1');
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-      expect(component.filters().map(f => (f as any).data)).toEqual(['DH-1']);
-      expect(document.activeElement).toBe(addInput());
-      expect(listbox()).toBeNull();
-
-      keydown('ArrowDown');
-      keydown('Enter');
-      component.cancelBuild();
-      fixture.detectChanges();
-      await fixture.whenStable();
-      expect(document.activeElement).toBe(addInput());
-      expect(listbox()).toBeNull();
-    });
-
-    it('QB-I-07 disables the box when every field is used; popover mode keeps the + button', () => {
-      component.filters.set([
-        { field: 'code', operator: 'CONTAIN', data: 'a' } as any,
-        { field: 'customer', operator: 'CONTAIN', data: 'b' } as any,
-        { field: 'region', operator: 'CONTAIN', data: 'c' } as any,
-      ]);
-      fixture.detectChanges();
-      expect(addInput().disabled).toBeTrue();
-
-      setOption({ fields: [code, customer, region], mode: 'popover' });
-      expect(host().querySelector('.c-add-condition')).toBeNull();
-      expect(host().querySelector('.c-add-filter')).not.toBeNull();
-    });
-  });
-
   describe('QB-S saved filters on the bar', () => {
     const STORAGE = 'sd-query-bar:savedFilters:qb-spec';
     const joined = { key: 'joined', label: 'Ngày vào', type: 'date', operators: ['EQUAL'] } as unknown as SdQueryField;
     const region = { key: 'region', label: 'Vùng', type: 'string', required: true, pinned: true } as SdQueryField;
     const saveButton = (): HTMLButtonElement => overlay().querySelector<HTMLButtonElement>('.c-sf-save')!;
     const openSaved = (): void => {
-      (fixture.nativeElement.querySelector('.c-saved-filters') as HTMLButtonElement).click();
+      (fixture.nativeElement.querySelector('.c-menu button') as HTMLButtonElement).click();
       fixture.detectChanges();
     };
 
     beforeEach(() => {
       localStorage.removeItem(STORAGE);
-      setOption({ fields: [name, joined, region], showSavedFilters: true, savedFiltersKey: 'qb-spec', showSearch: true, autoId: 'qb1' });
+      setOption({
+        fields: [name, joined, region],
+        applyOn: 'commit',
+        showSavedFilters: true,
+        savedFiltersKey: 'qb-spec',
+        showSearch: true,
+        autoId: 'qb1',
+      });
     });
 
     afterEach(() => localStorage.removeItem(STORAGE));
 
-    it('QB-S-05 locks "Save current filter" until a chip has a value or the search box has text', () => {
+    it('QB-S-05 locks "Save current filter" until a chip has a value or there is a term', () => {
       component.filters.set([{ field: 'name', operator: 'CONTAIN', data: '' } as any]);
       fixture.detectChanges();
       openSaved();
@@ -2451,10 +2194,10 @@ describe('SdQueryBar (host options)', () => {
       expect(saveButton().disabled).toBeFalse();
     });
 
-    it('QB-S-05 a value on a required chip alone is enough to save (Bước 0, decision 2)', () => {
+    it('QB-S-05 a value on a required chip alone is nothing to save: the bar does not count as filtering (R-012)', () => {
       component.filters.set([{ field: 'region', operator: 'CONTAIN', data: 'Bắc' } as any]);
       fixture.detectChanges();
-      expect(component.canSaveFilter()).toBeTrue();
+      expect(component.canSaveFilter()).toBeFalse();
     });
 
     it('QB-S-08 a date saved earlier comes back as a Date and the chip shows that day', () => {
@@ -2468,7 +2211,13 @@ describe('SdQueryBar (host options)', () => {
       fixture = TestBed.createComponent(SdQueryBar);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      setOption({ fields: [name, joined, region], showSavedFilters: true, savedFiltersKey: 'qb-spec', showSearch: true });
+      setOption({
+        fields: [name, joined, region],
+        applyOn: 'commit',
+        showSavedFilters: true,
+        savedFiltersKey: 'qb-spec',
+        showSearch: true,
+      });
       openSaved();
       overlay().querySelector<HTMLButtonElement>('.c-sf-apply')!.click();
       fixture.detectChanges();
@@ -2482,8 +2231,8 @@ describe('SdQueryBar (host options)', () => {
       expect(chip.querySelector('.c-chip-value')!.textContent!.trim()).toBe(text);
     });
 
-    it('QB-S-10 passes the bar autoId to the saved-filters trigger', () => {
-      expect(fixture.nativeElement.querySelector('.c-saved-filters').getAttribute('data-autoid')).toBe('qb1-saved-filters');
+    it('QB-S-10 passes the bar autoId to the menu button', () => {
+      expect(fixture.nativeElement.querySelector('.c-menu').getAttribute('data-autoid')).toBe('qb1-saved-filters');
     });
   });
 
@@ -2697,73 +2446,65 @@ describe('SdQueryBar (host options)', () => {
       expect(apply).toHaveBeenCalledTimes(1);
     });
 
-    describe('add condition keys', () => {
-      const addInput = (): HTMLInputElement => host().querySelector<HTMLInputElement>('.c-add-condition input')!;
+    describe('keys of the input', () => {
       const listbox = (): HTMLElement | null => overlay().querySelector<HTMLElement>('.c-field-picker-menu [role="listbox"]');
-      const keydown = (key: string, target: HTMLElement = addInput()): KeyboardEvent => {
+      const keydown = (key: string): KeyboardEvent => {
         const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-        target.dispatchEvent(event);
+        input().dispatchEvent(event);
         fixture.detectChanges();
         return event;
       };
       const type = (text: string): void => {
-        addInput().focus();
-        addInput().value = text;
-        addInput().dispatchEvent(new Event('input'));
+        input().focus();
+        input().value = text;
+        input().dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
       };
 
       beforeEach(() => setOption({ fields: [name, tags], mode: 'inline' }));
 
-      it('keys that do not apply leave the box and the bar alone', () => {
-        addInput().focus();
+      it('keys that do not apply leave the input and the bar alone', () => {
+        input().focus();
         expect(keydown('ArrowUp').defaultPrevented).withContext('ArrowUp, list closed').toBeFalse();
-        expect(keydown('Escape').defaultPrevented).withContext('Escape, empty box').toBeFalse();
+        expect(keydown('Escape').defaultPrevented).withContext('Escape, empty input').toBeFalse();
         expect(keydown('a').defaultPrevented).withContext('a letter').toBeFalse();
         expect(keydown('Tab').defaultPrevented).withContext('Tab, list closed').toBeFalse();
-        expect(keydown('Backspace').defaultPrevented).withContext('Backspace, no chip').toBeTrue();
-        expect(document.activeElement).toBe(addInput());
+        expect(keydown('Delete').defaultPrevented).withContext('Delete, no chip selected').toBeFalse();
+        expect(component.filters()).toEqual([]);
 
-        type('n');
         type('na');
         expect(listbox()).not.toBeNull();
         expect(keydown('Backspace').defaultPrevented).withContext('Backspace with text').toBeFalse();
-        keydown('ArrowUp');
         expect(keydown('Tab').defaultPrevented).withContext('Tab closes the list').toBeFalse();
         expect(listbox()).toBeNull();
-        expect(component.addQuery()).withContext('closing the list empties the box').toBe('');
-        // Text with the list closed: only when set from code.
-        component.addQuery.set('na');
-        expect(keydown('Enter').defaultPrevented).withContext('Enter with text, list closed').toBeFalse();
-        expect(keydown('Escape').defaultPrevented).withContext('Escape empties the text').toBeTrue();
-        expect(component.addQuery()).toBe('');
+        expect(component.text()).withContext('closing the list keeps the text').toBe('na');
 
         type('zzz');
-        expect(keydown('Enter').defaultPrevented).withContext('Enter with no match').toBeFalse();
-        expect(component.building()).toBeNull();
+        keydown('Enter');
+        expect(component.building()).withContext('Enter with no match').toBeNull();
+        expect(component.text()).toBe('zzz');
       });
 
-      it('another key on the chip the box pointed at cancels the pending removal', () => {
+      it('holding Backspace to empty the text does not go on to the chips', () => {
         component.filters.set([{ field: 'name', operator: 'CONTAIN', data: 'a' } as any]);
         fixture.detectChanges();
-        addInput().focus();
-        keydown('Backspace');
-        const chip = document.activeElement as HTMLElement;
-        expect(chip).not.toBe(addInput());
-        keydown('ArrowLeft', chip);
-        keydown('Backspace', chip);
+        input().focus();
+        for (let i = 0; i < 3; i++) {
+          input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true, repeat: true }));
+        }
         expect(component.filters().length).toBe(1);
+        expect(component.selectedIndex()).toBe(-1);
       });
 
-      it('matches rendered chips to their filters past a filter the bar does not know', () => {
+      it('skips a filter the bar does not know: the last drawn chip is the one that goes', () => {
         component.filters.set([
-          { field: 'ghost', operator: 'EQUAL', data: 1 } as any,
           { field: 'name', operator: 'CONTAIN', data: 'a' } as any,
+          { field: 'ghost', operator: 'EQUAL', data: 1 } as any,
         ]);
         fixture.detectChanges();
-        addInput().focus();
+        input().focus();
         keydown('Backspace');
-        keydown('Backspace', document.activeElement as HTMLElement);
+        keydown('Backspace');
         expect(component.filters().map(filter => (filter as any).field)).toEqual(['ghost']);
       });
 
