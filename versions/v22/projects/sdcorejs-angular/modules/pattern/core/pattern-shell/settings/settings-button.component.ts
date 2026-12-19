@@ -32,7 +32,7 @@ const GROUPS: readonly { readonly title: string; readonly rows: readonly Row[] }
   {
     title: 'Vùng của trang',
     rows: [
-      { kind: 'switch', key: 'tabs', label: 'Tab trạng thái', hint: 'sdSubheader · sd-tab' },
+      { kind: 'switch', key: 'tabs', label: 'Tab trạng thái', hint: 'sdSubheader · sd-view-tabs' },
       { kind: 'switch', key: 'score', label: 'Score card', hint: 'nội dung phía trên sd-table' },
     ],
   },
