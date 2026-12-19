@@ -18,7 +18,8 @@ track: "angular"
 
 # Execution record - sd-table: hai dạng lọc (Core UI)
 
-> Đã thực thi đủ tám giai đoạn, tất cả commit cục bộ, chưa đẩy lên remote. Còn chờ người dùng: so ảnh với canvas (AC-030) và thử
+> Đã thực thi đủ tám giai đoạn. Ngày 2026-12-18 người dùng yêu cầu đẩy lên và merge PR #207 vào main, rồi review sau khi merge;
+> trước đó đã gộp `origin/main` (#210) vào nhánh. Còn chờ người dùng: so ảnh với canvas (AC-030) và thử
 > trình đọc màn hình cùng máy cảm ứng thật (AC-031). Full test v19 có coverage chưa chạy hết được trên Chrome 159 (xem "Kết quả
 > kiểm tra"). Sau khi duyệt, người dùng đổi `filter.search.hideKeyword` thành `hideTerm` (phần "Quyết định của người dùng").
 
@@ -50,7 +51,10 @@ track: "angular"
 | `832fc42a0` | Sửa tài liệu và comment ngoài plan còn nhắc dạng lọc đã bỏ (người dùng cho phép), đồng bộ sang v20 đến v22 |
 | `50ef60908` | Ghi quyết định của người dùng về mục 1 và 2 |
 | `bd55f110b` | Đổi `filter.search.hideKeyword` thành `hideTerm` theo quyết định của người dùng; sinh lại file của showcase và pattern; đồng bộ sang v20 đến v22 |
-| Commit chứa bản sửa này | Ghi quyết định về tên từ khoá |
+| `85ebb5a5c` | Ghi quyết định về tên từ khoá |
+| `d5cc6dbfc` | Gộp `origin/main` (#210). Chỉ xung đột ở bốn `SYNC-STATUS.md`, sinh lại bằng `npm run sync`; sinh lại changelog của showcase cho các mục #210 thêm |
+| `12977ccc8` | Các spec có menu mở khi rê chuột giả lập thiết bị rê được (`(hover: none)` là `false`), như `button-split-menu.spec.ts` đã làm |
+| Commit chứa bản sửa này | Ghi lần gộp main, lần đẩy lên và kết quả CI |
 
 ## Kết quả kiểm tra
 
@@ -89,6 +93,11 @@ track: "angular"
 | `bd55f110b`: v19 `lint`, `build`, spec các vùng nhánh sửa | Pass; 3455/3455 |
 | `bd55f110b`: `pattern:docs`, `generate:showcase`, `test:showcase-changelog`, `test:showcase-examples` | Pass; 10/10 và 17/17 |
 | `bd55f110b`: `link:library`, build showcase, build v22, `sync`, `check:sync` | Pass; cảnh báo như trước (CommonJS ở showcase, năm NG8113 ở v22) |
+| `d5cc6dbfc`: v19 `lint`, `build`, spec các vùng nhánh sửa và các vùng #210 sửa (anchor, splitter, stepper, tab, window, directives, excel, notify) | Pass; 4016/4016 |
+| `d5cc6dbfc`: `test:scripts`, `check:scss-hex`, `check:sync`, `test:showcase-changelog` | Pass |
+| CI của PR #207 trên `d5cc6dbfc` (run 50276814989, Linux): sync, script, v19 lint/build/full test có coverage, v20 đến v22 | Fail: 9 ca ở v19 và v22, đều là menu mở khi rê chuột (query-bar, saved filters của bảng). Chrome headless trên Linux không có chuột nên `(hover: none)` đúng và `sd-button` xử lý như màn hình cảm ứng; trên Windows thì sai nên chạy trên máy vẫn pass. Ép `(hover: none)` đúng trên máy thì đỏ đúng 9 ca này. Sửa ở `12977ccc8`. Các job khác pass |
+| `12977ccc8`: query-bar, table, button ở v19 (trước khi sửa, ép `(hover: none)` đúng: 9/498 đỏ, đúng các ca của CI); eslint, Prettier, `sync`, `check:sync` | Pass; 2476/2476 |
+| CI của PR #207 trên commit cuối | Xem PR #207; chỉ merge khi xanh |
 
 Các lần chạy không dùng làm bằng chứng:
 
