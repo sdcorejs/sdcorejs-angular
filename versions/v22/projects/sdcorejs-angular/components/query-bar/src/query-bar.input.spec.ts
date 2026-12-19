@@ -61,6 +61,24 @@ class HostComponent {
   readonly log: string[] = [];
 }
 
+/**
+ * The menus here open on hover, so these specs need a device that can hover. Headless Chrome on Linux (CI) has no
+ * mouse and answers `(hover: none)` with `true`, which makes `sd-button` act as on a touch screen.
+ */
+function deviceCanHover(): void {
+  const real = window.matchMedia.bind(window);
+  spyOn(window, 'matchMedia').and.callFake((query: string) =>
+    query === '(hover: none)'
+      ? ({
+          media: query,
+          matches: false,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        } as unknown as MediaQueryList)
+      : real(query)
+  );
+}
+
 describe('SdQueryBar one input (R-007 to R-010)', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
@@ -124,6 +142,7 @@ describe('SdQueryBar one input (R-007 to R-010)', () => {
   };
 
   beforeEach(async () => {
+    deviceCanHover();
     localStorage.removeItem(STORAGE);
     TestBed.configureTestingModule({ imports: [HostComponent, NoopAnimationsModule] });
     TestBed.inject(I18nService).setLanguage('vi', { reload: false });

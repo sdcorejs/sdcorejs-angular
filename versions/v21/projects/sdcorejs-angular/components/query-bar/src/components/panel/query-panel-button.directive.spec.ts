@@ -57,6 +57,24 @@ class HostComponent {
   readonly closed = jasmine.createSpy('closed');
 }
 
+/**
+ * The menus here open on hover, so these specs need a device that can hover. Headless Chrome on Linux (CI) has no
+ * mouse and answers `(hover: none)` with `true`, which makes `sd-button` act as on a touch screen.
+ */
+function deviceCanHover(): void {
+  const real = window.matchMedia.bind(window);
+  spyOn(window, 'matchMedia').and.callFake((query: string) =>
+    query === '(hover: none)'
+      ? ({
+          media: query,
+          matches: false,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        } as unknown as MediaQueryList)
+      : real(query)
+  );
+}
+
 // Cùng các ca của button-split-menu.spec.ts: menu là một panel thì nút vẫn phải cư xử y như với sd-button-item.
 describe('ɵSdQueryPanelButtonDirective', () => {
   let fixture: ComponentFixture<HostComponent>;
@@ -90,6 +108,7 @@ describe('ɵSdQueryPanelButtonDirective', () => {
   };
 
   beforeEach(() => {
+    deviceCanHover();
     TestBed.configureTestingModule({ imports: [HostComponent, NoopAnimationsModule] });
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
