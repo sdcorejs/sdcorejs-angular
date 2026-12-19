@@ -53,7 +53,7 @@ class HostWithSlotsComponent {
   collapsed = false;
 }
 
-// why: sd-table đặt tabindex="0" trên host; external filter của nó là một sd-section nằm bên trong. Phần tử cha
+// why: sd-section có thể nằm trong một host đặt tabindex="0" (như sd-table bọc external filter ở 3.14). Phần tử cha
 // có tabindex không phải là action của header.
 @Component({
   standalone: true,

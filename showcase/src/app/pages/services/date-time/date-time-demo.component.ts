@@ -56,7 +56,7 @@ const ROWS: Row[] = [{ id: 1, day: '1960-05-19T16:00:00Z', at: '1960-05-19T16:00
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-bang-va-bo-loc-server') {
         <demo-section
           heading="Bảng và bộ lọc server"
-          [props]="[{ name: 'type', value: 'server' }, { name: 'filter.externalFilters', value: 'daterange' }]"
+          [props]="[{ name: 'type', value: 'server' }, { name: 'filter.search.filters', value: 'daterange' }]"
           note="Dòng mẫu là instant 1960-05-19T16:00:00Z. Chọn khoảng ngày để xem pagingReq.filters: một ngày là [đầu ngày, đầu ngày kế tiếp) trong múi giờ đang dùng.">
           <div class="w-100" data-e2e="table">
             <sd-table autoId="tz-table" [option]="tableOption" />
@@ -81,7 +81,7 @@ export class DateTimeDemoComponent {
       return { items: ROWS, total: ROWS.length };
     },
     filter: {
-      externalFilters: [{ field: 'period', title: 'Khoảng ngày', type: 'daterange', defaultShowing: true }],
+      search: { hideTerm: true, filters: [{ field: 'period', title: 'Khoảng ngày', type: 'daterange' }] },
     },
     columns: [
       { field: 'day', title: 'Ngày (date)', type: 'date', width: '180px' },

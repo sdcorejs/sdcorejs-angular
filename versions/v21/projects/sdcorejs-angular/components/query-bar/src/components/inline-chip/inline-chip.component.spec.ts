@@ -16,7 +16,6 @@ import { SdQueryField } from '../../query-bar.model';
     <sd-query-inline-chip
       [field]="field"
       [filter]="filter"
-      [density]="density"
       [multiple]="multiple"
       [showOperator]="showOperator"
       [autoId]="autoId"
@@ -31,7 +30,6 @@ import { SdQueryField } from '../../query-bar.model';
 class Host {
   field: SdQueryField = { key: 'created', label: 'Created', type: 'date' } as SdQueryField;
   filter: any = { field: 'created', operator: 'EQUAL', data: '2024-01-15' };
-  density: 'compact' | 'comfortable' = 'compact';
   multiple = false;
   showOperator = false;
   autoId = 'qb-inline0-value';
@@ -66,12 +64,11 @@ describe('SdQueryInlineChip', () => {
     await build();
   });
 
-  // ---- 1: renders icon + label + value text (viewed mode)
-  it('renders icon + label + value text in viewed mode', () => {
+  // ---- 1: renders label + value text (viewed mode)
+  it('renders label + value text in viewed mode', () => {
     const token = fixture.nativeElement.querySelector('.c-token') as HTMLElement;
     expect(token).not.toBeNull();
     expect(token.classList.contains('c-token-editing')).toBe(false);
-    expect(token.querySelector('.c-token-icon')).not.toBeNull();
     expect(token.querySelector('.c-token-field')?.textContent).toContain('Created');
   });
 
@@ -353,8 +350,7 @@ describe('SdQueryInlineChip', () => {
     expect(fixture.nativeElement.querySelector('sd-operator.c-token-op')).toBeNull();
     // × still present
     expect(fixture.nativeElement.querySelector('.c-token-remove')).not.toBeNull();
-    // icon + label still present
-    expect(fixture.nativeElement.querySelector('.c-token-icon')).not.toBeNull();
+    // label still present
     expect(fixture.nativeElement.querySelector('.c-token-field')?.textContent).toContain('X');
   });
 

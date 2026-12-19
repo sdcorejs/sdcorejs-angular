@@ -120,8 +120,8 @@ interface SdTableBaseOption<T = any> {
   tree?: SdTableOptionTree<T>;
   /**
    * Cấu hình filter của table.
-   * Xem thêm tại `SdTableOptionFilter` để biết filter inline, external filter,
-   * manual filter, cacheable và callback clear filter.
+   * Xem thêm tại `SdTableOptionFilter` để biết dạng lọc, ô tìm kiếm và các ô lọc, lọc dưới cột, lúc áp dụng,
+   * bộ lọc đã lưu, cacheable và callback clear filter.
    */
   filter?: SdTableOptionFilter;
   /**
@@ -249,15 +249,13 @@ interface SdTableServerOption<T = any> extends SdTableBaseOption<T> {
   /**
    * Hook chạy khi table phát sinh filter request.
    * Dùng để can thiệp thêm trước/sau khi gọi API, ví dụ sync external state,
-   * theo dõi trạng thái valid của external filter, hoặc ghi log request filter hiện tại.
+   * theo dõi trạng thái hợp lệ của `filter.search`, hoặc ghi log request filter hiện tại.
    */
   onFilter?: (
     filterRequest: SdTableFilterRequest<T>,
     args: {
-      /** Cho biết toàn bộ external filter hiện tại có hợp lệ để trigger filter hay không. */
-      externalFilterValid: boolean;
-      /** Whether all required quick-search dropdowns have values, including hidden controls. */
-      quickSearchValid?: boolean;
+      /** Mọi ô `required` của `filter.search`, kể cả ô đang `hidden`, đã có giá trị; `false` thì bảng không đọc dữ liệu. */
+      searchValid: boolean;
     }
   ) => void;
 }

@@ -27,7 +27,7 @@ import { ORDER_STATUSES, ORDERS, type Order } from './page-list-demo.data';
       }
 
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-man-song-toan-trang') {
-      <demo-section heading="Màn sống toàn trang" [props]="[{ name: 'detail', value: 'page | drawer' }, { name: 'route', value: '/pattern/order' }]" note="Mở màn đơn hàng của @sdcorejs/angular/modules/pattern; cấu hình đổi bằng ?cfg= hoặc drawer Tuỳ chỉnh hiển thị (tab, score card, external filter, chọn nhiều, autoCompact, cách mở chi tiết).">
+      <demo-section heading="Màn sống toàn trang" [props]="[{ name: 'detail', value: 'page | drawer' }, { name: 'route', value: '/pattern/order' }]" note="Mở màn đơn hàng của @sdcorejs/angular/modules/pattern; cấu hình đổi bằng ?cfg= hoặc drawer Tuỳ chỉnh hiển thị (tab, score card, thêm ô lọc, chọn nhiều, autoCompact, cách mở chi tiết).">
         <div class="links">
           @for (link of links; track link.label) {
             <a class="link" [routerLink]="base" [queryParams]="{ cfg: link.cfg }">{{ link.label }}</a>
@@ -68,10 +68,10 @@ export class PageListDemoComponent {
   readonly links = [
     { label: 'Mặc định (drawer)', cfg: JSON.stringify({}) },
     { label: 'Tab + score card', cfg: JSON.stringify({ tabs: true, score: true }) },
-    { label: 'External filter', cfg: JSON.stringify({ quickSearch: false, externalFilter: true }) },
+    { label: 'Thêm ô lọc', cfg: JSON.stringify({ moreFilters: true }) },
     { label: 'Chọn nhiều', cfg: JSON.stringify({ selector: true }) },
     { label: 'Chi tiết dạng trang', cfg: JSON.stringify({ detail: 'page' }) },
-    { label: 'Tắt autoCompact', cfg: JSON.stringify({ tabs: true, score: true, externalFilter: true, quickSearch: false, autoCompact: false }) },
+    { label: 'Tắt autoCompact', cfg: JSON.stringify({ tabs: true, score: true, moreFilters: true, autoCompact: false }) },
   ];
   readonly option: SdTableOption<Order> = {
     type: 'local',

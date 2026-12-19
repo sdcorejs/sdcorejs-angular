@@ -75,9 +75,12 @@ export class OrdersPage {
 }
 ```
 
-Update `current` whenever the user changes a filter of the table (a column `filter.onChange`, the quick search…), so the
+Update `current` whenever the user changes a filter of the table (a column `filter.onChange`, the search bar…), so the
 strip can tell that the table differs from the view. There is no shared helper from `SdQuery` to `sd-table` filters in
 this release: map the fields of your table yourself.
+
+`sdViewsFromSavedFilters('sd-table:<key>')` reads the list that the query bar of `sd-table` kept up to 3.14. The table now
+saves under its own key (`filter.savedFilters`), so filters saved after the upgrade are not in that list.
 
 ## Inputs
 

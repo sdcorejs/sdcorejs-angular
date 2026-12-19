@@ -1,79 +1,47 @@
-import { Utilities } from '@sdcorejs/utils/fns';
 import { Operator } from '@sdcorejs/utils/models';
+import type { SdDateTimeService } from '@sdcorejs/angular/services/date-time';
 import { SdTableColumn } from '../../models/table-column.model';
-import { SdTableExternalFilter, TableFilterValue } from './table-filter.model';
-
-/**
- * Deep copy of a filter value for a working copy (mobile filter drawer).
- * why: `JSON.parse(JSON.stringify())` biến `Date` thành chuỗi ISO và bỏ key `undefined`, nên giá trị default kiểu ngày
- * đổi kiểu sau khi Áp dụng và so sánh trước/sau luôn lệch. Object khác plain object/array (File, class) giữ tham chiếu.
- */
-export const cloneTableFilterValue = <T extends object>(value: T | null | undefined): T => {
-  if (value === null || value === undefined) return {} as T;
-  return copy(value);
-};
-
-const copy = <T>(value: T): T => {
-  if (value instanceof Date) return new Date(value.getTime()) as T;
-  if (Array.isArray(value)) return value.map(item => copy(item)) as T;
-  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
-    const result: Record<string, unknown> = {};
-    for (const key of Object.keys(value)) result[key] = copy((value as Record<string, unknown>)[key]);
-    return result as T;
-  }
-  return value;
-};
-
-const same = (a: unknown, b: unknown): boolean => {
-  if (a === b) return true;
-  try {
-    return Utilities.hash({ value: a }) === Utilities.hash({ value: b });
-  } catch {
-    return false;
-  }
-};
+import { readTableFilterField, type TableFilterField, type TableFilterState } from './table-filter-place.util';
+import { sameTableFilterValue } from './table-filter-value.util';
 
 const safely = (callback: () => void): void => {
   try {
     callback();
   } catch (error) {
-    // why: callback của app lỗi không được chặn các callback còn lại hay việc đóng drawer.
+    // why: callback của app lỗi không được chặn các callback còn lại hay việc áp dụng bộ lọc.
     console.error(error);
   }
 };
 
 /**
- * Callbacks of the filters a commit changed, for UIs that edit a working copy and write it once (mobile filter
- * drawer). The desktop controls call them on each change; here they run once per changed filter, after the write.
- * - external filter `onChange(value)` — every type except `custom` (its template owns its events);
- * - `filter.operatorChange(column, operator)` for a column whose operator changed;
- * - column `filter.onChange(value, column, columnFilter)` only when `columnOnChange(column)` says so (a control that
- *   already called it while editing, such as `column-filter`, must not call it twice).
+ * Chạy callback của những bộ lọc vừa đổi giữa `previous` và `next`:
+ * - ô của `filter.search`: `onChange(value)`, trừ loại `custom` (template của ứng dụng tự lo sự kiện);
+ * - cột: `filter.operatorChange(column, operator)` khi operator đổi, rồi `filter.onChange(value, column, columnFilter)`.
+ *
+ * `next` là giá trị đang nhập của bảng, không phải bản sao: callback nhận đúng object mà template đang giữ. Bộ lọc nào đã đổi
+ * thì xét xong trước khi gọi callback đầu tiên: giá trị do một callback đặt (`setFilter()`) không phải người dùng đổi.
  */
 export const runTableFilterCallbacks = (args: {
-  previous: TableFilterValue | undefined;
-  next: TableFilterValue | undefined;
-  externalFilters?: readonly SdTableExternalFilter[] | null;
-  columns?: readonly SdTableColumn[] | null;
+  fields: readonly TableFilterField[];
+  previous: TableFilterState;
+  next: TableFilterState;
   operatorChange?: (column?: SdTableColumn, operator?: Operator) => void;
-  columnOnChange?: (column: SdTableColumn) => boolean;
+  dates?: Pick<SdDateTimeService, 'toFormat' | 'parse'>;
 }): void => {
-  const { previous, next } = args;
-  for (const item of args.externalFilters ?? []) {
-    if (item.type === 'custom' || !item.onChange) continue;
-    const value = next?.externalFilter?.[item.field];
-    if (same(previous?.externalFilter?.[item.field], value)) continue;
-    safely(() => item.onChange!(value));
-  }
-  for (const column of args.columns ?? []) {
-    const operator = next?.columnOperator?.[column.field];
-    if (args.operatorChange && operator && !same(previous?.columnOperator?.[column.field], operator)) {
-      safely(() => args.operatorChange!(column, operator));
+  const { previous, next, dates } = args;
+  const entries = args.fields.map(field => ({
+    field,
+    changed: !sameTableFilterValue(readTableFilterField(field, previous), readTableFilterField(field, next), { type: field.type, dates }),
+    operatorChanged: field.kind === 'column' && next.columnOperator[field.field] !== previous.columnOperator[field.field],
+  }));
+  for (const { field, changed, operatorChanged } of entries) {
+    if (field.kind === 'search') {
+      if (changed && field.item.type !== 'custom') safely(() => field.item.onChange?.(readTableFilterField(field, next)));
+      continue;
     }
-    const onChange = column.filter?.onChange;
-    if (!onChange || !args.columnOnChange?.(column)) continue;
-    const value = next?.columnFilter?.[column.field];
-    if (same(previous?.columnFilter?.[column.field], value)) continue;
-    safely(() => onChange(value, column, next?.columnFilter ?? {}));
+    const column = field.column as unknown as SdTableColumn;
+    const operator = next.columnOperator[field.field];
+    if (operatorChanged && operator) safely(() => args.operatorChange?.(column, operator));
+    if (changed) safely(() => column.filter?.onChange?.(readTableFilterField(field, next) as never, column, next.columnFilter));
   }
 };

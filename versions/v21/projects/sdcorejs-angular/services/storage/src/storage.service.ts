@@ -95,6 +95,20 @@ export class SdStorageService {
     return this.#createOptionalHandle<T>(state, normalized);
   }
 
+  /**
+   * Reads the record of exactly this key, `default` and area, once. Unlike `create()` it never falls back to the record
+   * written before 1.4, writes nothing (not even for a broken record) and opens no handle, so trying several keys in a
+   * row leaves storage untouched.
+   * @internal
+   */
+  ɵpeek<T>(key: string | object, option: Pick<SdStorageOption<T>, 'default' | 'type'> = {}): T | undefined {
+    if (!key) throw new Error('Key is required');
+    const normalized = this.#normalize(key, option);
+    const read = readSdPersistenceStorageItem(this.#adapter, normalized.area, normalized.storageKey);
+    const entry = read.status === 'found' ? this.#parsePrimary(read.value, normalized) : undefined;
+    return entry && entry !== 'removed' ? (entry.data as T) : undefined;
+  }
+
   #getOrCreateState(normalized: NormalizedStorageOption): StorageState {
     const existing = this.#states.get(normalized.ownerDigest);
     if (existing) return existing;
@@ -323,15 +337,8 @@ export class SdStorageService {
     if (this.#failedOwners.has(normalized.ownerDigest)) return { status: 'unavailable' };
     const primary = readSdPersistenceStorageItem(this.#adapter, normalized.area, normalized.storageKey);
     if (primary.status === 'found') {
-      let envelope: ReturnType<typeof parseSdPersistenceEnvelope>;
-      try {
-        envelope = parseSdPersistenceEnvelope(primary.value, normalized.identityDigest, normalized.serializer.format);
-      } catch {
-        this.#writeTombstone(normalized);
-        return { status: 'absent' };
-      }
-      if (envelope?.kind === 'tombstone') return { status: 'absent' };
-      const entry = envelope?.kind === 'value' ? this.#parseCurrentEntry(envelope.payload, normalized.serializer) : undefined;
+      const entry = this.#parsePrimary(primary.value, normalized);
+      if (entry === 'removed') return { status: 'absent' };
       if (entry) return { status: 'found', entry };
       this.#writeTombstone(normalized);
       return { status: 'absent' };
@@ -348,6 +355,17 @@ export class SdStorageService {
     }
     this.#writePersistent(normalized, legacy);
     return { status: 'found', entry: legacy };
+  }
+
+  /** Entry of a stored envelope; `'removed'` for a tombstone, `undefined` when it cannot be read. */
+  #parsePrimary(raw: string, normalized: NormalizedStorageOption): StorageEntry | 'removed' | undefined {
+    try {
+      const envelope = parseSdPersistenceEnvelope(raw, normalized.identityDigest, normalized.serializer.format);
+      if (envelope?.kind === 'tombstone') return 'removed';
+      return envelope?.kind === 'value' ? this.#parseCurrentEntry(envelope.payload, normalized.serializer) : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   #parseCurrentEntry(payload: string, serializer: SdPersistenceSerializer): StorageEntry | undefined {

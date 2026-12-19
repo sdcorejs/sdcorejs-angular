@@ -38,7 +38,7 @@ export class TableSyncQueryParamsExampleComponent {
       { field: 'status', title: 'Trạng thái', type: 'string', filter: {} },
       { field: 'total', title: 'Tổng tiền', type: 'number', sortable: true, filter: {} },
     ],
-    filter: { quickSearch: { containFields: ['code', 'customer'], placeholder: 'Tìm số hóa đơn, khách hàng' } },
+    filter: { search: { containFields: ['code', 'customer'], placeholder: 'Tìm số hóa đơn, khách hàng' } },
     sort: { enable: true },
     paginate: { pageSize: 5, pages: [5, 10, 20] },
   };

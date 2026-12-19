@@ -1,6 +1,7 @@
 import { ConfiguredColumn, ConfiguredTable } from '../models/table-option-config.model';
 import { SdTableOption } from '../models/table-option.model';
-import { SdTableOptionFilter } from './table-filter/table-filter.model';
+import { TableFilterConfiguration } from './table-filter/table-filter.model';
+import { isSearchFilterHidden } from './table-filter/table-search.util';
 
 /** The column setup of an option before anyone changes it: every column that is not `hidden`, in option order. */
 export const defaultConfiguredTable = (option: SdTableOption | undefined): ConfiguredTable => ({
@@ -68,20 +69,19 @@ export const sdTableSameColumnSetup = (left: ConfiguredTable | undefined, right:
 
 /**
  * Whether the table uses a setup of its own: the stored columns differ from the defaults in order, visibility, title,
- * width (the settings modal or a resize on the table), fixed or truncate, the inline external filters differ from
- * `defaultShowing`, or the stored filter mode differs from `filter.mode` (only while `filter.modeSelectable` is not
+ * width (the settings modal or a resize on the table), fixed or truncate, a filter of the Search bar is turned on or off
+ * against its `invisible`, or the stored filter mode differs from `filter.mode` (only while `filter.modeSelectable` is not
  * `false`). Columns added to or removed from the option since the setup was stored do not count.
  */
 export const sdTableHasCustomSetup = ({
   option,
   configuration,
-  inlineExternal,
-  filterMode,
+  filterConfiguration,
 }: {
   option: SdTableOption | undefined;
   configuration: ConfiguredTable | undefined;
-  inlineExternal?: Record<string, boolean>;
-  filterMode?: SdTableOptionFilter['mode'];
+  /** The stored choice of the user for the filters. */
+  filterConfiguration?: TableFilterConfiguration;
 }): boolean => {
   const defaults = defaultConfiguredTable(option).columns!.map(column => column.origin.field);
   const known = new Set(defaults);
@@ -92,7 +92,9 @@ export const sdTableHasCustomSetup = ({
 
   const filter = option?.filter;
   if (filter?.disabled) return false;
-  if (filterMode && filter?.modeSelectable !== false && filterMode !== (filter?.mode ?? 'default')) return true;
-  if (!inlineExternal) return false;
-  return (filter?.externalFilters ?? []).some(external => !!inlineExternal[external.field] !== !!external.defaultShowing);
+  const { mode, visible = {} } = filterConfiguration ?? {};
+  if (mode && filter?.modeSelectable !== false && mode !== (filter?.mode ?? 'search-bar')) return true;
+  return (filter?.search?.filters ?? []).some(
+    item => !item.required && !isSearchFilterHidden(item) && (visible[item.field] ?? !item.invisible) !== !item.invisible
+  );
 };

@@ -4,15 +4,17 @@ import { ɵSdQueryChipLabels } from '@sdcorejs/angular/components/query-bar';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import type { SdTable } from '../../table.component';
-import type { TableFilterValue } from '../../services/table-filter/table-filter.model';
-import type { SdTableQueryContext } from '../../services/table-filter/table-query-bar.util';
-import { sdTableMobileFilterActive, type SdTableMobileFilterItem } from '../../services/table-filter/table-mobile-filter.util';
+import type { SdTableFilterSession } from '../../services/table-filter/table-filter-session';
+import {
+  sdTableMobileFilterActive,
+  type SdTableMobileFilterItem,
+  type SdTableMobileFilterModel,
+} from '../../services/table-filter/table-mobile-filter.util';
 import { SdTableMobileFieldSheetComponent } from '../filter/mobile-filter/mobile-field-sheet.component';
 import { sdTableMobileFilterSummary } from '../filter/mobile-filter/mobile-filter-summary';
 
 interface FieldChip {
   item: SdTableMobileFilterItem;
-  field: string;
   /** `Name` when not filtering, `Name: summary` when filtering. */
   text: string;
   active: boolean;
@@ -32,9 +34,9 @@ interface FieldChip {
 })
 export class SdTableMobileFilterChipsComponent<T = unknown> {
   readonly table = input.required<SdTable<T>>();
-  /** Filters of the phone UI and the applied value (from the table). */
-  readonly model = input<{ ctx: SdTableQueryContext; items: SdTableMobileFilterItem[] }>();
-  readonly value = input<TableFilterValue>();
+  readonly session = input.required<SdTableFilterSession>();
+  /** Filters of the phone UI (from the table). */
+  readonly model = input<SdTableMobileFilterModel>();
   readonly sortAvailable = input(false);
   readonly sortLabel = input('');
   readonly fieldSheet = viewChild.required(SdTableMobileFieldSheetComponent);
@@ -43,19 +45,18 @@ export class SdTableMobileFilterChipsComponent<T = unknown> {
   readonly #i18n = inject(I18nService);
   readonly #summary = sdTableMobileFilterSummary();
 
-  readonly #value = computed(() => this.value() ?? {});
   readonly count = computed(() => {
-    const value = this.#value();
+    const value = this.session().applied();
     return (this.model()?.items ?? []).filter(item => sdTableMobileFilterActive(item, value)).length;
   });
   readonly filterLabel = computed(() => this.#i18n.t('core.component.table.mobile.filter-open', { count: this.count() }));
   readonly chips = computed<FieldChip[]>(() => {
-    const value = this.#value();
+    const value = this.session().applied();
     return (this.model()?.items ?? [])
       .filter(item => !!item.source)
       .map(item => {
         const summary = this.#summary(item, value, this.labels);
-        return { item, field: item.source!.field, text: summary ? `${item.label}: ${summary}` : item.label, active: !!summary };
+        return { item, text: summary ? `${item.label}: ${summary}` : item.label, active: !!summary };
       });
   });
 
@@ -75,6 +76,6 @@ export class SdTableMobileFilterChipsComponent<T = unknown> {
   }
 
   openField(chip: FieldChip): void {
-    this.fieldSheet().open(chip.item);
+    if (!chip.item.disabled) this.fieldSheet().open(chip.item);
   }
 }

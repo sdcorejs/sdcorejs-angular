@@ -106,10 +106,10 @@ describe('sd-table column aggregate integration', () => {
     expect(rendered[1].textContent).toContain('total::3:true');
   }));
 
-  it('uses page/filtered scope and applies the same quick-search pipeline before pagination', fakeAsync(() => {
+  it('uses page/filtered scope and applies the same search pipeline before pagination', fakeAsync(() => {
     const option = defaults();
     option.paginate = { pageSize: 2 };
-    option.filter = { quickSearch: { containFields: ['name'] } };
+    option.filter = { search: { containFields: ['name'] } };
     settle(option);
     expect(value()).toBe(40);
     const table = fixture.componentInstance.table;
@@ -120,7 +120,7 @@ describe('sd-table column aggregate integration', () => {
     option.aggregate = { scope: 'filtered' };
     settle({ ...option });
     expect(value()).toBe(120);
-    table.setFilter({ quickSearch: { term: 'Alpha', filters: {} } });
+    table.setFilter({ search: { term: 'Alpha' } });
     settle();
     expect(value()).toBe(10);
   }));

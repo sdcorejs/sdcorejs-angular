@@ -302,12 +302,12 @@ describe('SdTable paginate.total "unknown"', () => {
 
     it('on Enter in an inline filter, even when Tab blurs it before the read starts', fakeAsync(() => {
       const { f, table, loader } = onSecondPage();
-      table.columnFilter!['name'] = 'Row';
-      table.onFilterChange();
+      table.columnFilter['name'] = 'Row';
+      table['filterSession'].change('column:name', 'enter');
       f.detectChanges();
       tick(300);
       // Tab right after Enter: the blur has nothing new to commit.
-      table.onFilterCommit();
+      table['filterSession'].change('column:name', 'blur');
       tick(500);
       flushMicrotasks();
       tick();

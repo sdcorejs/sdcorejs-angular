@@ -101,7 +101,7 @@ describe('SdTree search (R6)', () => {
   beforeEach(() => jasmine.clock().install());
   afterEach(() => jasmine.clock().uninstall());
 
-  it('TR-09 debounces like the table quick search and sends only the last text', async () => {
+  it('TR-09 debounces and sends only the last text', async () => {
     await setup();
     tree.filter('đ');
     jasmine.clock().tick(DEBOUNCE_MS - 1);

@@ -10,7 +10,7 @@ Danh sách có bảng: `sd-page-list` + `sd-table`. Route mẫu: `/pattern/produ
 
 ## Code mẫu
 
-Danh sách đơn giản: quick search, filter dưới cột, mã là link theo quyền, header có menu Nhập/Xuất và Tạo mới.
+Danh sách đơn giản: ô từ khoá, filter dưới cột, mã là link theo quyền, header có menu Nhập/Xuất và Tạo mới.
 
 <!-- @source features/product/pages/list/list.component.html -->
 ```html
@@ -79,7 +79,7 @@ export class ListComponent {
     items: (_, req) => firstValueFrom(this.#productService.list(req)),
     sort: { enable: true },
     filter: {
-      quickSearch: {
+      search: {
         containFields: ['code', 'name'],
         placeholder: 'Tìm theo mã hoặc tên sản phẩm',
       },
@@ -234,7 +234,7 @@ protected readonly counts = signal<OrderCounts | null>(null);
 - MUST hiện mã dạng chữ khi thiếu quyền xem chi tiết; chuẩn bị cờ quyền trong TS (`hasPermission` sau khi guard đã nạp quyền), không gọi service quyền trong template.
 - MUST đặt trang chi tiết, tạo, cập nhật là route con của danh sách; `detail="page"` ẩn danh sách, `detail="drawer"` hiện trang con trong drawer và giữ danh sách trên màn. Drawer xem/sửa nhanh ([drawer](drawer.md)) không phải route con: mở bằng `@if`, không đổi URL.
 - MUST tải lại danh sách khi trang con hay drawer đã lưu thành công (service đếm số lần thay đổi), không tải lại mỗi lần đóng.
-- MUST giữ một chỗ lọc cho mỗi field (E6): field có cột lọc dưới cột; external filter chỉ chứa field không có cột; có tab trạng thái thì tắt filter dưới cột Trạng thái. Không bật quick search cùng external filter.
+- MUST giữ một chỗ lọc cho mỗi field (E6): field có cột lọc dưới cột; `filter.search.filters` chỉ chứa field không có cột; có tab trạng thái thì tắt filter dưới cột Trạng thái. Từ khoá và các ô của `filter.search` nằm chung một hàng phía trên bảng.
 - MUST truyền nguyên `PagingReq` (tham số thứ hai của `items`) vào service; service chuyển sang định dạng của API.
 - SHOULD giữ mặc định `hideInlineFilter: false`; màn ít dữ liệu dùng `'auto'`; không dùng `true` (E7).
 - SHOULD gọi `reloadFirstPage()` của `sd-table` khi một điều kiện ngoài bảng (tab, score card) đổi; `reload()` giữ trang hiện tại.

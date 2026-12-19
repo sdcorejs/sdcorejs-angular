@@ -1,88 +1,90 @@
-import { SdTableColumn } from '../../models/table-column.model';
-import { cloneTableFilterValue, runTableFilterCallbacks } from './table-filter-callbacks.util';
-import { SdTableExternalFilter } from './table-filter.model';
-
-describe('cloneTableFilterValue', () => {
-  it('keeps Date instances as Dates (a JSON copy turns them into strings)', () => {
-    const day = new Date(2026, 10, 16);
-    const source = { externalFilter: { from: day, range: { from: day, to: null } } };
-    const copy = cloneTableFilterValue(source);
-    expect(copy.externalFilter.from instanceof Date).toBeTrue();
-    expect(copy.externalFilter.from.getTime()).toBe(day.getTime());
-    expect(copy.externalFilter.range.from instanceof Date).toBeTrue();
-    expect(copy.externalFilter.from).not.toBe(day);
-  });
-
-  it('copies nested objects and arrays so edits do not reach the source', () => {
-    const source = { externalFilter: { status: ['A'], range: { from: 1, to: 2 } } };
-    const copy = cloneTableFilterValue(source);
-    copy.externalFilter.status.push('B');
-    copy.externalFilter.range.to = 9;
-    expect(source.externalFilter.status).toEqual(['A']);
-    expect(source.externalFilter.range.to).toBe(2);
-  });
-
-  it('keeps undefined values and returns {} for nullish input', () => {
-    expect(cloneTableFilterValue({ a: undefined })).toEqual({ a: undefined });
-    expect('a' in cloneTableFilterValue({ a: undefined })).toBeTrue();
-    expect(cloneTableFilterValue(undefined as any)).toEqual({});
-    expect(cloneTableFilterValue(null as any)).toEqual({});
-  });
-});
+import type { SdTableColumn, SdTableColumnAnyRow } from '../../models/table-column.model';
+import { runTableFilterCallbacks } from './table-filter-callbacks.util';
+import { tableFilterFields, tableFilterState } from './table-filter-place.util';
+import { cloneTableFilterValue } from './table-filter-value.util';
+import type { SdTableSearchFilter, TableFilterValue } from './table-filter.model';
 
 describe('runTableFilterCallbacks', () => {
-  const external = (field: string, type: SdTableExternalFilter['type'] = 'values', onChange?: (v: any) => void) =>
-    ({
-      field,
-      title: field,
-      type,
-      onChange,
-      option: { items: [], valueField: 'id', displayField: 'name' },
-    }) as any as SdTableExternalFilter;
+  const item = (field: string, onChange: (value: any) => void, type: 'string' | 'date' | 'daterange' | 'custom' = 'string') =>
+    ({ field, title: field, type, onChange }) as SdTableSearchFilter;
 
-  it('calls onChange of every external filter whose value changed, with the new value', () => {
+  const run = (args: {
+    filters?: SdTableSearchFilter[];
+    columns?: SdTableColumnAnyRow[];
+    previous: TableFilterValue;
+    next: TableFilterValue;
+    operatorChange?: jasmine.Spy;
+  }) =>
+    runTableFilterCallbacks({
+      fields: tableFilterFields({
+        filter: { search: { filters: args.filters } },
+        columns: args.columns,
+        view: 'search-bar',
+        shownColumn: () => true,
+        filterDefs: new Set(),
+      }),
+      previous: tableFilterState(args.previous),
+      next: tableFilterState(args.next),
+      operatorChange: args.operatorChange,
+    });
+
+  const search = (filters: Record<string, unknown>): TableFilterValue => ({ search: { term: '', filters } });
+
+  it('calls onChange of every search filter whose value changed, with the new value', () => {
     const project = jasmine.createSpy('project');
     const status = jasmine.createSpy('status');
-    runTableFilterCallbacks({
-      previous: { externalFilter: { project: 'P1', status: 'A' } },
-      next: { externalFilter: { project: 'P2', status: 'A' } },
-      externalFilters: [external('project', 'values', project), external('status', 'values', status)],
+    run({
+      filters: [item('project', project), item('status', status)],
+      previous: search({ project: 'P1', status: 'A' }),
+      next: search({ project: 'P2', status: 'A' }),
     });
     expect(project).toHaveBeenCalledOnceWith('P2');
     expect(status).not.toHaveBeenCalled();
   });
 
-  it('treats a default value that was not touched as unchanged (Date kept as Date)', () => {
+  it('treats a value written in another form as unchanged (a Date and the day a date control writes)', () => {
     const onChange = jasmine.createSpy('onChange');
-    const day = new Date(2026, 10, 16);
-    const previous = { externalFilter: { createdDate: day } };
-    runTableFilterCallbacks({
-      previous,
-      next: cloneTableFilterValue(previous),
-      externalFilters: [external('createdDate', 'date', onChange)],
-    });
+    const previous = search({ createdDate: new Date(2026, 10, 16) });
+    run({ filters: [item('createdDate', onChange, 'date')], previous, next: cloneTableFilterValue(previous) });
+    run({ filters: [item('createdDate', onChange, 'date')], previous, next: search({ createdDate: '2026/11/16' }) });
     expect(onChange).not.toHaveBeenCalled();
   });
 
   it('fires when a default value is cleared or a date range end changes', () => {
     const cleared = jasmine.createSpy('cleared');
     const range = jasmine.createSpy('range');
-    runTableFilterCallbacks({
-      previous: { externalFilter: { status: 'A', period: { from: new Date(2026, 0, 1), to: null } } },
-      next: { externalFilter: { status: null, period: { from: new Date(2026, 0, 1), to: new Date(2026, 0, 31) } } },
-      externalFilters: [external('status', 'values', cleared), external('period', 'daterange', range)],
+    run({
+      filters: [item('status', cleared), item('period', range, 'daterange')],
+      previous: search({ status: 'A', period: { from: new Date(2026, 0, 1), to: null } }),
+      next: search({ status: null, period: { from: new Date(2026, 0, 1), to: new Date(2026, 0, 31) } }),
     });
     expect(cleared).toHaveBeenCalledOnceWith(null);
     expect(range).toHaveBeenCalledTimes(1);
   });
 
-  it('skips custom external filters (their template owns the events)', () => {
-    const onChange = jasmine.createSpy('onChange');
-    runTableFilterCallbacks({
-      previous: { externalFilter: { code: 'a' } },
-      next: { externalFilter: { code: 'b' } },
-      externalFilters: [external('code', 'custom', onChange)],
+  it('decides which callbacks run before the first one, so a value a callback writes is not reported', () => {
+    const next = search({ city: 'dn', ward: 'w1' });
+    const ward = jasmine.createSpy('ward');
+    const city = jasmine.createSpy('city').and.callFake(() => (next.search!.filters['ward'] = null));
+    const fields = tableFilterFields({
+      filter: { search: { filters: [item('city', city), item('ward', ward)] } },
+      columns: [],
+      view: 'search-bar',
+      shownColumn: () => true,
+      filterDefs: new Set(),
     });
+    runTableFilterCallbacks({
+      fields,
+      previous: tableFilterState(search({ city: 'hn', ward: 'w1' })),
+      next: { search: next.search!, columnFilter: {}, columnOperator: {} },
+    });
+    expect(city).toHaveBeenCalledOnceWith('dn');
+    expect(ward).not.toHaveBeenCalled();
+  });
+
+  it('skips custom filters (their template owns the events)', () => {
+    const onChange = jasmine.createSpy('onChange');
+    run({ filters: [item('code', onChange, 'custom')], previous: search({ code: 'a' }), next: search({ code: 'b' }) });
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -90,42 +92,31 @@ describe('runTableFilterCallbacks', () => {
     const operatorChange = jasmine.createSpy('operatorChange');
     const name = { field: 'name', title: 'Name', type: 'string' } as SdTableColumn;
     const age = { field: 'age', title: 'Age', type: 'number' } as SdTableColumn;
-    runTableFilterCallbacks({
+    run({
+      columns: [name, age],
       previous: { columnOperator: { name: 'CONTAIN', age: 'EQUAL' } },
       next: { columnOperator: { name: 'EQUAL', age: 'EQUAL' } },
-      columns: [name, age],
       operatorChange,
     });
     expect(operatorChange).toHaveBeenCalledOnceWith(name, 'EQUAL');
   });
 
-  it('calls column filter.onChange only when columnOnChange is on', () => {
+  it('calls filter.onChange of a changed column with the live column filter, children of a grouped header included', () => {
     const onChange = jasmine.createSpy('onChange');
     const name = { field: 'name', title: 'Name', type: 'string', filter: { onChange } } as SdTableColumn;
-    const args = {
-      previous: { columnFilter: { name: 'a' } },
-      next: { columnFilter: { name: 'b' } },
-      columns: [name],
-    };
-    runTableFilterCallbacks(args);
-    expect(onChange).not.toHaveBeenCalled();
-    runTableFilterCallbacks({ ...args, columnOnChange: column => column.field === 'name' });
-    expect(onChange).toHaveBeenCalledOnceWith('b', name, { name: 'b' });
+    const next = { columnFilter: { name: 'b' } };
+    run({ columns: [{ field: 'group', title: 'Group', type: 'children', children: [name] } as SdTableColumn], previous: {}, next });
+    expect(onChange).toHaveBeenCalledOnceWith('b', name, next.columnFilter);
+    expect(onChange.calls.mostRecent().args[2]).toBe(next.columnFilter);
   });
 
   it('keeps calling the next callbacks when one throws', () => {
     const second = jasmine.createSpy('second');
     const consoleError = spyOn(console, 'error');
-    runTableFilterCallbacks({
-      previous: { externalFilter: { a: 1, b: 1 } },
-      next: { externalFilter: { a: 2, b: 2 } },
-      externalFilters: [
-        external('a', 'values', () => {
-          throw new Error('boom');
-        }),
-        external('b', 'values', second),
-      ],
-    });
+    const broken = () => {
+      throw new Error('boom');
+    };
+    run({ filters: [item('a', broken), item('b', second)], previous: search({ a: 1, b: 1 }), next: search({ a: 2, b: 2 }) });
     expect(second).toHaveBeenCalledOnceWith(2);
     expect(consoleError).toHaveBeenCalled();
   });

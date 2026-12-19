@@ -1,44 +1,29 @@
-import { TemplateRef } from '@angular/core';
-import type { SdSearch } from '@sdcorejs/angular/forms/models';
-import { ɵSD_LOCAL_DATE_TIME, type SdDateTimeService } from '@sdcorejs/angular/services/date-time';
 import { DateUtilities } from '@sdcorejs/utils/fns';
 import { Filter, NestedKeyOf, Operator, Order, PagingReq } from '@sdcorejs/utils/models';
 import { Observable } from 'rxjs';
 import { SdTableColumn, SdTableColumnAnyRow } from '../../models/table-column.model';
-import { SdTableOptionQuickSearch, SdTableQuickSearchValue } from './table-quick-search.model';
-import { quickSearchConditions } from './table-quick-search.util';
+import { SdTableOptionSearch, SdTableSearchValue } from './table-search.model';
+import { searchFilterConditions, searchTermConditions, tableFilterDates, type TableFilterDateTime } from './table-search.util';
 import { isNoDataColumnOperator } from './table-filter-operator.util';
 import { leafColumns } from '../column-leaf.util';
-export type {
-  SdTableOptionQuickSearch,
-  SdTableQuickSearchFilter,
-  SdTableQuickSearchFilterValue,
-  SdTableQuickSearchValue,
-} from './table-quick-search.model';
+export type { SdTableOptionSearch, SdTableSearchFilter, SdTableSearchValue } from './table-search.model';
 
-export interface SdTableQuickFilter {
-  code: string;
-  columnFilter: Record<string, any>;
-  externalFilter: Record<string, any>;
-}
-
+/** Lựa chọn về bộ lọc của người dùng trong modal Thiết lập, lưu theo `filter.key`. */
 export interface TableFilterConfiguration {
-  // selectedQuickFilter: string;
-  // quickFilters: SdGridMaterialQuickFilter[];
-  // columnFilter?: Record<string, any>; // Giá trị filter column
-  inlineExternal: Record<string, boolean>; // Ẩn hiện filter external
-  // externalFilter?: Record<string, any>; // Giá trị filter external
-  /** Giao diện lọc người dùng chọn trong modal Thiết lập; thắng `filter.mode` khi `filter.modeSelectable` khác `false`. */
+  /** Ô lọc của Search bar đang bật (`true`) hay tắt, theo `field`. */
+  visible: Record<string, boolean>;
+  /** Giao diện lọc người dùng chọn; thắng `filter.mode` khi `filter.modeSelectable` khác `false`. */
   mode?: SdTableOptionFilter['mode'];
 }
 
+/** Giá trị lọc của bảng, trước khi đổi thành `pagingReq`. */
 export interface TableFilterValue {
-  quickSearch?: SdTableQuickSearchValue;
+  /** Từ khoá và các ô của `filter.search`; không có khi bảng không khai `filter.search`. */
+  search?: SdTableSearchValue;
+
   columnOperator?: Record<string, Operator>;
 
   columnFilter?: Record<string, any>; // Giá trị filter column
-
-  externalFilter?: Record<string, any>; // Giá trị filter external
 
   notReload?: boolean; // Để nhận biết là chỉ set giá trị, không trigger change
 
@@ -46,11 +31,10 @@ export interface TableFilterValue {
 }
 
 export interface SdTableFilterRequest<T = unknown> {
-  /** Applied quick-search keyword and dropdown values; omitted when quick search is disabled. */
-  quickSearch?: SdTableQuickSearchValue;
+  /** Từ khoá và giá trị các ô của `filter.search` đang áp dụng; không có khi bảng không khai `filter.search`. */
+  search?: SdTableSearchValue;
   columnOperator: Record<NestedKeyOf<T>, Operator>;
   rawColumnFilter: Record<NestedKeyOf<T>, any>;
-  rawExternalFilter: Record<string, any>;
   pageNumber: number;
   pageSize: number;
   orderBy?: string;
@@ -60,8 +44,11 @@ export interface SdTableFilterRequest<T = unknown> {
 }
 
 export interface SdTableOptionFilter<T = unknown> {
-  /** Optional compact search row above the table. */
-  quickSearch?: SdTableOptionQuickSearch;
+  /**
+   * Từ khoá và các ô lọc phía trên bảng. `mode` quyết định chúng hiện thành một hàng ô (Search bar) hay thành điều kiện
+   * trong một ô nhập (Query bar). Khác `SdQueryBarOption.search`, vốn chỉ là chuỗi từ khoá.
+   */
+  search?: SdTableOptionSearch;
   /** Key định danh nếu muốn lưu cache */
   key?: string;
 
@@ -71,42 +58,49 @@ export interface SdTableOptionFilter<T = unknown> {
   /** Vô hiệu toàn bộ filter */
   disabled?: boolean;
 
-  /** Ẩn tất cả inline filter (chỉ còn external), nếu chọn auto thì sẽ ẩn khi total row <= 10, phù hợp cho các màn detail có ít dữ liệu */
+  /**
+   * Ẩn hàng lọc dưới tiêu đề cột. `'auto'`: ẩn khi bảng có từ 10 dòng trở xuống, phù hợp các màn chi tiết có ít dữ liệu.
+   * Chỉ có tác dụng với Search bar; Query bar không có hàng này và luôn nhận mọi cột lọc được làm điều kiện.
+   */
   hideInlineFilter?: boolean | 'auto';
 
   /** Hàm xử lý khi đổi Operator của filter column */
   operatorChange?: (column?: SdTableColumn, operator?: Operator) => void;
 
-  /** Danh sách external filter */
-  externalFilters?: SdTableExternalFilter[];
-
-  /** Số lượng cột external filter trên mỗi hàng (mặc định: 6) */
-  externalFilterPerRow?: 4 | 6;
-
-  /** Chế độ thủ công: phải nhấn nút áp dụng mới gửi filter */
-  manualFilter?: boolean;
-
-  /** Có thể thu gọn bộ lọc hay không */
-  collapsible?: boolean;
+  /**
+   * Khi nào giá trị lọc được áp dụng, ở cả Search bar, Query bar và hàng lọc dưới tiêu đề cột.
+   * - `'commit'`: chọn hoặc xác nhận giá trị là lọc ngay, không có nút Tìm kiếm.
+   * - `'search'`: mọi thay đổi chờ nút Tìm kiếm hoặc Enter. Bỏ lọc, chọn bộ lọc đã lưu và nút Tải lại áp dụng ngay; hàm
+   *   `reload()` đọc bằng giá trị đã áp dụng. Bảng không có hàng phía trên, và giao diện điện thoại, luôn chạy như
+   *   `'commit'`.
+   *
+   * `SD_TABLE_CONFIGURATION.filter.applyOn` đặt cho mọi bảng; option thắng.
+   * @defaultValue 'commit'
+   */
+  applyOn?: 'commit' | 'search';
 
   /**
-   * Trạng thái thu gọn ban đầu của external filter. Không đặt thì bảng chính của `sd-page-list` thu gọn khi màn
-   * thấp (`compact`), các bảng khác mở. Bỏ qua khi `collapsible` là `false`.
+   * Bật bộ lọc đã lưu: khối nút cuối hàng có menu Bỏ lọc / Lưu bộ lọc hiện tại / các bộ lọc đã lưu (tối đa 10). Lưu trên
+   * trình duyệt (localStorage) dưới khoá `sd-table:savedFilters:<key>`, dùng chung cho Search bar và Query bar: từ khoá,
+   * các ô của `search.filters`, lọc theo cột và operator — không lưu sắp xếp, cột, số dòng hay trang, cũng không lưu ô
+   * `hidden` / `disabled`. Chọn một bộ lọc đọc dữ liệu một lần, kể cả khi `applyOn` là `'search'`; field bảng không còn có
+   * thì bị bỏ. Không có trên giao diện điện thoại.
+   * Chỉ đọc từ option của bảng, không từ `SD_TABLE_CONFIGURATION` (một key chung sẽ trộn bộ lọc của mọi bảng).
    */
-  externalFilterCollapsed?: boolean;
+  savedFilters?: { key: string };
 
-  /** Ẩn toolbar (xóa bộ lọc, thiết lập) của external filter, khi có ít external filter user không cần chức năng này */
-  hideExternalFilterToolbar?: boolean;
-
-  /** Hàm xử lý khi trigger clear filter từ external filter */
+  /** Chạy khi người dùng bấm Bỏ lọc, sau khi mọi bộ lọc đã về mặc định. */
   onClearFilter?: () => void;
 
   /**
-   * Giao diện lọc. `'query-bar'`: quick search, external filter và filter dưới cột gộp vào một `sd-query-bar` ở đầu
-   * bảng; giá trị lọc, cache và `pagingReq` giữ nguyên như `'default'`. Mobile luôn dùng giao diện `'default'`.
-   * @defaultValue 'default'
+   * Giao diện lọc phía trên bảng.
+   * - `'search-bar'`: các ô lọc và ô từ khoá của `search` trên một hàng, cùng hàng lọc dưới tiêu đề cột.
+   * - `'query-bar'`: một ô nhập; từ khoá, các ô của `search` và cột đều thành chip trong ô đó.
+   *
+   * Giá trị lọc, cache và `pagingReq` giống nhau ở hai dạng. Giao diện điện thoại luôn dùng `'search-bar'`.
+   * @defaultValue 'search-bar'
    */
-  mode?: 'default' | 'query-bar';
+  mode?: 'search-bar' | 'query-bar';
 
   /**
    * Cho người dùng chọn giao diện lọc trong modal Thiết lập. Lựa chọn được lưu cùng thiết lập bộ lọc (theo `filter.key`)
@@ -129,28 +123,13 @@ export interface SdTableOptionFilterQueryBar {
    */
   editor?: 'popover' | 'inline';
   /**
-   * Thay danh sách chip ghim mặc định (quick filter đang hiện, external đang hiện inline hoặc `required`). Phần tử là
-   * `field` của `quickSearch.filters` / `externalFilters` / `columns`. Field `required` luôn được ghim.
+   * Field có sẵn chip trên thanh dù chưa có giá trị. Phần tử là `field` của `search.filters` hoặc `columns`. Field
+   * `required` luôn có sẵn chip, dù có nằm trong danh sách này hay không.
    */
   pinned?: string[];
-  /** Field không đưa vào thanh; giá trị đang có vẫn được gửi đi. */
+  /** Field không đưa vào danh sách điều kiện. */
   exclude?: string[];
-  /**
-   * Bộ lọc đã lưu của thanh (nút bookmark): lưu trên trình duyệt (localStorage) dưới khoá
-   * `sd-query-bar:savedFilters:sd-table:<key>`. Chỉ có ở chế độ query bar trên desktop; lưu chip, logic và từ khoá —
-   * không lưu sắp xếp, cột hay số dòng. Áp bộ lọc đã lưu đọc dữ liệu một lần; field bảng không còn có thì bị bỏ.
-   * Chỉ đọc từ option của bảng, không từ `SD_TABLE_CONFIGURATION` (một key chung sẽ trộn bộ lọc của mọi bảng).
-   */
-  savedFilters?: { key: string };
 }
-
-type FilterDates = Pick<SdDateTimeService, 'begin' | 'end' | 'beginOfNextDay' | 'parse'>;
-
-/**
- * Machine-zone date math, exactly the payload sent before time zones: the local bounds of
- * `SdDateTimeService`, and a datetime still read by `new Date(value)`.
- */
-const LOCAL_FILTER_DATES: FilterDates = { ...ɵSD_LOCAL_DATE_TIME, parse: value => new Date(value as string | number | Date) };
 
 const hasFilterValue = (value: unknown): boolean => value !== undefined && value !== null && value !== '';
 
@@ -162,8 +141,8 @@ export const SdConvertToPagingReq = (
   filterRequest: SdTableFilterRequest,
   args: {
     columns?: SdTableColumnAnyRow[];
-    externalFilters?: SdTableExternalFilter[];
-    quickSearch?: SdTableOptionQuickSearch;
+    /** `filter.search` của bảng: cần để biết loại và operator của từng ô, và field của từ khoá. */
+    search?: SdTableOptionSearch;
     fieldMapping?: Record<string, string>;
     orders?: Order[];
     /**
@@ -171,11 +150,11 @@ export const SdConvertToPagingReq = (
      * [its first instant, the first instant of the next calendar day) in the zone, and a zone-less
      * datetime is wall clock there. Omitted or `'local'`: the machine zone, as before.
      */
-    dateTime?: Pick<SdDateTimeService, 'timeZone' | 'begin' | 'end' | 'beginOfNextDay' | 'parse'>;
+    dateTime?: TableFilterDateTime;
   }
 ): PagingReq => {
-  const { externalFilters, columns, fieldMapping } = args;
-  const dates: FilterDates = args.dateTime && args.dateTime.timeZone !== 'local' ? args.dateTime : LOCAL_FILTER_DATES;
+  const { columns, fieldMapping } = args;
+  const dates = tableFilterDates(args.dateTime);
   const req: PagingReq = {
     filters: [],
     orders: args?.orders || [],
@@ -183,133 +162,8 @@ export const SdConvertToPagingReq = (
     pageSize: filterRequest.pageSize,
   };
   const { filters } = req;
-  const { rawExternalFilter, rawColumnFilter, columnOperator, orderBy, orderDirection } = filterRequest;
-  // Xử lý external filter
-  for (const externalFilter of externalFilters || []) {
-    const value = rawExternalFilter?.[externalFilter.field];
-    const field = fieldMapping?.[externalFilter.field] || externalFilter.field;
-    // Nếu có giá trị thì mới xử lý filter
-    if (value !== undefined && value !== null && value !== '') {
-      if (externalFilter.type === 'string') {
-        if (externalFilter.defaultOperator === 'EQUAL' && typeof value === 'string' && value.includes(',')) {
-          filters!.push({
-            field,
-            operator: 'IN',
-            data: value.split(',').map(val => val.trim()),
-          });
-        } else {
-          filters!.push({
-            field,
-            operator: externalFilter.defaultOperator || 'CONTAIN',
-            data: value,
-          } as Filter);
-        }
-      } else if (externalFilter.type === 'boolean') {
-        filters!.push({
-          field,
-          operator: 'EQUAL',
-          data: value === true || value === 1 || value === 'true' || value === '1',
-        });
-      } else if (externalFilter.type === 'daterange') {
-        if (typeof value === 'object' && 'from' in value && 'to' in value) {
-          if (value?.from) {
-            filters!.push({
-              field,
-              operator: 'GREATER_OR_EQUAL',
-              data: dates.begin(value?.from)!.toISOString(),
-            });
-          }
-          if (value?.to) {
-            filters!.push({
-              field,
-              operator: 'LESS_THAN',
-              data: dates.beginOfNextDay(value?.to)!.toISOString(),
-            });
-          }
-        }
-      } else if (externalFilter.type === 'date' || externalFilter.type === 'datetime') {
-        if (typeof value === 'object' && 'from' in value && 'to' in value) {
-          if (value?.from) {
-            filters!.push({
-              field,
-              operator: 'GREATER_OR_EQUAL',
-              data: dates.begin(value?.from)!.toISOString(),
-            });
-          }
-          if (value?.to) {
-            filters!.push({
-              field,
-              operator: 'LESS_THAN',
-              data: dates.beginOfNextDay(value?.to)!.toISOString(),
-            });
-          }
-        } else if (DateUtilities.isDate(value)) {
-          if (externalFilter.type === 'date') {
-            if (externalFilter.defaultOperator === 'GREATER_OR_EQUAL') {
-              filters!.push({
-                field,
-                operator: 'GREATER_OR_EQUAL',
-                data: dates.begin(value)!.toISOString(),
-              });
-            }
-            if (externalFilter.defaultOperator === 'LESS_OR_EQUAL') {
-              filters!.push({
-                field,
-                operator: 'LESS_THAN',
-                data: dates.beginOfNextDay(value)!.toISOString(),
-              });
-            }
-          } else {
-            if (externalFilter.defaultOperator === 'GREATER_OR_EQUAL') {
-              filters!.push({
-                field,
-                operator: 'GREATER_OR_EQUAL',
-                data: dates.parse(value)!.toISOString(),
-              });
-            }
-            if (externalFilter.defaultOperator === 'LESS_OR_EQUAL') {
-              filters!.push({
-                field,
-                operator: 'LESS_OR_EQUAL',
-                data: dates.parse(value)!.toISOString(),
-              });
-            }
-          }
-        }
-      } else {
-        if (Array.isArray(value)) {
-          if (value.length) {
-            filters!.push({
-              field,
-              operator: 'IN',
-              data: value,
-            });
-          }
-        } else if (typeof value === 'object' && 'from' in value && 'to' in value) {
-          if (value?.from) {
-            filters!.push({
-              field,
-              operator: 'GREATER_OR_EQUAL',
-              data: dates.begin(value?.from)!.toISOString(),
-            });
-          }
-          if (value?.to) {
-            filters!.push({
-              field,
-              operator: 'LESS_THAN',
-              data: dates.beginOfNextDay(value?.to)!.toISOString(),
-            });
-          }
-        } else {
-          filters!.push({
-            field,
-            operator: externalFilter.defaultOperator || 'EQUAL',
-            data: value,
-          } as Filter);
-        }
-      }
-    }
-  }
+  const { rawColumnFilter, columnOperator, orderBy, orderDirection } = filterRequest;
+  filters!.push(...searchFilterConditions(args.search, filterRequest.search, { dates, fieldMapping }));
   // Xử lý column filter — cột lá: cột con của header nhóm có filter riêng, header nhóm thì không.
   for (const column of leafColumns(columns)) {
     const value = rawColumnFilter?.[column.field];
@@ -412,7 +266,7 @@ export const SdConvertToPagingReq = (
       }
     }
   }
-  filters!.push(...quickSearchConditions(args.quickSearch, filterRequest.quickSearch, fieldMapping));
+  filters!.push(...searchTermConditions(args.search, filterRequest.search, fieldMapping));
   // Xử lý orders
   if (orderBy && orderDirection) {
     req.orders!.push({
@@ -422,101 +276,6 @@ export const SdConvertToPagingReq = (
   }
   return req;
 };
-
-export declare type SdTableExternalFilter<TData = unknown> =
-  | TextFilter<TData>
-  | DateFilter<TData>
-  | DateTimeFilter<TData>
-  | DateRangeFilter<TData>
-  | NumberFilter<TData>
-  | ValuesFilter<TData>
-  | LazyValuesFilter<TData>
-  | BooleanFilter<TData>
-  | CustomFilter<TData>;
-
-interface BaseFilter<TData = unknown> {
-  field: string;
-  title: string;
-  defaultShowing?: boolean;
-  required?: boolean; // Bật lên nếu bắt buộc phải có giá trị- mới thực hiện gọi API filter
-  hidden?: boolean; // Ẩn filter
-  defaultOperator?: Operator; // Đôi lúc cột string nhưng lại muốn tìm kiếm chính xác
-  data?: TData; // Các tham số muốn truyền thêm để đánh dấu/nhận biết ..., ví dụ mappingField
-  onChange?: (value: any) => void;
-}
-
-interface TextFilter<TData = unknown> extends BaseFilter<TData> {
-  type: 'string';
-  default?: string;
-}
-
-interface DateFilter<TData = unknown> extends BaseFilter<TData> {
-  type: 'date';
-  default?: Date | string;
-  minDate?: string | number | Date;
-  maxDate?: string | number | Date;
-}
-
-interface DateTimeFilter<TData = unknown> extends BaseFilter<TData> {
-  type: 'datetime';
-  default?: Date | string;
-  minDate?: string | number | Date;
-  maxDate?: string | number | Date;
-}
-
-interface DateRangeFilter<TData = unknown> extends BaseFilter<TData> {
-  type: 'daterange';
-  enableTime?: boolean;
-  minDate?: string | number | Date;
-  maxDate?: string | number | Date;
-  default?: {
-    from?: Date | string;
-    to?: Date | string;
-  };
-}
-
-interface NumberFilter<TData = unknown> extends BaseFilter<TData> {
-  type: 'number';
-  default?: number;
-}
-
-interface ValuesFilter<TData = unknown> extends BaseFilter<TData> {
-  type: 'values';
-  option: {
-    valueField: string;
-    displayField: string;
-    items: any[] | (() => Promise<any[]>);
-    selection?: 'AUTOCOMPLETE' | 'MULTIPLE' | 'MULTIPLEAUTOCOMPLETE';
-  };
-  default?: string | string[];
-}
-
-interface LazyValuesFilter<TData = unknown> extends BaseFilter<TData> {
-  type: 'lazy-values';
-  option: {
-    valueField: string;
-    displayField: string;
-    items: SdSearch; // Filter
-    selection?: 'MULTIPLE';
-  };
-  default?: string | string[];
-}
-
-interface BooleanFilter<TData = unknown> extends BaseFilter<TData> {
-  type: 'boolean';
-  option?: {
-    displayOnTrue?: string;
-    displayOnFalse?: string;
-  };
-  default?: boolean;
-}
-
-interface CustomFilter<TData = unknown> extends BaseFilter<TData> {
-  type: 'custom';
-  // filterDef?: TemplateRef<SdTableFilterDefDirective>;
-  filterDef?: TemplateRef<any>;
-  default?: any;
-}
 
 export interface TableFilterRegister {
   configuration: {
@@ -530,7 +289,7 @@ export interface TableFilterRegister {
     set: (value: Partial<TableFilterValue>) => TableFilterValue;
     remove: () => void;
     observer: Observable<TableFilterValue>;
-    /** Giá trị mà `remove()` sẽ đặt — default của cột, external và quick search (signal đọc tại lúc gọi). Không ghi cache. */
+    /** Giá trị mà `remove()` sẽ đặt — default của cột và của `search` (signal đọc tại lúc gọi). Không ghi cache. */
     default?: () => TableFilterValue;
   };
 }

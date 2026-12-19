@@ -1,71 +1,69 @@
 @let _autoId = autoId();
-@let _activeKey = activeKey();
+@let _activeId = activeId();
 @let _showHeadings = showGroupHeadings();
+@let _searchRow = searchRow();
 
-<ng-template #option let-field>
-  @let _disabled = isDisabled(field);
+<!-- why: chặn mousedown để bấm một dòng không lấy tiêu điểm của ô nhập. -->
+<ng-template #option let-row>
   <button
     type="button"
     role="option"
     tabindex="-1"
     class="c-field-item"
-    [id]="optionId(field)"
-    [class.c-field-item--active]="field.key === _activeKey"
-    [attr.aria-selected]="field.key === _activeKey"
-    [attr.aria-disabled]="_disabled ? 'true' : null"
-    (focus)="onOptionFocus(field)"
-    (click)="select(field)">
-    <sd-icon class="c-field-item-icon" size="16px" [name]="iconFor(field)" aria-hidden="true"></sd-icon>
-    <span class="c-field-item-label">{{ field.label }}</span>
-    <span class="c-field-item-type">{{ field.type }}</span>
-    @if (isUsed(field)) {
-      <sd-icon class="c-field-item-check" size="14px" name="check" aria-hidden="true"></sd-icon>
-    }
+    [id]="row.id"
+    [class.c-field-item--active]="row.id === _activeId"
+    [attr.aria-selected]="row.id === _activeId"
+    [attr.aria-disabled]="row.field.disabled ? 'true' : null"
+    (mousedown)="$event.preventDefault()"
+    (click)="select(row)">
+    <sd-icon class="c-field-item-icon" size="16px" [name]="iconFor(row.field)" aria-hidden="true"></sd-icon>
+    <span class="c-field-item-label">{{ row.field.label }}</span>
   </button>
 </ng-template>
 
-<!-- Panel danh sách theo khung Action Popover (handoff mục 3). why: ô tìm nằm ngoài listbox — nó là combobox điều khiển
-     listbox qua aria-activedescendant, focus thật ở lại trong ô. -->
-<ng-template sdQueryPanel="listbox" #panel="sdQueryPanel" [sdQueryPanelControls]="listId" (closed)="reset(); closed.emit($event)">
+<!-- Danh sách theo khung Action Popover. Tiêu điểm ở lại ô nhập của thanh: ô đó là combobox điều khiển listbox này qua
+     aria-activedescendant. -->
+<ng-template sdQueryPanel="listbox" #panel="sdQueryPanel" [sdQueryPanelControls]="listId" (closed)="onClosed($event)">
   <div
     class="sd-query-panel sd-query-panel--list c-field-picker-menu"
     tabindex="-1"
-    [attr.data-autoid]="_autoId ? _autoId + '-panel-field-picker' : null"
-    (keydown)="onKeydown($event)">
-    @if (searchable()) {
-      <sd-search-field class="c-field-find" size="sm">
-        <input
-          sdSearchFieldInput
-          type="text"
-          role="combobox"
-          autocomplete="off"
-          aria-autocomplete="list"
-          aria-expanded="true"
-          [attr.aria-controls]="listId"
-          [attr.aria-activedescendant]="activeId()"
-          [attr.aria-label]="findLabel()"
-          [placeholder]="findLabel()"
-          [value]="query()"
-          (input)="setQuery($any($event.target).value)" />
-      </sd-search-field>
-    }
+    [attr.data-autoid]="_autoId ? _autoId + '-panel-field-picker' : null">
     <div class="c-field-list" role="listbox" [id]="listId" [attr.aria-label]="listLabel()">
-      @for (group of groups(); track group.label) {
+      @if (_searchRow) {
+        <button
+          type="button"
+          role="option"
+          tabindex="-1"
+          class="c-field-item c-field-item--search"
+          [id]="_searchRow.id"
+          [class.c-field-item--active]="_searchRow.id === _activeId"
+          [attr.aria-selected]="_searchRow.id === _activeId"
+          (mousedown)="$event.preventDefault()"
+          (click)="select(_searchRow)">
+          <sd-icon class="c-field-item-icon" size="16px" name="search" aria-hidden="true"></sd-icon>
+          <span class="c-field-item-label">{{ searchLabel() }}</span>
+          <kbd class="c-field-item-key" aria-hidden="true">Enter</kbd>
+        </button>
+      }
+      @for (group of groups(); track group.label; let first = $first) {
         @if (_showHeadings) {
           <div role="group" [attr.aria-labelledby]="group.headingId">
             <div class="c-field-group" role="presentation" [id]="group.headingId">{{ group.label }}</div>
-            @for (field of group.fields; track field.key) {
-              <ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: field }" />
+            @for (row of group.rows; track row.id) {
+              <ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: row }" />
             }
           </div>
         } @else {
-          @for (field of group.fields; track field.key) {
-            <ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: field }" />
+          @if (_searchRow && first) {
+            <div class="c-field-group" role="presentation">{{ listLabel() }}</div>
+          }
+          @for (row of group.rows; track row.id) {
+            <ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: row }" />
           }
         }
       }
     </div>
-    @if (!groups().length) {
+    @if (!hasRows()) {
       <div class="c-field-empty" role="status">{{ emptyLabel() }}</div>
     }
   </div>

@@ -3,7 +3,7 @@
 // Primitive tìm kiếm (thiết kế đợt 1 · B; bo, viền, hover và focus theo đợt 2 · D).
 // Khung chính là host, nên nơi dùng đặt width / margin / background lên host bằng class của mình.
 // `--sd-search-field-clear-size` (local, không phải component token): context đặt lại cỡ nút xoá khi
-// tự chuyển sang cỡ chạm theo điều kiện riêng, ví dụ quick search của table ở container hẹp.
+// tự chuyển sang cỡ chạm theo điều kiện riêng, ví dụ ô từ khoá trên Search bar của table ở container hẹp.
 :host {
   display: flex;
   align-items: center;

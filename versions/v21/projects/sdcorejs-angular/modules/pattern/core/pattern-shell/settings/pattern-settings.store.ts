@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { PatternMockApiState } from '../../mock-api/mock-api.state';
 import { readSessionValue, writeSessionValue } from '../../session-state';
 
@@ -8,22 +8,18 @@ export interface PatternOrderSettings {
   readonly tabs: boolean;
   /** Score cards above the table. */
   readonly score: boolean;
-  /** `filter.quickSearch`. */
-  readonly quickSearch: boolean;
-  /** "Kho xuất" dropdown of the quick search (`quickSearch.filters`). */
+  /** Keyword box of the search bar (off: `search.hideTerm`). */
+  readonly keyword: boolean;
+  /** "Kho xuất" dropdown of the search bar (`search.filters`). */
   readonly warehouse: boolean;
   /** Filter row under the columns (`hideInlineFilter: false`). */
   readonly inlineFilter: boolean;
   /** `hideInlineFilter: 'auto'`: hide the filter row while there are at most 10 rows. */
   readonly autoHide: boolean;
-  /** `filter.externalFilters`. */
-  readonly externalFilter: boolean;
-  /** External filter collapsed at first (`filter.externalFilterCollapsed`). */
-  readonly externalFilterCollapsed: boolean;
-  /** `filter.manualFilter`. */
-  readonly manualFilter: boolean;
-  /** `filter.externalFilterPerRow`. */
-  readonly externalFilterPerRow: 6 | 4;
+  /** The other filters of the search bar: fields without a column (`search.filters`). */
+  readonly moreFilters: boolean;
+  /** `filter.applyOn`: `'search'` adds the search button to the search bar. */
+  readonly applyOn: 'commit' | 'search';
   /** `selector.visible`. */
   readonly selector: boolean;
   /** `reload.visible`, `export`, `config.visible`. */
@@ -43,14 +39,12 @@ export interface PatternOrderSettings {
 export const PATTERN_ORDER_SETTINGS_DEFAULTS: PatternOrderSettings = {
   tabs: false,
   score: false,
-  quickSearch: true,
+  keyword: true,
   warehouse: true,
   inlineFilter: true,
   autoHide: false,
-  externalFilter: false,
-  externalFilterCollapsed: false,
-  manualFilter: false,
-  externalFilterPerRow: 6,
+  moreFilters: false,
+  applyOn: 'commit',
   selector: false,
   footerButtons: true,
   records: 128,
@@ -62,11 +56,34 @@ export const PATTERN_ORDER_SETTINGS_DEFAULTS: PatternOrderSettings = {
 
 const STORAGE_KEY = 'sd-pattern.order.settings';
 
+/** Keys of settings kept before the search bar replaced the quick search and the external filters of sd-table. */
+const LEGACY_KEYS = ['quickSearch', 'externalFilter', 'manualFilter', 'externalFilterCollapsed', 'externalFilterPerRow'] as const;
+
+/**
+ * Settings kept by an older build, or carried by an old link. `quickSearch` reads as `keyword`, and switched off it also
+ * takes the "Kho xuất" dropdown away, as it did then; `externalFilter` reads as `moreFilters`; `manualFilter` as `applyOn`
+ * (`true`: `'search'`, `false`: `'commit'`). A current key wins over an old one, and the keys of options that no longer
+ * exist are dropped. Anything but an object gives no settings.
+ */
+function upgrade(value: unknown): Partial<PatternOrderSettings> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const next: Record<string, unknown> = { ...value };
+  // why: `false` is mapped too, so an old `?cfg=` link still overrides what the tab kept.
+  if (typeof next['manualFilter'] === 'boolean') next['applyOn'] ??= next['manualFilter'] ? 'search' : 'commit';
+  if (typeof next['externalFilter'] === 'boolean') next['moreFilters'] ??= next['externalFilter'];
+  if (typeof next['quickSearch'] === 'boolean' && next['keyword'] === undefined) {
+    next['keyword'] = next['quickSearch'];
+    if (!next['quickSearch']) next['warehouse'] = false;
+  }
+  for (const key of LEGACY_KEYS) delete next[key];
+  return next as Partial<PatternOrderSettings>;
+}
+
 /** `?cfg=<json>` of the page URL, so a link (or an e2e test) opens the screen with given settings. */
 function fromUrl(): Partial<PatternOrderSettings> {
   try {
     const raw = new URLSearchParams(globalThis.location?.search ?? '').get('cfg');
-    return raw ? (JSON.parse(raw) as Partial<PatternOrderSettings>) : {};
+    return raw ? upgrade(JSON.parse(raw)) : {};
   } catch {
     return {};
   }
@@ -81,12 +98,10 @@ export class PatternSettingsStore {
   readonly #mock = inject(PatternMockApiState, { optional: true });
   readonly #settings = signal<PatternOrderSettings>({
     ...PATTERN_ORDER_SETTINGS_DEFAULTS,
-    ...readSessionValue<Partial<PatternOrderSettings>>(STORAGE_KEY, {}),
+    ...upgrade(readSessionValue<unknown>(STORAGE_KEY, {})),
     ...fromUrl(),
   });
   readonly settings = this.#settings.asReadonly();
-  /** E6: quick search and external filter on one screen is not recommended; the drawer shows a warning. */
-  readonly e6 = computed(() => this.#settings().quickSearch && this.#settings().externalFilter);
   /** The drawer is open (its button looks active). */
   readonly open = signal(false);
 

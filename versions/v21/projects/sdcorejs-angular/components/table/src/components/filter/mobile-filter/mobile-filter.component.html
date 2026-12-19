@@ -27,7 +27,7 @@
           <sd-icon name="arrow_back" size="22px"></sd-icon>
         </button>
         <h2 class="sd-mobile-sheet-title" tabindex="-1">{{ _page.label }}</h2>
-        @if (_page.source || _page.custom?.kind === 'column' || _page.custom?.kind === 'external') {
+        @if (_page.filter) {
           <sd-button
             [autoId]="_autoId ? _autoId + 'clear' : null"
             type="text"
@@ -50,7 +50,7 @@
           type="text"
           color="primary"
           size="md"
-          [disabled]="!_count"
+          [disabled]="!canClearAll()"
           [title]="'core.component.query-bar.clear' | sdTranslate"
           (click)="clearAll()"></sd-button>
       }
@@ -66,7 +66,7 @@
           [revision]="revision()"
           [cacheValues]="cacheValues()"
           [labels]="labels"
-          [autoId]="_autoId ? _autoId + (_page.source?.field ?? _page.key) : undefined"
+          [autoId]="_autoId ? _autoId + _page.name : undefined"
           (changed)="onChanged()"></sd-table-mobile-filter-field>
       </div>
     } @else {
@@ -76,8 +76,9 @@
             <button
               type="button"
               class="sd-mobile-filter-row"
+              [attr.aria-disabled]="row.item.disabled || null"
               [attr.data-filter-key]="row.item.key"
-              [attr.data-autoid]="_autoId ? _autoId + 'row-' + row.field : null"
+              [attr.data-autoid]="_autoId ? _autoId + 'row-' + row.item.name : null"
               (click)="enter(row.item)">
               <span class="sd-mobile-filter-row-text">
                 <span class="sd-mobile-filter-row-label">{{ row.item.label }}</span>
@@ -87,7 +88,9 @@
                   }}</span>
                 }
               </span>
-              <sd-icon name="chevron_right" size="22px"></sd-icon>
+              @if (!row.item.disabled) {
+                <sd-icon name="chevron_right" size="22px"></sd-icon>
+              }
             </button>
           </li>
         }

@@ -52,8 +52,8 @@ describe('documentation registry', () => {
     const switchSections = findDocPage('forms', 'switch')?.examples.map(example => example.sectionId);
     expect(switchSections).toContain('example-kich-thuoc');
     expect(switchSections).toContain('example-ben-trong-bang');
-    expect(findDocPage('components', 'table')?.examples.map(example => example.sectionId)).toContain('example-quick-search');
-    expect(findDocPage('components', 'table')?.examples.map(example => example.sectionId)).toContain('example-external-filters');
+    expect(findDocPage('components', 'table')?.examples.map(example => example.sectionId)).toContain('example-search-bar');
+    expect(findDocPage('components', 'table')?.examples.map(example => example.sectionId)).toContain('example-search-bar-voi-nut-tim-kiem');
     expect(findDocPage('components', 'table')?.examples.map(example => example.sectionId)).toContain('example-column-aggregate');
     expect(findDocPage('components', 'table')?.examples.map(example => example.sectionId)).toContain('example-server-khong-biet-tong');
     for (const page of DOC_PAGES) {

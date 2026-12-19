@@ -3,8 +3,8 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { SdTableOption } from '../../models/table-option.model';
 import { ConfigComponent, ConfigFilterSetup } from './config.component';
 
-// The settings modal gets a second tab, "Bộ lọc": the filter kind (panel or bar) and the external filters with a switch
-// each. Apply stores both tabs, Skip drops both (handoff table-settings-filters, step 4).
+// The second tab of the settings modal, "Bộ lọc": the filter kind (Search bar or Query bar) and the filters of the Search
+// bar with a switch each. Apply stores both tabs, Skip drops both.
 
 const OPTION = {
   type: 'local',
@@ -17,14 +17,12 @@ const OPTION = {
 } as unknown as SdTableOption;
 
 const SETUP: ConfigFilterSetup = {
-  mode: 'default',
+  mode: 'search-bar',
   modeSelectable: true,
-  inlineExternal: { status: true, createdAt: true, channel: false, area: true },
-  externalFilters: [
-    { field: 'status', title: 'Trạng thái', required: false, offBar: false },
-    { field: 'createdAt', title: 'Ngày tạo', required: true, offBar: false },
-    { field: 'channel', title: 'Kênh bán', required: false, offBar: false },
-    { field: 'area', title: 'Khu vực', required: false, offBar: true },
+  filters: [
+    { field: 'status', title: 'Trạng thái', required: false, shown: true },
+    { field: 'createdAt', title: 'Ngày tạo', required: true, shown: true },
+    { field: 'channel', title: 'Kênh bán', required: false, shown: false },
   ],
   barBlockedBy: [],
 };
@@ -42,7 +40,6 @@ const radioOf = (mode: string) => panel().querySelector<HTMLInputElement>(`.c-mo
 const rowOf = (field: string) => panel().querySelector<HTMLElement>(`.c-filter-row[data-field="${field}"]`)!;
 const switchOf = (field: string) => rowOf(field).querySelector<HTMLButtonElement>('button[role="switch"]')!;
 const noteOf = (field: string) => rowOf(field).querySelector('.c-option-hint')?.textContent?.trim() ?? '';
-const listDesc = () => panel().querySelector('.c-filter-desc')!.textContent!.trim();
 
 describe('ConfigComponent filter tab', () => {
   let fixture: ComponentFixture<ConfigComponent>;
@@ -160,11 +157,11 @@ describe('ConfigComponent filter tab', () => {
       const group = panel().querySelector<HTMLElement>('.c-modes')!;
       expect(group.tagName).toBe('FIELDSET');
       expect(group.querySelector('legend')!.textContent!.trim()).toBe('Kiểu lọc');
-      expect(radioOf('default')!.checked).toBeTrue();
+      expect(radioOf('search-bar')!.checked).toBeTrue();
       expect(radioOf('query-bar')!.checked).toBeFalse();
-      expect(radioOf('default')!.name).toBe(radioOf('query-bar')!.name);
+      expect(radioOf('search-bar')!.name).toBe(radioOf('query-bar')!.name);
       const titles = Array.from(group.querySelectorAll('.c-mode-title')).map(el => el.textContent!.trim());
-      expect(titles).toEqual(['Khung bộ lọc', 'Thanh bộ lọc']);
+      expect(titles).toEqual(['Thanh tìm kiếm', 'Thanh bộ lọc']);
       expect(group.querySelectorAll('.c-mode-desc').length).toBe(2);
       expect(radioOf('query-bar')!.getAttribute('data-autoid')).toBe('components-table-demo-config-mode-query-bar');
     }));
@@ -189,7 +186,7 @@ describe('ConfigComponent filter tab', () => {
       setup({ ...SETUP, barBlockedBy: ['Khu vực'] });
       openFilters();
       expect(radioOf('query-bar')!.disabled).toBeTrue();
-      expect(radioOf('default')!.disabled).toBeFalse();
+      expect(radioOf('search-bar')!.disabled).toBeFalse();
       const card = panel().querySelector<HTMLElement>('.c-mode[data-mode="query-bar"]')!;
       expect(card.classList).toContain('c-mode--disabled');
       const note = card.querySelector<HTMLElement>('.c-mode-blocked')!;
@@ -197,7 +194,7 @@ describe('ConfigComponent filter tab', () => {
       expect(radioOf('query-bar')!.getAttribute('aria-describedby')!.split(' ')).toContain(note.id);
       card.click();
       render();
-      expect(component.filterMode()).toBe('default');
+      expect(component.filterMode()).toBe('search-bar');
     }));
 
     it('is not offered with modeSelectable false', fakeAsync(() => {
@@ -209,14 +206,19 @@ describe('ConfigComponent filter tab', () => {
   });
 
   describe('filter list', () => {
-    it('gives each external filter a labelled switch, on while it shows in the panel', fakeAsync(() => {
+    it('gives each filter a labelled switch, on while it is on the Search bar', fakeAsync(() => {
       setup();
       openFilters();
       const rows = Array.from(panel().querySelectorAll<HTMLElement>('.c-filter-row'));
-      expect(rows.map(row => row.dataset['field'])).toEqual(['status', 'createdAt', 'channel', 'area']);
+      expect(rows.map(row => row.dataset['field'])).toEqual(['status', 'createdAt', 'channel']);
       expect(rowOf('status').querySelector('label')!.textContent!.trim()).toBe('Trạng thái');
-      expect(['status', 'channel', 'area'].map(field => switchOf(field).getAttribute('aria-checked'))).toEqual(['true', 'false', 'true']);
-      expect(listDesc()).toContain('khung Bộ lọc');
+      expect(['status', 'createdAt', 'channel'].map(field => switchOf(field).getAttribute('aria-checked'))).toEqual([
+        'true',
+        'true',
+        'false',
+      ]);
+      expect(panel().querySelector('.c-filter-list h3')!.textContent!.trim()).toBe('Bộ lọc hiển thị');
+      expect(panel().querySelector('.c-filter-desc')!.textContent).toContain('Thanh tìm kiếm');
     }));
 
     it('locks a required filter and says why', fakeAsync(() => {
@@ -234,61 +236,23 @@ describe('ConfigComponent filter tab', () => {
       switchOf('channel').click();
       render();
       expect(switchOf('channel').getAttribute('aria-checked')).toBe('true');
-      expect(component.inlineExternal()['channel']).toBeTrue();
+      expect(component.filterRows()[2]).toEqual({ field: 'channel', title: 'Kênh bán', on: true, locked: false });
     }));
 
-    it('on the bar, pins required filters and locks the filters the bar cannot show', fakeAsync(() => {
+    it('is only there with the Search bar picked, and keeps its edits while the other kind is picked', fakeAsync(() => {
       setup();
       openFilters();
+      switchOf('channel').click();
       radioOf('query-bar')!.click();
       render();
-      expect(listDesc()).toContain('nút +');
-      expect(switchOf('createdAt').getAttribute('aria-checked')).toBe('true');
-      expect(switchOf('area').getAttribute('aria-checked')).toBe('false');
-      expect(switchOf('area').disabled).toBeTrue();
-      expect(noteOf('area')).toBe('Không có trên thanh');
-      expect(switchOf('status').disabled).toBeFalse();
-    }));
-
-    it('warns on the bar that a filter it cannot show still filters', fakeAsync(() => {
-      setup();
-      openFilters();
-      expect(panel().querySelector('.c-filter-warning')).toBeNull();
-      radioOf('query-bar')!.click();
+      expect(panel().querySelector('.c-filter-list')).toBeNull();
+      radioOf('search-bar')!.click();
       render();
-      expect(panel().querySelector('.c-filter-warning')!.textContent).toContain('vẫn lọc');
-      fixture.componentRef.setInput('filterSetup', {
-        ...SETUP,
-        externalFilters: SETUP.externalFilters.filter(item => !item.offBar),
-      });
-      render();
-      expect(panel().querySelector('.c-filter-warning')).toBeNull();
-    }));
-
-    it('keeps the panel choice of a filter the bar cannot show', fakeAsync(() => {
-      setup();
-      openFilters();
-      radioOf('query-bar')!.click();
-      render();
-      radioOf('default')!.click();
-      render();
-      expect(switchOf('area').getAttribute('aria-checked')).toBe('true');
-      expect(switchOf('area').disabled).toBeFalse();
-    }));
-
-    it('follows queryBar.pinned on the bar and locks the list', fakeAsync(() => {
-      setup({ ...SETUP, pinned: ['channel'] });
-      openFilters();
-      radioOf('query-bar')!.click();
-      render();
-      expect(listDesc()).toContain('Ứng dụng');
       expect(switchOf('channel').getAttribute('aria-checked')).toBe('true');
-      expect(switchOf('status').getAttribute('aria-checked')).toBe('false');
-      expect(switchOf('status').disabled).toBeTrue();
     }));
 
-    it('shows no list without external filters', fakeAsync(() => {
-      setup({ ...SETUP, inlineExternal: {}, externalFilters: [] });
+    it('is not there when the Search bar has no filters', fakeAsync(() => {
+      setup({ ...SETUP, filters: [] });
       openFilters();
       expect(panel().querySelector('.c-filter-list')).toBeNull();
       expect(panel().querySelector('.c-modes')).not.toBeNull();
@@ -296,31 +260,38 @@ describe('ConfigComponent filter tab', () => {
   });
 
   describe('footer', () => {
-    it('Apply sends the changed filter setup, and stores a kind only when it differs from the option', fakeAsync(() => {
+    it('Apply sends the filters that changed, and the kind only when it differs from the option', fakeAsync(() => {
       setup();
       openFilters();
-      radioOf('query-bar')!.click();
       switchOf('channel').click();
       render();
       component.onSave();
       render();
-      expect(applied).toEqual([{ inlineExternal: { status: true, createdAt: true, channel: true, area: true }, mode: 'query-bar' }]);
+      expect(applied).toEqual([{ visible: { channel: true }, mode: undefined }]);
+
+      openFilters();
+      switchOf('channel').click();
+      radioOf('query-bar')!.click();
+      render();
+      component.onSave();
+      render();
+      expect(applied[1]).withContext('the switches are not on screen').toEqual({ mode: 'query-bar' });
 
       fixture.componentRef.setInput('filterSetup', { ...SETUP, storedMode: 'query-bar' });
       openFilters();
-      radioOf('default')!.click();
+      radioOf('search-bar')!.click();
       render();
       component.onSave();
       render();
-      expect(applied[1]).toEqual({ inlineExternal: SETUP.inlineExternal, mode: undefined });
+      expect(applied[2]).toEqual({ mode: undefined });
     }));
 
     it('Apply clears a stored kind equal to the option, and sends nothing when nothing changed', fakeAsync(() => {
-      setup({ ...SETUP, storedMode: 'default' });
+      setup({ ...SETUP, storedMode: 'search-bar' });
       openFilters();
       component.onSave();
       render();
-      expect(applied).toEqual([{ inlineExternal: SETUP.inlineExternal, mode: undefined }]);
+      expect(applied).toEqual([{ mode: undefined }]);
 
       applied = [];
       fixture.componentRef.setInput('filterSetup', SETUP);
@@ -343,7 +314,7 @@ describe('ConfigComponent filter tab', () => {
       render();
       expect(applied).toEqual([]);
       openFilters();
-      expect(radioOf('default')!.checked).toBeTrue();
+      expect(radioOf('search-bar')!.checked).toBeTrue();
       expect(switchOf('status').getAttribute('aria-checked')).toBe('true');
     }));
 
@@ -354,7 +325,7 @@ describe('ConfigComponent filter tab', () => {
       render();
       component.onSave();
       render();
-      expect(applied).toEqual([{ inlineExternal: { ...SETUP.inlineExternal, channel: true } }]);
+      expect(applied).toEqual([{ visible: { channel: true } }]);
     }));
   });
 });

@@ -40,13 +40,21 @@
       type="button"
       class="sd-mobile-chip sd-mobile-chip--field"
       [class.sd-mobile-chip--active]="chip.active"
-      aria-haspopup="dialog"
+      [attr.aria-haspopup]="chip.item.disabled ? null : 'dialog'"
+      [attr.aria-disabled]="chip.item.disabled || null"
       [attr.aria-label]="chip.text"
-      [attr.data-autoid]="_autoId ? _autoId + '-mobile-filter-' + chip.field : null"
+      [attr.data-autoid]="_autoId ? _autoId + '-mobile-filter-' + chip.item.name : null"
       (click)="openField(chip)">
       <span class="sd-mobile-chip-text">{{ chip.text }}</span>
-      <sd-icon name="arrow_drop_down" size="18px"></sd-icon>
+      @if (!chip.item.disabled) {
+        <sd-icon name="arrow_drop_down" size="18px"></sd-icon>
+      }
     </button>
   }
 </div>
-<sd-table-mobile-field-sheet [table]="table()" [ctx]="model()?.ctx" [labels]="labels"></sd-table-mobile-field-sheet>
+<sd-table-mobile-field-sheet
+  [session]="session()"
+  [autoId]="_autoId"
+  [cacheValues]="table().cacheValues"
+  [ctx]="model()?.ctx"
+  [labels]="labels"></sd-table-mobile-field-sheet>

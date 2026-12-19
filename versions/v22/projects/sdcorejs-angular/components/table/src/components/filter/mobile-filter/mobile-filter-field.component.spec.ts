@@ -1,5 +1,6 @@
+import { ChangeDetectionStrategy as SdAngular22ChangeDetectionStrategy } from '@angular/core';
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { signal } from '@angular/core';
+import { Component, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -10,9 +11,11 @@ import { SdInput } from '@sdcorejs/angular/forms/input';
 import { SdInputNumber } from '@sdcorejs/angular/forms/input-number';
 import { SdRadio } from '@sdcorejs/angular/forms/radio';
 import type { SdTableColumnAnyRow } from '../../../models/table-column.model';
-import type { SdTableExternalFilter, TableFilterValue } from '../../../services/table-filter/table-filter.model';
-import { type SdTableMobileFilterItem, sdTableMobileFilterItems } from '../../../services/table-filter/table-mobile-filter.util';
-import { type SdTableQueryContext, sdTableQueryFields } from '../../../services/table-filter/table-query-bar.util';
+import { type TableFilterState, tableFilterState } from '../../../services/table-filter/table-filter-place.util';
+import type { TableFilterValue } from '../../../services/table-filter/table-filter.model';
+import { type SdTableMobileFilterModel, sdTableMobileFilterModel } from '../../../services/table-filter/table-mobile-filter.util';
+import type { SdTableQueryContext } from '../../../services/table-filter/table-query-bar.util';
+import type { SdTableSearchFilter } from '../../../services/table-filter/table-search.model';
 import { ColumnFilterComponent } from '../column-filter/column-filter.component';
 import { SdTableMobileFilterFieldComponent } from './mobile-filter-field.component';
 
@@ -28,26 +31,27 @@ describe('SdTableMobileFilterFieldComponent', () => {
   let component: SdTableMobileFilterFieldComponent;
   let changed: jasmine.Spy;
 
-  const model = (args: {
+  interface ModelArgs {
     columns?: SdTableColumnAnyRow[];
-    externalFilters?: SdTableExternalFilter[];
+    filters?: SdTableSearchFilter[];
     defaultColumnOperator?: SdTableQueryContext['defaultColumnOperator'];
-  }): { ctx: SdTableQueryContext; items: SdTableMobileFilterItem[] } => {
-    const columns = args.columns ?? [];
-    const fields = sdTableQueryFields({
-      columns,
-      externalFilters: args.externalFilters,
-      inlineExternal: {},
-      hideColumns: false,
+  }
+  const model = (args: ModelArgs, value: TableFilterState): SdTableMobileFilterModel =>
+    sdTableMobileFilterModel({
+      filter: { search: { filters: args.filters } },
+      columns: args.columns,
+      shownColumn: () => true,
+      filterDefs: [],
+      value,
+      onRow: new Set(),
       labels: { filters: 'Filters', columns: 'Columns' },
+      defaultColumnOperator: args.defaultColumnOperator,
     });
-    const ctx: SdTableQueryContext = { ...fields, defaultColumnOperator: args.defaultColumnOperator };
-    return { ctx, items: sdTableMobileFilterItems({ ctx, columns, externalFilters: args.externalFilters }) };
-  };
 
   /** Renders the one item of `args` with the working copy `value`. */
-  const mount = (args: Parameters<typeof model>[0], value: TableFilterValue = {}): TableFilterValue => {
-    const { ctx, items } = model(args);
+  const mount = (args: ModelArgs, initial: TableFilterValue = {}): TableFilterState => {
+    const value = tableFilterState(initial);
+    const { ctx, items } = model(args, value);
     expect(items.length).withContext('one filter per mount').toBe(1);
     fixture = TestBed.createComponent(SdTableMobileFilterFieldComponent);
     component = fixture.componentInstance;
@@ -109,8 +113,8 @@ describe('SdTableMobileFilterFieldComponent', () => {
       ]);
     });
 
-    it('stores true / false for a boolean external filter, with the default labels', () => {
-      mount({ externalFilters: [{ field: 'paid', type: 'boolean', title: 'Paid' }] });
+    it('stores true / false for a boolean filter of filter.search, with the default labels', () => {
+      mount({ filters: [{ field: 'paid', type: 'boolean', title: 'Paid' }] });
 
       const options = component.booleanOptions();
       expect(options.map(option => option.value)).toEqual([true, false]);
@@ -128,15 +132,15 @@ describe('SdTableMobileFilterFieldComponent', () => {
     });
 
     it('shows one box for a date, datetime, number or string filter', () => {
-      mount({ externalFilters: [{ field: 'at', type: 'date', title: 'At', defaultOperator: 'GREATER_OR_EQUAL' }] });
+      mount({ filters: [{ field: 'at', type: 'date', title: 'At', defaultOperator: 'GREATER_OR_EQUAL' }] });
       expect(component.kind()).toBe('date');
       expect(count(SdDate)).toBe(1);
 
-      mount({ externalFilters: [{ field: 'at', type: 'datetime', title: 'At', defaultOperator: 'LESS_OR_EQUAL' }] });
+      mount({ filters: [{ field: 'at', type: 'datetime', title: 'At', defaultOperator: 'LESS_OR_EQUAL' }] });
       expect(component.kind()).toBe('datetime');
       expect(count(SdDatetime)).toBe(1);
 
-      mount({ externalFilters: [{ field: 'qty', type: 'number', title: 'Qty' }] });
+      mount({ filters: [{ field: 'qty', type: 'number', title: 'Qty' }] });
       expect(component.kind()).toBe('number');
       expect(count(SdInputNumber)).toBe(1);
 
@@ -145,17 +149,49 @@ describe('SdTableMobileFilterFieldComponent', () => {
       expect(count(SdInput)).toBe(1);
     });
 
-    it('keeps a box for a date or datetime external filter the bar leaves out, writing the raw value', () => {
-      const value = mount({ externalFilters: [{ field: 'day', type: 'date', title: 'Day' }] });
-      expect(component.kind()).toBe('custom');
-      expect(count(SdDate)).toBe(1);
+    it('shows the same box for a date or datetime filter the query bar leaves out, without an operator line', () => {
+      const value = mount({ filters: [{ field: 'day', type: 'date', title: 'Day', minDate: '2026/01/01', maxDate: '2026/12/31' }] });
+      expect(component.kind()).toBe('date');
+      const box = fixture.debugElement.query(By.directive(SdDate));
+      expect([box.componentInstance.minInput(), box.componentInstance.maxInput()]).toEqual(['2026/01/01', '2026/12/31']);
+      expect(query('.sd-mobile-field-operator, .sd-mobile-field-operator-text')).toBeNull();
 
-      component.setExternal('day', '2026/10/01');
-      expect(value.externalFilter?.['day']).toBe('2026/10/01');
+      box.triggerEventHandler('modelChange', '2026/10/01');
+      expect(value.search.filters['day']).toBe('2026/10/01');
       expect(changed).toHaveBeenCalledTimes(1);
 
-      mount({ externalFilters: [{ field: 'at', type: 'datetime', title: 'At', defaultOperator: 'EQUAL' }] });
+      mount({ filters: [{ field: 'at', type: 'datetime', title: 'At', defaultOperator: 'EQUAL' }] });
+      expect(component.kind()).toBe('datetime');
       expect(count(SdDatetime)).toBe(1);
+    });
+
+    it('passes minDate and maxDate to both boxes of a date range', () => {
+      mount({ filters: [{ field: 'day', type: 'daterange', title: 'Day', minDate: '2026/01/01', maxDate: '2026/12/31' }] });
+
+      const boxes = fixture.debugElement.queryAll(By.directive(SdDate)).map(box => box.componentInstance as SdDate);
+      expect(boxes.map(box => [box.minInput(), box.maxInput()])).toEqual([
+        ['2026/01/01', '2026/12/31'],
+        ['2026/01/01', '2026/12/31'],
+      ]);
+    });
+
+    it('gives the template of a custom filter the values of filter.search, and a form for its controls', () => {
+      @Component({
+        changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+        template: '<ng-template #tpl let-form="form" let-filters="filters">{{ filters.tags }} {{ !!form }}</ng-template>',
+      })
+      class TemplateHost {
+        readonly template = viewChild.required<TemplateRef<unknown>>('tpl');
+      }
+      const host = TestBed.createComponent(TemplateHost);
+      host.detectChanges();
+      mount(
+        { filters: [{ field: 'tags', type: 'custom', title: 'Tags', filterDef: host.componentInstance.template() }] },
+        { search: { term: '', filters: { tags: 'vip' } } }
+      );
+
+      expect(component.kind()).toBe('custom');
+      expect(query('.sd-mobile-field-custom')?.textContent?.trim()).toBe('vip true');
     });
 
     it('renders the column filter of a column the bar cannot read, and passes its edits on', () => {
@@ -218,7 +254,7 @@ describe('SdTableMobileFilterFieldComponent', () => {
       expect(overlay.querySelector('.sd-action-popover')).toBeNull();
       expect(trigger.querySelector('.c-title')?.textContent?.trim()).toBe(component.operatorLabel());
 
-      expect(value.columnOperator?.['code']).toBe('EQUAL');
+      expect(value.columnOperator['code']).toBe('EQUAL');
       expect(component.operator()).toBe('EQUAL');
       expect(changed).toHaveBeenCalledTimes(1);
     });
@@ -230,8 +266,8 @@ describe('SdTableMobileFilterFieldComponent', () => {
       component.setOperator('NULL');
       fixture.detectChanges();
 
-      expect(value.columnOperator?.['status']).toBe('NULL');
-      expect(value.columnFilter?.['status']).toEqual([]);
+      expect(value.columnOperator['status']).toBe('NULL');
+      expect(value.columnFilter['status']).toEqual([]);
       expect(component.noData()).toBeTrue();
       expect(count(SdCheckbox)).toBe(0);
     });
@@ -242,7 +278,7 @@ describe('SdTableMobileFilterFieldComponent', () => {
         { columnFilter: { createdAt: { from: '2026/10/01', to: null } } }
       );
       component.setOperator('NOT_NULL');
-      expect(range.columnFilter?.['createdAt']).toEqual({ from: null, to: null });
+      expect(range.columnFilter['createdAt']).toEqual({ from: null, to: null });
 
       const single = mount(
         {
@@ -259,21 +295,21 @@ describe('SdTableMobileFilterFieldComponent', () => {
         { columnFilter: { warehouse: 'HN' } }
       );
       component.setOperator('NULL');
-      expect(single.columnFilter?.['warehouse']).toBeNull();
+      expect(single.columnFilter['warehouse']).toBeNull();
     });
 
     it('leaving NULL restores the table default, then the column default, else drops the operator', () => {
       const tableDefault = mount({ columns: [status()], defaultColumnOperator: { status: 'IN' } }, { columnOperator: { status: 'NULL' } });
       component.setOperator('IN');
-      expect(tableDefault.columnOperator?.['status']).toBe('IN');
+      expect(tableDefault.columnOperator['status']).toBe('IN');
 
       const columnDefault = mount({ columns: [status('IN')] }, { columnOperator: { status: 'NULL' } });
       component.setOperator('IN');
-      expect(columnDefault.columnOperator?.['status']).toBe('IN');
+      expect(columnDefault.columnOperator['status']).toBe('IN');
 
       const none = mount({ columns: [status()] }, { columnOperator: { status: 'NULL' } });
       component.setOperator('IN');
-      expect('status' in (none.columnOperator ?? {})).toBeFalse();
+      expect('status' in none.columnOperator).toBeFalse();
       expect(changed).toHaveBeenCalledTimes(1);
     });
 
@@ -282,17 +318,17 @@ describe('SdTableMobileFilterFieldComponent', () => {
 
       component.setOperator('IN');
 
-      expect('status' in (value.columnOperator ?? {})).toBeFalse();
+      expect('status' in value.columnOperator).toBeFalse();
     });
 
     it('ignores an operator for a filter without an operator choice', () => {
-      const external = mount({ externalFilters: [{ field: 'customer', type: 'string', title: 'Customer' }] });
+      const filter = mount({ filters: [{ field: 'customer', type: 'string', title: 'Customer' }] });
       component.setOperator('EQUAL');
-      expect(external.columnOperator).toBeUndefined();
+      expect(filter.columnOperator).toEqual({});
 
       const plain = mount({ columns: [{ field: 'code', type: 'string', title: 'Code' }] });
       component.setOperator('EQUAL');
-      expect(plain.columnOperator).toBeUndefined();
+      expect(plain.columnOperator).toEqual({});
       expect(changed).not.toHaveBeenCalled();
     });
   });
@@ -407,17 +443,17 @@ describe('SdTableMobileFilterFieldComponent', () => {
       component.toggle('s1', true);
       component.toggle('s2', true);
       component.toggle('s1', true);
-      expect(value.columnFilter?.['status']).toEqual(['s2', 's1']);
+      expect(value.columnFilter['status']).toEqual(['s2', 's1']);
       expect(component.isChecked('s1')).toBeTrue();
 
       component.toggle('s2', false);
-      expect(value.columnFilter?.['status']).toEqual(['s1']);
+      expect(value.columnFilter['status']).toEqual(['s1']);
       expect(changed).toHaveBeenCalledTimes(4);
     });
 
-    it('writes an external filter into externalFilter', () => {
+    it('writes a filter of filter.search into search.filters', () => {
       const value = mount({
-        externalFilters: [
+        filters: [
           {
             field: 'channel',
             type: 'values',
@@ -429,8 +465,8 @@ describe('SdTableMobileFilterFieldComponent', () => {
 
       component.toggle('HN', true);
 
-      expect(value.externalFilter?.['channel']).toEqual(['HN']);
-      expect(value.columnFilter).toBeUndefined();
+      expect(value.search.filters['channel']).toEqual(['HN']);
+      expect(value.columnFilter).toEqual({});
     });
 
     it('treats a single stored value as a selection of one', () => {
@@ -545,18 +581,18 @@ describe('SdTableMobileFilterFieldComponent', () => {
       const value = mount({ columns: [{ field: 'total', type: 'number', title: 'Total', filter: { type: 'split-number' } }] });
 
       component.setRange('from', 5);
-      expect(value.columnFilter?.['total']).toEqual({ from: 5, to: null });
+      expect(value.columnFilter['total']).toEqual({ from: 5, to: null });
       component.setRange('to', 9);
-      expect(value.columnFilter?.['total']).toEqual({ from: 5, to: 9 });
+      expect(value.columnFilter['total']).toEqual({ from: 5, to: 9 });
       component.setRange('from', undefined);
-      expect(value.columnFilter?.['total']).toEqual({ from: null, to: 9 });
+      expect(value.columnFilter['total']).toEqual({ from: null, to: 9 });
     });
 
     it('re-reads the working copy when the owner bumps the revision', () => {
       const value = mount({ columns: [{ field: 'code', type: 'string', title: 'Code' }] }, { columnFilter: { code: 'A' } });
       expect(component.raw()).toBe('A');
 
-      value.columnFilter!['code'] = 'B';
+      value.columnFilter['code'] = 'B';
       expect(component.raw()).toBe('A');
       fixture.componentRef.setInput('revision', 1);
 

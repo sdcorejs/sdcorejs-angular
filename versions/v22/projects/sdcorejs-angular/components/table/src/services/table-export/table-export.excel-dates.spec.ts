@@ -39,7 +39,7 @@ describe('TableExportService typed XLSX dates', () => {
       total: rows.length,
       cacheObjValues: {},
       fetchChunk: async () => rows,
-      getFilterInfo: () => ({ columnOperator: {}, rawColumnFilter: {}, rawExternalFilter: {}, pageNumber: 0, pageSize: 100 }),
+      getFilterInfo: () => ({ columnOperator: {}, rawColumnFilter: {}, pageNumber: 0, pageSize: 100 }),
     };
   }
 

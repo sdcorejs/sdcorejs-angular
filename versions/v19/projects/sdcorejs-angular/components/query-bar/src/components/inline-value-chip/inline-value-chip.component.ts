@@ -4,7 +4,7 @@ import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdInlineText } from '@sdcorejs/angular/forms/inline-text';
 import { Operator } from '@sdcorejs/utils/models';
 
-import { SD_QUERY_NO_DATA_OPERATORS, SdQueryField, sdQueryFieldIcon } from '../../query-bar.model';
+import { SD_QUERY_NO_DATA_OPERATORS, SdQueryField } from '../../query-bar.model';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 
 interface Range {
@@ -16,8 +16,8 @@ type ChipState = 'pending' | 'active' | 'focus' | 'error';
 /**
  * Seamless inline value chip for `string` / `number` fields (inline mode only).
  *
- * why: the pill itself IS the input — one border, no nested rectangle control. The
- * label + value + remove live in three flush segments inside a single pill envelope.
+ * why: the chip itself IS the input — one border, no nested rectangle control. The
+ * label + value + remove live in three flush segments inside a single envelope.
  * Mirrors refs/design_handoff_sd_query_bar "Seamless string/number chip" handoff.
  *
  * Commit model matches inline mode: edits write back via `(valueChange)` immediately
@@ -31,6 +31,7 @@ type ChipState = 'pending' | 'active' | 'focus' | 'error';
   imports: [SdIcon, SdOperator, SdInlineText],
   templateUrl: './inline-value-chip.component.html',
   styleUrl: './inline-value-chip.component.scss',
+  host: { '(keydown.enter)': 'onEnterDown($event)' },
 })
 export class SdQueryInlineValueChip {
   readonly #i18n = inject(I18nService);
@@ -41,8 +42,7 @@ export class SdQueryInlineValueChip {
   readonly operator = input<Operator>('CONTAIN');
   /** Current value: scalar for most operators, `{ from, to }` for BETWEEN. */
   readonly value = input<unknown>(null);
-  readonly density = input<'compact' | 'comfortable'>('compact');
-  /** Show the operator label as a small pill inside the label segment. */
+  /** Show the operator glyph inside the label segment. */
   readonly showOperator = input(false);
   /** Prefix for the inner input's `data-autoid`. */
   readonly autoId = input<string | undefined>(undefined);
@@ -75,8 +75,6 @@ export class SdQueryInlineValueChip {
   readonly isNumber = computed(() => this.field().type === 'number');
   readonly isBetween = computed(() => this.operator() === 'BETWEEN');
   readonly isNoData = computed(() => SD_QUERY_NO_DATA_OPERATORS.includes(this.operator()));
-
-  readonly icon = computed(() => sdQueryFieldIcon(this.field()));
 
   // why: placeholder của field số và field chuỗi khác nhau về cách viết hoa/dấu ba chấm nên phải
   // là key riêng — không tự ghép được từ một chuỗi chung cho mọi ngôn ngữ.
@@ -136,6 +134,24 @@ export class SdQueryInlineValueChip {
 
   onFocus(): void {
     this.focused.set(true);
+  }
+
+  /** The Enter being held went down in this chip. */
+  #entering = false;
+
+  onEnterDown(event: Event): void {
+    if (!(event as KeyboardEvent).repeat) this.#entering = true;
+  }
+
+  /**
+   * Enter is released: the edit is done.
+   * why: the Enter that picked the condition (or its operator) in the list goes down there and comes up here, because the
+   * input took focus in between. Finishing on it would cancel the new chip before anything is typed.
+   */
+  finish(input: { blur: () => void }): void {
+    if (!this.#entering) return;
+    this.#entering = false;
+    input.blur();
   }
 
   /** Commit a single-value field (string / number, non-BETWEEN). */

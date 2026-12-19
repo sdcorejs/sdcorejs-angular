@@ -43,12 +43,13 @@
           size="sm"
           type="text"
           [label]="_label"
-          [(model)]="_columnFilter[_column.field]"
+          [model]="_columnFilter[_column.field]"
+          (modelChange)="edit($event)"
           [operators]="_controlOperators"
           [(operator)]="operator"
-          (keyupEnter)="onFilterChange()"
-          (sdBlur)="onFilterCommit()"
-          (cleared)="onFilterChange()"
+          (keyupEnter)="filterChange.emit('enter')"
+          (sdBlur)="filterChange.emit('blur')"
+          (cleared)="filterChange.emit('select')"
           [disabled]="_column.filter?.disabled"
           clearable
           hideInlineError>
@@ -60,12 +61,13 @@
             style="flex: 1 1 0%; min-width: 0"
             size="sm"
             [label]="_label"
-            [(model)]="_columnFilter[_column.field]"
+            [model]="_columnFilter[_column.field]"
+            (modelChange)="edit($event)"
             [operators]="_controlOperators"
             [(operator)]="operator"
-            (keyupEnter)="onFilterChange()"
-            (sdBlur)="onFilterCommit()"
-            (cleared)="onFilterChange()"
+            (keyupEnter)="filterChange.emit('enter')"
+            (sdBlur)="filterChange.emit('blur')"
+            (cleared)="filterChange.emit('select')"
             [disabled]="_column.filter?.disabled"
             clearable
             hideInlineError>
@@ -88,10 +90,11 @@
           ]"
           valueField="value"
           displayField="display"
-          [(model)]="_columnFilter[_column.field]"
+          [model]="_columnFilter[_column.field]"
+          (modelChange)="edit($event)"
           [operators]="_controlOperators"
           [(operator)]="operator"
-          (sdChange)="onFilterChange()"
+          (sdChange)="filterChange.emit('select')"
           [disabled]="_column.filter?.disabled"
           hideInlineError>
           <ng-template sdItemDef let-item="item">
@@ -113,10 +116,11 @@
           [items]="_items"
           [valueField]="_column.option.valueField"
           [displayField]="_column.option.displayField"
-          [(model)]="_columnFilter[_column.field]"
+          [model]="_columnFilter[_column.field]"
+          (modelChange)="edit($event)"
           [operators]="_controlOperators"
           [(operator)]="operator"
-          (sdChange)="onFilterChange()"
+          (sdChange)="filterChange.emit('select')"
           [disabled]="_column.filter?.disabled"
           [multiple]="_column.option.selection === 'MULTIPLE'"
           hideInlineError>
@@ -132,10 +136,11 @@
           [items]="_items"
           [valueField]="_column.option.valueField"
           [displayField]="_column.option.displayField"
-          [(model)]="_columnFilter[_column.field]"
+          [model]="_columnFilter[_column.field]"
+          (modelChange)="edit($event)"
           [operators]="_controlOperators"
           [(operator)]="operator"
-          (sdChange)="onFilterChange()"
+          (sdChange)="filterChange.emit('select')"
           [disabled]="_column.filter?.disabled"
           [multiple]="_column.option.selection === 'MULTIPLE'"
           hideInlineError>
@@ -146,10 +151,11 @@
             style="flex: 1 1 0%; min-width: 0"
             size="sm"
             [label]="_label"
-            [(model)]="_columnFilter[_column.field]"
+            [model]="_columnFilter[_column.field]"
+            (modelChange)="edit($event)"
             [operators]="_controlOperators"
             [(operator)]="operator"
-            (sdChange)="onFilterChange()"
+            (sdChange)="filterChange.emit('select')"
             [disabled]="_column.filter?.disabled"
             hideInlineError>
           </sd-date-range>
@@ -160,10 +166,11 @@
             type="date"
             size="sm"
             [label]="_label"
-            [(model)]="_columnFilter[_column.field]"
+            [model]="_columnFilter[_column.field]"
+            (modelChange)="edit($event)"
             [operators]="_controlOperators"
             [(operator)]="operator"
-            (sdChange)="onFilterChange()"
+            (sdChange)="filterChange.emit('select')"
             [disabled]="_column.filter?.disabled"
             clearable
             hideInlineError>
@@ -193,9 +200,10 @@
       [label]="_label"
       [model]="_columnFilter[field]?.from"
       (modelChange)="setRangeEnd(field, 'from', $event)"
-      (sdChange)="onFilterChange()"
-      (sdBlur)="onFilterCommit()"
-      (cleared)="onFilterChange()"
+      (sdChange)="filterChange.emit('select')"
+      (keyupEnter)="filterChange.emit('enter')"
+      (sdBlur)="filterChange.emit('blur')"
+      (cleared)="filterChange.emit('select')"
       [disabled]="disabled"
       clearable
       hideInlineError>
@@ -207,9 +215,10 @@
       size="sm"
       [model]="_columnFilter[field]?.to"
       (modelChange)="setRangeEnd(field, 'to', $event)"
-      (sdChange)="onFilterChange()"
-      (sdBlur)="onFilterCommit()"
-      (cleared)="onFilterChange()"
+      (sdChange)="filterChange.emit('select')"
+      (keyupEnter)="filterChange.emit('enter')"
+      (sdBlur)="filterChange.emit('blur')"
+      (cleared)="filterChange.emit('select')"
       [disabled]="disabled"
       clearable
       hideInlineError>
@@ -227,7 +236,7 @@
       [label]="_label"
       [model]="_columnFilter[field]?.from"
       (modelChange)="setRangeEnd(field, 'from', $event)"
-      (sdChange)="onFilterChange()"
+      (sdChange)="filterChange.emit('select')"
       [disabled]="disabled"
       clearable
       hideInlineError>
@@ -240,7 +249,7 @@
       size="sm"
       [model]="_columnFilter[field]?.to"
       (modelChange)="setRangeEnd(field, 'to', $event)"
-      (sdChange)="onFilterChange()"
+      (sdChange)="filterChange.emit('select')"
       [disabled]="disabled"
       clearable
       hideInlineError>

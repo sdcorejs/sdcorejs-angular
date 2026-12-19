@@ -40,20 +40,21 @@ Standard action button — used everywhere a user triggers an action (save, canc
 | `disabled` | `boolean` | `false` | Disables clicks AND adds `.sd-disabled` host class. |
 | `loading` | `boolean` | `false` | Shows spinner instead of prefix icon; clicks suppressed. |
 | `block` | `boolean` | `false` | Stretches to 100% width of parent (`.sd-block` host class). |
+| `openOnHover` | `boolean` | `false` | Opens the menu when a mouse enters the button. No effect without a menu. See [Action Popover](#action-popover). |
 | `indicator` | `boolean \| number \| null` | `null` | Dot or count at the top-end corner. `true`: dot. A number > 0: that number, floored. `0`, negative, `NaN`, `false`, `null`: hidden. See [Indicator](#indicator). |
 | `indicatorColor` | `Color` | `'error'` | Background `--sd-{color}`, text `--sd-{color}-contrast`. |
 | `indicatorMax` | `number` | `99` | A larger count shows `{max}+`. |
 | `indicatorLabel` | `string` | — | Text for screen readers, linked to the button through `aria-describedby`. |
 
-> **Coerce note**: `disabled`, `loading`, `block` use `booleanAttribute` transform — bare attribute presence (e.g. `<sd-button disabled>`) is treated as `true`.
+> **Coerce note**: `disabled`, `loading`, `block`, `openOnHover` use `booleanAttribute` transform — bare attribute presence (e.g. `<sd-button disabled>`) is treated as `true`.
 
 ## Outputs
 | Name | Type | Notes |
 | --- | --- | --- |
-| `click` | `Event` | Throttled to 300ms (leading edge) and suppressed when `disabled` or `loading` is true. Click events are also intercepted in capture phase to prevent re-emission to parents. |
+| `click` | `Event` | Throttled to 300ms (leading edge) and suppressed when `disabled` or `loading` is true. Click events are also intercepted in capture phase to prevent re-emission to parents. On a button with a menu, listening to it decides how the menu opens: see [Action Popover](#action-popover). |
 
 ## Content projection (slots)
-`title` has priority; otherwise projected non-interactive content supplies the trigger label. `sd-button-item` and `sd-button-item-divider` define actions rendered in the Action Popover, outside the native trigger.
+`title` has priority; otherwise projected non-interactive content supplies the trigger label. `sd-button-item` and `sd-button-item-divider` define actions rendered in the Action Popover, outside the native button.
 
 ## Visual cues (helps agent map screenshots → component)
 - A rectangular pill button with rounded corners; height varies by `size`
@@ -221,7 +222,7 @@ await expect(btn).toHaveAttribute('data-loading', 'false');
 
 Import `SdButton`, `SdButtonItem`, `SdButtonItemDivider` từ `@sdcorejs/angular/components/button` vào standalone imports.
 
-Có ít nhất một `sd-button-item` thì button tự mở Action Popover bằng CDK Overlay, không cần menu/trigger/template ref riêng. Chỉ divider không kích hoạt menu. `title` ưu tiên; khi không có title, projected content là label trigger. Label chỉ chứa nội dung trình bày, không chứa button/link/input tương tác.
+Có ít nhất một `sd-button-item` thì button có menu, mở bằng CDK Overlay, không cần menu/trigger/template ref riêng. Chỉ divider không tạo menu. `title` ưu tiên; khi không có title, projected content là label trigger. Label chỉ chứa nội dung trình bày, không chứa button/link/input tương tác.
 
 ```html
 <sd-button color="primary" prefixIcon="edit">
@@ -262,12 +263,46 @@ Menu chọn nhiều giá trị (ẩn/hiện cột, bật/tắt field) dùng `che
 
 Divider có `title` tùy chọn để đặt heading cho nhóm; không focus/click. Item và divider là definitions, các native menuitem chỉ xuất hiện trong overlay. Các khối @if/@for cập nhật tự động; khi không còn item thì đóng popover và trở về button thường. Không thêm API visible/permission/loading; dùng điều kiện Angular và disabled.
 
-Action trigger chỉ có chevron mặc định khi có label và không có suffixIcon. Icon-only trigger giữ footprint vuông và không thêm chevron. Trigger vẫn có ARIA menu/expanded/controls và mở/đóng qua click. Icon-only trigger nên có tooltip làm accessible name. ArrowDown/ArrowUp mở và focus item đầu/cuối; menu hỗ trợ Up/Down/Home/End, Enter/Space, Escape và Tab. Escape phục hồi focus; outside click giữ focus đích; menu không trap focus. Menu reposition khi scroll/resize, flip/fallback theo viewport, và dispose khi trigger bị destroy.
+### Nút vừa chạy lệnh vừa có menu
 
-Với item children, trigger luôn dùng native type button và không phát normal click/submit. Không có item, `htmlType="submit"`/reset và click throttle hiện có giữ nguyên. `type` vẫn là fill/light/outline/text, không phải HTML type. Callback mở dialog được gọi sau khi đóng menu để không tranh focus.
+Có gắn `(click)` hay không, cùng với `openOnHover`, quyết định menu mở bằng cách nào:
 
-### Mở Action Popover bằng hover
+| | Không gắn `(click)` | Có gắn `(click)` |
+|---|---|---|
+| `openOnHover` tắt (mặc định) | Bấm cả nút là mở menu. Không có mũi tên riêng | Bấm nút thì chạy `(click)`. Nút mũi tên `keyboard_arrow_down` ghép bên phải mở menu |
+| `openOnHover` bật | Rê chuột vào là mở ngay; bấm cũng mở. Không có mũi tên riêng | Rê chuột 0,2 giây thì mở menu, bấm thì chạy `(click)`. Không có mũi tên |
+| `openOnHover` bật, thiết bị không rê chuột được (`hover: none`) | Bấm cả nút là mở menu | Có mũi tên, như khi `openOnHover` tắt |
 
-`openOnHover` là boolean input với `booleanAttribute`, mặc định `false`, chỉ áp dụng khi có `sd-button-item`. Dùng `<sd-button openOnHover>` hoặc `[openOnHover]="true"`; `openOnHover="false"` tắt tính năng.
+```html
+<!-- Bấm: lưu. Mũi tên: các cách lưu khác. -->
+<sd-button title="Lưu" type="fill" color="primary" autoId="save" (click)="save()">
+  <sd-button-item (click)="saveAndClose()">Lưu và đóng</sd-button-item>
+  <sd-button-item (click)="saveAsDraft()">Lưu nháp</sd-button-item>
+</sd-button>
 
-Hover chuột mở ngay, không chuyển focus; rời nút và panel sẽ đóng sau 150 ms. Di chuyển sang panel hủy đóng. Click vẫn bật/tắt; phím mũi tên chuyển focus vào menu, Escape đóng và Tab tiếp tục điều hướng. Touch vẫn dùng click. Disabled/loading hoặc bỏ toàn bộ item sẽ đóng menu.
+<!-- Bấm: tìm. Rê chuột: các tác vụ khác, không có mũi tên. -->
+<sd-button prefixIcon="search" tooltip="Tìm kiếm" openOnHover (click)="search()">
+  <sd-button-item prefixIcon="cleaning_services" color="error" (click)="clear()">Bỏ lọc</sd-button-item>
+</sd-button>
+```
+
+- "Có gắn `(click)`" tính mọi cách nghe output: `(click)` trong template, `subscribe()`, `outputToObservable()`. Nghe hay thôi nghe lúc đang chạy thì nút đổi theo.
+- Nút có `(click)` giữ nguyên `htmlType`, nên `htmlType="submit"` vẫn gửi form. Nút chỉ để mở menu luôn là `type="button"`. Mũi tên luôn là `type="button"`, không phát `click` và không nổi bọt ra ngoài.
+- `disabled` và `loading` khoá cả nút lẫn mũi tên, và đóng menu đang mở.
+- `autoId="save"` đặt `components-button-save` cho nút và `components-button-save-menu` cho mũi tên.
+- Nút chỉ để mở menu, có label mà không có `suffixIcon`, hiện chevron `expand_more` sau label; nút chỉ có icon giữ hình vuông và không có chevron.
+
+**Rê chuột.** Rê không chuyển tiêu điểm. Rời cả nút lẫn menu thì menu đóng sau 150 ms; đi từ nút sang menu thì không đóng. Menu đang mở do rê mà bấm vào nút không có `(click)` thì menu ở lại, bấm lần nữa mới đóng. Bấm nút có `(click)` thì menu đóng và không mở lại bằng rê cho tới khi con trỏ rời nút. Tiêu điểm đã vào menu thì menu thôi tự đóng. Chạm luôn dùng bấm.
+
+**Bàn phím và trình đọc màn hình.**
+
+- Enter và Space chạy `(click)` nếu có, không thì mở menu. ↓ mở menu ở mục đầu, ↑ ở mục cuối, cả trên nút lẫn trên mũi tên.
+- Trong menu: ↑ ↓ Home End để đi, Enter hoặc Space để chọn, Esc đóng và trả tiêu điểm về phần đã mở menu, Tab đóng và đi tiếp.
+- Phần mở menu mang `aria-haspopup`, `aria-expanded`, `aria-controls`. Không có mũi tên thì nút có thêm mô tả ẩn cho biết ↓ mở menu (`core.component.button.menu-hint`). Mũi tên có tên "Mở menu: {label}" (`core.component.button.menu-of`), hoặc "Mở menu" khi nút không có tên.
+- Nút chỉ có icon nên có `tooltip` để làm tên. Tooltip không hiện khi menu đang mở.
+
+Bấm ra ngoài thì đóng menu và giữ tiêu điểm ở chỗ vừa bấm; menu không giữ tiêu điểm bên trong. Menu đặt lại vị trí khi cuộn hoặc đổi kích thước, lật lên khi thiếu chỗ, và bị huỷ cùng nút. `click` của mục chạy sau khi menu đóng, nên mở dialog từ đó không tranh tiêu điểm.
+
+`type` vẫn là fill/light/outline/text, không phải HTML type. Đổi qua lại giữa `light` và `fill` giữ nguyên thẻ `<button>`, nên nút đang có tiêu điểm không mất tiêu điểm.
+
+> Trước đây `(click)` của nút có `sd-button-item` không bao giờ chạy. Nếu nút của bạn có menu mà `(click)` là code thừa thì xoá nó đi: để lại thì nút chạy lệnh đó và có thêm mũi tên.

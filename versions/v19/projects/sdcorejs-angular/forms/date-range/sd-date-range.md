@@ -175,39 +175,41 @@ Both range fields are `matStartDate` / `matEndDate`, so Angular Material re-pars
 
 Every standalone host that uses `<sd-date-range>` must import `SdDateRange`. Projected label templates require `SdLabelDefDirective`.
 
+`sd-table` draws a date range without a template: a field of `filter.search` with `type: 'daterange'`, or a `date` column with `filter: { type: 'daterange' }`. Write a template only for a control of your own under a column: `columns[].filter.filterDef` gets the context `{ columnFilter, autoId }`, edits `columnFilter[field]` and calls `reload()` (with `applyOn: 'search'` the value waits for the Search button instead). See example 4 of `components/table/sd-table.md`.
+
 ```ts
-import { Component } from '@angular/core';
-import { SdTable, SdTableFilterDefDirective, SdTableOption } from '@sdcorejs/angular/components/table';
+import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { SdTable, SdTableOption } from '@sdcorejs/angular/components/table';
 import { SdDateRange } from '@sdcorejs/angular/forms';
-import { SdLabelDefDirective } from '@sdcorejs/angular/forms/directives';
 
 @Component({
   standalone: true,
-  imports: [SdTable, SdTableFilterDefDirective, SdDateRange, SdLabelDefDirective],
+  imports: [SdTable, SdDateRange],
   template: `
-    <sd-table [option]="tableOption">
-      <ng-template sdTableFilterDef="createdAt" let-filter let-update="update">
-        <sd-date-range size="sm" hideInlineError [(model)]="filter.createdAt" (sdChange)="update()"> </sd-date-range>
-      </ng-template>
-    </sd-table>
+    <sd-table #table [option]="tableOption"></sd-table>
+    <ng-template #createdAtFilter let-columnFilter="columnFilter">
+      <sd-date-range size="sm" hideInlineError [(model)]="columnFilter.createdAt" (sdChange)="table.reload()"></sd-date-range>
+    </ng-template>
   `,
 })
-export class DateRangeFilterComponent {
+export class DateRangeFilterComponent implements OnInit {
+  @ViewChild('createdAtFilter', { static: true }) createdAtFilter!: TemplateRef<unknown>;
   tableOption!: SdTableOption<unknown>;
+
+  ngOnInit() {
+    this.tableOption = {
+      // …
+      columns: [{ field: 'createdAt', title: 'Ngày tạo', type: 'date', filter: { filterDef: this.createdAtFilter } }],
+    };
+  }
 }
 ```
 
-Inside `<sd-table>` custom filters or compact cells, always use `size="sm"` and `hideInlineError`.
-
-```html
-<ng-template sdTableFilterDef="createdAt" let-filter let-update="update">
-  <sd-date-range size="sm" hideInlineError [(model)]="filter.createdAt" (sdChange)="update()"> </sd-date-range>
-</ng-template>
-```
+Inside `<sd-table>` filter templates or compact cells, always use `size="sm"` and `hideInlineError`.
 
 ## Dense dashboard/filter usage
 
-When this control is rendered in dashboard cards, filter bars, external filter panels, table toolbars, query bars, or other compact non-form surfaces, prefer `hideInlineError` so Material does not reserve the inline error/subscript row under the field. Pair it with `size="sm"` when the component supports `size`. Validation remains visible through the compact error icon/tooltip without increasing the control height, and the message is also exposed to assistive tech through a screen-reader-only element (`span.sd-visually-hidden`) referenced by `aria-describedby`.
+When this control is rendered in dashboard cards, filter bars, the Search bar of a table, table toolbars, query bars, or other compact non-form surfaces, prefer `hideInlineError` so Material does not reserve the inline error/subscript row under the field. Pair it with `size="sm"` when the component supports `size`. Validation remains visible through the compact error icon/tooltip without increasing the control height, and the message is also exposed to assistive tech through a screen-reader-only element (`span.sd-visually-hidden`) referenced by `aria-describedby`.
 
 ```html
 <sd-date-range size="sm" hideInlineError [(model)]="filter.createdAt"></sd-date-range>

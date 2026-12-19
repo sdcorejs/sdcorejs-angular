@@ -29,7 +29,7 @@ export class ListComponent {
     items: (_, req) => firstValueFrom(this.#productService.list(req)),
     sort: { enable: true },
     filter: {
-      quickSearch: {
+      search: {
         containFields: ['code', 'name'],
         placeholder: 'Tìm theo mã hoặc tên sản phẩm',
       },

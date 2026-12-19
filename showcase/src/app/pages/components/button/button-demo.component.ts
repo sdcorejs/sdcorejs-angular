@@ -50,7 +50,12 @@ import { ButtonWorkflowExampleComponent } from './examples/button-workflow.examp
         data-example-typescript="./examples/button-action-popover.example.ts"
         data-example-template="./examples/button-action-popover.example.html"
         data-example-style="./examples/button-example.scss"
-        [props]="[{ name: 'children', value: 'sd-button-item / sd-button-item-divider' }]">
+        [props]="[
+          { name: 'children', value: 'sd-button-item / sd-button-item-divider' },
+          { name: 'openOnHover', value: 'true' },
+          { name: '(click)', value: 'có / không' },
+        ]"
+        note="Không gắn (click): bấm cả nút là mở menu, bật openOnHover thì rê chuột vào là mở. Có gắn (click): bấm nút thì chạy lệnh, menu mở bằng mũi tên bên cạnh; bật openOnHover thì rê chuột để mở menu và không có mũi tên, trừ thiết bị cảm ứng. Không còn mục nào thì nút trở lại nút thường. Bàn phím: ↓ mở menu ở mục đầu, ↑ ở mục cuối.">
         <app-button-action-popover-example />
       </demo-section>
     }

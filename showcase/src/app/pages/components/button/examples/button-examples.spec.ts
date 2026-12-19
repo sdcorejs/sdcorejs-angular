@@ -2,6 +2,7 @@ import { Type } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SdConfirmService } from '@sdcorejs/angular/services/confirm';
+import { ButtonActionPopoverExampleComponent } from './button-action-popover.example';
 import { ButtonAsyncExampleComponent } from './button-async.example';
 import { ButtonColorsExampleComponent } from './button-colors.example';
 import { ButtonCrudEntityExampleComponent } from './button-crud-entity.example';
@@ -19,6 +20,7 @@ import { ButtonVariantsExampleComponent } from './button-variants.example';
 import { ButtonWorkflowExampleComponent } from './button-workflow.example';
 
 const EXAMPLES: readonly { readonly name: string; readonly component: Type<unknown> }[] = [
+  { name: 'action popover', component: ButtonActionPopoverExampleComponent },
   { name: 'colors', component: ButtonColorsExampleComponent },
   { name: 'icon only', component: ButtonIconOnlyExampleComponent },
   { name: 'icon set', component: ButtonIconSetExampleComponent },
@@ -68,9 +70,28 @@ describe('Button pattern examples', () => {
   beforeEach(async () => {
     confirm = jasmine.createSpy('confirm');
     await TestBed.configureTestingModule({
-      imports: [ButtonCrudExampleComponent, ButtonDangerExampleComponent, ButtonAsyncExampleComponent],
+      imports: [ButtonActionPopoverExampleComponent, ButtonCrudExampleComponent, ButtonDangerExampleComponent, ButtonAsyncExampleComponent],
       providers: [provideRouter([]), { provide: SdConfirmService, useValue: { confirm } }],
     }).compileComponents();
+  });
+
+  it('gives a menu arrow only to the buttons that also run a click, and drops it with the last item', () => {
+    // why: on a machine without a mouse (`hover: none`) an openOnHover button with a click has an arrow too.
+    const real = window.matchMedia.bind(window);
+    const mouse = { matches: false, addEventListener: () => undefined, removeEventListener: () => undefined } as unknown as MediaQueryList;
+    spyOn(window, 'matchMedia').and.callFake(query => (query === '(hover: none)' ? mouse : real(query)));
+    const fixture = TestBed.createComponent(ButtonActionPopoverExampleComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const arrows = () =>
+      Array.from(root.querySelectorAll('[data-autoid^="components-button-popover-"][data-autoid$="-menu"]'), arrow =>
+        arrow.getAttribute('data-autoid')
+      );
+
+    expect(arrows()).toEqual(['components-button-popover-split-menu', 'components-button-popover-dynamic-menu']);
+    fixture.componentInstance.showActions.set(false);
+    fixture.detectChanges();
+    expect(arrows()).toEqual(['components-button-popover-split-menu']);
   });
 
   it('uses "Cập nhật", never "Chỉnh sửa", for the CRUD update action', () => {

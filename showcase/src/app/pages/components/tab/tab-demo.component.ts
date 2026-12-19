@@ -253,8 +253,8 @@ interface FileTab {
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-tab-chua-bang') {
       <demo-section heading="Tab chứa bảng"
         data-example-typescript="./examples/tab-table.example.ts" data-example-template="./examples/tab-table.example.html" data-example-style="./examples/tab-pattern-example.scss"
-        [props]="[{ name: 'filter.quickSearch', value: 'containFields' }, { name: 'paginate', value: 'pageSize / pages' }]"
-        note="Dùng quickSearch từ option Core Table; bảng tự quản lý trang và số dòng.">
+        [props]="[{ name: 'filter.search', value: 'containFields' }, { name: 'paginate', value: 'pageSize / pages' }]"
+        note="Dùng filter.search từ option Core Table; bảng tự quản lý trang và số dòng.">
         <app-tab-table-example />
       </demo-section>
       }

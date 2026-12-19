@@ -111,16 +111,14 @@ describe('SdTable syncQueryParams', () => {
         { field: 'amount', title: 'Amount', type: 'number', sortable: true },
       ],
       filter: {
-        quickSearch: { containFields: ['name'] },
-        externalFilters: [{ title: 'Created since', field: 'since', type: 'datetime' }],
+        search: { containFields: ['name'], filters: [{ title: 'Created since', field: 'since', type: 'datetime' }] },
       },
     });
     const since = new Date('2026-02-12T10:00:00.000Z');
     const queryParams = sdTableQueryParams('customers', {
-      quickSearch: 'Acme',
+      search: { term: 'Acme', filters: { since } },
       columnFilter: { name: 'An', unknown: 'ignored' },
       columnOperator: { name: 'START_WITH' },
-      externalFilter: { since },
       sort: { field: 'amount', direction: 'desc' },
       pageSize: 50,
     });
@@ -130,12 +128,12 @@ describe('SdTable syncQueryParams', () => {
 
     expect(loader).toHaveBeenCalledTimes(1);
     const request = firstArg(0);
-    expect(request.quickSearch?.term).toBe('Acme');
+    expect(request.search?.term).toBe('Acme');
     expect(request.rawColumnFilter['name']).toBe('An');
     expect(request.rawColumnFilter['unknown']).toBeUndefined();
     expect(request.columnOperator['name']).toBe('START_WITH');
-    expect(request.rawExternalFilter['since']).toEqual(since);
-    expect(request.rawExternalFilter['since'] instanceof Date).toBeTrue();
+    expect(request.search?.filters['since']).toEqual(since);
+    expect(request.search?.filters['since'] instanceof Date).toBeTrue();
     expect(request.orderBy).toBe('amount');
     expect(request.orderDirection).toBe('DESC');
     expect(request.pageSize).toBe(50);

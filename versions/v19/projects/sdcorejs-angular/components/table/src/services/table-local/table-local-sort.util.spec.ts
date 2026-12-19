@@ -53,7 +53,7 @@ const cases: { type: SortType; values: unknown[]; asc: number[]; desc: number[] 
 const sortRequest = (orderDirection: 'ASC' | 'DESC', pageNumber = 0, pageSize = 100): SdTableFilterRequest<SortRow> => ({
   columnOperator: {} as SdTableFilterRequest<SortRow>['columnOperator'],
   rawColumnFilter: {} as SdTableFilterRequest<SortRow>['rawColumnFilter'],
-  rawExternalFilter: {},
+  search: { term: '', filters: {} },
   orderBy: 'nested.value',
   orderDirection,
   pageNumber,

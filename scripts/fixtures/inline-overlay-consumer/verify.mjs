@@ -258,7 +258,7 @@ const cases = {
 
   async 'table popover query bar (editor: popover) still filters'(page) {
     // The chip opens its popover (a dialog), whose value field is a plain sd-select.
-    const chip = page.locator('section[data-case="table-popover"] .c-chip[data-field="quick:warehouseId"]');
+    const chip = page.locator('section[data-case="table-popover"] .c-chip[data-field="search:warehouseId"]');
     await click(page, chip, 'Kho xuất chip');
     const dialog = page.locator('[data-autoid="components-table-popover-query-bar-panel-chip"]');
     await dialog.waitFor({ state: 'visible' });

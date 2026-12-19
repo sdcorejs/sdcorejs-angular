@@ -22,13 +22,13 @@ interface Employee {
   template: `
     <demo-page #demoPage
       title="Query Bar"
-      description="Thanh chip lọc thống nhất (Jira / Linear style) — gọn nhẹ, hỗ trợ AND/OR, lưu bộ lọc, popover hoặc inline mode. Thay thế bộ lọc rời rạc trên đầu trang danh sách.">
+      description="Một ô nhập cho cả từ khóa và điều kiện lọc (Jira / Linear style): hỗ trợ AND/OR, lưu bộ lọc, sửa chip bằng popover hoặc ngay trên thanh. Dùng cho danh sách không phải sd-table; sd-table đã có sẵn thanh này ở filter.mode.">
 
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-che-do-popover') {
       <demo-section
         heading="Chế độ popover"
-        [props]="[{ name: 'mode', value: 'popover' }, { name: 'savedFiltersKey', value: 'showcase.query-bar.popover' }]"
-        note="Nút + mở danh sách field; bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Nút bookmark: lưu bộ lọc hiện tại, chọn để áp, xoá có Hoàn tác.">
+        [props]="[{ name: 'mode', value: 'popover' }, { name: 'showSearch', value: 'true' }, { name: 'savedFiltersKey', value: 'showcase.query-bar.popover' }]"
+        note="Bấm vào ô để mở danh sách điều kiện; gõ chữ rồi Enter thì chữ đó thành từ khóa, là chip cuối. Bấm chip mở popover sửa toán tử và giá trị — giá trị ghi khi đóng (Esc, bấm ra ngoài, Tab ra). Nút Tìm kiếm chuyển nền đậm khi còn thay đổi chưa áp dụng, có chấm đỏ khi đang lọc. Rê chuột vào nút (cảm ứng thì bấm mũi tên) để mở menu: Bỏ lọc, Lưu bộ lọc hiện tại, các bộ lọc đã lưu (chọn để áp dụng, xoá có Hoàn tác).">
         <div class="bar-box">
           <sd-query-bar
             autoId="query-bar-popover"
@@ -51,8 +51,8 @@ interface Employee {
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-che-do-inline') {
       <demo-section
         heading="Chế độ inline"
-        [props]="[{ name: 'mode', value: 'inline' }, { name: 'required', value: 'Phòng ban' }]"
-        note="Bấm vào thanh hoặc gõ vào ô Thêm điều kiện để chọn field (gõ “kh”, Enter); Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Xoá lọc giữ nguyên. Chip values bấm vào giá trị để sửa inline (sd-select [viewed]='inline').">
+        [props]="[{ name: 'mode', value: 'inline' }, { name: 'density', value: 'compact' }, { name: 'required', value: 'Phòng ban' }]"
+        note="Gõ “kh” rồi ↓ Enter để chọn điều kiện Khu vực; Enter ngay thì “kh” thành từ khóa. Backspace hai lần ở ô rỗng xoá chip cuối. Phòng ban là field bắt buộc: luôn có chip, không bỏ trống được giá trị, Bỏ lọc giữ nguyên. Bấm vào giá trị của chip để sửa ngay trên thanh (sd-select [viewed]='inline'). density compact: thanh cao 32px.">
         <div class="bar-box">
           <sd-query-bar
             autoId="query-bar-inline"

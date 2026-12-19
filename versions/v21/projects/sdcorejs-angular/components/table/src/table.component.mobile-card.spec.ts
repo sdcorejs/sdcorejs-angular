@@ -222,7 +222,7 @@ describe('SdTable mobile cards scrolling', () => {
   let host: HTMLElement;
   const isMobile = signal(true);
   const fillTarget = signal<Element | null>(null);
-  const layout: SdTableLayout = { fillTarget, externalFilterCollapsed: signal(false) };
+  const layout: SdTableLayout = { fillTarget };
   const settle = () => {
     fixture.detectChanges();
     tick(850);

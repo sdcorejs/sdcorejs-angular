@@ -1,0 +1,181 @@
+@let _session = session();
+@let _values = _session.values.search;
+@let _cells = cells();
+@let _size = mobile() ? 'md' : 'sm';
+<div class="sd-search-bar" [class.sd-search-bar--labelled]="!!_cells.length">
+  <div class="sd-search-bar-main">
+    <div class="sd-search-bar-fields">
+      @for (cell of _cells; track cell.key) {
+        @let item = cell.item;
+        <div class="sd-search-bar-field" [class.sd-search-bar-field--custom]="item.type === 'custom'" [attr.data-field]="item.field">
+          @if (item.type === 'string') {
+            <sd-input
+              type="text"
+              appearance="outline"
+              clearable
+              hideInlineError
+              [autoId]="cell.autoId"
+              [name]="cell.key"
+              [form]="form"
+              [size]="_size"
+              [label]="item.title"
+              [required]="!!item.required"
+              [disabled]="cell.disabled"
+              [model]="$any(cell.value)"
+              (modelChange)="edit(item, $event)"
+              (keyupEnter)="confirm(cell.key, 'enter')"
+              (cleared)="confirm(cell.key, 'select')"
+              (sdBlur)="confirm(cell.key, 'blur')" />
+          } @else if (item.type === 'number') {
+            <sd-input-number
+              appearance="outline"
+              clearable
+              hideInlineError
+              [autoId]="cell.autoId"
+              [name]="cell.key"
+              [form]="form"
+              [size]="_size"
+              [label]="item.title"
+              [required]="!!item.required"
+              [disabled]="cell.disabled"
+              [model]="$any(cell.value)"
+              (modelChange)="edit(item, $event)"
+              (keyupEnter)="confirm(cell.key, 'enter')"
+              (cleared)="confirm(cell.key, 'select')"
+              (sdBlur)="confirm(cell.key, 'blur')" />
+          } @else if (item.type === 'boolean') {
+            <sd-select
+              appearance="outline"
+              hideInlineError
+              valueField="value"
+              displayField="display"
+              [items]="[
+                { value: true, display: item.option?.displayOnTrue || 'True' },
+                { value: false, display: item.option?.displayOnFalse || 'False' },
+              ]"
+              [autoId]="cell.autoId"
+              [name]="cell.key"
+              [form]="form"
+              [size]="_size"
+              [label]="item.title"
+              [required]="!!item.required"
+              [disabled]="cell.disabled"
+              [model]="$any(cell.value)"
+              (modelChange)="edit(item, $event)"
+              (sdChange)="confirm(cell.key, 'select')" />
+          } @else if (item.type === 'values' || item.type === 'lazy-values') {
+            <sd-select
+              appearance="outline"
+              hideInlineError
+              [items]="item.type === 'values' ? (item.option.items | filterValues | async) : item.option.items"
+              [valueField]="item.option.valueField"
+              [displayField]="item.option.displayField"
+              [multiple]="item.option.selection === 'MULTIPLE' || item.option.selection === 'MULTIPLEAUTOCOMPLETE'"
+              [autoId]="cell.autoId"
+              [name]="cell.key"
+              [form]="form"
+              [size]="_size"
+              [label]="item.title"
+              [required]="!!item.required"
+              [disabled]="cell.disabled"
+              [model]="$any(cell.value)"
+              (modelChange)="edit(item, $event)"
+              (sdChange)="confirm(cell.key, 'select')" />
+          } @else if (item.type === 'date') {
+            <sd-date
+              appearance="outline"
+              clearable
+              hideInlineError
+              [min]="item.minDate"
+              [max]="item.maxDate"
+              [autoId]="cell.autoId"
+              [name]="cell.key"
+              [form]="form"
+              [size]="_size"
+              [label]="item.title"
+              [required]="!!item.required"
+              [disabled]="cell.disabled"
+              [model]="$any(cell.value)"
+              (modelChange)="edit(item, $event)"
+              (sdChange)="confirm(cell.key, 'select')" />
+          } @else if (item.type === 'datetime') {
+            <sd-datetime
+              appearance="outline"
+              clearable
+              hideInlineError
+              [min]="item.minDate"
+              [max]="item.maxDate"
+              [autoId]="cell.autoId"
+              [name]="cell.key"
+              [form]="form"
+              [size]="_size"
+              [label]="item.title"
+              [required]="!!item.required"
+              [disabled]="cell.disabled"
+              [model]="$any(cell.value)"
+              (modelChange)="edit(item, $event)"
+              (sdChange)="confirm(cell.key, 'select')" />
+          } @else if (item.type === 'daterange') {
+            <sd-date-range
+              appearance="outline"
+              hideInlineError
+              [min]="item.minDate"
+              [max]="item.maxDate"
+              [autoId]="cell.autoId"
+              [name]="cell.key"
+              [form]="form"
+              [size]="_size"
+              [label]="item.title"
+              [required]="!!item.required"
+              [disabled]="cell.disabled"
+              [model]="$any(cell.value)"
+              (modelChange)="edit(item, $event)"
+              (sdChange)="confirm(cell.key, 'select')" />
+          } @else if (item.type === 'custom' && item.filterDef) {
+            <ng-container
+              *ngTemplateOutlet="item.filterDef; context: { form: form, filters: _values.filters, autoId: cell.autoId ?? '' }" />
+          }
+        </div>
+      }
+      @if (_session.keyword()) {
+        @let _open = _session.complete();
+        @let _enterHint = 'core.component.table.quick-search.enter' | sdTranslate;
+        <div class="sd-search-bar-keyword">
+          <sd-search-field
+            size="sm"
+            clearable
+            [clearLabel]="'core.component.table.quick-search.clear' | sdTranslate"
+            [autoId]="autoId() ? autoId() + '-search' : undefined"
+            (cleared)="clearTerm(term)">
+            <input
+              #term
+              sdSearchFieldInput
+              type="text"
+              enterkeyhint="search"
+              autocomplete="off"
+              [attr.data-autoid]="autoId() ? autoId() + '-search-term' : null"
+              [attr.aria-label]="'core.component.table.search' | sdTranslate"
+              [attr.aria-describedby]="_open ? hintId : requiredHintId() || null"
+              [placeholder]="placeholder()"
+              [disabled]="!_open"
+              [value]="_session.draft().search.term"
+              (input)="_session.typeTerm(term.value)"
+              (keydown)="onTermKeydown($event)" />
+            <span sdSearchFieldEnd class="sd-search-bar-enter" [matTooltip]="_enterHint" aria-hidden="true">↵</span>
+          </sd-search-field>
+          <span [id]="hintId" hidden>{{ _enterHint }}</span>
+        </div>
+      }
+    </div>
+    @if (!mobile()) {
+      <sd-filter-actions [actions]="_session.actions" [autoId]="autoId() ? autoId() + '-filter' : undefined" (focusLost)="focusFirst()" />
+    }
+  </div>
+  @if (rightTemplate(); as template) {
+    <div class="sd-search-bar-right" [class.sd-search-bar-right--spaced]="!mobile()" [class.sd-search-bar-right--divided]="divided()">
+      <ng-container [ngTemplateOutlet]="template" />
+    </div>
+  }
+</div>
+<!-- why: câu nhắc khi còn ô bắt buộc trống nằm trong khối trạng thái rỗng của bảng, không chèn dưới hàng này (đổi chiều cao
+     hàng làm bảng nhảy). -->

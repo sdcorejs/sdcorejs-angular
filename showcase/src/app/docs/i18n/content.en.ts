@@ -91,7 +91,9 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
   'components-print-sheet': {
     description: 'Paper-sized print frame: page preview, printing a document or repeated labels on label rolls and label sheets.',
   },
-  'components-query-bar': { description: 'Filter chip bar supporting AND/OR, saved filters, popover and inline mode.' },
+  'components-query-bar': {
+    description: 'One input for the search text and filter chips, with AND/OR, saved filters, popover and inline mode.',
+  },
   'components-api-contract-builder': { description: 'JSON API contract editor: input schema, request, response and output mapping.' },
   'components-query-builder': { description: 'Tree-style condition builder with nested AND/OR groups and many field types.' },
   'components-quick-action': { description: 'Floating bottom toolbar for bulk actions.' },
@@ -335,6 +337,10 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/barcode/example-qr': {
     description:
       'Core UI does not bundle a QR algorithm. This page uses a fake encoder that returns a precomputed matrix for one fixed value; a real application provides SD_BARCODE_ENCODER around a QR library of its choice.',
+  },
+  'components/button/example-action-popover': {
+    description:
+      'Without (click): a press anywhere on the button opens the menu, and with openOnHover a mouse entering it does too. With (click): a press runs the command and the arrow beside it opens the menu; with openOnHover hovering opens it and there is no arrow, except on a touch screen. Once no item is left it is a plain button again. Keyboard: ↓ opens the menu on its first item, ↑ on its last.',
   },
   'components/button/example-bang-mau': { title: 'Color palette' },
   'components/button/example-bien-the': { title: 'Variants' },
@@ -663,7 +669,7 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/page-list/example-man-song-toan-trang': {
     title: 'Live full-page screen',
     description:
-      'Opens the orders screen of @sdcorejs/angular/modules/pattern; the configuration changes via ?cfg= or the Display options drawer (tabs, score card, external filter, multi-select, autoCompact, how details open).',
+      'Opens the orders screen of @sdcorejs/angular/modules/pattern; the configuration changes via ?cfg= or the Display options drawer (tabs, score card, more filters, multi-select, autoCompact, how details open).',
   },
   'components/page/example-be-rong-cot-noi-dung': { title: 'Content column width' },
   'components/page/example-header-co-nut-quay-lai-va-badge': { title: 'Header with back button and badge' },
@@ -714,12 +720,12 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/query-bar/example-che-do-inline': {
     title: 'Inline mode',
     description:
-      "Chip values: click a value to edit it inline (the panel opens right away, with no separate input box); click outside to return to text. Uses sd-select [viewed]='inline'.",
+      "Type “kh” then ↓ Enter to pick the Region condition; Enter right away makes “kh” the keyword. Backspace twice in the empty input removes the last chip. Department is required: its chip is always there, its value cannot be emptied, and Clear filters keeps it. Click the value of a chip to edit it on the bar (sd-select [viewed]='inline'). density compact: the bar is 32px tall.",
   },
   'components/query-bar/example-che-do-popover': {
     title: 'Popover mode',
     description:
-      'The + button opens the field list; clicking a chip opens a popover to edit its operator and value, and the value is written when it closes (Esc, a click outside, Tab out). The bookmark button saves the current filter, applies a saved one and deletes with Undo.',
+      'Click the input to open the list of conditions; type text and press Enter to make it the keyword, the last chip. Clicking a chip opens a popover to edit its operator and value, and the value is written when it closes (Esc, a click outside, Tab out). The Search button turns solid while a change is not applied, and shows a red dot while something is filtered. Hover it (on a touch screen press its arrow) to open the menu: Clear filters, Save current filters and the saved filters (pick one to apply it, delete with Undo).',
   },
   'components/query-builder/example-bat-dau-trong-dung-tu-dau': {
     title: 'Start empty (build from scratch)',
@@ -855,7 +861,7 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   },
   'components/tab/example-tab-chua-bang': {
     title: 'Tab containing a table',
-    description: 'Uses quickSearch from the Core Table option; the table manages pages and row counts on its own.',
+    description: 'Uses filter.search from the Core Table option; the table manages pages and row counts on its own.',
   },
   'components/tab/example-tab-co-ban': {
     title: 'Basic tabs',
@@ -894,10 +900,6 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
     description: 'Uses sdTableTitleDef and sdTableCellDef. Keeps the identifying hyperlink and right-aligns numeric values.',
   },
   'components/table/example-dong-mo-rong': { title: 'Expandable rows' },
-  'components/table/example-external-filters': {
-    description:
-      'Compact filters with spacing from the section edge. Enter the conditions then press Search; the clear and settings buttons sit in the header. The table has slightly rounded outer corners and still scrolls with a sticky header.',
-  },
   'components/table/example-filter-onchange': {
     description:
       'The callback runs only when the filter value has been committed and differs from the previous one; text/number inputs commit on Enter or blur.',
@@ -936,7 +938,7 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/table/example-loc-bang-query-bar': {
     title: 'Filtering with the query bar',
     description:
-      'Quick search, external filters and column filters share one chip bar; chips are edited right on the bar (the inline editor is the default), and Editor popover switches to popovers. The warehouse, priority, status and created-date filters are pinned; other fields are under +. The funnel icon beside a column title opens the chip of that column. Settings › Filters lets users pick the filter panel or the filter bar and which filters show or are pinned; the choice is stored by key, and Restore defaults clears it. Switch the layout to compare pagingReq: the same edits send the same payload. Values are cached and survive a reload. On mobile the table keeps the default layout.',
+      'One input for the keyword, the filters of filter.search and the column filters. Click the input to pick a condition; type text and press Enter to make it the keyword, the last chip. Warehouse is required, so its chip is always there; Status has a chip through queryBar.pinned; the other conditions sit in the list. Chips are edited right on the bar (the inline editor is the default), and Editor popover switches to popovers. applyOn search keeps changes as a draft until Search is pressed. The query bar has no filter row under the column titles; the funnel icon beside a column title opens the chip of that column. Settings › Filters lets users pick the Search bar or the Filter bar; the choice is stored by key, and Restore defaults clears it. Switch between them to compare pagingReq: the same edits send the same payload. Values are cached and survive a reload. On a phone the table always uses its phone filters.',
   },
   'components/table/example-mobile-chon-du-lieu': {
     title: 'Mobile data selection',
@@ -963,9 +965,14 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   },
   'components/table/example-nhom-don-hang-theo-khach': { title: 'Group orders by customer' },
   'components/table/example-nhom-dong': { title: 'Row grouping' },
-  'components/table/example-quick-search': {
+  'components/table/example-search-bar': {
     description:
-      'Selecting a tenant applies immediately; type a keyword then press Enter. Name/email use contains search, code/phone use exact search; email does not need a column. Change the tenant on screen A then switch to screen B to see the selection kept through a shared signal. The checkbox on the right is UI inserted by the consumer.',
+      'Selecting a tenant applies immediately; type a keyword then press Enter. Name/email use contains search, code/phone use exact search; email does not need a column. Change the tenant on screen A then switch to screen B to see the selection kept through a shared signal. The tenant is required, so Clear filters keeps it. The table has no savedFilters, so the row ends with a Clear filters button, shown only while something is filtered. The checkbox on the right is UI inserted by the consumer.',
+  },
+  'components/table/example-search-bar-voi-nut-tim-kiem': {
+    title: 'Search bar with a Search button',
+    description:
+      'applyOn search: every change, the column filters included, waits for the Search button or Enter; the button turns solid while a change is not applied and shows a red dot while something is filtered. savedFilters: hover the button (on a touch screen press its arrow) to open the menu with Clear filters, Save current filters and the saved filters, 10 at most; picking one applies it at once. Turn applyOn search off and every choice filters at once, with a bookmark button instead. Turn the column filter row on to see it in the header; without it the header is only 40px tall. Position is invisible at first; turn it on in Settings › Filters.',
   },
   'components/table/example-server-khong-biet-tong': {
     title: 'Server without a total',
@@ -990,7 +997,7 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/table/example-thiet-lap-cot': {
     title: 'Column settings',
     description:
-      'The Settings button in the footer opens a modal with two tabs. Columns: find a column (tables with more than 8 columns), press a row to edit its title and width and to switch fixed and shortened on or off; drag ⠿, or pick ⠿ and use ↑ ↓, to reorder. Filters: pick the filter panel or the filter bar. Apply stores both tabs. The button carries a dot while the table uses its own settings; Restore defaults turns it off. The customer column has minWidth/maxWidth, and the note column is 20% wide.',
+      'The Settings button in the footer opens a modal with two tabs. Columns: find a column (tables with more than 8 columns), press a row to edit its title and width and to switch fixed and shortened on or off; drag ⠿, or pick ⠿ and use ↑ ↓, to reorder. Filters: pick the Search bar or the Filter bar. Apply stores both tabs. The button carries a dot while the table uses its own settings; Restore defaults turns it off. The customer column has minWidth/maxWidth, and the note column is 20% wide.',
   },
   'components/table/example-toi-gian': { title: 'Minimal' },
   'components/table/example-tra-cuu-co-ban': {

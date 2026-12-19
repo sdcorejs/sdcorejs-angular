@@ -26,7 +26,7 @@ const request = (partial: Partial<SdTableFilterRequest<Row>>): SdTableFilterRequ
   ({
     columnOperator: {},
     rawColumnFilter: {},
-    rawExternalFilter: {},
+    search: { term: '', filters: {} },
     pageNumber: 0,
     pageSize: 50,
     ...partial,

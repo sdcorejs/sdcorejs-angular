@@ -15,8 +15,6 @@ import { SdQueryInlineValueChip } from '../inline-value-chip/inline-value-chip.c
 import { BuildingChip } from '../../query-bar.model';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 
-type Density = 'compact' | 'comfortable';
-
 /**
  * Visual block for the in-progress build chip (inline mode token builder).
  *
@@ -25,10 +23,10 @@ type Density = 'compact' | 'comfortable';
  * picker) cộng với 7 nhánh field type sống tại đây.
  *
  * The chip has two visually distinct branches:
- *  - **Seamless** (`string` / `number`) — the entire pill IS an `<sd-query-inline-value-chip>`
+ *  - **Seamless** (`string` / `number`) — the entire chip IS an `<sd-query-inline-value-chip>`
  *    (its own border, autofocused input). The host's `.c-token-building` shell is skipped.
  *  - **Token** (`values` / `lazy-values` / `date` / `datetime` / `boolean` / other) —
- *    `.c-token.c-token-building` dashed pill with field label + operator (menu in
+ *    `.c-token.c-token-building` chip with field label + operator (menu in
  *    operator step, disabled badge in value step) + the per-type picker + × cancel.
  */
 @Component({
@@ -51,9 +49,6 @@ export class SdQueryBuildChip {
 
   /** Current build state — drives every visual branch. */
   readonly building = input.required<BuildingChip>();
-
-  /** Density preset — forwarded to the seamless chip + sizes the .c-token row. */
-  readonly density = input<Density>('compact');
 
   /** Operator set offered in the operator-step menu (parent's `allowedOperatorsFor(field)`). */
   readonly allowedOperators = input<Operator[]>([]);

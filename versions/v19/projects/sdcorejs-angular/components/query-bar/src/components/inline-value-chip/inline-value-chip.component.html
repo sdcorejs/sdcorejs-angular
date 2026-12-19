@@ -1,5 +1,5 @@
 <!--
-  Seamless string/number chip — the pill IS the input. One border, three flush
+  Seamless string/number chip — the chip IS the input. One border, three flush
   segments: label · input(s) · ×. State styling driven by [data-state]. The value
   field is the shared <sd-inline-text> primitive (chrome="seamless") so width hugs
   content; the chip keeps the envelope + parse/commit logic.
@@ -7,7 +7,6 @@
 @let _state = state();
 @let _autoId = autoId();
 @let _isNoData = isNoData();
-@let _density = density();
 @let _operator = operator();
 
 <!-- why: vỏ chip là một NHÓM control (nhãn + ô nhập + nút ×), không phải nút → role="group" +
@@ -22,14 +21,12 @@
   [attr.aria-invalid]="invalid() ? 'true' : null"
   [attr.aria-describedby]="describedBy() ?? null"
   [attr.data-state]="_state"
-  [class.c-seamless--compact]="_density === 'compact'"
-  [class.c-seamless--comfortable]="_density === 'comfortable'"
+  [class.c-seamless--pinned]="pinned()"
   (click)="focusFromShell($event)"
   (keydown.enter)="focusFromShell($event)">
 
-  <!-- Label segment: icon + field name (+ optional operator pill) -->
+  <!-- Label segment: field name (+ optional operator glyph) -->
   <span class="c-seamless__label">
-    <sd-icon class="c-seamless__icon" [name]="icon()"></sd-icon>
     <span class="c-seamless__field">{{ field().label }}</span>
     @if (showOperator() && !_isNoData) {
       <sd-operator class="c-seamless__op" [operators]="[_operator]" [model]="_operator" size="xs" readonly />
@@ -54,7 +51,7 @@
           [autoId]="_autoId ? _autoId + '-from' : undefined"
           (sdFocus)="onFocus()"
           (sdBlur)="commitRange()"
-          (keyupEnter)="firstInput.blur()"
+          (keyupEnter)="finish(firstInput)"
           (keydownEscape)="revertAndBlur(firstInput)" />
         <span class="c-seamless__dash" aria-hidden="true">—</span>
         <sd-inline-text
@@ -68,7 +65,7 @@
           [autoId]="_autoId ? _autoId + '-to' : undefined"
           (sdFocus)="onFocus()"
           (sdBlur)="commitRange()"
-          (keyupEnter)="secondInput.blur()"
+          (keyupEnter)="finish(secondInput)"
           (keydownEscape)="revertAndBlur(secondInput)" />
       } @else {
         <sd-inline-text
@@ -83,7 +80,7 @@
           [autoId]="_autoId ?? undefined"
           (sdFocus)="onFocus()"
           (sdBlur)="commitSingle()"
-          (keyupEnter)="firstInput.blur()"
+          (keyupEnter)="finish(firstInput)"
           (keydownEscape)="revertAndBlur(firstInput)" />
       }
     </span>
@@ -92,7 +89,7 @@
   <!-- × segment — pinned chips cannot be removed. -->
   @if (!pinned()) {
     <button type="button" class="c-seamless__x" [attr.aria-label]="removeLabel()" (click)="onRemove($event)">
-      <sd-icon name="close"></sd-icon>
+      <sd-icon name="close" size="14px" aria-hidden="true"></sd-icon>
     </button>
   }
 </span>

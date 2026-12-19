@@ -58,7 +58,7 @@ export class ListComponent {
     items: () => firstValueFrom(this.#categoryService.tree()),
     // Cây nhỏ (3 cấp): mở hết để danh mục con vừa tạo hiện ngay dưới danh mục cha.
     tree: { loadType: 'static', childrenKey: 'children', maxDepth: CATEGORY_MAX_LEVEL, defaultExpanded: true },
-    filter: { quickSearch: { containFields: ['code', 'name'], placeholder: 'Tìm theo mã hoặc tên danh mục' } },
+    filter: { search: { containFields: ['code', 'name'], placeholder: 'Tìm theo mã hoặc tên danh mục' } },
     paginate: { pageSize: 50 },
     columns: [
       { field: 'name', title: 'Tên danh mục', type: 'string', minWidth: '260px' },

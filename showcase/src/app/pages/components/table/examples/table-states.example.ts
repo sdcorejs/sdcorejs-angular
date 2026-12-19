@@ -52,13 +52,13 @@ export class TableStatesExampleComponent {
   readonly option: SdTableOption<Order> = {
     type: 'server',
     rowKey: 'id',
-    items: async ({ quickSearch, pageNumber, pageSize, orderBy, orderDirection }) => {
+    items: async ({ search, pageNumber, pageSize, orderBy, orderDirection }) => {
       await new Promise(resolve => setTimeout(resolve, this.delay()));
       if (this.failNext()) {
         this.failNext.set(false);
         throw new Error('Không thể tải đơn hàng mẫu.');
       }
-      const term = normalize(quickSearch?.term ?? '');
+      const term = normalize(search?.term ?? '');
       const rows = this.scenario() === 'empty' ? [] : ORDERS.filter(row => normalize(`${row.code} ${row.name}`).includes(term));
       if (orderBy === 'code' || orderBy === 'amount') {
         const direction = orderDirection === 'DESC' ? -1 : 1;
@@ -74,7 +74,7 @@ export class TableStatesExampleComponent {
     filter: {
       cacheable: false,
       hideInlineFilter: true,
-      quickSearch: { containFields: ['code', 'name'], placeholder: 'Tìm mã hoặc tên khách hàng' },
+      search: { containFields: ['code', 'name'], placeholder: 'Tìm mã hoặc tên khách hàng' },
     },
     columns: [
       { field: 'code', title: 'Mã đơn', type: 'string', width: '120px', sortable: true },

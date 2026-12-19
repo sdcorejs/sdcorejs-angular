@@ -54,7 +54,14 @@ const columns = (): SdTableColumn<Order>[] => [
 ];
 
 const request = (partial: Partial<SdTableFilterRequest>): SdTableFilterRequest =>
-  ({ columnOperator: {}, rawColumnFilter: {}, rawExternalFilter: {}, pageNumber: 0, pageSize: 20, ...partial }) as SdTableFilterRequest;
+  ({
+    columnOperator: {},
+    rawColumnFilter: {},
+    search: { term: '', filters: {} },
+    pageNumber: 0,
+    pageSize: 20,
+    ...partial,
+  }) as SdTableFilterRequest;
 
 const rows: Order[] = [
   { id: 1, code: 'A', owner: 'An', total: 100, weight: 1, shippedAt: '2026/10/01', payment: 'paid' },
@@ -136,10 +143,7 @@ describe('grouped header columns in the filter pipeline', () => {
 
     const register = (id: string) => {
       TestBed.configureTestingModule({ providers: [SdTableFilterService] });
-      return TestBed.inject(SdTableFilterService).register(
-        { key: id, cacheable: true },
-        { id, columns: columns() as never, externalFilters: [], filterDefs: [] }
-      );
+      return TestBed.inject(SdTableFilterService).register({ key: id, cacheable: true }, { id, columns: columns() as never });
     };
 
     it('starts a child column at its filter.default and its operator default', () => {

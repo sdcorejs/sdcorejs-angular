@@ -14,7 +14,10 @@ const POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
 ];
 
-/** Component-local overlay owner; deliberately independent of action data and callbacks. */
+/**
+ * Overlay of the `sd-button-item` menu; deliberately independent of action data and callbacks. When it opens and closes
+ * (press, hover, keys of the trigger) is decided by `SdButton`.
+ */
 export class SdActionPopover {
   static #nextId = 0;
   readonly id = `sd-action-popover-${SdActionPopover.#nextId++}`;
@@ -25,23 +28,17 @@ export class SdActionPopover {
   #trigger?: HTMLButtonElement;
   #subscriptions = new Subscription();
   #focused?: HTMLElement;
-  #closeTimer?: ReturnType<typeof setTimeout>;
-  #hoverOpened = false;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
   }
 
-  open(template: TemplateRef<unknown>, trigger: HTMLButtonElement, last = false, hover = false): void {
-    this.cancelHoverClose();
+  /** Opens next to `trigger` and focuses the first (`last`: the last) enabled item; on an open menu only moves the focus. */
+  open(template: TemplateRef<unknown>, trigger: HTMLButtonElement, last = false, focus = true): void {
     if (this.opened()) {
-      if (!hover) {
-        this.#hoverOpened = false;
-        this.focus(last ? -1 : 0);
-      }
+      if (focus) this.focus(last ? -1 : 0);
       return;
     }
-    this.#hoverOpened = hover;
     this.#trigger = trigger;
     const position = this.#overlay
       .position()
@@ -59,39 +56,17 @@ export class SdActionPopover {
     this.#ref = ref;
     this.opened.set(true);
     ref.attach(new TemplatePortal(template, this.#views)).detectChanges();
+    // why: bấm phần kia của cùng một nút không phải bấm ra ngoài; nút tự quyết định đóng hay mở.
+    const owner = trigger.closest('sd-button') ?? trigger;
     this.#subscriptions.add(
       ref.outsidePointerEvents().subscribe(event => {
-        if (!trigger.contains(event.target as Node)) this.close();
+        if (!owner.contains(event.target as Node)) this.close();
       })
     );
-    if (!hover) this.focus(last ? -1 : 0);
-  }
-
-  cancelHoverClose(): void {
-    clearTimeout(this.#closeTimer);
-    this.#closeTimer = undefined;
-  }
-
-  scheduleHoverClose(): void {
-    this.cancelHoverClose();
-    if (!this.#hoverOpened) return;
-    // Bridge the gap between the trigger and the separately attached overlay.
-    this.#closeTimer = setTimeout(() => this.close(), 150);
-  }
-
-  retainForKeyboard(): void {
-    this.cancelHoverClose();
-    this.#hoverOpened = false;
-  }
-
-  disableHover(): void {
-    if (this.#hoverOpened) this.close();
-    else this.cancelHoverClose();
+    if (focus) this.focus(last ? -1 : 0);
   }
 
   close(restore = false): void {
-    this.cancelHoverClose();
-    this.#hoverOpened = false;
     const trigger = this.#trigger;
     this.#subscriptions.unsubscribe();
     this.#subscriptions = new Subscription();
@@ -106,7 +81,7 @@ export class SdActionPopover {
     return Array.from(this.#ref?.overlayElement.querySelectorAll<HTMLButtonElement>('button.sd-action-item:not(:disabled)') ?? []);
   }
 
-  private focus(index: number): void {
+  focus(index: number): void {
     const items = this.items();
     const target = items.length
       ? items[(index + items.length) % items.length]
@@ -116,9 +91,9 @@ export class SdActionPopover {
   }
 
   /** Run after rendering so removed/disabled definitions cannot leave focus on a stale item. */
-  reconcile(trigger: HTMLButtonElement | undefined): void {
+  reconcile(): void {
     if (!this.opened()) return;
-    if (trigger !== this.#trigger || !trigger?.isConnected) {
+    if (!this.#trigger?.isConnected) {
       this.close();
       return;
     }

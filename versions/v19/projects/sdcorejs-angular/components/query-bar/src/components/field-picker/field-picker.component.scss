@@ -1,23 +1,17 @@
 @use '../../../../../assets/scss/core/popover-panel' as panel;
 
-// Field picker (handoff mục 3) — panel danh sách theo khung Action Popover. Nội dung nằm trong template của component
-// nên style áp cả khi gắn vào overlay, không cần `::ng-deep`.
-$qb-primary: var(--sd-primary);
+// Danh sách dưới ô nhập — khung Action Popover. Nội dung nằm trong template của component nên style áp cả khi gắn vào
+// overlay, không cần `::ng-deep`.
 $qb-text-secondary: var(--sd-query-bar-text-secondary, #5f6368);
+
+// Không chiếm chỗ trong hàng của thanh.
+:host {
+  display: contents;
+}
 
 .c-field-picker-menu {
   @include panel.panel-list;
-  min-width: min(200px, calc(100vw - 16px));
-  max-width: min(260px, calc(100vw - 16px));
-
-  // Panel nhận focus khi mở bằng chuột (không có ô tìm); không vẽ vòng focus lên cả khung.
-  &:focus {
-    outline: none;
-  }
-}
-
-.c-field-find {
-  margin: 4px 4px 6px;
+  width: min(280px, calc(100vw - 16px));
 }
 
 .c-field-group {
@@ -26,15 +20,16 @@ $qb-text-secondary: var(--sd-query-bar-text-secondary, #5f6368);
 
 .c-field-item {
   @include panel.item;
+  min-height: 36px;
+  padding-block: 6px;
 
-  // Mục đang được trỏ qua aria-activedescendant (focus thật ở ô tìm): như khi có focus bàn phím.
+  // Dòng đang được trỏ qua aria-activedescendant (tiêu điểm thật ở ô nhập): như khi có focus bàn phím.
   &.c-field-item--active {
     background: color-mix(in srgb, var(--sd-text, #1a1b1f) 8%, transparent);
     outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, var(--sd-primary));
     outline-offset: -2px;
   }
 
-  // why: mục đã dùng / khoá giữ focus được (aria-disabled, không phải `disabled`) để trình đọc màn hình vẫn đọc tới.
   &[aria-disabled='true'] {
     opacity: 0.45;
     cursor: default;
@@ -42,6 +37,10 @@ $qb-text-secondary: var(--sd-query-bar-text-secondary, #5f6368);
     &:hover {
       background: transparent;
     }
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
   }
 }
 
@@ -61,22 +60,15 @@ $qb-text-secondary: var(--sd-query-bar-text-secondary, #5f6368);
   text-overflow: ellipsis;
 }
 
-.c-field-item-type {
-  flex-shrink: 0;
-  margin-left: auto;
-  padding-left: 4px;
-  font-family: 'Roboto Mono', monospace;
-  font-size: var(--sd-font-size-11, 11px);
-  // why: chữ 11px cần 4.5:1 — muted chỉ đạt ~4.2:1 trên nền panel sáng; secondary đạt 5.9:1 sáng, 10.9:1 tối.
+.c-field-item-key {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--sd-border, #d6d8db);
+  border-radius: var(--sd-radius-4, 4px);
   color: $qb-text-secondary;
-}
-
-.c-field-item-check {
-  flex: 0 0 14px;
-  width: 14px;
-  height: 14px;
-  font-size: var(--sd-font-size-14, 14px);
-  color: $qb-primary;
+  font-family: inherit;
+  font-size: var(--sd-font-size-12, 12px);
+  line-height: var(--sd-line-height-18, 18px);
 }
 
 .c-field-empty {

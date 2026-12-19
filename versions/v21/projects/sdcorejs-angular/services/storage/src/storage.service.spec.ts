@@ -1072,4 +1072,70 @@ describe('SdStorageService', () => {
       expect(() => withDefault.refresh()).toThrowError('Storage handle has been destroyed');
     });
   });
+
+  describe('ɵpeek()', () => {
+    const LEGACY = JSON.stringify({ data: 'before 1.4', createdOn: '2026-01-05T00:00:00.000Z' });
+
+    it('reads the record another handle wrote for exactly this key and default, without a handle of its own', () => {
+      let service = configure();
+      service.create<{ a: number }>({ prefix: 'P', key: 'k' }, { default: { a: 0 } }).set({ a: 1 });
+      service = restart();
+      expect(service.ɵpeek<{ a: number }>({ prefix: 'P', key: 'k' }, { default: { a: 0 } })).toEqual({ a: 1 });
+      expect(service.ɵpeek({ prefix: 'P', key: 'k' }, { default: { a: 2 } }))
+        .withContext('another default is another record')
+        .toBeUndefined();
+      expect(service.ɵpeek({ prefix: 'P', key: 'k' })).toBeUndefined();
+      expect(service.ɵpeek({ prefix: 'P', key: 'k' }, { default: { a: 0 }, type: 'session' })).toBeUndefined();
+    });
+
+    it('keeps dates and returns an isolated clone', () => {
+      const service = configure();
+      const day = new Date('2026-12-10T03:00:00.000Z');
+      service.create<{ day: Date }>('peek-date').set({ day });
+      const read = service.ɵpeek<{ day: Date }>('peek-date')!;
+      expect(read.day).toEqual(day);
+      read.day.setFullYear(2000);
+      expect(service.ɵpeek<{ day: Date }>('peek-date')!.day).toEqual(day);
+    });
+
+    it('never falls back to a record written before 1.4 and never writes', () => {
+      const service = configure();
+      adapter.local.set('peek-legacy', LEGACY);
+      expect(service.ɵpeek('peek-legacy')).toBeUndefined();
+      expect(service.ɵpeek('peek-legacy', { default: 'x' })).toBeUndefined();
+      expect([...adapter.local.entries()]).toEqual([['peek-legacy', LEGACY]]);
+      expect(service.create<string>('peek-legacy').get()).withContext('create() still carries it over').toBe('before 1.4');
+    });
+
+    it('leaves a removed or broken record as it is', () => {
+      let service = configure();
+      service.create<string>('peek-removed').set('value');
+      service.create<string>('peek-removed').remove();
+      expect(service.ɵpeek('peek-removed')).toBeUndefined();
+
+      const [key] = [...adapter.local.keys()];
+      for (const broken of ['{', '[]', '{"format":"sdcorejs.persistence-envelope"}']) {
+        adapter.local.set(key, broken);
+        service = restart();
+        expect(service.ɵpeek('peek-removed')).withContext(broken).toBeUndefined();
+        expect(adapter.local.get(key)).withContext(broken).toBe(broken);
+      }
+    });
+
+    it('reports nothing when storage cannot be read', () => {
+      const service = configure();
+      service.create<string>('peek-denied').set('value');
+      adapter.failGet = true;
+      expect(service.ɵpeek('peek-denied')).toBeUndefined();
+    });
+
+    it('follows the key, namespace and serializer of SD_STORAGE_CONFIGURATION, as create() does', () => {
+      const configuration: ISdStorageConfiguration = { key: key => `app:${key}`, namespace: 'app', serializer: new PrefixSerializer() };
+      let service = configure(configuration);
+      service.create<string>('peek-configured', { default: 'x' }).set('value');
+      service = restart(configuration);
+      expect(service.ɵpeek('peek-configured', { default: 'x' })).toBe('value');
+      expect(restart().ɵpeek('peek-configured', { default: 'x' })).toBeUndefined();
+    });
+  });
 });

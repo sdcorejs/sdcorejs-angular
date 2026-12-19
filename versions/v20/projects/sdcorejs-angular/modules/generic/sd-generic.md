@@ -84,7 +84,7 @@ On the list:
 
 - The first visible column that is not a `system` property links to the record. The link opens detail, or update when the user may update but not view the record. When the user may do neither, the column shows plain text.
 - There are no built-in row commands. Edit sits in the detail screen and shows only with `UPDATE`; delete sits in the table selector, for one row or for several. `rowCommands` of `provideSdGenericEntity` still add row commands.
-- The list filters inline, per column. External filters come only from code: `list.externalFilters` of the backend schema or of the `provideSdGenericEntity` schema adjustment. They show by default, and the filter toolbar (clear / pick filters) is hidden. The configuration screen does not edit them.
+- The list filters inline, per column. Filters above the table come only from code: `list.externalFilters` of the backend schema or of the `provideSdGenericEntity` schema adjustment. The list shows them in the search bar of `sd-table` (`filter.search.filters`), without a keyword box; the schema key keeps its name. The configuration screen does not edit them.
 
 Detail and update render their form once the record has loaded, so every field starts from its loaded value. When the record fails to load, the screen shows the error instead of an empty form, and save stays disabled. Edit on the detail screen opens update, which loads the record again, so the form starts from the latest saved values.
 

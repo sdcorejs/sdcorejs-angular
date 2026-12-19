@@ -1,13 +1,13 @@
 <div class="d-flex align-items-center flex-wrap gap-8 mb-16">
   <sd-button title="Editor inline" size="sm" [type]="editor() === 'inline' ? 'fill' : 'outline'" (click)="editor.set('inline')" />
   <sd-button title="Editor popover" size="sm" [type]="editor() === 'popover' ? 'fill' : 'outline'" (click)="editor.set('popover')" />
-  <sd-checkbox label="manualFilter" size="sm" [model]="manualFilter()" (sdChange)="manualFilter.set(!!$event)" />
+  <sd-checkbox label="applyOn: 'search'" size="sm" [model]="applyOn() === 'search'" (sdChange)="applyOn.set($event ? 'search' : 'commit')" />
 </div>
 @let _option = option();
 <sd-table autoId="query-bar-demo" [option]="_option">
-  <ng-template sdTableQuickSearchRightDef>
+  <ng-template sdTableSearchRightDef>
     <sd-button title="Xuất" size="sm" type="outline" prefixIcon="download" />
   </ng-template>
 </sd-table>
-<p class="table-note">pagingReq gửi đi (đổi Khung / Thanh bộ lọc trong Thiết lập › Bộ lọc: cùng thao tác cho ra cùng payload):</p>
+<p class="table-note">pagingReq gửi đi (đổi Thanh tìm kiếm / Thanh bộ lọc trong Thiết lập › Bộ lọc: cùng thao tác cho ra cùng payload):</p>
 <pre class="table-paging-req" data-autoid="query-bar-demo-paging-req">{{ pagingReq()?.filters | json }}</pre>

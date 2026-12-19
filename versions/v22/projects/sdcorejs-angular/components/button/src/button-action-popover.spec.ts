@@ -16,8 +16,7 @@ import { SdButton, SdButtonItem, SdButtonItemDivider } from '../index';
       [openOnHover]="hoverOption()"
       [disabled]="disabled()"
       [loading]="loading()"
-      [type]="variant()"
-      (click)="normal()">
+      [type]="variant()">
       Actions
       @if (items()) {
         <sd-button-item prefixIcon="check" suffixIcon="chevron_right" [color]="color()" [disabled]="itemDisabled()" (click)="run()"
@@ -159,10 +158,10 @@ describe('SdButton action popover', () => {
     (menu.querySelector('button') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(fixture.componentInstance.run).toHaveBeenCalledTimes(1);
-    expect(fixture.componentInstance.normal).not.toHaveBeenCalled();
     expect(fixture.componentInstance.submit).not.toHaveBeenCalled();
     expect(document.querySelector('[role="menu"]')).toBeNull();
     fixture.componentInstance.items.set(false);
+    (fixture.debugElement.query(By.directive(SdButton)).componentInstance as SdButton).click.subscribe(fixture.componentInstance.normal);
     fixture.detectChanges();
     trigger.click();
     expect(fixture.componentInstance.normal).toHaveBeenCalledTimes(1);

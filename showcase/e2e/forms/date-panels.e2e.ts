@@ -27,7 +27,7 @@ test('DP-01/02 floating surfaces use the select frame under both themes', async 
       ['forms', 'autocomplete', basic, 'sd-autocomplete input', '.sd-autocomplete-panel'],
       ['forms', 'chip-calendar', 'lien-ket-hai-chieu', '[data-chip-calendar-open]', '.sd-chip-calendar-panel'],
       ['components', 'button', 'action-popover', '[data-autoid$="popover-basic"]', '.sd-action-popover'],
-      ['components', 'query-bar', 'che-do-popover', '.c-add-filter', '.c-field-picker-menu'],
+      ['components', 'query-bar', 'che-do-popover', '.c-query-bar__input', '.c-field-picker-menu'],
       ['forms', 'date', basic, '.sd-suffix-btn', materialPanel],
       ['forms', 'date-range', basic, '.sd-suffix-btn', materialPanel],
       ['forms', 'datetime', basic, '.sd-suffix-btn', '.sd-datetime-picker__panel'],
@@ -58,7 +58,8 @@ test('DP-01/02 floating surfaces use the select frame under both themes', async 
         await expect(chip).toBeVisible();
         expect(await readFrame(chip)).toEqual(selectFrame!);
         await page.keyboard.press('Escape');
-        await preview.locator('[data-autoid="query-bar-popover-saved-filters"]').click();
+        // The menu of Search opens on hover.
+        await preview.locator('sd-filter-actions .c-search').hover();
         const saved = page.locator('[data-autoid="query-bar-popover-panel-saved-filters"]');
         await expect(saved).toBeVisible();
         expect(await readFrame(saved)).toEqual(selectFrame!);

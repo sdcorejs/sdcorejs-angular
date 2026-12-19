@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { confirmDialog, openPattern, quickSearch, simulateFailure, switchRole, tableRows, throttleGap } from './pattern.support';
+import { confirmDialog, openPattern, searchTable, simulateFailure, switchRole, tableRows, throttleGap } from './pattern.support';
 
 // /pattern/product: CRUD on pages (doc 07). Detail, create and update are child routes of the list.
 
@@ -16,7 +16,7 @@ test.describe('product list', () => {
     await expect(rows).toHaveCount(20);
     await expect(page.locator('sd-table .c-paginator')).toContainText('36');
 
-    await quickSearch(page, 'Sữa');
+    await searchTable(page, 'Sữa');
     await expect(rows.first()).toContainText('Sữa');
     const matches = await rows.count();
     expect(matches).toBeLessThan(20);
@@ -99,7 +99,7 @@ test.describe('product create', () => {
     // replaceUrl: Back from the new detail goes to the list, not to the create form, and the list shows the product.
     await page.goBack({ waitUntil: 'commit' });
     await expect(page).toHaveURL(/\/pattern\/product$/);
-    await quickSearch(page, 'SP-900');
+    await searchTable(page, 'SP-900');
     await expect((await tableRows(page)).first()).toContainText('Sản phẩm thử');
   });
 });

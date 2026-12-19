@@ -42,8 +42,6 @@ interface ConfigFilterRow {
   title: string;
   on: boolean;
   locked: boolean;
-  /** i18n key of the text under the title. */
-  note?: string;
 }
 
 /** What the "Bộ lọc" tab shows; the table builds it, and `undefined` hides the tab. */
@@ -54,15 +52,11 @@ export interface ConfigFilterSetup {
   storedMode?: FilterMode;
   /** `filter.modeSelectable !== false`: the kinds are offered. */
   modeSelectable: boolean;
-  /** Stored `TableFilterConfiguration.inlineExternal`. */
-  inlineExternal: Record<string, boolean>;
-  /** External filters in option order; `offBar`: the query bar cannot show it. */
-  externalFilters: { field: string; title: string; required: boolean; offBar: boolean }[];
-  /** `filter.queryBar.pinned`: the app picks the pinned chips, so the list cannot change them on the bar. */
-  pinned?: string[];
+  /** Filters of the Search bar in option order; `shown`: it is on the bar now. */
+  filters: { field: string; title: string; required: boolean; shown: boolean }[];
   /**
-   * Titles of the required external filters the bar cannot show. The bar would block the read with no place to fill
-   * them, so the bar card is off while there is any.
+   * Titles of the required filters the query bar cannot show. It would block the read with no place to fill them, so its
+   * card is off while there is any.
    */
   barBlockedBy: string[];
 }
@@ -88,7 +82,10 @@ export class ConfigComponent {
   defaultsRestored = output<void>();
   /** The "Bộ lọc" tab; `undefined` hides it. */
   filterSetup = input<ConfigFilterSetup | undefined>(undefined);
-  /** Apply with a changed "Bộ lọc" tab: the filter setup to store. `mode` is left out when the kind cannot be picked. */
+  /**
+   * Apply with a changed "Bộ lọc" tab. `visible` holds the filters the user turned on or off, `mode` is left out when the
+   * kind cannot be picked.
+   */
   filterApplied = output<Partial<TableFilterConfiguration>>();
 
   // Base autoId (đã là `components-table-<scope>` từ parent), '' khi parent không set.
@@ -157,44 +154,25 @@ export class ConfigComponent {
   /** Tab on screen; Cột when the table gives no "Bộ lọc" tab. */
   readonly tab = computed<ConfigTab>(() => (this.filterSetup() ? this.#tab() : 'columns'));
   readonly tabs: readonly ConfigTab[] = ['columns', 'filters'];
-  readonly modes: readonly FilterMode[] = ['default', 'query-bar'];
+  readonly modes: readonly FilterMode[] = ['search-bar', 'query-bar'];
   /** Picked filter kind (draft until Apply). */
-  readonly filterMode = signal<FilterMode>('default');
-  /** Inline external filters (draft until Apply). */
-  readonly inlineExternal = signal<Record<string, boolean>>({});
-  /**
-   * One row per external filter. In the panel the switch shows it there; on the bar it pins it as a chip, so a filter
-   * the bar cannot show is off, a required one is always pinned, and `queryBar.pinned` decides for the app.
-   */
+  readonly filterMode = signal<FilterMode>('search-bar');
+  /** Filters the user turned on or off since the modal opened (draft until Apply). */
+  readonly #visible = signal<Record<string, boolean>>({});
+  /** One switch per filter of the Search bar. Empty with the query bar picked: it lists every filter itself. */
   readonly filterRows = computed<ConfigFilterRow[]>(() => {
     const setup = this.filterSetup();
-    if (!setup) return [];
-    const bar = this.filterMode() === 'query-bar';
-    const inline = this.inlineExternal();
-    return setup.externalFilters.map(({ field, title, required, offBar }) => {
-      if (bar && offBar) return { field, title, on: false, locked: true, note: 'core.component.table.config.filter-off-bar' };
-      if (bar && required) return { field, title, on: true, locked: true, note: 'core.component.table.config.filter-required' };
-      if (bar && setup.pinned) return { field, title, on: setup.pinned.includes(field), locked: true };
-      return {
-        field,
-        title,
-        on: !!inline[field],
-        locked: required,
-        note: required ? 'core.component.table.config.filter-required' : undefined,
-      };
-    });
-  });
-  /** Text under the filter list: what its switches do for the picked kind. */
-  readonly filterListHint = computed(() => {
-    if (this.filterMode() !== 'query-bar') return 'core.component.table.config.filters-hint-panel';
-    return this.filterSetup()?.pinned ? 'core.component.table.config.filters-hint-pinned' : 'core.component.table.config.filters-hint-bar';
+    if (!setup || this.filterMode() !== 'search-bar') return [];
+    const visible = this.#visible();
+    return setup.filters.map(({ field, title, required, shown }) => ({
+      field,
+      title,
+      on: required || (visible[field] ?? shown),
+      locked: required,
+    }));
   });
   /** Titles that keep the bar card off, joined for its note; '' when the bar can be picked. */
   readonly barBlockedBy = computed(() => (this.filterSetup()?.barBlockedBy ?? []).join(', '));
-  /** On the bar, a filter it cannot show still filters by its value, with no chip to clear it. */
-  readonly offBarWarning = computed(
-    () => this.filterMode() === 'query-bar' && !!this.filterSetup()?.externalFilters.some(item => item.offBar)
-  );
 
   // ==========================================
   // 5. PUBLIC API
@@ -212,8 +190,8 @@ export class ConfigComponent {
     this.announcement.set('');
     this.#tab.set('columns');
     const filter = this.filterSetup();
-    this.filterMode.set((filter?.modeSelectable ? filter.storedMode : undefined) ?? filter?.mode ?? 'default');
-    this.inlineExternal.set({ ...filter?.inlineExternal });
+    this.filterMode.set((filter?.modeSelectable ? filter.storedMode : undefined) ?? filter?.mode ?? 'search-bar');
+    this.#visible.set({});
     this.modal()?.open();
   };
 
@@ -280,7 +258,7 @@ export class ConfigComponent {
 
   pickMode = (mode: FilterMode) => this.filterMode.set(mode);
 
-  setInline = (field: string, on: boolean) => this.inlineExternal.update(current => ({ ...current, [field]: on }));
+  setFilterShown = (field: string, shown: boolean) => this.#visible.update(current => ({ ...current, [field]: shown }));
 
   /**
    * Sends the "Bộ lọc" tab to the table when it changed. A kind equal to `filter.mode` is not stored, so the table keeps
@@ -289,14 +267,15 @@ export class ConfigComponent {
   #applyFilter = () => {
     const setup = this.filterSetup();
     if (!setup) return;
-    const inlineExternal = this.inlineExternal();
-    const inlineChanged = setup.externalFilters.some(({ field }) => !!inlineExternal[field] !== !!setup.inlineExternal[field]);
+    const filters = new Map(setup.filters.map(({ field, shown }) => [field, shown]));
+    const changed = this.filterRows().filter(({ field, on, locked }) => !locked && on !== filters.get(field));
+    const visible = changed.length ? { visible: Object.fromEntries(changed.map(({ field, on }) => [field, on])) } : undefined;
     if (!setup.modeSelectable) {
-      if (inlineChanged) this.filterApplied.emit({ inlineExternal });
+      if (visible) this.filterApplied.emit(visible);
       return;
     }
     const mode = this.filterMode() === setup.mode ? undefined : this.filterMode();
-    if (inlineChanged || mode !== setup.storedMode) this.filterApplied.emit({ inlineExternal, mode });
+    if (visible || mode !== setup.storedMode) this.filterApplied.emit({ ...visible, mode });
   };
 
   // ==========================================
