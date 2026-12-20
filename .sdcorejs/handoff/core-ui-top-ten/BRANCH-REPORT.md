@@ -39,18 +39,43 @@ e2e `kanban` và `view-tabs` ghi đè ảnh PNG đã commit trong `.sdcorejs/han
 Chạy riêng một nhóm spec thì phải thêm `--include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts`;
 thiếu file này i18n trả chuỗi rỗng và khoảng 12 spec form báo lỗi giả.
 
-Xem bằng mắt trong showcase (`npm --prefix showcase start`):
+### Xem UI trong showcase
 
-- `/pattern/order` → Tuỳ chỉnh hiển thị → bật "Tab trạng thái": bấm một tab, URL có `view-order-status=…`; mở chi tiết
-  rồi quay lại, tải lại trang: vẫn đúng tab. Tắt tab trạng thái: param biến mất.
-- Form có `sd-input-number`: Cmd/Ctrl+C/X/A/Z, Enter (submit), Esc đều chạy.
-- `sd-time` trên điện thoại (DevTools mobile): gõ `0905` → `09:05`, gõ `930` rồi Enter → `09:30`.
-- Modal không có `title`: có nút đóng; Esc đóng modal.
-- Điện thoại (DevTools mobile): modal có `beforeClose` hỏi thay đổi chưa lưu → bấm X: prompt mở dạng dialog phía trên,
-  modal bottom sheet vẫn còn; chọn "Ở lại" thì modal giữ nguyên.
-- Rời trang form có thay đổi: dialog Core (theo theme, theo ngôn ngữ) thay cho `window.confirm`.
-- Trong `sd-tab-router-outlet`: sửa form ở tab A, mở tab B, sửa form B rồi chuyển về A: prompt chỉ nhắc form B; form A
-  vẫn còn thay đổi khi quay lại.
+Showcase dùng thư viện đã build, nên build v19 trước rồi mới chạy (`prestart` tự copy `dist` vào showcase):
+
+```powershell
+npm --prefix versions/v19 run build
+npm --prefix showcase start
+```
+
+Mở `http://localhost:4200` (cổng mặc định của `ng serve`), rồi thêm đường dẫn bên dưới. Lỗi console `404 docs/versions.json`
+khi chạy local là bình thường: file đó chỉ có trên Pages.
+
+Đã bấm thử ngày 2026-12-19, chạy đúng:
+
+| Lỗi | Đường dẫn | Cách thử |
+| --- | --- | --- |
+| 9 | `/pattern/product/create` | Gõ vào "Tên sản phẩm", bấm ← Quay lại: dialog Core "Rời trang khi chưa lưu?" (Ở lại / Rời trang). Esc giữ trang, dữ liệu còn nguyên. |
+| 10 | `/pattern/order` | "Tuỳ chỉnh hiển thị" → bấm **công tắc** "Tab trạng thái" (bấm vào chữ không bật), gợi ý ghi `sdSubheader · sd-view-tabs`. Tab có số đếm; bấm "Đang giao" → URL có `view-order-status=shipping`. |
+| 7 | `/v/latest/forms/time/examples#forms-time-example-co-ban` | Gõ `0905` → `09:05`; gõ `930` rồi Enter → `09:30`. |
+| 8 | `/v/latest/services/notify/examples#services-notify-example-toast-co-action` | Bấm "Toast có nút Hoàn tác" rồi bấm "Hoàn tác": toast đóng. Thu hẹp cửa sổ để xem toast không tràn. |
+
+Có demo, chưa bấm thử:
+
+| Lỗi | Đường dẫn | Cách thử |
+| --- | --- | --- |
+| 1 | `/v/latest/forms/input-number/examples#forms-input-number-example-co-ban` | Ctrl/Cmd + C, X, A, Z. |
+| 2 | `/v/latest/components/code-editor/examples#components-code-editor-example-ngon-ngu-typescript` | Nút Copy; đổi sang VI thấy "Sao chép mã". |
+| 3 | `/v/latest/forms/entity-picker/examples#forms-entity-picker-example-server-single-select` | Nhãn hiện ra; tên truy cập gồm nhãn và giá trị (DevTools → Accessibility). |
+| 4 | `/v/latest/components/modal/examples#components-modal-example-basic-modal-footer-right` | Mở modal, Esc đóng. |
+| 5 | `/v/latest/components/table/examples#components-table-example-loading-empty-error` | Nút trong trạng thái rỗng / lỗi chạy được. |
+| 5 | `#components-table-example-full-demo-local`, `#components-table-example-nhom-dong`, `#components-table-example-dong-mo-rong` (cùng trang bảng) | Tên theo dòng của checkbox, nút nhóm, nút mở rộng (DevTools → Accessibility). |
+| 6 | `/v/latest/forms/textarea/examples#forms-textarea-example-trang-thai` | Ô `readonly`: chọn và copy được, không sửa được. |
+
+Không có màn demo, chỉ có spec: modal không `title` (nút đóng, tên lấy từ heading), "Lưu và rời" (form `/pattern` chưa
+truyền `save`; demo unsaved-changes dùng adapter riêng của showcase), prompt chỉ hỏi tab đang mở của
+`sd-tab-router-outlet` (`/demo/tab-router` chỉ có cờ "dirty" của tab, không có form), prompt dạng dialog trên modal bottom
+sheet ở điện thoại.
 
 ## Thay đổi theo từng lỗi
 
