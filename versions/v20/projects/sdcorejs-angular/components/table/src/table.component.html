@@ -390,7 +390,7 @@
                   @let _rowLabel =
                     (element.data | sdTableRowLabel: _tableOption) ||
                     ('core.component.table.mobile.row'
-                      | sdTranslate: { index: _rowOffset + (aggregateRenderHost.indices.get(element) ?? i) + 1 });
+                      | sdTranslate: { index: _rowOffset + (aggregateRenderHost.ordinals.get(element) ?? i) + 1 });
                   <!-- why: nút 35px giữ nguyên khi đang tải ([loading] thay prefix icon bằng spinner) để focus bàn phím
                        không mất; onExpand bỏ qua click trong lúc tải. color primary chỉ để spinner theo màu nhấn. -->
                   <sd-button
@@ -429,7 +429,7 @@
                   @let _rowLabel =
                     (item.data | sdTableRowLabel: _tableOption) ||
                     ('core.component.table.mobile.row'
-                      | sdTranslate: { index: _rowOffset + (aggregateRenderHost.indices.get(item) ?? i) + 1 });
+                      | sdTranslate: { index: _rowOffset + (aggregateRenderHost.ordinals.get(item) ?? i) + 1 });
                   @let _selectLabel = 'core.component.table.mobile.select-row' | sdTranslate: { row: _rowLabel };
                   @if (_tableOption.selector?.single) {
                     <mat-radio-button
@@ -455,7 +455,6 @@
               <td mat-footer-cell *matFooterCellDef></td>
             </ng-container>
             @if (_tableOption.index?.enabled) {
-              @let _pageOffset = pageOffset();
               @let _indexWidth = _tableOption.index?.width || '50px';
               <!-- why: khi tree, cột Index "ôm" thêm chevron + indent. Dùng width:1px +
                  nowrap (.sd-tree-index-cell) để cột co SÁT nội dung, không chiếm chỗ
@@ -495,7 +494,7 @@
                         }
                       </span>
                     } @else {
-                      {{ _pageOffset + (aggregateRenderHost.indices.get(item) ?? i) + 1 }}
+                      {{ _rowOffset + (aggregateRenderHost.ordinals.get(item) ?? i) + 1 }}
                     }
                   }
                 </td>
@@ -528,7 +527,7 @@
                 @let _rowLabel =
                   (item.data | sdTableRowLabel: _tableOption) ||
                   ('core.component.table.mobile.row'
-                    | sdTranslate: { index: _rowOffset + (aggregateRenderHost.indices.get(item) ?? i) + 1 });
+                    | sdTranslate: { index: _rowOffset + (aggregateRenderHost.ordinals.get(item) ?? i) + 1 });
                 <desktop-command
                   [rowLabel]="_rowLabel"
                   [autoId]="_autoId"

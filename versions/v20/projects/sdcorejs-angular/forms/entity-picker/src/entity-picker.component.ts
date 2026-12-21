@@ -306,6 +306,12 @@ export class SdEntityPicker<T = unknown, TKey = string | number> {
   }
 
   applySelection(): void {
+    // why: picker có thể thành readonly/disabled/chế độ xem trong lúc modal đang mở; Apply khi đó chỉ đóng như Huỷ,
+    // không ghi lựa chọn nháp vào model — cùng điều kiện với open().
+    if (this.formControl.disabled || this.readonly() || this.connectorState().isViewed) {
+      this.modal()?.close();
+      return;
+    }
     const keys = [...this.draftKeys()];
     const value: SdEntityPickerModel<TKey> = this.multiple() ? keys : (keys[0] ?? null);
     this.formControl.setValue(value);

@@ -1868,6 +1868,7 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.view-tabs.scope.shared': 'Chế độ xem được chia sẻ',
   'core.component.view-tabs.load-error': 'Không tải được chế độ xem đã lưu.',
   'core.component.view-tabs.actions': 'Thao tác với chế độ xem',
+  'core.module.pattern.order.status': 'Trạng thái đơn hàng',
   'core.component.print-sheet.paper': 'Khổ giấy',
   'core.component.print-sheet.paper.a4': 'A4',
   'core.component.print-sheet.paper.a5': 'A5 dọc',

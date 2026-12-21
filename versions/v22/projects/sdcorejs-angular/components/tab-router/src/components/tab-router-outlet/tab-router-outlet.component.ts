@@ -3,6 +3,7 @@ import {
   afterNextRender,
   booleanAttribute,
   Component,
+  computed,
   effect,
   ErrorHandler,
   Injector,
@@ -35,6 +36,7 @@ import { defer, EMPTY, ReplaySubject, Subscription, isObservable, lastValueFrom 
 import { catchError, concatMap, filter, map, startWith } from 'rxjs/operators';
 
 import { SdNotifyService } from '@sdcorejs/angular/services/notify';
+import { ɵSD_QUERY_PARAM_SCOPE } from '@sdcorejs/angular/services/query-params';
 import { ɵSD_UNSAVED_CHANGES_OWNER, type ɵSdUnsavedChangesOwner } from '@sdcorejs/angular/services/unsaved-changes';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { Utilities } from '@sdcorejs/utils/fns';
@@ -477,14 +479,16 @@ export class SdTabRouterOutletComponent implements OnDestroy {
     this.#rootRoute = this.#router.routerState.root;
     const activatedRoute = this.#findActivatedRouteForSnapshot(this.#rootRoute, route) ?? capturedActivatedRoute;
 
-    // why: trang của tab nền vẫn sống; prompt rời trang (SdUnsavedChangesService) chỉ hỏi về tab đang mở. Đọc tabs()
-    // lúc hỏi vì object tab bị thay (spread) mỗi lần đổi tab active; so injector để bản cũ của tab đã forceReload không
-    // còn được tính là đang mở.
+    // why: Angular dùng lại một ActivatedRoute cho các path cùng Route config (`/edit/1`, `/edit/2`), nên trang của tab
+    // nền thấy query của tab đang mở. Component `syncQueryParams` chỉ đọc/ghi URL khi tab của nó đang mở. Cùng luật với
+    // owner bên dưới, nhưng đọc `shown()` trước cả `#incoming` để effect gọi nó luôn theo dõi được; `computed` để effect
+    // chỉ chạy lại khi tab này mở hay ẩn, không phải mỗi lần danh sách tab đổi.
+    const shown = computed(() => this.tabs().some(tab => tab.injector === sdInjector && tab.isActive));
     const sdInjector: SdOutletInjector = new SdOutletInjector(activatedRoute, finalInjector, {
       active: () => {
+        const open = shown();
         if (this.#destroyed) return false;
-        if (this.#incoming) return this.#incoming.key === key;
-        return this.tabs().some(tab => tab.injector === sdInjector && tab.isActive);
+        return this.#incoming ? this.#incoming.key === key : open;
       },
       // Outlet đã huỷ: trang của nó đã mất, không còn gì để hỏi.
       keptAlive: next => this.#destroyed || rendersHost(next.root, this.#hostRoute?.pathFromRoot ?? []),
@@ -625,7 +629,7 @@ class SdOutletInjector implements Injector {
     if (token === SD_TAB) {
       return this.#tab ?? notFoundValue;
     }
-    if (token === ɵSD_UNSAVED_CHANGES_OWNER) {
+    if (token === ɵSD_UNSAVED_CHANGES_OWNER || token === ɵSD_QUERY_PARAM_SCOPE) {
       return this.unsavedOwner;
     }
     return this.parentInjector.get(token, notFoundValue);

@@ -284,27 +284,28 @@ export class SdModal implements OnDestroy {
     this.#dialogRef?.close();
   };
 
+  // why: luôn nghe, xét cờ lúc sự kiện tới chứ không lúc mở — consumer đổi `disableEscapeClose` / cờ nền khi modal đang
+  // mở (vd khoá trong lúc lưu) thì lần Esc / bấm nền kế tiếp theo giá trị mới, cả hai chiều, như `sd-window`.
   #bindDismiss(ref: MatDialogRef<any> | MatBottomSheetRef<any>): void {
     const dismissRef = ref as SdModalDismissRef;
-    if (this.#backdropCloseAllowed()) {
-      dismissRef
-        .backdropClick?.()
-        .pipe(takeUntilDestroyed(this.#destroyRef))
-        .subscribe(() => this.close());
-    }
-    if (this.#escapeCloseAllowed()) {
-      dismissRef
-        .keydownEvents?.()
-        .pipe(takeUntilDestroyed(this.#destroyRef))
-        .subscribe((event: KeyboardEvent) => {
-          // why: control con (combobox, editor…) đã xử lý Esc thì gọi preventDefault; tổ hợp phím có modifier
-          // không phải lệnh đóng — cùng điều kiện với xử lý Esc có sẵn của Material.
-          if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
-          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-          event.preventDefault();
-          this.close();
-        });
-    }
+    dismissRef
+      .backdropClick?.()
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe(() => {
+        if (this.#backdropCloseAllowed()) this.close();
+      });
+    dismissRef
+      .keydownEvents?.()
+      .pipe(takeUntilDestroyed(this.#destroyRef))
+      .subscribe((event: KeyboardEvent) => {
+        // why: control con (combobox, editor…) đã xử lý Esc thì gọi preventDefault; tổ hợp phím có modifier
+        // không phải lệnh đóng — cùng điều kiện với xử lý Esc có sẵn của Material.
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (!this.#escapeCloseAllowed()) return;
+        event.preventDefault();
+        this.close();
+      });
   }
 
   #resolvePanelClass(baseClass: string): string[] {

@@ -534,6 +534,9 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
     // Enter (mất submit ngầm của form) và Esc (overlay bao ngoài không đóng được).
     // Tổ hợp Ctrl/Cmd là phím tắt chỉnh sửa; AltGr báo ctrlKey nhưng gõ ra ký tự nên vẫn phải kiểm.
     if ((event.ctrlKey || event.metaKey) && !event.getModifierState?.('AltGraph')) return;
+    // why: phím trong lúc IME ghép chữ (isComposing, hoặc keyCode 229 ở trình duyệt chỉ báo cái này) thuộc về IME; chặn
+    // nó làm hỏng phần đang ghép. Chữ ghép xong được kiểm ở onCompositionEnd.
+    if (event.isComposing || event.keyCode === 229) return;
     // why: autofill / trình quản lý mật khẩu phát keydown không có key. Phím điều khiển (Enter, Escape, mũi tên, Tab,
     // F1…) có key dài hơn một ký tự; đếm theo code point để emoji (2 code unit) vẫn bị kiểm.
     const key = event.key;

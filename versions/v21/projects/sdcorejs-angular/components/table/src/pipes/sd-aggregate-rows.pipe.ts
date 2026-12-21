@@ -6,6 +6,8 @@ import { AggregateRow, AggregateSnapshot } from '../services/table-aggregate.uti
 export interface AggregateRenderHost<T> {
   rows: WeakMap<SdTableItem<T>, AggregateRow<T>>;
   indices: WeakMap<SdTableItem<T>, number>;
+  /** Zero-based data row number for the index column and accessible labels. */
+  ordinals: WeakMap<SdTableItem<T>, number>;
 }
 
 /** Summary wrappers belong only to the render projection, never to items()/business selection. */
@@ -19,6 +21,15 @@ export class SdAggregateRowsPipe implements PipeTransform {
   ): SdTableItem<T>[] {
     host.rows = new WeakMap();
     host.indices = new WeakMap(rows.map((row, index) => [row, index]));
+    // Cột STT và nhãn truy cập chỉ đếm dòng dữ liệu. Lệnh dòng vẫn cần vị trí gốc trong danh sách có tiêu đề nhóm.
+    host.ordinals = host.indices;
+    if (option.group?.fields?.length) {
+      host.ordinals = new WeakMap();
+      let ordinal = 0;
+      for (const row of rows) {
+        if (!row.meta.group?.isGroupHeader) host.ordinals.set(row, ordinal++);
+      }
+    }
     if (!snapshot.total) return rows;
     const result: SdTableItem<T>[] = [];
     const append = (summary: AggregateRow<T>) => {

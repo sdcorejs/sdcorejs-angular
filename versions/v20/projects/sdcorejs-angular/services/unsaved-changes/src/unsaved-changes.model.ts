@@ -13,7 +13,8 @@ export interface SdUnsavedChangesWatcher {
   readonly save?: () => SdUnsavedChangesMaybeAsync<void | boolean>;
   /**
    * `save` stores the changes, so the prompt may offer "Save and leave". Default: `true` when `save` is set. Set
-   * `false` when `save` only accepts the current value as saved (the page saves through its own button).
+   * `false` when `save` only accepts the current value as saved (the page saves through its own button). Ignored
+   * without `save`: nothing can be stored then.
    */
   readonly canSave?: boolean;
   readonly reset?: () => SdUnsavedChangesMaybeAsync<void | boolean>;
@@ -26,7 +27,7 @@ export interface SdUnsavedChangesPromptContext {
   readonly scope?: unknown;
   readonly message: string;
   readonly watchers: readonly SdUnsavedChangesRegistration[];
-  /** Every changed watcher can save (`canSave`), so answering `'save'` stores all of them. */
+  /** Every changed watcher can save (`canSave`), so answering `'save'` stores all of them. Otherwise `'save'` stays. */
   readonly canSave?: boolean;
 }
 

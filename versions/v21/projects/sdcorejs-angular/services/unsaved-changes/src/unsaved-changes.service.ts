@@ -19,6 +19,15 @@ interface RegistryEntry {
   readonly ref: SdUnsavedChangesRegistration;
 }
 
+interface PendingPrompt {
+  readonly entries: readonly RegistryEntry[];
+  readonly asked: Promise<boolean>;
+  /** Watchers whose save / discard the answer is running. */
+  readonly acting: readonly RegistryEntry[];
+  /** A successful callback can intentionally leave its dirty source set. Never run it twice for the same answer. */
+  readonly stillDirty: ReadonlySet<RegistryEntry>;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SdUnsavedChangesService {
   readonly #adapter = inject(SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER);
@@ -26,7 +35,7 @@ export class SdUnsavedChangesService {
   readonly #i18n = inject(I18nService);
   readonly #destroyRef = inject(DestroyRef);
   readonly #entries = signal<readonly RegistryEntry[]>([]);
-  readonly #pendingPrompts = new Map<unknown, { readonly entries: readonly RegistryEntry[]; readonly asked: Promise<boolean> }>();
+  readonly #pendingPrompts = new Map<unknown, PendingPrompt>();
 
   readonly registrations = computed(() => this.#entries().map(entry => entry.ref));
   readonly dirty = computed(() => this.#dirtyEntries().length > 0);
@@ -119,44 +128,58 @@ export class SdUnsavedChangesService {
 
   #confirm(options: SdUnsavedChangesConfirmOptions, include: (entry: RegistryEntry) => boolean, followUp = false): Promise<boolean> {
     const reason = options.reason ?? 'manual';
-    let entries: RegistryEntry[];
-    try {
-      entries = this.#dirtyEntries(options.scope).filter(include);
-    } catch {
-      // Watcher hay owner ném lỗi lúc đọc: giữ trang lại (fail closed) như callback của watcher.
-      return Promise.resolve(false);
-    }
-    if (!entries.length) return Promise.resolve(true);
     const promptKey = options.scope;
     const existingPrompt = this.#pendingPrompts.get(promptKey);
+    let entries: RegistryEntry[];
+    let canSave: boolean;
+    try {
+      entries = this.#dirtyEntries(options.scope, include);
+      // why: save / discard của câu trả lời trước còn chạy thì chưa biết kết quả (save có thể xoá cờ bẩn trước rồi mới thất
+      // bại); rời trang lúc đó thì lỗi ấy mất. Không chờ nó: save tự điều hướng (lưu xong sang trang chi tiết) sẽ chờ chính
+      // lần hỏi này. Giữ trang lại.
+      if (!entries.length) return Promise.resolve(!existingPrompt?.acting.some(include));
+      // why: registration.save() luôn chạy được, kể cả khi watcher không có save (chỉ đánh dấu đã lưu). Chỉ cho chọn
+      // "Lưu và rời" khi mọi phần đang sửa có save thật, nếu không phần còn lại bị bỏ mà người dùng tưởng đã lưu.
+      canSave = entries.every(entry => savesChanges(entry.watcher));
+    } catch {
+      // Watcher (isDirty, canSave, save) hay owner ném lỗi lúc đọc: giữ trang lại (fail closed) như callback của watcher.
+      return Promise.resolve(false);
+    }
     if (existingPrompt) {
       // why: prompt đang mở chỉ trả lời cho những phần nó đã hỏi. Prompt sau cần thêm phần khác (vd đóng tab nền trong lúc
       // prompt điều hướng của tab đang mở chưa đóng) thì hỏi tiếp phần còn lại sau khi prompt trước cho đi; trước giữ lại
-      // thì sau cũng giữ.
+      // thì sau cũng giữ. Lần hỏi thêm thì không mở thêm prompt nào (xem #askRest).
       const asked = existingPrompt.entries;
-      if (!entries.every(entry => asked.includes(entry))) {
+      if (!followUp && !entries.every(entry => asked.includes(entry))) {
         return existingPrompt.asked.then(
-          allowed => allowed && this.#confirm(options, entry => include(entry) && !asked.includes(entry), followUp)
+          allowed => allowed && this.#confirm(options, entry => include(entry) && !existingPrompt.stillDirty.has(entry), followUp)
         );
       }
-      return this.#askRest(existingPrompt.asked, options, include, asked, followUp);
+      return this.#askRest(existingPrompt, options, include, followUp);
     }
 
     const watchers = entries.map(entry => entry.ref);
-    // why: registration.save() luôn chạy được, kể cả khi watcher không có save (chỉ đánh dấu đã lưu). Chỉ cho chọn
-    // "Lưu và rời" khi mọi phần đang sửa có save thật, nếu không phần còn lại bị bỏ mà người dùng tưởng đã lưu.
-    const canSave = entries.every(entry => entry.watcher.canSave ?? typeof entry.watcher.save === 'function');
     const message = watchers.find(watcher => watcher.message)?.message ?? this.#i18n.t('core.service.unsaved-changes.message');
     const adapter = options.adapter ?? this.#adapter;
+    const acting: RegistryEntry[] = [];
+    const stillDirty = new Set<RegistryEntry>();
     const run = async (): Promise<boolean> => {
       try {
         const rawDecision = await Promise.resolve(adapter.confirm({ reason, scope: options.scope, message, watchers, canSave }));
         const decision: SdUnsavedChangesDecision = typeof rawDecision === 'boolean' ? (rawDecision ? 'discard' : 'cancel') : rawDecision;
         // Chỉ những phần đã hỏi và vẫn còn thay đổi sau khi người dùng trả lời.
         const answered = entries.filter(entry => entry.dirty());
-        if (decision === 'save') return this.#runEntries('save', answered);
-        if (decision === 'discard') return this.#runEntries('discard', answered);
-        return false;
+        // why: adapter riêng có thể trả 'save' dù context không lưu được; save của phần không lưu được chỉ đánh dấu đã lưu
+        // rồi rời, nên giữ trang lại.
+        if (decision !== 'save' && decision !== 'discard') return false;
+        if (decision === 'save' && (!canSave || !answered.every(entry => savesChanges(entry.watcher)))) return false;
+        acting.push(...answered);
+        for (const entry of answered) {
+          if (!(await this.#runEntryAction(entry, decision, true))) return false;
+          // An edit made after A was saved, while B was saving, needs its own decision.
+          if (entry.dirty()) stillDirty.add(entry);
+        }
+        return true;
       } catch {
         return false;
       }
@@ -165,21 +188,31 @@ export class SdUnsavedChangesService {
     const asked: Promise<boolean> = run().finally(() => {
       if (this.#pendingPrompts.get(promptKey)?.asked === asked) this.#pendingPrompts.delete(promptKey);
     });
-    this.#pendingPrompts.set(promptKey, { entries, asked });
-    return this.#askRest(asked, options, include, entries, followUp);
+    const prompt = { entries, asked, acting, stillDirty };
+    this.#pendingPrompts.set(promptKey, prompt);
+    return this.#askRest(prompt, options, include, followUp);
   }
 
   // why: câu trả lời chỉ áp cho phần đã hỏi. Phần có thay đổi trong lúc dialog mở thì hỏi thêm đúng một lần, chỉ về phần
-  // đó (trang bị huỷ sau khi rời thì thay đổi ấy mất mà không ai hỏi); phần đã trả lời không bị hỏi lại.
+  // đó (trang bị huỷ sau khi rời thì thay đổi ấy mất mà không ai hỏi); phần đã trả lời không bị hỏi lại, kể cả khi
+  // callback của nó để nó vẫn bẩn. Sau lần hỏi thêm mà vẫn còn phần chưa ai hỏi có thay đổi (đổi trong lúc prompt hỏi thêm
+  // mở, hay do save / discard của phần khác) thì giữ trang lại thay vì rời mà không hỏi.
   #askRest(
-    asked: Promise<boolean>,
+    prompt: PendingPrompt,
     options: SdUnsavedChangesConfirmOptions,
     include: (entry: RegistryEntry) => boolean,
-    answered: readonly RegistryEntry[],
     followUp: boolean
   ): Promise<boolean> {
-    if (followUp) return asked;
-    return asked.then(allowed => (allowed ? this.#confirm(options, entry => include(entry) && !answered.includes(entry), true) : false));
+    const rest = (entry: RegistryEntry): boolean => include(entry) && !prompt.stillDirty.has(entry);
+    return prompt.asked.then(allowed => {
+      if (!allowed) return false;
+      if (!followUp) return this.#confirm(options, rest, true);
+      try {
+        return !this.#dirtyEntries(options.scope, rest).length;
+      } catch {
+        return false;
+      }
+    });
   }
 
   saveAll(scope?: unknown): Promise<boolean> {
@@ -195,20 +228,18 @@ export class SdUnsavedChangesService {
   }
 
   async #runAll(action: 'save' | 'reset' | 'discard', scope?: unknown): Promise<boolean> {
-    return this.#runEntries(action, this.#dirtyEntries(scope));
-  }
-
-  async #runEntries(action: 'save' | 'reset' | 'discard', entries: readonly RegistryEntry[]): Promise<boolean> {
-    for (const entry of entries) {
+    for (const entry of this.#dirtyEntries(scope)) {
       if (!(await this.#runEntryAction(entry, action))) return false;
     }
     return true;
   }
 
-  async #runEntryAction(entry: RegistryEntry, action: 'save' | 'reset' | 'discard'): Promise<boolean> {
+  async #runEntryAction(entry: RegistryEntry, action: 'save' | 'reset' | 'discard', fromPrompt = false): Promise<boolean> {
     if (entry.destroyed()) return true;
     try {
       const callback = entry.watcher[action];
+      // A previous async callback may have changed the next watcher's ability to save.
+      if (fromPrompt && action === 'save' && (typeof callback !== 'function' || entry.watcher.canSave === false)) return false;
       const result = callback ? await Promise.resolve(callback()) : undefined;
       if (result === false) return false;
       // A callback owns its underlying dirty source (for example FormGroup
@@ -221,8 +252,12 @@ export class SdUnsavedChangesService {
     }
   }
 
-  #dirtyEntries(scope?: unknown): RegistryEntry[] {
-    return this.#entries().filter(entry => (scope === undefined || Object.is(entry.watcher.scope, scope)) && entry.dirty());
+  // why: lọc phần prompt hỏi trước khi đọc cờ bẩn: watcher ném lỗi của trang nền mà prompt không hỏi tới không được chặn
+  // rời trang đang mở.
+  #dirtyEntries(scope?: unknown, include: (entry: RegistryEntry) => boolean = () => true): RegistryEntry[] {
+    return this.#entries().filter(
+      entry => (scope === undefined || Object.is(entry.watcher.scope, scope)) && include(entry) && entry.dirty()
+    );
   }
 
   #destroyEntry(entry: RegistryEntry): void {
@@ -247,6 +282,11 @@ export class SdUnsavedChangesService {
 // riêng gọi confirmLeave) thì coi như container còn.
 function leavesPage(next?: RouterStateSnapshot): (entry: RegistryEntry) => boolean {
   return ({ owner }) => !owner || owner.active() || (!!next && owner.keptAlive?.(next) === false);
+}
+
+// `canSave: true` without `save` stores nothing either.
+function savesChanges(watcher: SdUnsavedChangesWatcher): boolean {
+  return typeof watcher.save === 'function' && watcher.canSave !== false;
 }
 
 function readDirty(source: SdUnsavedChangesWatcher['isDirty']): boolean {

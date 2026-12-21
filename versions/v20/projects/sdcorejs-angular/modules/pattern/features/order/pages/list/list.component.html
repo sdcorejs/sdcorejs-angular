@@ -2,7 +2,7 @@
 <sd-page-list title="Đơn hàng" description="Đơn bán lẻ từ mọi kênh." [detail]="detailMode()" [autoCompact]="_settings.autoCompact">
   <div headerRight class="d-flex align-items-center gap-8 flex-wrap">
     <!-- Chỉ có ở /pattern. -->
-    <sd-pattern-settings-button />
+    <sd-pattern-settings-button [(tabsFromLink)]="tabsFromLink" />
     <sd-button
       *sdPermission="'PATTERN_ORDER_C_CREATE'"
       title="Tạo đơn hàng"
@@ -13,12 +13,13 @@
       [routerLink]="['create']" />
   </div>
 
-  @if (_settings.tabs) {
+  <!-- Chỉ có ở /pattern: tab theo "Tuỳ chỉnh hiển thị" hoặc link mang trạng thái. Màn thật luôn có hoặc không có tab. -->
+  @if (showTabs()) {
     <sd-view-tabs
       sdSubheader
       autoId="order-status"
       syncQueryParams
-      ariaLabel="Trạng thái đơn hàng"
+      [ariaLabel]="'core.module.pattern.order.status' | sdTranslate"
       [views]="views"
       [selectedId]="status() ?? 'all'"
       [counts]="viewCounts()"

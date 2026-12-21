@@ -190,14 +190,16 @@ describe('SdUnsavedChangesService — pages kept alive in the background', () =>
     expect(laterSave).not.toHaveBeenCalled();
   });
 
-  it('does not ask again about a watcher already answered, and asks once more at most', async () => {
+  it('does not ask again about a watcher already answered, asks once more at most, then stays for what is left', async () => {
     let answerPrompt!: (decision: 'discard') => void;
     answer = new Promise(resolve => (answerPrompt = resolve));
     // discard không xoá nguồn bẩn của nó: vẫn bẩn sau câu trả lời.
-    service.register({ id: 'sticky', isDirty: signal(true), discard: () => true });
+    const stickyDiscard = jasmine.createSpy('stickyDiscard').and.returnValue(true);
+    service.register({ id: 'sticky', isDirty: signal(true), discard: stickyDiscard });
     const laterDirty = signal(false);
     const evenLaterDirty = signal(false);
-    service.register({ id: 'later', isDirty: laterDirty, discard: () => evenLaterDirty.set(true) });
+    const laterDiscard = jasmine.createSpy('laterDiscard').and.callFake(() => evenLaterDirty.set(true));
+    service.register({ id: 'later', isDirty: laterDirty, discard: laterDiscard });
     service.register({ id: 'even-later', isDirty: evenLaterDirty });
 
     const result = service.confirmLeave({ reason: 'navigation' });
@@ -205,8 +207,41 @@ describe('SdUnsavedChangesService — pages kept alive in the background', () =>
     answerPrompt('discard');
     answer = 'discard';
 
-    expect(await result).toBeTrue();
+    // even-later đổi sau lần hỏi thêm và chưa ai hỏi: rời trang thì mất nó.
+    expect(await result).toBeFalse();
     expect(askedIds()).toEqual([['sticky'], ['later']]);
+    expect(stickyDiscard).toHaveBeenCalledTimes(1);
+    expect(laterDiscard).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays, for every caller of the prompt, when a watcher changes while the follow-up prompt is open', async () => {
+    let answerFirst!: (decision: 'discard') => void;
+    answer = new Promise(resolve => (answerFirst = resolve));
+    const a = signal(true);
+    const b = signal(false);
+    const c = signal(false);
+    service.register({ id: 'a', isDirty: a, discard: () => a.set(false) });
+    service.register({ id: 'b', isDirty: b, discard: () => b.set(false) });
+    service.register({ id: 'c', isDirty: c, discard: () => c.set(false) });
+    const adapter = TestBed.inject(SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER);
+    const ask = adapter.confirm.bind(adapter);
+    adapter.confirm = context => {
+      const decision = ask(context);
+      // C changes while the follow-up prompt about B is open.
+      if (contexts.length === 2) c.set(true);
+      return decision;
+    };
+
+    const result = service.confirmLeave({ reason: 'navigation' });
+    const reused = service.confirmLeave({ reason: 'navigation' });
+    b.set(true);
+    answer = 'discard';
+    answerFirst('discard');
+
+    expect(await result).toBeFalse();
+    expect(await reused).toBeFalse();
+    expect(askedIds()).toEqual([['a'], ['b']]);
+    expect([a(), b(), c()]).toEqual([false, false, true]);
   });
 
   it('keeps the page when reading a watcher throws, instead of throwing from the guard', async () => {
@@ -217,6 +252,20 @@ describe('SdUnsavedChangesService — pages kept alive in the background', () =>
       },
     });
     await expectAsync(service.confirmLeave({ reason: 'navigation' })).toBeResolvedTo(false);
+  });
+
+  it('leaves a clean page when a background page fails to read, and stays when the prompt covers that page', async () => {
+    registerIn(() => false, {
+      id: 'background',
+      isDirty: () => {
+        throw new Error('boom');
+      },
+    });
+    registerIn(() => true, { id: 'open', isDirty: signal(false) });
+
+    await expectAsync(service.confirmLeave({ reason: 'navigation' })).toBeResolvedTo(true);
+    await expectAsync(service.confirmLeave({ reason: 'close' })).toBeResolvedTo(false);
+    expect(contexts).toEqual([]);
   });
 
   it('asks about background pages when the navigation removes their container', async () => {

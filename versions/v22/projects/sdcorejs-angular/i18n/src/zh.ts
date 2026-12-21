@@ -1847,6 +1847,7 @@ export const ZH_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.view-tabs.scope.shared': '共享视图',
   'core.component.view-tabs.load-error': '无法加载已保存的视图。',
   'core.component.view-tabs.actions': '视图操作',
+  'core.module.pattern.order.status': '订单状态',
   'core.component.print-sheet.paper': '纸张尺寸',
   'core.component.print-sheet.paper.a4': 'A4',
   'core.component.print-sheet.paper.a5': 'A5 纵向',

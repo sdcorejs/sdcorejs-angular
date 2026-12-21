@@ -58,6 +58,9 @@ export function registerSdUnsavedChangesForm<TValue extends Record<string, unkno
     return Object.keys(form.controls).some(key => !pending.has(key) && !sameValue(value[key], baseline[key]));
   };
   const dirty = signal(readFormDirty());
+  // Times the whole form was taken as saved (marked pristine, `markPristine()`): a `save` that sees one while it runs
+  // leaves the saved state to it.
+  let takenAsSaved = 0;
   const settle = (): void => {
     settleQueued = false;
     takeBaseline([...pending]);
@@ -86,6 +89,10 @@ export function registerSdUnsavedChangesForm<TValue extends Record<string, unkno
   };
   if (valueMode) trackControls();
   const subscription = form.events.subscribe(event => {
+    if (event instanceof PristineChangeEvent && event.pristine && event.source === form) {
+      takenAsSaved++;
+      if (!valueMode) snapshot = cloneValue(form.getRawValue()) as TValue;
+    }
     if (valueMode) trackControls(event);
     dirty.set(readFormDirty());
   });
@@ -103,8 +110,23 @@ export function registerSdUnsavedChangesForm<TValue extends Record<string, unkno
     // Without `options.save`, save() only takes the current value as the new baseline: nothing is stored.
     canSave: !!options.save,
     save: async () => {
-      const result = options.save ? await Promise.resolve(options.save(form.getRawValue() as TValue)) : undefined;
+      // why: what is stored is the value `save` was given. An edit made while it runs (the "Save and leave" dialog is
+      // closed by then) is not in it: the form keeps that change and `save()` resolves `false`, so the prompt stays.
+      const value = form.getRawValue() as TValue;
+      const saved = cloneValue(value) as Record<string, unknown>;
+      const marks = takenAsSaved;
+      const result = options.save ? await Promise.resolve(options.save(value)) : undefined;
       if (result === false) return false;
+      // The callback may have applied the server response and marked it pristine, followed by another user edit.
+      if (marks !== takenAsSaved) return !readFormDirty();
+      const current = form.getRawValue() as Record<string, unknown>;
+      if (Object.keys(saved).some(key => key in form.controls && !sameValue(current[key], saved[key]))) {
+        // The saved value is what discard and reset restore, and what 'value' mode compares the edit with.
+        snapshot = { ...snapshot, ...saved } as TValue;
+        for (const key of Object.keys(saved)) pending.delete(key);
+        dirty.set(readFormDirty());
+        return !dirty();
+      }
       snapshot = cloneValue(form.getRawValue()) as TValue;
       pending.clear();
       form.markAsPristine();
@@ -141,6 +163,7 @@ export function registerSdUnsavedChangesForm<TValue extends Record<string, unkno
   return {
     ...registration,
     markPristine: () => {
+      takenAsSaved++;
       snapshot = cloneValue(form.getRawValue()) as TValue;
       pending.clear();
       form.markAsPristine();

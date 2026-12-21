@@ -1869,6 +1869,7 @@ export const JA_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.view-tabs.scope.shared': '共有ビュー',
   'core.component.view-tabs.load-error': '保存したビューを読み込めませんでした。',
   'core.component.view-tabs.actions': 'ビューの操作',
+  'core.module.pattern.order.status': '注文ステータス',
   'core.component.print-sheet.paper': '用紙サイズ',
   'core.component.print-sheet.paper.a4': 'A4',
   'core.component.print-sheet.paper.a5': 'A5 縦',

@@ -99,6 +99,35 @@ describe('SdUnsavedChangesService', () => {
     expect(discard).toHaveBeenCalledTimes(1);
   });
 
+  // why: save lạc quan xoá cờ bẩn trước khi gửi; điều hướng khác đến lúc đó mà rời trang thì lỗi lưu sau đó mất.
+  it('stays when another navigation arrives while "save and leave" is still saving', async () => {
+    const dirty = signal(true);
+    const started = deferred<void>();
+    const stored = deferred<boolean>();
+    service.register({
+      id: 'editor',
+      isDirty: dirty,
+      // Clears its flag before the request and sets it again when the request fails.
+      save: async () => {
+        dirty.set(false);
+        started.resolve();
+        if (await stored.promise) return true;
+        dirty.set(true);
+        return false;
+      },
+    });
+    confirm.and.resolveTo('save');
+
+    const leaving = service.confirmLeave({ reason: 'navigation' });
+    await started.promise;
+    expect(await service.confirmLeave({ reason: 'navigation' })).toBeFalse();
+    stored.resolve(false);
+
+    expect(await leaving).toBeFalse();
+    expect(dirty()).toBeTrue();
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
   it('asks the adapter passed to confirmLeave instead of the provided one', async () => {
     const dirty = signal(true);
     service.register({ id: 'editor', isDirty: dirty, message: 'Đơn hàng chưa lưu.', discard: () => dirty.set(false) });

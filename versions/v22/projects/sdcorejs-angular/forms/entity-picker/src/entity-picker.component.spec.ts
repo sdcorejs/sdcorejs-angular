@@ -253,6 +253,26 @@ describe('SdEntityPicker', () => {
       expect(component.modal()?.isOpened()).toBeFalsy();
       expect(fixture.nativeElement.querySelector('.sd-entity-picker__clear')).toBeNull();
     });
+
+    for (const input of ['readonly', 'disabled', 'viewed'] as const) {
+      it(`does not apply the draft when the picker turns ${input} while the modal is open`, () => {
+        fixture.componentRef.setInput('model', 1);
+        fixture.detectChanges();
+        const changed = jasmine.createSpy('sdChange');
+        component.sdChange.subscribe(changed);
+        component.open();
+        component.onTableSelect(USERS[1], [USERS[1]]);
+
+        fixture.componentRef.setInput(input, true);
+        fixture.detectChanges();
+        component.applySelection();
+
+        expect(component.model()).toBe(1);
+        expect(component.formControl.value).toBe(1);
+        expect(component.formControl.dirty).toBeFalse();
+        expect(changed).not.toHaveBeenCalled();
+      });
+    }
   });
 
   // why: RED trước fix — `[required]` đã nối Validators.required nhưng template chỉ render

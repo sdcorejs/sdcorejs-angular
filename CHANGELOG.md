@@ -35,7 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 > [!IMPORTANT]
-> **Before upgrading:** Move `externalFilters` and `quickSearch` of every `sd-table` to `filter.search` with the conversion table under **Table**, give tables whose users turned filters on `config: { visible: true }`, then go through the changes there that compile without an error. Rename `inlineExternal` to `visible` where code reads `filterRegister.configuration`. Remove `externalFilterCollapsed` from `sd-page-list`. Remove `(click)` from an `sd-button` with `sd-button-item` where it was dead code: it now runs. Move `sd-query-bar` code and tests to its one input: `(searchChange)` fires when the term is confirmed, and its `data-autoid`s and classes changed. Set `initialZoom="page-fit"` and `scrollMode="page"` on `sd-preview-pdf` to keep its previous view. Set `disableEscapeClose` on an `sd-modal` that ESC must not close, in place of the deprecated `disableBackdropClose`. Give tests that stub `window.confirm` to answer the unsaved-changes prompt an `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER`, and set `canSave: false` on a watcher whose `save` does not store the changes. Custom i18n catalogs need the new keys listed under **General**, must take `{count}` out of `core.component.query-bar.clear-all`, and must turn `core.service.unsaved-changes.message` into a statement.
+> **Before upgrading:** Move `externalFilters` and `quickSearch` of every `sd-table` to `filter.search` with the conversion table under **Table**, give tables whose users turned filters on `config: { visible: true }`, then go through the changes there that compile without an error. Rename `inlineExternal` to `visible` where code reads `filterRegister.configuration`. Remove `externalFilterCollapsed` from `sd-page-list`. Remove `(click)` from an `sd-button` with `sd-button-item` where it was dead code: it now runs. Move `sd-query-bar` code and tests to its one input: `(searchChange)` fires when the term is confirmed, and its `data-autoid`s and classes changed. Set `initialZoom="page-fit"` and `scrollMode="page"` on `sd-preview-pdf` to keep its previous view. Set `disableEscapeClose` on an `sd-modal` that ESC must not close, in place of the deprecated `disableBackdropClose`. Give tests that stub `window.confirm` to answer the unsaved-changes prompt an `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER`, and set `canSave: false` on a watcher whose `save` does not store the changes. Check `context.canSave` in custom prompt adapters. Mark server values applied by a form's `save` callback pristine. Before removing all tabs through a custom guard, `@if` or `[disabled]`, use `confirmLeave({ reason: 'manual' })` to include background tabs. Custom i18n catalogs need the new keys listed under **General**, must take `{count}` out of `core.component.query-bar.clear-all`, and must turn `core.service.unsaved-changes.message` into a statement.
 
 **Highlights**
 
@@ -54,7 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Modal
 
-- ESC closes `sd-modal` by default, as the WAI-ARIA dialog pattern expects. It used to share the backdrop flag, so a modal without `enableBackdropClose` could not be closed with ESC. `beforeClose` still decides, and an ESC that inner content already handled (`defaultPrevented`) or typed with a modifier is ignored. `enableBackdropClose="false"` still blocks both; to keep ESC blocked otherwise, set the new `disableEscapeClose`.
+- ESC closes `sd-modal` by default, as the WAI-ARIA dialog pattern expects. It used to share the backdrop flag, so a modal without `enableBackdropClose` could not be closed with ESC. `beforeClose` still decides, and an ESC that inner content already handled (`defaultPrevented`) or typed with a modifier is ignored. `[enableBackdropClose]="false"` still blocks both. Set `disableEscapeClose` to block ESC independently. Changes to these inputs take effect while the modal is open.
 
 ```diff
 -<sd-modal title="Ký hợp đồng">
@@ -185,13 +185,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Unsaved changes
 
-- The default `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER` opens the Core confirm dialog instead of `window.confirm`: it follows the theme and the app language, and it no longer blocks the page. It offers "Ở lại" and "Bỏ thay đổi", plus "Lưu và rời" when every changed watcher can save; ESC or a click on the backdrop closes it and stays. The default message `core.service.unsaved-changes.message` no longer asks a question ("Bạn có thay đổi chưa lưu."), the question is the new title. Tests that stubbed `window.confirm` to answer the prompt now provide an adapter; apps that want the browser prompt back provide their own.
-- Watchers that already have a `save` callback now get the "Lưu và rời" button. Set `canSave: false` on a watcher whose `save` does not store the changes. `save` reports a failure by returning `false` or throwing, and shows its own error: the prompt then stays on the page.
-- The default adapter opens a Material dialog, so it needs the animation setup that `SdConfirmService` needs (already part of the SD shell).
+- The default `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER` now opens a non-blocking Core dialog in the app's theme and language. It offers "Ở lại" and "Bỏ thay đổi", plus "Lưu và rời" when every changed watcher can save. ESC or a backdrop click keeps the page open. The new title asks the question. Update `core.service.unsaved-changes.message` to a statement ("Bạn có thay đổi chưa lưu.").
+  - Replace test stubs for `window.confirm` with an adapter. To retain the browser prompt, provide a typed adapter so TypeScript can infer the type of `message`.
 
-```ts
-{ provide: SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER, useValue: { confirm: ({ message }) => (window.confirm(message) ? 'discard' : 'cancel') } }
-```
+  ```ts
+  import type { ApplicationConfig } from '@angular/core';
+  import { SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER, type SdUnsavedChangesConfirmationAdapter } from '@sdcorejs/angular/services/unsaved-changes';
+
+  const browserPrompt: SdUnsavedChangesConfirmationAdapter = {
+    confirm: ({ message }) => (window.confirm(message) ? 'discard' : 'cancel'),
+  };
+
+  export const appConfig: ApplicationConfig = {
+    providers: [{ provide: SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER, useValue: browserPrompt }],
+  };
+  ```
+
+- A watcher with a `save` callback now gets the "Lưu và rời" button. Set `canSave: false` if the callback only accepts the current value locally. A custom adapter should offer `'save'` only when `context.canSave` is true. If any participant cannot save, that answer now keeps the user on the page.
+  - Await the save request, report errors in the callback and return `false` or throw on failure. Let the guard handle navigation. A concurrent navigation cannot assume an in-flight save succeeded.
+  - `registerSdUnsavedChangesForm` now keeps edits made during a save. If the user edits again, `save()` and `saveAll()` can return `false` even when the submitted value was stored. When a callback writes the server result back into the form, call `form.markAsPristine()` after applying it.
+- The default adapter opens a Material dialog, so it needs the animation setup that `SdConfirmService` needs (already part of the SD shell).
+- In `sd-tab-router-outlet`, `confirmLeave({ reason: 'navigation' })` now skips background tabs. A `createSdUnsavedChangesCloseGuard` created inside a tab checks that tab and watchers outside tabs. Both previously covered every tab in scope.
+  - Use `sdUnsavedChangesGuard` or `sdPageFormLeaveGuard` for route changes. They check the destination and include background tabs when the navigation removes the outlet's route.
+  - A custom guard calling `confirmLeave` cannot infer the destination. When leaving the shell or removing the outlet through `@if` or `[disabled]`, ask about every tab first. A guard on the shell route can use the same call.
+
+  ```ts
+  if (await this.unsaved.confirmLeave({ reason: 'manual' })) this.auth.logout();
+  ```
 
 ### Added
 
@@ -210,7 +230,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Pattern
 
-- The status tabs of `/pattern/order` are an `sd-view-tabs` with one system view per status and the counts on each tab. With `syncQueryParams` the open status is in the URL (`view-order-status`), so a copied link, a reload or a return from the detail page keeps it. `docs/list.md` describes the rule.
+- `/pattern/order` uses one `sd-view-tabs` system view per status, with counts. A valid `view-order-status` link opens the selected tab for this visit even if tabs were off. Turning tabs off clears that parameter and preserves the rest of the URL.
 
 #### Preview PDF
 
@@ -236,7 +256,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - One block of buttons in both forms: Search, or the menu of saved filters, with Clear. Clear puts every filter of the table back to its default. A red dot tells that the table is filtered; Search turns solid while values are not applied.
 - A field that is turned off shows itself while it has a value. A condition that a form cannot show is dropped when the user switches to that form, and a toast names it.
 - Output `sdDataStateAction` re-emits the action of the empty or error state, so an `sdDataStateTemplate` button wired to `action()` reaches the page.
-- Row controls on desktop have accessible names that say which row they act on: the select-all checkbox ("select page"), each row checkbox or radio, the expand button, and icon commands ("Sửa, ĐH-1"). The row is named by `mobile.rowLabel`, else a primitive `rowKey`, else its number, with the existing `core.component.table.mobile.*` i18n keys. Group rows name their checkbox and their collapse button after the group values (new keys `core.component.table.select-group` and `core.component.table.toggle-group`).
+- Row controls on desktop have accessible names that say which row they act on: the select-all checkbox ("select page"), each row checkbox or radio, the expand button, and icon commands ("Sửa, ĐH-1"). The row is named by `mobile.rowLabel`, else a primitive `rowKey`, else its number, with the existing `core.component.table.mobile.*` i18n keys. The index column and fallback row numbers skip group headers. Group rows name their checkbox and their collapse button after the group values (new keys `core.component.table.select-group` and `core.component.table.toggle-group`).
 
 #### Textarea
 
@@ -257,7 +277,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### General
 
-- New i18n keys in the five locales: `core.component.button.menu`, `.menu-of` and `.menu-hint`; `core.component.query-bar.active`, `.chip-selected`, `.edit-term`, `.pending`, `.placeholder.add`, `.placeholder.search-or-add`, `.saved-filters.count`, `.saved-filters.full` and `.search-for`; `core.component.table.filters-dropped`, `.select-group` and `.toggle-group`; `core.component.table.config.mode-search-bar` and `.mode-search-bar-hint`; `core.service.unsaved-changes.title`, `.stay`, `.discard` and `.save`; `core.component.preview-pdf.more`, `.open-new-tab`, `.renewal.title`, `.renewal.body` and `.retrying`.
+- New i18n keys in the five locales: `core.component.button.menu`, `.menu-of` and `.menu-hint`; `core.component.query-bar.active`, `.chip-selected`, `.edit-term`, `.pending`, `.placeholder.add`, `.placeholder.search-or-add`, `.saved-filters.count`, `.saved-filters.full` and `.search-for`; `core.component.table.filters-dropped`, `.select-group` and `.toggle-group`; `core.component.table.config.mode-search-bar` and `.mode-search-bar-hint`; `core.module.pattern.order.status`, `core.service.unsaved-changes.title`, `.stay`, `.discard` and `.save`; `core.component.preview-pdf.more`, `.open-new-tab`, `.renewal.title`, `.renewal.body` and `.retrying`.
 
 ### Changed
 
@@ -311,7 +331,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Entity picker
 
 - The trigger's accessible name is the label (or `ariaLabel`) followed by the selected value; `ariaLabel` used to replace the value.
-- A `readonly` picker stays focusable with `aria-disabled="true"` and does not open; it used to be removed from the tab order. The clear button is hidden while readonly.
+- A `readonly` picker stays focusable with `aria-disabled="true"` and does not open; it used to be removed from the tab order. The clear button stays hidden while readonly. If the picker becomes readonly, disabled or view-only with its dialog open, Apply closes it without changing the selection.
 
 #### Excel
 
@@ -325,7 +345,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Input number
 
-- `sd-input-number` no longer blocks keys that do not type a character: Enter (form submit), Escape, arrows, Home, End, Tab, Backspace, Delete, function keys, and shortcuts with Ctrl or Cmd (copy, cut, select all, undo, redo). Typed characters that break the format are still blocked, also with AltGr; a keydown without a key (autofill) is ignored.
+- `sd-input-number` no longer blocks keys that do not type a character: Enter (form submit), Escape, arrows, Home, End, Tab, Backspace, Delete, function keys, and shortcuts with Ctrl or Cmd (copy, cut, select all, undo, redo). Keys during IME composition and events without a key (autofill) pass through. The format check still applies to printable characters, including those typed with AltGr.
 
 #### Map Panel
 
@@ -397,14 +417,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Unsaved changes
 
-- With `sd-tab-router-outlet`, leaving the open tab no longer asks about the changes of pages kept alive in other tabs, and no longer discards them. "Lưu và rời" saves only the open tab and watchers registered outside any tab. The tab of a page is known when the page registers its watcher while it is created (a field initializer or the constructor); a watcher registered later, for example in `ngOnInit`, is asked about on every navigation. A navigation that leaves the route rendering the outlet (logging out of the shell, for example) still asks about every tab through `sdUnsavedChangesGuard` and `sdPageFormLeaveGuard`. An outlet removed by an `@if` or `[disabled]` is not detected; call `confirmLeave({ reason: 'manual' })` first.
+- With `sd-tab-router-outlet`, leaving the open tab no longer asks about the changes of pages kept alive in other tabs, and no longer discards them. "Lưu và rời" saves only the open tab and watchers registered outside any tab. The tab of a page is known when the page registers its watcher while it is created (a field initializer or the constructor); a watcher registered later, for example in `ngOnInit`, is asked about on every navigation. For custom guards and an outlet removed without a navigation, see **Changed (BREAKING for consumers)**.
 - `createSdUnsavedChangesCloseGuard` created inside a tab page asks only about that tab and about watchers registered outside any tab, so closing a background tab no longer discards the changes of the open one.
 - Two tabs of the same screen that register the same `id` while the page is created (for example `product/1/update` and `product/2/update`) get their own registration. The second tab used to share the first one's, so its edits were not tracked and closing it removed the protection of the first.
-- A prompt that needs watchers a prompt already showing did not ask about asks again after it, instead of reusing its answer.
-- An answer saves or discards only the watchers the prompt asked about. A watcher that changed while the dialog was open is asked about in one more prompt instead of being dropped; watchers already answered are not asked again.
+- Concurrent prompts in the same scope share a decision for the watchers they have in common. If the first decision allows leaving, the next prompt asks about any additional watchers.
+- Each answer covers the edits the prompt asked about. A single follow-up checks for new edits, including a form edited again after it was saved while another form was still saving. Further unconfirmed edits keep the page open.
 
 #### View Tabs
 
+- Inside `sd-tab-router-outlet`, `syncQueryParams` isolates the URL of the open tab even when Angular reuses the same route configuration for different IDs. Background tabs keep their state. This applies to `sd-view-tabs`, `sd-table`, `sd-tab-group` and `sd-anchor`.
 - The default store uses an IndexedDB transaction to reject duplicate names even when two tabs save at the same time. Existing views in `localStorage` are carried over on the first write. Saving reports a failure when the database is unavailable.
 - Pressing Tab after renaming a view saves the name and moves focus to the next control.
 

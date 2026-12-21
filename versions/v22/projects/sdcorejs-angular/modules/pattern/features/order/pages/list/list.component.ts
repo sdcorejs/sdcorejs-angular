@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
-import { filter, firstValueFrom, map, startWith } from 'rxjs';
+import { distinctUntilChanged, filter, firstValueFrom, map, startWith } from 'rxjs';
 import { SdButton } from '@sdcorejs/angular/components/button';
 import { SdTable, SdTableCellDefDirective, type SdTableColumn, type SdTableOption } from '@sdcorejs/angular/components/table';
 import { SdViewTabs, type SdViewTab, type SdViewTabCount } from '@sdcorejs/angular/components/view-tabs';
+import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdPageList, type SdPageListDetail } from '@sdcorejs/angular/modules/layout';
 import { SdPermissionDirective, SdPermissionService } from '@sdcorejs/angular/modules/permission';
 import { SdConfirmService } from '@sdcorejs/angular/services/confirm';
@@ -87,6 +88,7 @@ function columns(withTabs: boolean): SdTableColumn<OrderDto>[] {
     SummaryCardsComponent,
     BulkResultComponent,
     PatternSettingsButtonComponent,
+    SdTranslatePipe,
   ],
 })
 export class ListComponent {
@@ -102,6 +104,9 @@ export class ListComponent {
   readonly #canExport = this.#permission.hasPermission('PATTERN_ORDER_R_EXPORT');
   protected readonly settings = inject(PatternSettingsStore).settings;
   protected readonly views = VIEWS;
+  /** Chỉ hiện tab cho lần mở link này, giữ nguyên tuỳ chọn đã lưu. */
+  protected readonly tabsFromLink = signal(false);
+  protected readonly showTabs = computed(() => this.settings().tabs || this.tabsFromLink());
 
   // #region state
   /**
@@ -133,9 +138,20 @@ export class ListComponent {
   );
   protected readonly detailMode = computed<SdPageListDetail>(() => this.#childMode() ?? this.settings().detail);
 
-  protected readonly option = computed(() => this.#tableOption(this.settings()));
+  protected readonly option = computed(() => this.#tableOption(this.settings(), this.showTabs()));
 
   constructor() {
+    // Cùng path khác query giữ nguyên màn (E14). sd-view-tabs tự chọn trạng thái khi hiện.
+    this.#route.queryParamMap
+      .pipe(
+        map(params => params.get(ORDER_STATUS_PARAM)),
+        distinctUntilChanged(),
+        takeUntilDestroyed()
+      )
+      .subscribe(id => {
+        if (VIEWS.some(view => view.id === id)) this.tabsFromLink.set(true);
+      });
+
     let status = this.status();
     effect(() => {
       const next = this.status();
@@ -144,11 +160,12 @@ export class ListComponent {
       untracked(() => void this.table().reloadFirstPage());
     });
     // Bật/tắt tab trạng thái thì về "Tất cả".
-    let tabs = this.settings().tabs;
+    let tabs = this.showTabs();
     effect(() => {
-      const next = this.settings().tabs;
+      const next = this.showTabs();
       if (next === tabs) return;
       tabs = next;
+      if (next && untracked(this.tabsFromLink)) return;
       untracked(() => {
         this.status.set(null);
         // why: tắt tab thì sd-view-tabs bị huỷ nhưng param của nó còn trên URL; bật lại, nó mở view cũ đè lên "Tất cả"
@@ -159,6 +176,7 @@ export class ListComponent {
             queryParams: { [ORDER_STATUS_PARAM]: null },
             queryParamsHandling: 'merge',
             replaceUrl: true,
+            preserveFragment: true,
           });
       });
     });
@@ -203,13 +221,13 @@ export class ListComponent {
     return firstValueFrom(this.#orderService.list({ ...req, filters }));
   }
 
-  #tableOption(settings: PatternOrderSettings): SdTableOption<OrderDto> {
+  #tableOption(settings: PatternOrderSettings, withTabs: boolean): SdTableOption<OrderDto> {
     return {
       type: 'server',
       rowKey: 'id',
       items: (_, req) => this.#read(req),
       sort: { enable: true },
-      columns: columns(settings.tabs),
+      columns: columns(withTabs),
       paginate: { pageSize: settings.pageSize, pages: [10, 20, 50] },
       selector: settings.selector ? { visible: true, preserveSelection: true, actions: this.#selectorActions() } : { visible: false },
       reload: { visible: settings.footerButtons },

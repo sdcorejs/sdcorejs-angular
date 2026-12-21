@@ -175,7 +175,9 @@ export const routes: Routes = [
 ];
 ```
 
-Tab, score card và request dùng chung một state; đổi trạng thái thì đọc lại từ trang 1. Tab trạng thái là `sd-view-tabs` với một view hệ thống cho mỗi trạng thái (số đếm từ `counts`); `syncQueryParams` (cần `autoId`) giữ view đang mở trên URL (`view-order-status`), nên copy link, tải lại trang hay quay lại từ trang con vẫn đúng tab (E14):
+Tab, score card và request dùng chung trạng thái. Khi đổi trạng thái, bảng tải lại từ trang 1. Mỗi tab của `sd-view-tabs` là một view hệ thống có số đếm từ `counts`. Với `autoId` và `syncQueryParams`, tham số `view-order-status` giữ tab khi tải lại hoặc quay về từ trang con (E14).
+
+Mở `/pattern/order?view-order-status=shipping` trong phiên mới sẽ hiện tab Đang giao. Công tắc Tab trạng thái phản ánh lựa chọn này trong lần xem hiện tại và giữ nguyên tuỳ chọn đã lưu cho các lần sau. Tắt công tắc hoặc chọn Mặc định sẽ xoá riêng tham số trạng thái, giữ các tham số khác và phần sau dấu `#`.
 
 <!-- @source features/order/pages/list/list.component.html -->
 ```html
@@ -183,7 +185,7 @@ Tab, score card và request dùng chung một state; đổi trạng thái thì �
 <sd-page-list title="Đơn hàng" description="Đơn bán lẻ từ mọi kênh." [detail]="detailMode()" [autoCompact]="_settings.autoCompact">
   <div headerRight class="d-flex align-items-center gap-8 flex-wrap">
     <!-- Chỉ có ở /pattern. -->
-    <sd-pattern-settings-button />
+    <sd-pattern-settings-button [(tabsFromLink)]="tabsFromLink" />
     <sd-button
       *sdPermission="'PATTERN_ORDER_C_CREATE'"
       title="Tạo đơn hàng"
@@ -194,12 +196,13 @@ Tab, score card và request dùng chung một state; đổi trạng thái thì �
       [routerLink]="['create']" />
   </div>
 
-  @if (_settings.tabs) {
+  <!-- Chỉ có ở /pattern: tab theo "Tuỳ chỉnh hiển thị" hoặc link mang trạng thái. Màn thật luôn có hoặc không có tab. -->
+  @if (showTabs()) {
     <sd-view-tabs
       sdSubheader
       autoId="order-status"
       syncQueryParams
-      ariaLabel="Trạng thái đơn hàng"
+      [ariaLabel]="'core.module.pattern.order.status' | sdTranslate"
       [views]="views"
       [selectedId]="status() ?? 'all'"
       [counts]="viewCounts()"

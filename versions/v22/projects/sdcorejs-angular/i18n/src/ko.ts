@@ -1865,6 +1865,7 @@ export const KO_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.view-tabs.scope.shared': '공유된 보기',
   'core.component.view-tabs.load-error': '저장된 보기를 불러오지 못했습니다.',
   'core.component.view-tabs.actions': '보기 작업',
+  'core.module.pattern.order.status': '주문 상태',
   'core.component.print-sheet.paper': '용지 크기',
   'core.component.print-sheet.paper.a4': 'A4',
   'core.component.print-sheet.paper.a5': 'A5 세로',

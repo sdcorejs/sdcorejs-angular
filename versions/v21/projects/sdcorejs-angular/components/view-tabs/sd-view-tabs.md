@@ -215,7 +215,9 @@ Same rules as `syncQueryParams` of `sd-table`, `sd-tab-group` and `sd-anchor`:
 - When the param disappears (a link to a child page or a menu item without the query), the strip keeps its view and
   writes the param again.
 - Inside `sd-tab-router-outlet` the same path with another query is the same tab. A strip in a background router tab
-  does not write over the URL of the open one. No effect without Angular routes (`provideRouter`).
+  neither reads nor writes the URL, even when its tab shares the route of the open one (`/orders/1/edit` and
+  `/orders/2/edit`): it keeps its view, emits no `sdChange`, and goes back to its own URL when its tab opens again. No
+  effect without Angular routes (`provideRouter`).
 
 ## Sizes
 

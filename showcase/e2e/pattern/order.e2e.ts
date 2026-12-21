@@ -95,8 +95,8 @@ test.describe('order list', () => {
     await expect(tabs(page)).toHaveCount(0);
   });
 
-  test('drops the status of the tabs from the URL when the tabs are turned off', async ({ page }) => {
-    await openPattern(page, cfg({ tabs: true }));
+  test('drops the status of the tabs from the URL when the tabs are turned off, keeping the rest of the URL', async ({ page }) => {
+    await openPattern(page, `${cfg({ tabs: true })}&keep=1#note`);
     await tableRows(page);
     await tabs(page).nth(2).click();
     await expect(page).toHaveURL(/[?&]view-order-status=/);
@@ -106,6 +106,62 @@ test.describe('order list', () => {
     await settings.getByRole('switch').first().click();
     await expect(tabs(page)).toHaveCount(0);
     await expect(page).not.toHaveURL(/view-order-status=/);
+    await expect(page).toHaveURL(/[?&]keep=1(&|#|$)/);
+    await expect(page).toHaveURL(/#note$/);
+  });
+
+  test('opens a status link with a working switch without saving a preference', async ({ page }) => {
+    // A new session: "Tab trạng thái" is off.
+    await openPattern(page, 'order?view-order-status=shipping');
+    const rows = await tableRows(page);
+    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true');
+    await expect(rows.first()).toContainText('Đang giao');
+    for (const text of await rows.allInnerTexts()) expect(text).toContain('Đang giao');
+
+    // A link overrides the switch for this visit, including when going back to All.
+    await tabs(page).nth(0).click();
+    await expect(page).not.toHaveURL(/view-order-status/);
+    await expect(tabs(page)).toHaveCount(5);
+    await page.getByRole('button', { name: 'Tuỳ chỉnh hiển thị' }).click();
+    await expect(page.locator('.sd-side-drawer-active').getByRole('switch').first()).toBeChecked();
+
+    // Without a status in the link, the screen follows the setting again.
+    await page.goto('/pattern/order');
+    await tableRows(page);
+    await expect(tabs(page)).toHaveCount(0);
+  });
+
+  for (const action of ['switch', 'reset']) {
+    test(`hides tabs opened by a status link using the ${action}`, async ({ page }) => {
+      await openPattern(page, 'order?view-order-status=shipping&keep=1#note');
+      await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true');
+      await page.getByRole('button', { name: 'Tuỳ chỉnh hiển thị' }).click();
+      const settings = page.locator('.sd-side-drawer-active');
+      const toggle = settings.getByRole('switch').first();
+      await expect(toggle).toBeChecked();
+      if (action === 'switch') await toggle.click();
+      else await settings.getByRole('button', { name: 'Mặc định' }).click();
+      await expect(toggle).not.toBeChecked();
+      await expect(tabs(page)).toHaveCount(0);
+      await expect(page).toHaveURL(/\/pattern\/order\?keep=1#note$/);
+      await expect((await tableRows(page)).first()).toContainText('Chờ xác nhận');
+    });
+  }
+
+  test('follows a later link to the same list with a status while the tabs are off', async ({ page }) => {
+    await openPattern(page, 'order');
+    await tableRows(page);
+    await expect(tabs(page)).toHaveCount(0);
+
+    // Same path, another query (a link inside the app): the router keeps the list and only the query changes.
+    await page.evaluate(() => {
+      history.pushState(history.state, '', `${location.pathname}?view-order-status=done`);
+      dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
+    });
+    await expect(tabs(page).nth(3)).toHaveAttribute('aria-selected', 'true');
+    const rows = await tableRows(page);
+    await expect(rows.first()).toContainText('Hoàn tất');
+    for (const text of await rows.allInnerTexts()) expect(text).toContain('Hoàn tất');
   });
 });
 

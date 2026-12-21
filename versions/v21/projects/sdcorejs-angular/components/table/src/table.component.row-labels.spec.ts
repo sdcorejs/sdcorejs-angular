@@ -113,6 +113,62 @@ describe('SdTable row accessible names', () => {
     ]);
   }));
 
+  it('numbers grouped rows among data rows only, like the phone cards', fakeAsync(() => {
+    settle(
+      option({
+        selector: { visible: true },
+        expand: { onExpand: () => undefined },
+        commands: [{ icon: 'edit', title: 'Sửa', click: () => undefined }],
+        group: { fields: ['code'] },
+      } as Partial<Omit<LocalOption, 'type'>>)
+    );
+    const rowNumber = (index: number) => i18n.t('core.component.table.mobile.row', { index });
+    const labels = (selector: string) => all(selector).map(element => element.getAttribute('aria-label'));
+    expect(all('.sd-group-row').length).withContext('two groups of one row').toBe(2);
+    expect(labels('td.sd-selection-cell input[type="checkbox"]')).toEqual([selectRow(rowNumber(1)), selectRow(rowNumber(2))]);
+    expect(labels('td.mat-column-sdSubInformationAction sd-button button')).toEqual([
+      i18n.t('core.component.table.mobile.expand-row', { row: rowNumber(1) }),
+      i18n.t('core.component.table.mobile.expand-row', { row: rowNumber(2) }),
+    ]);
+    expect(labels('td.mat-column-sdCommand desktop-command button[mat-icon-button]')).toEqual([
+      `Sửa, ${rowNumber(1)}`,
+      `Sửa, ${rowNumber(2)}`,
+    ]);
+  }));
+
+  it('adds the page offset to the ordinal of grouped rows on later pages', fakeAsync(() => {
+    const rows: OrderRow[] = [1, 2, 3, 4].map(id => ({ id, code: `ĐH-${id}` }));
+    settle({
+      type: 'server',
+      items: (_filter, paging) => {
+        const start = (paging.pageNumber ?? 0) * 2;
+        return Promise.resolve({ items: rows.slice(start, start + 2), total: rows.length });
+      },
+      columns: [{ field: 'code', type: 'string', title: 'Mã' }],
+      filter: { disabled: true },
+      paginate: { pageSize: 2 },
+      index: { enabled: true },
+      selector: { visible: true },
+      group: { fields: ['code'] },
+    } as SdTableOption<OrderRow>);
+    const table = fixture.debugElement.query(By.directive(SdTable)).componentInstance as SdTable<OrderRow>;
+    table.paginator()!.nextPage();
+    tick(800);
+    flushMicrotasks();
+    fixture.detectChanges();
+    flush();
+    fixture.detectChanges();
+
+    const rowNumber = (index: number) => i18n.t('core.component.table.mobile.row', { index });
+    expect(table.pageOffset()).toBe(2);
+    expect(all('td.mat-column-sdIndex').map(cell => cell.textContent?.trim())).toEqual(['3', '4']);
+    expect(all('.sd-group-row').length).toBe(2);
+    expect(all<HTMLInputElement>('td.sd-selection-cell input[type="checkbox"]').map(input => input.getAttribute('aria-label'))).toEqual([
+      selectRow(rowNumber(3)),
+      selectRow(rowNumber(4)),
+    ]);
+  }));
+
   it('reads only plain group values, so an empty or object value does not end up in the name', fakeAsync(() => {
     settle(option());
     const table = fixture.debugElement.query(By.directive(SdTable)).componentInstance as SdTable<OrderRow>;

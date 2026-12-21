@@ -1866,6 +1866,7 @@ export const EN_MESSAGES = {
   'core.component.view-tabs.scope.shared': 'Shared view',
   'core.component.view-tabs.load-error': 'Could not load saved views.',
   'core.component.view-tabs.actions': 'View actions',
+  'core.module.pattern.order.status': 'Order status',
   'core.component.print-sheet.paper': 'Paper size',
   'core.component.print-sheet.paper.a4': 'A4',
   'core.component.print-sheet.paper.a5': 'A5 portrait',

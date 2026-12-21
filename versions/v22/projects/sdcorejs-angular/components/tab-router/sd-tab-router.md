@@ -330,7 +330,7 @@ export class OrderListPage {
 }
 ```
 
-- Query params written by `sd-table`, `sd-tab-group`, `sd-anchor` or `sd-view-tabs` with `syncQueryParams` (`table-<autoId>`, `tab-<autoId>`, `anchor-<autoId>`, `view-<autoId>`) are handled by those components; the screen does nothing for them.
+- Query params written by `sd-table`, `sd-tab-group`, `sd-anchor` or `sd-view-tabs` with `syncQueryParams` (`table-<autoId>`, `tab-<autoId>`, `anchor-<autoId>`, `view-<autoId>`) are handled by those components; the screen does nothing for them. Such a component reads and writes the URL only while its tab is the open one. Angular reuses one `ActivatedRoute` for paths of the same route config (`/orders/1/edit`, `/orders/2/edit`), and a parent route of the open tab stays in the router state, so a background tab would otherwise see the query of the open tab. It keeps its state instead, and the URL is checked again when its tab opens.
 - When each record needs its own tab, put its identity in the path (`/orders/detail/:id`), not in the query.
 
 ## Anti-patterns

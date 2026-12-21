@@ -200,6 +200,15 @@ for (const format of ['1.234.567,89', '1,234,567.89'] as const) {
         expect(keydown({ key: 'q', ctrlKey: true, altKey: true, modifierAltGraph: true } as KeyboardEventInit).defaultPrevented).toBeTrue();
       });
 
+      it('leaves keys that an IME is composing to the IME', () => {
+        // Mỗi cách báo IME được kiểm riêng: isComposing, rồi keyCode 229 (một số trình duyệt chỉ có cái này).
+        expect(keydown({ key: 'k', isComposing: true }).defaultPrevented).toBeFalse();
+        expect(keydown({ key: 'k', keyCode: 229 } as KeyboardEventInit).defaultPrevented).toBeFalse();
+        expect(keydown({ key: 'k' }).defaultPrevented)
+          .withContext('the same key outside an IME')
+          .toBeTrue();
+      });
+
       it('blocks a character outside the basic plane such as an emoji', () => {
         expect(keydown({ key: '😀' }).defaultPrevented).toBeTrue();
       });

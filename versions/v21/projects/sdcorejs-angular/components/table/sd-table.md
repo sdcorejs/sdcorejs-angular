@@ -941,7 +941,7 @@ Other callbacks live inside the `option` object (`onSelect`, `onReload`, `comman
 
 ## Row accessible names
 
-Desktop row controls are named after the row, from `mobile.rowLabel`, then the `rowKey` value, then "Row {n}" (i18n `core.component.table.mobile.row`), the same label the phone cards use:
+Desktop row controls are named after the row, from `mobile.rowLabel`, then the `rowKey` value, then "Row {n}" (i18n `core.component.table.mobile.row`; `n` counts data rows across pages, not group headings), the same label the phone cards use:
 
 - the select-all checkbox reads `core.component.table.mobile.select-page` ("Select this page");
 - each row checkbox or radio reads `core.component.table.mobile.select-row` ("Select ĐH-1024"); a group checkbox uses the group values as the row;

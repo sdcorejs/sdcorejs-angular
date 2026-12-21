@@ -649,7 +649,7 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
     this.unknownTotal() && !this.unknownTotalPagerVisible() && this.items().length ? (this.#shownPage()?.count ?? 0) : 0
   );
   readonly aggregateSnapshot = signal<AggregateSnapshot<T>>({ groups: new Map(), branches: new Map() });
-  readonly aggregateRenderHost: AggregateRenderHost<T> = { rows: new WeakMap(), indices: new WeakMap() };
+  readonly aggregateRenderHost: AggregateRenderHost<T> = { rows: new WeakMap(), indices: new WeakMap(), ordinals: new WeakMap() };
   #aggregateFilteredItems: SdTableItem<T>[] = [];
   #aggregateReady = false;
   #aggregateScopeComplete = false;

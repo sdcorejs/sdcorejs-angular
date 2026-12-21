@@ -49,6 +49,73 @@ describe('SdUnsavedChangesPromptContext.canSave', () => {
     withoutSave.destroy();
   });
 
+  it('is false for a watcher that sets canSave without a save callback', async () => {
+    service.register({ id: 'a', isDirty: signal(true), canSave: true });
+    expect((await ask()).canSave).toBeFalse();
+  });
+
+  // why: adapter riêng có thể vẫn trả 'save' khi context không lưu được; khi đó không được đánh dấu đã lưu rồi rời.
+  it('stays without saving or marking saved when the adapter answers save although the prompt cannot save', async () => {
+    const save = jasmine.createSpy('save').and.returnValue(true);
+    const withoutSave = service.register({ id: 'a', isDirty: signal(true), canSave: true });
+    const optedOut = service.register({ id: 'b', isDirty: signal(true), save, canSave: false });
+    TestBed.inject(SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER).confirm = () => 'save';
+
+    expect(await service.confirmLeave({ reason: 'navigation' })).toBeFalse();
+    expect(save).not.toHaveBeenCalled();
+    expect(withoutSave.dirty()).toBeTrue();
+    expect(optedOut.dirty()).toBeTrue();
+
+    // saveAll() is not a prompt: it still runs every save and marks a watcher without one saved.
+    expect(await service.saveAll()).toBeTrue();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(withoutSave.dirty()).toBeFalse();
+  });
+
+  it('stays, instead of throwing, when reading canSave or save throws', async () => {
+    const brokenCanSave = service.register({
+      id: 'a',
+      isDirty: signal(true),
+      save: () => true,
+      get canSave(): boolean {
+        throw new Error('boom');
+      },
+    });
+    await expectAsync(service.confirmLeave({ reason: 'navigation' })).toBeResolvedTo(false);
+    brokenCanSave.destroy();
+
+    service.register({
+      id: 'b',
+      isDirty: signal(true),
+      get save(): () => boolean {
+        throw new Error('boom');
+      },
+    });
+    await expectAsync(service.confirmLeave({ reason: 'navigation' })).toBeResolvedTo(false);
+    expect(contexts).toEqual([]);
+  });
+
+  it('rechecks every save before starting any writes when the adapter answers', async () => {
+    const save = jasmine.createSpy('save');
+    let allowed = true;
+    service.register({ id: 'first', isDirty: true, save });
+    service.register({
+      id: 'second',
+      isDirty: true,
+      save,
+      get canSave() {
+        return allowed;
+      },
+    });
+    TestBed.inject(SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER).confirm = context => {
+      expect(context.canSave).toBeTrue();
+      allowed = false;
+      return 'save';
+    };
+    expect(await service.confirmLeave()).toBeFalse();
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('runs the save callbacks when the adapter answers save', async () => {
     const save = jasmine.createSpy('save').and.returnValue(true);
     service.register({ id: 'a', isDirty: signal(true), save });

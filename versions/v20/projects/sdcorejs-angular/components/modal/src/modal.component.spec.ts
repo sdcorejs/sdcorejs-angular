@@ -1220,6 +1220,116 @@ describe('SdModal — Escape closes independently of the backdrop', () => {
 });
 
 // ---------------------------------------------------------------------------
+// Escape and backdrop follow the current flags, not the ones at open
+// ---------------------------------------------------------------------------
+
+describe('SdModal — dismiss flags changed while open', () => {
+  @Component({
+    standalone: true,
+    imports: [SdModal],
+    template: `
+      <sd-modal [view]="view" [disableEscapeClose]="disableEscape" [enableBackdropClose]="enableBackdrop" [beforeClose]="guard">
+        <span>body</span>
+      </sd-modal>
+    `,
+  })
+  class LiveFlagHostComponent {
+    view: 'dialog' | 'bottom-sheet' = 'dialog';
+    disableEscape = false;
+    enableBackdrop: boolean | undefined;
+    guard = jasmine.createSpy('beforeClose').and.returnValue(false);
+  }
+
+  function setup(view: 'dialog' | 'bottom-sheet', initial: Partial<LiveFlagHostComponent> = {}) {
+    TestBed.configureTestingModule({ imports: [LiveFlagHostComponent, NoopAnimationsModule] });
+    const fixture = TestBed.createComponent(LiveFlagHostComponent);
+    Object.assign(fixture.componentInstance, { view, ...initial });
+    fixture.detectChanges();
+    const modalDe = fixture.debugElement.query(By.directive(SdModal));
+    // why: mỗi lần mở là một ref mới, như Material.
+    const fakes = [makeFakeDialogRef(), makeFakeDialogRef()];
+    if (view === 'dialog') {
+      spyOn(modalDe.injector.get(MatDialog), 'open').and.returnValues(...fakes.map(fake => fake.ref));
+    } else {
+      const sheets = fakes.map(fake =>
+        Object.assign(fake.ref, { afterDismissed: () => fake.afterClosed$.asObservable(), dismiss: fake.ref.close })
+      );
+      spyOn(modalDe.injector.get(MatBottomSheet), 'open').and.returnValues(...(sheets as unknown as MatBottomSheetRef<any>[]));
+    }
+    const set = (patch: Partial<LiveFlagHostComponent>): void => {
+      Object.assign(fixture.componentInstance, patch);
+      fixture.detectChanges();
+    };
+    return { fixture, modal: modalDe.componentInstance as SdModal, fakes, set, guard: fixture.componentInstance.guard };
+  }
+
+  const escape = () => new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+
+  for (const view of ['dialog', 'bottom-sheet'] as const) {
+    it(`${view}: Escape stops reaching beforeClose once disableEscapeClose turns on while open`, async () => {
+      const { fixture, modal, fakes, set, guard } = setup(view);
+      modal.open();
+
+      set({ disableEscape: true });
+      const blocked = escape();
+      fakes[0].keydownEvents$.next(blocked);
+      await fixture.whenStable();
+      expect(guard).not.toHaveBeenCalled();
+      expect(blocked.defaultPrevented).toBeFalse();
+
+      set({ disableEscape: false });
+      fakes[0].keydownEvents$.next(escape());
+      await fixture.whenStable();
+      expect(guard).toHaveBeenCalledTimes(1);
+    });
+
+    it(`${view}: a modal opened with Escape blocked closes by Escape once allowed, across repeated opens`, async () => {
+      const { fixture, modal, fakes, set, guard } = setup(view, { disableEscape: true });
+      modal.open();
+      fakes[0].keydownEvents$.next(escape());
+      await fixture.whenStable();
+      expect(guard).not.toHaveBeenCalled();
+
+      set({ disableEscape: false });
+      fakes[0].keydownEvents$.next(escape());
+      await fixture.whenStable();
+      expect(guard).toHaveBeenCalledTimes(1);
+
+      fakes[0].afterClosed$.next();
+      set({ disableEscape: true });
+      modal.open();
+      fakes[1].keydownEvents$.next(escape());
+      await fixture.whenStable();
+      expect(guard).toHaveBeenCalledTimes(1);
+
+      set({ disableEscape: false });
+      fakes[1].keydownEvents$.next(escape());
+      await fixture.whenStable();
+      expect(guard).toHaveBeenCalledTimes(2);
+    });
+  }
+
+  it('backdrop and the Escape block of enableBackdropClose=false follow enableBackdropClose changed while open', async () => {
+    const { fixture, modal, fakes, set, guard } = setup('dialog');
+    modal.open();
+    fakes[0].backdropClick$.next(new MouseEvent('click'));
+    await fixture.whenStable();
+    expect(guard).withContext('backdrop blocked by default').not.toHaveBeenCalled();
+
+    set({ enableBackdrop: true });
+    fakes[0].backdropClick$.next(new MouseEvent('click'));
+    await fixture.whenStable();
+    expect(guard).toHaveBeenCalledTimes(1);
+
+    set({ enableBackdrop: false });
+    fakes[0].backdropClick$.next(new MouseEvent('click'));
+    fakes[0].keydownEvents$.next(escape());
+    await fixture.whenStable();
+    expect(guard).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Close button without a title
 // ---------------------------------------------------------------------------
 
