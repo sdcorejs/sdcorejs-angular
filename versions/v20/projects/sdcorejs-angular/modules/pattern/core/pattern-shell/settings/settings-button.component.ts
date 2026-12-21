@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, model, viewChild } from '@angular/core';
 import { SdButton } from '@sdcorejs/angular/components/button';
 import { SdSideDrawer } from '@sdcorejs/angular/components/side-drawer';
 import { SdSegmentedComponent, type SdSegmentedItem, type SdSegmentedModel } from '@sdcorejs/angular/forms/segmented';
@@ -32,7 +32,7 @@ const GROUPS: readonly { readonly title: string; readonly rows: readonly Row[] }
   {
     title: 'Vùng của trang',
     rows: [
-      { kind: 'switch', key: 'tabs', label: 'Tab trạng thái', hint: 'sdSubheader · sd-tab' },
+      { kind: 'switch', key: 'tabs', label: 'Tab trạng thái', hint: 'sdSubheader · sd-view-tabs' },
       { kind: 'switch', key: 'score', label: 'Score card', hint: 'nội dung phía trên sd-table' },
     ],
   },
@@ -139,7 +139,7 @@ const GROUPS: readonly { readonly title: string; readonly rows: readonly Row[] }
       autoId="pattern-settings"
       [container]="container()"
       (sdClosed)="store.open.set(false)">
-      <sd-button sdHeaderRight title="Mặc định" type="text" autoId="pattern-settings-reset" (click)="store.reset()" />
+      <sd-button sdHeaderRight title="Mặc định" type="text" autoId="pattern-settings-reset" (click)="reset()" />
       @let settings = store.settings();
       <div class="sd-pattern-settings">
         @for (group of groups; track group.title) {
@@ -157,8 +157,8 @@ const GROUPS: readonly { readonly title: string; readonly rows: readonly Row[] }
                     size="sm"
                     [autoId]="'pattern-setting-' + row.key"
                     [disabled]="disabled"
-                    [model]="settings[row.key]"
-                    (modelChange)="store.set(row.key, !!$event)" />
+                    [model]="settings[row.key] || (row.key === 'tabs' && tabsFromLink())"
+                    (modelChange)="setSwitch(row.key, !!$event)" />
                 } @else {
                   <sd-segmented
                     size="sm"
@@ -222,8 +222,20 @@ export class PatternSettingsButtonComponent {
   private readonly drawer = viewChild.required(SdSideDrawer);
   protected readonly store = inject(PatternSettingsStore);
   protected readonly groups = GROUPS;
+  /** A status link shows the tabs for this list only. Reflect that in the switch without saving a preference. */
+  readonly tabsFromLink = model(false);
   /** The body of the pattern shell: the drawer covers the screen, not the sample toolbar. */
   protected readonly container = computed(() => this.#host.closest<HTMLElement>('.sd-pattern-shell__body'));
+
+  protected setSwitch(key: BooleanKey, value: boolean): void {
+    if (key === 'tabs') this.tabsFromLink.set(false);
+    this.store.set(key, value);
+  }
+
+  protected reset(): void {
+    this.tabsFromLink.set(false);
+    this.store.reset();
+  }
 
   protected toggle(): void {
     if (this.store.open()) {

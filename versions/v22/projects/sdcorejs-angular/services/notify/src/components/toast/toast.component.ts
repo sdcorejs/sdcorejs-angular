@@ -134,7 +134,14 @@ export class ToastComponent implements OnInit, OnDestroy {
   }
 
   onActionClick(): void {
-    this.data.onAction?.();
+    // why: action (Hoàn tác, Mở…) là lựa chọn cuối của toast; để toast nằm lại thì bấm lần hai chạy lại action. Trong
+    // 200ms đóng, pointer-events: none chỉ chặn chuột — giữ Enter hay Enter rồi Space vẫn bấm lại nút đang focus.
+    if (this.isClosing()) return;
+    try {
+      this.data.onAction?.();
+    } finally {
+      this.close();
+    }
   }
 
   toggleExpand(): void {

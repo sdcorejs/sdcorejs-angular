@@ -79,10 +79,12 @@ describe('SdUnsavedChangesService', () => {
     const first = service.confirmLeave({ reason: 'navigation' });
     const second = service.confirmLeave({ reason: 'close' });
 
-    expect(second).toBe(first);
+    // why: mỗi caller nhận promise riêng (mỗi caller có thể cần hỏi thêm phần của nó), nhưng chỉ một dialog và cùng kết quả.
     expect(confirm).toHaveBeenCalledTimes(1);
     pending.resolve('save');
     expect(await first).toBeTrue();
+    expect(await second).toBeTrue();
+    expect(confirm).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledTimes(1);
 
     dirty.set(true);
@@ -95,6 +97,35 @@ describe('SdUnsavedChangesService', () => {
     confirm.and.resolveTo('discard');
     expect(await service.confirmLeave()).toBeTrue();
     expect(discard).toHaveBeenCalledTimes(1);
+  });
+
+  // why: save lạc quan xoá cờ bẩn trước khi gửi; điều hướng khác đến lúc đó mà rời trang thì lỗi lưu sau đó mất.
+  it('stays when another navigation arrives while "save and leave" is still saving', async () => {
+    const dirty = signal(true);
+    const started = deferred<void>();
+    const stored = deferred<boolean>();
+    service.register({
+      id: 'editor',
+      isDirty: dirty,
+      // Clears its flag before the request and sets it again when the request fails.
+      save: async () => {
+        dirty.set(false);
+        started.resolve();
+        if (await stored.promise) return true;
+        dirty.set(true);
+        return false;
+      },
+    });
+    confirm.and.resolveTo('save');
+
+    const leaving = service.confirmLeave({ reason: 'navigation' });
+    await started.promise;
+    expect(await service.confirmLeave({ reason: 'navigation' })).toBeFalse();
+    stored.resolve(false);
+
+    expect(await leaving).toBeFalse();
+    expect(dirty()).toBeTrue();
+    expect(confirm).toHaveBeenCalledTimes(1);
   });
 
   it('asks the adapter passed to confirmLeave instead of the provided one', async () => {

@@ -47,7 +47,7 @@ None — content is bound exclusively via `model`.
   - **Parent → editor**: when the `model` signal changes externally, the textarea text is updated. Non-strings are stringified (JSON.stringify for `language='json'`, `String(...)` otherwise).
   - **Editor → parent**: on every keystroke, raw text is emitted via `model.set(...)`. For `language='json'`, the component tries `JSON.parse(text)` first and emits the parsed object (so consumers receive a real object); on parse failure, it emits the raw string.
 - **Loop guard**: the last emitted value is recorded; if the parent re-sets the same value, the inbound effect skips re-stringifying.
-- **Copy**: header copy button uses Angular CDK `Clipboard`. Success state ("Copied") auto-resets after 2000 ms.
+- **Copy**: header copy button uses Angular CDK `Clipboard`. Its text is translated (`core.component.code-editor.copy` / `.copied`) and is the button's accessible name. Success state auto-resets after 2000 ms.
 - **Highlighting**: PrismJS imports `typescript`, `json`, `css`, `scss`, and `markup` (HTML).
 - **Trailing newline**: highlighted output appends `\n` to prevent a textarea cursor from clipping the last line.
 
@@ -55,7 +55,7 @@ None — content is bound exclusively via `model`.
 - A dark-themed code "card" with a header bar at the top.
 - **Header (left)**: macOS-style traffic-light dots (red/yellow/green) — purely decorative.
 - **Header (center)**: language uppercase ("TYPESCRIPT") followed by a faint `(EDITING)` or `(READ ONLY)` label.
-- **Header (right)**: a "Copy" button with a copy icon; flips to a green check + "Copied" for 2 s after a successful copy.
+- **Header (right)**: a copy button (`type="button"`) with a copy icon and translated text; flips to a green check + the "copied" text for 2 s after a successful copy.
 - **Body**: PrismJS-highlighted `<pre><code>` block; when editable, an invisible-but-aligned `<textarea>` overlays the highlighted view (textarea text is transparent; you read color from the `<pre>` underneath).
 - Body scrolls vertically beyond `maxHeight`.
 

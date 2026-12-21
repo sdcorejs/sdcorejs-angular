@@ -160,6 +160,65 @@ for (const format of ['1.234.567,89', '1,234,567.89'] as const) {
         });
       }
 
+      function keydown(init: KeyboardEventInit): KeyboardEvent {
+        input.value = '12';
+        input.setSelectionRange(input.value.length, input.value.length);
+        const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+        input.dispatchEvent(event);
+        return event;
+      }
+
+      for (const init of [
+        { key: 'c', metaKey: true },
+        { key: 'x', metaKey: true },
+        { key: 'a', metaKey: true },
+        { key: 'z', metaKey: true },
+        { key: 'z', ctrlKey: true },
+        { key: 'y', ctrlKey: true },
+        { key: 'Z', ctrlKey: true, shiftKey: true },
+      ]) {
+        it(`lets the editing shortcut ${JSON.stringify(init)} through`, () => {
+          expect(keydown(init).defaultPrevented).toBeFalse();
+        });
+      }
+
+      for (const key of ['Enter', 'Escape', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Tab', 'Backspace', 'Delete', 'F5']) {
+        it(`lets the control key ${key} through`, () => {
+          expect(keydown({ key }).defaultPrevented).toBeFalse();
+        });
+      }
+
+      it('still blocks a letter typed without modifiers', () => {
+        expect(keydown({ key: 'a' }).defaultPrevented).toBeTrue();
+      });
+
+      it('still blocks a symbol typed with Alt / Option', () => {
+        expect(keydown({ key: '¡', altKey: true }).defaultPrevented).toBeTrue();
+      });
+
+      it('still blocks a letter typed with AltGr, which also reports Ctrl', () => {
+        expect(keydown({ key: 'q', ctrlKey: true, altKey: true, modifierAltGraph: true } as KeyboardEventInit).defaultPrevented).toBeTrue();
+      });
+
+      it('leaves keys that an IME is composing to the IME', () => {
+        // Mỗi cách báo IME được kiểm riêng: isComposing, rồi keyCode 229 (một số trình duyệt chỉ có cái này).
+        expect(keydown({ key: 'k', isComposing: true }).defaultPrevented).toBeFalse();
+        expect(keydown({ key: 'k', keyCode: 229 } as KeyboardEventInit).defaultPrevented).toBeFalse();
+        expect(keydown({ key: 'k' }).defaultPrevented)
+          .withContext('the same key outside an IME')
+          .toBeTrue();
+      });
+
+      it('blocks a character outside the basic plane such as an emoji', () => {
+        expect(keydown({ key: '😀' }).defaultPrevented).toBeTrue();
+      });
+
+      it('ignores a keydown that carries no key, as sent by autofill', () => {
+        const event = new Event('keydown', { cancelable: true }) as KeyboardEvent;
+        expect(() => comp.onKeydown(event)).not.toThrow();
+        expect(event.defaultPrevented).toBeFalse();
+      });
+
       it('requires groups of three digits in the numeric pattern', () => {
         const pattern = new RegExp(`^${comp.regexPattern()}`);
         expect(pattern.test(`1${thousand}234${thousand}567`)).toBeTrue();

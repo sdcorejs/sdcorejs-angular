@@ -3,7 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { ɵSdQueryParamSync, ɵsdQueryParamState, ɵsdQueryParamSync } from './query-param-sync';
+import { ɵSD_QUERY_PARAM_SCOPE, ɵSdQueryParamSync, ɵsdQueryParamState, ɵsdQueryParamSync } from './query-param-sync';
+
+/** Whether the page of the `scoped` routes is the open one, like a tab of `sd-tab-router-outlet`. */
+const pageShown = signal(true);
+const scoped = [{ provide: ɵSD_QUERY_PARAM_SCOPE, useValue: { active: () => pageShown() } }];
 
 @Component({ standalone: true, selector: 'sd-qp-page-a', template: 'a' })
 class PageA {
@@ -25,11 +29,13 @@ describe('ɵsdQueryParamSync', () => {
   let router: Router;
 
   beforeEach(() => {
+    pageShown.set(true);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
           { path: 'a', component: PageA },
           { path: 'b', component: PageB },
+          { path: 'scoped', component: PageA, providers: scoped },
         ]),
       ],
     });
@@ -130,6 +136,35 @@ describe('ɵsdQueryParamSync', () => {
 
     expect(router.url).toBe('/b');
   });
+
+  // why: trang nền của sd-tab-router-outlet có thể dùng chung ActivatedRoute (vẫn trong cây router) với trang đang mở.
+  it('neither reads nor writes while its page is in the background, though its route is still in the router state', async () => {
+    const harness = await RouterTestingHarness.create('/scoped?x=1');
+    const page = harness.routeDebugElement!.componentInstance as PageA;
+
+    pageShown.set(false);
+    expect(page.sync.value('x')).toBeNull();
+    page.sync.write('x', '2');
+    await flush(harness);
+    expect(router.url).toBe('/scoped?x=1');
+
+    pageShown.set(true);
+    expect(page.sync.value('x')).toBe('1');
+    page.sync.write('x', '2');
+    await flush(harness);
+    expect(router.url).toBe('/scoped?x=2');
+  });
+
+  it('drops a queued write when its page goes to the background before the write is flushed', async () => {
+    const harness = await RouterTestingHarness.create('/scoped');
+    const page = harness.routeDebugElement!.componentInstance as PageA;
+
+    page.sync.write('x', '1');
+    pageShown.set(false);
+    await flush(harness);
+
+    expect(router.url).toBe('/scoped');
+  });
 });
 
 @Component({ standalone: true, selector: 'sd-qp-state-page', template: 'state' })
@@ -161,11 +196,13 @@ describe('ɵsdQueryParamState', () => {
   let router: Router;
 
   beforeEach(() => {
+    pageShown.set(true);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
           { path: 's', component: StatePage },
           { path: 'b', component: PageB },
+          { path: 'scoped', component: StatePage, providers: scoped },
         ]),
       ],
     });
@@ -218,6 +255,35 @@ describe('ɵsdQueryParamState', () => {
     await settle(harness);
     expect(page.state()).toBe('v3');
     expect(router.url).toBe('/s?demo-demo=v3');
+  });
+
+  it('keeps its state while its page is in the background and checks the URL of the page when it opens again', async () => {
+    const harness = await RouterTestingHarness.create('/scoped?demo-demo=v1');
+    const page = harness.routeDebugElement!.componentInstance as StatePage;
+    await settle(harness);
+    expect(page.state()).toBe('v1');
+
+    // Another tab of the same route opens with its own query; the page sees it through the shared route.
+    pageShown.set(false);
+    await router.navigateByUrl('/scoped?demo-demo=v2');
+    await settle(harness);
+    expect(page.applied).toEqual(['v1']);
+    expect(page.state()).toBe('v1');
+
+    // Neither a state change nor the param leaving the URL makes it write over the URL of the open page.
+    page.state.set('v3');
+    await settle(harness);
+    await router.navigateByUrl('/scoped');
+    await settle(harness);
+    expect(router.url).toBe('/scoped');
+
+    // Its tab opens again on its last query: nothing to apply, and the state changed meanwhile goes to the URL.
+    await router.navigateByUrl('/scoped?demo-demo=v1');
+    pageShown.set(true);
+    await settle(harness);
+    expect(page.applied).toEqual(['v1']);
+    expect(page.state()).toBe('v3');
+    expect(router.url).toBe('/scoped?demo-demo=v3');
   });
 
   it('replaces a rejected param with the current state', async () => {

@@ -1,8 +1,10 @@
 <ng-template #templateRef>
   @let _title = title();
+  @let _hideClose = hideClose();
   <div #modal class="sd-modal-root" [attr.data-autoId]="autoId()" [attr.data-opened]="dataOpened()">
     @if (!lazyLoadContent() || alreadyOpened()) {
-      @if (_title) {
+      <!-- why: header (và nút đóng) không còn phụ thuộc title; modal không title trước đây mất luôn nút X. -->
+      @if (_title || !_hideClose) {
         <div class="sd-modal-header">
           <div class="sd-modal-header-left">
             <ng-content select="[sdHeaderLeft]">
@@ -11,11 +13,11 @@
           </div>
           <div class="sd-modal-header-right">
             <ng-content select="[sdHeaderRight]"></ng-content>
-            @if (!hideClose()) {
+            @if (!_hideClose) {
               <button
                 type="button"
                 class="sd-modal-close-btn"
-                aria-label="Close"
+                [attr.aria-label]="'core.common.close' | sdTranslate"
                 (click)="close()"
                 [attr.data-autoId]="closeButtonAutoId()">
                 <sd-icon name="close"></sd-icon>

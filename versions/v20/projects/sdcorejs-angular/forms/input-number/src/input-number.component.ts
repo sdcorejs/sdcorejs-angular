@@ -530,13 +530,19 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
   };
 
   onKeydown = (event: KeyboardEvent) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v') return;
-    const key = event.keyCode || event.charCode;
-    if (key == 8 || key == 46 || key == 37 || key == 39 || key == 35 || key == 36 || key == 9) return;
-    if (event.ctrlKey && (event.key == 'c' || event.key == 'x' || event.key == 'a')) return;
-    if (event.shiftKey && key == 9) return;
+    // why: chỉ kiểm ký tự in được. Danh sách keyCode cũ chặn Cmd+C/X/A trên macOS, Ctrl+Z,
+    // Enter (mất submit ngầm của form) và Esc (overlay bao ngoài không đóng được).
+    // Tổ hợp Ctrl/Cmd là phím tắt chỉnh sửa; AltGr báo ctrlKey nhưng gõ ra ký tự nên vẫn phải kiểm.
+    if ((event.ctrlKey || event.metaKey) && !event.getModifierState?.('AltGraph')) return;
+    // why: phím trong lúc IME ghép chữ (isComposing, hoặc keyCode 229 ở trình duyệt chỉ báo cái này) thuộc về IME; chặn
+    // nó làm hỏng phần đang ghép. Chữ ghép xong được kiểm ở onCompositionEnd.
+    if (event.isComposing || event.keyCode === 229) return;
+    // why: autofill / trình quản lý mật khẩu phát keydown không có key. Phím điều khiển (Enter, Escape, mũi tên, Tab,
+    // F1…) có key dài hơn một ký tự; đếm theo code point để emoji (2 code unit) vẫn bị kiểm.
+    const key = event.key;
+    if (typeof key !== 'string' || [...key].length !== 1) return;
 
-    this.#checkValue(event, event.key);
+    this.#checkValue(event, key);
   };
 
   onPaste(event: ClipboardEvent) {

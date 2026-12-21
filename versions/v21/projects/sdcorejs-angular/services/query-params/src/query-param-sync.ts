@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, InjectionToken, effect, inject, signal, untracked } from '@angular/core';
 import {
   ActivatedRoute,
   ActivatedRouteSnapshot,
@@ -19,13 +19,29 @@ const isNavigationDone = (event: RouterEvent): boolean =>
   event instanceof NavigationSkipped;
 
 /**
+ * Container giữ trang sống trong lúc hiện trang khác (tab của `sd-tab-router-outlet`), cấp cho từng trang. Nội bộ: tên
+ * và hình dạng có thể đổi mà không báo trước.
+ */
+export interface ɵSdQueryParamScope {
+  /**
+   * Trang đang hiển thị, nên URL là của nó. Trang nền có thể dùng chung `ActivatedRoute` với trang đang mở (Angular dùng
+   * lại route cho cùng `Route` config, vd `/edit/1` và `/edit/2`; route cha của trang đang mở cũng vẫn trong cây) và thấy
+   * query của trang đó. Đọc signal: effect gọi hàm này chạy lại khi trang được mở hay bị ẩn.
+   */
+  active(): boolean;
+}
+
+/** Scope của trang chứa component; không có thì URL luôn là của component. Nội bộ. */
+export const ɵSD_QUERY_PARAM_SCOPE = new InjectionToken<ɵSdQueryParamScope>('ɵSD_QUERY_PARAM_SCOPE');
+
+/**
  * Đọc/ghi một query param làm nơi giữ state của component (`syncQueryParams` của `sd-table`, `sd-tab-group`,
- * `sd-anchor`). Nội bộ: tên và hình dạng có thể đổi mà không báo trước.
+ * `sd-anchor`, `sd-view-tabs`). Nội bộ: tên và hình dạng có thể đổi mà không báo trước.
  */
 export interface ɵSdQueryParamSync {
   /** `false` khi app không có Router: mọi hàm khác là no-op. */
   readonly available: boolean;
-  /** Giá trị hiện tại của `name` trên route của component, `null` khi không có. */
+  /** Giá trị hiện tại của `name` trên route của component, `null` khi không có hoặc trang đang nằm nền. */
   value(name: string): string | null;
   /** Phát giá trị hiện tại rồi mỗi lần `name` đổi (không phát trùng). Không có Router thì không phát. */
   changes(name: string): Observable<string | null>;
@@ -37,6 +53,8 @@ interface PendingWrite {
   value: string | null;
   route: ActivatedRoute | null;
   owner: object;
+  /** Trang của component đang mở; `false` lúc flush (vd vừa điều hướng sang tab khác) thì bỏ ghi. */
+  active: () => boolean;
 }
 
 /** Hàng đợi ghi dùng chung cho cả app: một navigation cho mọi param ghi trong cùng lượt. */
@@ -47,9 +65,9 @@ export class ɵSdQueryParamWriter {
   #scheduled = false;
   #waiting = false;
 
-  queue(owner: object, route: ActivatedRoute | null, name: string, value: string | null): void {
+  queue(owner: object, route: ActivatedRoute | null, name: string, value: string | null, active = () => true): void {
     if (!this.#router) return;
-    this.#pending.set(name, { value, route, owner });
+    this.#pending.set(name, { value, route, owner, active });
     this.#schedule();
   }
 
@@ -91,7 +109,9 @@ export class ɵSdQueryParamWriter {
     const queryParams: Record<string, string | null> = {};
     let changed = false;
     for (const [name, write] of this.#pending) {
-      if (write.route && !isRouteActive(router, write.route.snapshot)) continue;
+      // why: route của trang nền vẫn có thể nằm trong cây router (xem ɵSdQueryParamScope); chỉ kiểm cây thì ghi đè URL
+      // của tab đang mở.
+      if (!write.active() || (write.route && !isRouteActive(router, write.route.snapshot))) continue;
       if (current.get(name) === write.value) continue;
       queryParams[name] = write.value;
       changed = true;
@@ -102,7 +122,10 @@ export class ɵSdQueryParamWriter {
   }
 }
 
-/** Snapshot nằm trong cây router state hiện tại: route đó đang hiển thị (không phải tab nền hay trang đã rời). */
+/**
+ * Snapshot nằm trong cây router state hiện tại: route đó chưa bị rời. Chưa đủ cho tab nền dùng chung route với tab đang
+ * mở (xem `ɵSdQueryParamScope`).
+ */
 const isRouteActive = (router: Router, snapshot: ActivatedRouteSnapshot): boolean => {
   const stack: ActivatedRouteSnapshot[] = [router.routerState.snapshot.root];
   while (stack.length) {
@@ -115,11 +138,12 @@ const isRouteActive = (router: Router, snapshot: ActivatedRouteSnapshot): boolea
 
 /**
  * Tạo binding đọc/ghi query param cho component hiện tại. Gọi trong injection context. Ghi đang chờ bị huỷ khi
- * component huỷ; ghi của route không còn hiển thị bị bỏ.
+ * component huỷ; ghi của route không còn hiển thị hay của trang đang nằm nền bị bỏ.
  */
 export const ɵsdQueryParamSync = (): ɵSdQueryParamSync => {
   const router = inject(Router, { optional: true });
   const route = inject(ActivatedRoute, { optional: true });
+  const scope = inject(ɵSD_QUERY_PARAM_SCOPE, { optional: true });
   const writer = inject(ɵSdQueryParamWriter);
   const owner = {};
   let destroyed = false;
@@ -134,8 +158,13 @@ export const ɵsdQueryParamSync = (): ɵSdQueryParamSync => {
     return { available: false, value: () => null, changes: () => NEVER, write: () => undefined };
   }
 
-  const value = (name: string): string | null =>
-    route ? route.snapshot.queryParamMap.get(name) : router.parseUrl(router.url).queryParamMap.get(name);
+  const active = (): boolean => !scope || scope.active();
+
+  const value = (name: string): string | null => {
+    // why: snapshot của route dùng chung là của trang đang mở; trang nền đọc vào thì mở nhầm state của trang đó.
+    if (!untracked(active)) return null;
+    return route ? route.snapshot.queryParamMap.get(name) : router.parseUrl(router.url).queryParamMap.get(name);
+  };
 
   const changes = (name: string): Observable<string | null> =>
     (route
@@ -152,7 +181,7 @@ export const ɵsdQueryParamSync = (): ɵSdQueryParamSync => {
     value,
     changes,
     write: (name, next) => {
-      if (!destroyed) writer.queue(owner, route, name, next);
+      if (!destroyed && untracked(active)) writer.queue(owner, route, name, next, active);
     },
   };
 };
@@ -179,7 +208,10 @@ export interface ɵSdQueryParamStateOptions {
 }
 
 export interface ɵSdQueryParamState {
-  /** Giá trị param hiện trên URL; `null` khi tắt, thiếu `autoId` hoặc không có param. Dùng để áp state trước lần đọc đầu. */
+  /**
+   * Giá trị param hiện trên URL; `null` khi tắt, thiếu `autoId`, không có param hoặc trang đang nằm nền. Dùng để áp state
+   * trước lần đọc đầu.
+   */
   value(): string | null;
 }
 
@@ -189,10 +221,12 @@ export interface ɵSdQueryParamState {
  * - URL có param khác state (lúc mở hay đổi từ ngoài) → `apply`.
  * - State đổi → ghi (mặc định thì xoá param). Lần URL đổi do chính binding này ghi không bị áp dụng lại.
  * - Param biến mất (vd bấm menu không có query) → giữ state và ghi lại.
+ * - Trang nằm nền (`ɵSD_QUERY_PARAM_SCOPE`) → không áp, không ghi; trang được mở lại thì URL lúc đó được xét như trên.
  * - Bật mà thiếu `autoId` → không làm gì, cảnh báo một lần (chỉ khi app có route).
  */
 export const ɵsdQueryParamState = (options: ɵSdQueryParamStateOptions): ɵSdQueryParamState => {
   const sync = ɵsdQueryParamSync();
+  const scope = inject(ɵSD_QUERY_PARAM_SCOPE, { optional: true });
   const value = signal<string | null | undefined>(undefined);
   // why: giá trị mình đã ghi nhưng URL chưa phản hồi. URL phát lại đúng giá trị đó là "tiếng vọng", không phải thay đổi
   // từ ngoài — áp dụng lại sẽ giật state về giá trị cũ khi người dùng thao tác nhanh hơn navigation. Ghi có thể bị gộp
@@ -232,6 +266,13 @@ export const ɵsdQueryParamState = (options: ɵSdQueryParamStateOptions): ɵSdQu
     const current = value();
     // why: thoát trước khi đọc state — bảng tắt sync không phải serialize state mỗi lần lọc.
     if (!param || current === undefined) return;
+    // why: trang nền thấy query của trang đang mở (route dùng chung): áp vào là đổi state của trang nền theo trang kia,
+    // ghi lại là đè URL của trang kia. Ghi đang chờ của nó bị bỏ nên không còn tiếng vọng nào về. `processed` giữ nguyên:
+    // mở lại tab, tab-router điều hướng về query cuối của tab, nên chỉ giá trị khác lúc rời tab mới được áp.
+    if (scope && !scope.active()) {
+      echoes.length = 0;
+      return;
+    }
     const ready = options.ready ? options.ready() : true;
     const state = options.state();
     if (!ready) return;

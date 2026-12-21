@@ -34,7 +34,7 @@ describe('aggregate render projection', () => {
       item.meta.tree = { level, isExpanded: true, hasChildren: level < 2 };
       return item;
     });
-    const host: AggregateRenderHost<Row> = { rows: new WeakMap(), indices: new WeakMap() };
+    const host: AggregateRenderHost<Row> = { rows: new WeakMap(), indices: new WeakMap(), ordinals: new WeakMap() };
     const pipe = new SdAggregateRowsPipe();
     const result = pipe.transform(rows, snapshot, option, host);
     expect(result.length).toBe(5);
@@ -42,8 +42,32 @@ describe('aggregate render projection', () => {
     expect(host.rows.get(result[3])).toBe(snapshot.branches.get(child));
     expect(host.rows.get(result[4])).toBe(snapshot.branches.get(root));
     expect(host.indices.get(rows[2])).toBe(2);
+    expect(host.ordinals.get(rows[2])).withContext('every tree row is a data row').toBe(2);
     expect(rows.length).toBe(3);
     rows[0].meta.tree!.isExpanded = false;
     expect(pipe.transform([rows[0]], snapshot, option, host)).toEqual([rows[0]]);
+  });
+
+  it('numbers data rows without counting group headers', () => {
+    const header = (key: string) => {
+      const item = MapToSdTableItem<Row>({} as Row);
+      item.meta.group = { isGroupHeader: true, key };
+      return item;
+    };
+    const rows = [header('a'), MapToSdTableItem<Row>({ value: 1 }), header('b'), MapToSdTableItem<Row>({ value: 2 })];
+    const option: SdTableOption<Row> = {
+      type: 'local',
+      items: () => [],
+      columns: [{ field: 'value', title: 'Value', type: 'number' }],
+      group: { fields: ['value'] },
+    };
+    const host: AggregateRenderHost<Row> = { rows: new WeakMap(), indices: new WeakMap(), ordinals: new WeakMap() };
+    new SdAggregateRowsPipe().transform(rows, { groups: new Map(), branches: new Map() }, option, host);
+
+    expect([rows[1], rows[3]].map(row => host.ordinals.get(row))).toEqual([0, 1]);
+    expect([rows[1], rows[3]].map(row => host.indices.get(row)))
+      .withContext('commands keep their original index')
+      .toEqual([1, 3]);
+    expect(host.ordinals.has(rows[0])).toBeFalse();
   });
 });

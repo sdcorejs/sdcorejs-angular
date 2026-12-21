@@ -100,6 +100,7 @@ saves under its own key (`filter.savedFilters`), so filters saved after the upgr
 | `controls` | `string \| undefined` | `undefined` | `id` of the content the views filter, set as `aria-controls` of the open tab only. |
 | `ariaLabel` | `string \| null` | `null` | Accessible name of the tablist. |
 | `autoId` | `string \| null` | `null` | E2E scope, see [E2E hooks](#e2e-hooks). |
+| `syncQueryParams` | `boolean` | `false` | `booleanAttribute` transform. Writes the open view's id to the query param `view-<autoId>` and opens that view again when the link is opened. Needs `autoId`. See [URL state](#url-state-syncqueryparams). |
 
 ## Outputs
 
@@ -193,6 +194,30 @@ the next list. Copy them once into your store if users must manage them.
 `NOT_NULL` are never empty), sorts filters by `field`, defaults `logic` to `'AND'` (and ignores it with one filter or
 none), trims `search`, and compares values as stable JSON: object keys in any order, dates by instant, `IN` / `NOT_IN`
 values as a set. `null` equals the empty query. Nested `AND` / `OR` groups are normalised the same way.
+
+## URL state (`syncQueryParams`)
+
+```html
+<!-- /orders?view-orders=shipping opens on "Đang giao" -->
+<sd-view-tabs autoId="orders" syncQueryParams [views]="views" [(selectedId)]="viewId" (sdChange)="apply($event)" />
+```
+
+Same rules as `syncQueryParams` of `sd-table`, `sd-tab-group` and `sd-anchor`:
+
+- Param name: `view-<autoId>`, using the `autoId` you pass. Value: the id of the open view.
+- The param is removed while the default view is open, so a page in its default state keeps a clean URL.
+- The URL is updated with `replaceUrl` (no history entry per view). Other query params and the fragment are kept.
+- Opening the link, or a later navigation with another id, opens that view like a click: `selectedId` changes and
+  `sdChange` is emitted once, so the table applies the view's query. When `selectedId` matches no view yet, the view
+  in the link is opened directly instead of the default view. A personal or shared view opens once the store has
+  listed it; set `store` and `storeKey` from the first render, since a strip without a key has no personal views and
+  drops an id it does not know. An unknown or disabled id is ignored and the URL is rewritten with the open view.
+- When the param disappears (a link to a child page or a menu item without the query), the strip keeps its view and
+  writes the param again.
+- Inside `sd-tab-router-outlet` the same path with another query is the same tab. A strip in a background router tab
+  neither reads nor writes the URL, even when its tab shares the route of the open one (`/orders/1/edit` and
+  `/orders/2/edit`): it keeps its view, emits no `sdChange`, and goes back to its own URL when its tab opens again. No
+  effect without Angular routes (`provideRouter`).
 
 ## Sizes
 

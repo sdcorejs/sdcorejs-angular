@@ -24,6 +24,8 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.table.mobile.select-row': 'Chọn {row}',
   'core.component.table.mobile.commands-for': 'Thao tác với {row}',
   'core.component.table.mobile.expand-row': 'Mở/đóng chi tiết {row}',
+  'core.component.table.select-group': 'Chọn nhóm {group}',
+  'core.component.table.toggle-group': 'Mở/đóng nhóm {group}',
   'core.component.table.mobile.level': 'Cấp {level}',
   'core.component.table.mobile.selected-across-pages': 'Đã chọn {count} — {here} ở trang này',
   'core.component.table.mobile.selected': 'Đã chọn {count}',
@@ -259,7 +261,11 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.tree.retry': 'Thử lại',
   'core.component.section.expand': 'Mở rộng {title}',
   'core.component.section.collapse': 'Thu gọn {title}',
-  'core.service.unsaved-changes.message': 'Bạn có thay đổi chưa lưu. Bỏ thay đổi và tiếp tục?',
+  'core.service.unsaved-changes.message': 'Bạn có thay đổi chưa lưu.',
+  'core.service.unsaved-changes.title': 'Rời đi khi chưa lưu?',
+  'core.service.unsaved-changes.stay': 'Ở lại',
+  'core.service.unsaved-changes.discard': 'Bỏ thay đổi',
+  'core.service.unsaved-changes.save': 'Lưu và rời',
   'core.component.job-progress.status.idle': 'Sẵn sàng',
   'core.component.job-progress.status.queued': 'Đang chờ',
   'core.component.job-progress.status.running': 'Đang thực hiện',
@@ -444,8 +450,8 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.form-builder.collapsible': 'Cho phép thu gọn/mở rộng',
 
   // ---- Component: code-editor ----
-  'core.component.code-editor.copied': 'Đã copy!',
-  'core.component.code-editor.copy': 'Copy code',
+  'core.component.code-editor.copied': 'Đã sao chép!',
+  'core.component.code-editor.copy': 'Sao chép mã',
 
   // ---- Component: import-excel ----
   'core.component.import-excel.choose-hint': 'Chọn tệp .xlsx theo mẫu, tối đa {limit} dòng.',
@@ -1862,6 +1868,7 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.component.view-tabs.scope.shared': 'Chế độ xem được chia sẻ',
   'core.component.view-tabs.load-error': 'Không tải được chế độ xem đã lưu.',
   'core.component.view-tabs.actions': 'Thao tác với chế độ xem',
+  'core.module.pattern.order.status': 'Trạng thái đơn hàng',
   'core.component.print-sheet.paper': 'Khổ giấy',
   'core.component.print-sheet.paper.a4': 'A4',
   'core.component.print-sheet.paper.a5': 'A5 dọc',

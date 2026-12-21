@@ -175,7 +175,9 @@ export const routes: Routes = [
 ];
 ```
 
-Tab, score card và request dùng chung một state; đổi trạng thái thì đọc lại từ trang 1:
+Tab, score card và request dùng chung trạng thái. Khi đổi trạng thái, bảng tải lại từ trang 1. Mỗi tab của `sd-view-tabs` là một view hệ thống có số đếm từ `counts`. Với `autoId` và `syncQueryParams`, tham số `view-order-status` giữ tab khi tải lại hoặc quay về từ trang con (E14).
+
+Mở `/pattern/order?view-order-status=shipping` trong phiên mới sẽ hiện tab Đang giao. Công tắc Tab trạng thái phản ánh lựa chọn này trong lần xem hiện tại và giữ nguyên tuỳ chọn đã lưu cho các lần sau. Tắt công tắc hoặc chọn Mặc định sẽ xoá riêng tham số trạng thái, giữ các tham số khác và phần sau dấu `#`.
 
 <!-- @source features/order/pages/list/list.component.html -->
 ```html
@@ -183,7 +185,7 @@ Tab, score card và request dùng chung một state; đổi trạng thái thì �
 <sd-page-list title="Đơn hàng" description="Đơn bán lẻ từ mọi kênh." [detail]="detailMode()" [autoCompact]="_settings.autoCompact">
   <div headerRight class="d-flex align-items-center gap-8 flex-wrap">
     <!-- Chỉ có ở /pattern. -->
-    <sd-pattern-settings-button />
+    <sd-pattern-settings-button [(tabsFromLink)]="tabsFromLink" />
     <sd-button
       *sdPermission="'PATTERN_ORDER_C_CREATE'"
       title="Tạo đơn hàng"
@@ -194,12 +196,17 @@ Tab, score card và request dùng chung một state; đổi trạng thái thì �
       [routerLink]="['create']" />
   </div>
 
-  @if (_settings.tabs) {
-    <sd-tab-group sdSubheader [selectedIndex]="tabIndex()" (selectedIndexChange)="selectTab($event)">
-      @for (tab of tabs; track tab.label) {
-        <sd-tab [label]="tab.label" [badge]="counts()?.[tab.status ?? 'all']" />
-      }
-    </sd-tab-group>
+  <!-- Chỉ có ở /pattern: tab theo "Tuỳ chỉnh hiển thị" hoặc link mang trạng thái. Màn thật luôn có hoặc không có tab. -->
+  @if (showTabs()) {
+    <sd-view-tabs
+      sdSubheader
+      autoId="order-status"
+      syncQueryParams
+      [ariaLabel]="'core.module.pattern.order.status' | sdTranslate"
+      [views]="views"
+      [selectedId]="status() ?? 'all'"
+      [counts]="viewCounts()"
+      (sdChange)="openView($event)" />
   }
   @if (_settings.score) {
     <summary-cards [counts]="counts()" [(status)]="status" />
@@ -221,10 +228,19 @@ Tab, score card và request dùng chung một state; đổi trạng thái thì �
 
 <!-- @source features/order/pages/list/list.component.ts#state -->
 ```ts
-/** Một state cho tab, score card và request: đổi trạng thái thì đọc lại từ trang 1. */
+/**
+ * Một state cho tab, score card và request: đổi trạng thái thì đọc lại từ trang 1. Khi có tab, `sd-view-tabs` giữ
+ * view đang mở trên URL (`syncQueryParams`, E14) và mở lại nó khi vào bằng link.
+ */
 protected readonly status = signal<OrderStatus | null>(null);
-protected readonly tabIndex = computed(() => TABS.findIndex(tab => tab.status === this.status()));
 protected readonly counts = signal<OrderCounts | null>(null);
+readonly #countsFailed = signal(false);
+/** Số trên từng tab; chưa có số thì đang tải, lỗi thì tab báo lỗi nhưng vẫn mở được. */
+protected readonly viewCounts = computed<Record<string, SdViewTabCount>>(() => {
+  const counts = this.counts();
+  const fallback = this.#countsFailed() ? 'error' : 'loading';
+  return Object.fromEntries(VIEWS.map(view => [view.id, counts ? counts[view.id as keyof OrderCounts] : fallback]));
+});
 ```
 
 ## Quy tắc
@@ -238,6 +254,7 @@ protected readonly counts = signal<OrderCounts | null>(null);
 - MUST truyền nguyên `PagingReq` (tham số thứ hai của `items`) vào service; service chuyển sang định dạng của API.
 - SHOULD giữ mặc định `hideInlineFilter: false`; màn ít dữ liệu dùng `'auto'`; không dùng `true` (E7).
 - SHOULD gọi `reloadFirstPage()` của `sd-table` khi một điều kiện ngoài bảng (tab, score card) đổi; `reload()` giữ trang hiện tại.
+- MUST dựng tab trạng thái bằng `sd-view-tabs` (view hệ thống, `meta` mang trạng thái) và bật `syncQueryParams` kèm `autoId` để trạng thái lên URL; không tự ghi query param (E14). `sd-tab-group` dành cho tab có panel nội dung riêng.
 
 ## Lỗi hay gặp
 

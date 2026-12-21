@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
-import { filter, firstValueFrom, map, startWith } from 'rxjs';
+import { distinctUntilChanged, filter, firstValueFrom, map, startWith } from 'rxjs';
 import { SdButton } from '@sdcorejs/angular/components/button';
-import { SdTab, SdTabGroup } from '@sdcorejs/angular/components/tab';
 import { SdTable, SdTableCellDefDirective, type SdTableColumn, type SdTableOption } from '@sdcorejs/angular/components/table';
+import { SdViewTabs, type SdViewTab, type SdViewTabCount } from '@sdcorejs/angular/components/view-tabs';
+import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdPageList, type SdPageListDetail } from '@sdcorejs/angular/modules/layout';
 import { SdPermissionDirective, SdPermissionService } from '@sdcorejs/angular/modules/permission';
 import { SdConfirmService } from '@sdcorejs/angular/services/confirm';
@@ -32,9 +33,21 @@ import {
 
 type SelectorAction = NonNullable<NonNullable<SdTableOption<OrderDto>['selector']>['actions']>[number];
 
-const TABS: readonly { readonly label: string; readonly status: OrderStatus | null }[] = [
-  { label: 'Tất cả', status: null },
-  ...ORDER_STATUS_OPTIONS.map(option => ({ label: option.name, status: option.id })),
+/** Param mà `sd-view-tabs autoId="order-status" syncQueryParams` ghi: `view-<autoId>`. */
+const ORDER_STATUS_PARAM = 'view-order-status';
+
+/** View hệ thống theo trạng thái; `meta.status` là trạng thái mà view chọn (`null`: tất cả). */
+const VIEWS: readonly SdViewTab<OrderDto>[] = [
+  { id: 'all', label: 'Tất cả', scope: 'system', default: true, query: { filters: [] }, meta: { status: null } },
+  ...ORDER_STATUS_OPTIONS.map(
+    (option): SdViewTab<OrderDto> => ({
+      id: option.id,
+      label: option.name,
+      scope: 'system',
+      query: { filters: [{ field: 'status', operator: 'EQUAL', data: option.id }] },
+      meta: { status: option.id },
+    })
+  ),
 ];
 
 const values = (items: readonly string[]) => ({ items: items.map(value => ({ value })), valueField: 'value', displayField: 'value' });
@@ -68,14 +81,14 @@ function columns(withTabs: boolean): SdTableColumn<OrderDto>[] {
     RouterLink,
     SdPageList,
     SdButton,
-    SdTabGroup,
-    SdTab,
+    SdViewTabs,
     SdTable,
     SdTableCellDefDirective,
     SdPermissionDirective,
     SummaryCardsComponent,
     BulkResultComponent,
     PatternSettingsButtonComponent,
+    SdTranslatePipe,
   ],
 })
 export class ListComponent {
@@ -90,13 +103,25 @@ export class ListComponent {
   protected readonly canOpenDetail = this.#permission.hasPermission('PATTERN_ORDER_R_DETAIL');
   readonly #canExport = this.#permission.hasPermission('PATTERN_ORDER_R_EXPORT');
   protected readonly settings = inject(PatternSettingsStore).settings;
-  protected readonly tabs = TABS;
+  protected readonly views = VIEWS;
+  /** Chỉ hiện tab cho lần mở link này, giữ nguyên tuỳ chọn đã lưu. */
+  protected readonly tabsFromLink = signal(false);
+  protected readonly showTabs = computed(() => this.settings().tabs || this.tabsFromLink());
 
   // #region state
-  /** Một state cho tab, score card và request: đổi trạng thái thì đọc lại từ trang 1. */
+  /**
+   * Một state cho tab, score card và request: đổi trạng thái thì đọc lại từ trang 1. Khi có tab, `sd-view-tabs` giữ
+   * view đang mở trên URL (`syncQueryParams`, E14) và mở lại nó khi vào bằng link.
+   */
   protected readonly status = signal<OrderStatus | null>(null);
-  protected readonly tabIndex = computed(() => TABS.findIndex(tab => tab.status === this.status()));
   protected readonly counts = signal<OrderCounts | null>(null);
+  readonly #countsFailed = signal(false);
+  /** Số trên từng tab; chưa có số thì đang tải, lỗi thì tab báo lỗi nhưng vẫn mở được. */
+  protected readonly viewCounts = computed<Record<string, SdViewTabCount>>(() => {
+    const counts = this.counts();
+    const fallback = this.#countsFailed() ? 'error' : 'loading';
+    return Object.fromEntries(VIEWS.map(view => [view.id, counts ? counts[view.id as keyof OrderCounts] : fallback]));
+  });
   // #endregion
   protected readonly bulkResult = signal<OrderBulkSummary | null>(null);
   #lastBulk: { readonly action: OrderAction; readonly reqs: readonly OrderActionReq[] } | null = null;
@@ -113,9 +138,20 @@ export class ListComponent {
   );
   protected readonly detailMode = computed<SdPageListDetail>(() => this.#childMode() ?? this.settings().detail);
 
-  protected readonly option = computed(() => this.#tableOption(this.settings()));
+  protected readonly option = computed(() => this.#tableOption(this.settings(), this.showTabs()));
 
   constructor() {
+    // Cùng path khác query giữ nguyên màn (E14). sd-view-tabs tự chọn trạng thái khi hiện.
+    this.#route.queryParamMap
+      .pipe(
+        map(params => params.get(ORDER_STATUS_PARAM)),
+        distinctUntilChanged(),
+        takeUntilDestroyed()
+      )
+      .subscribe(id => {
+        if (VIEWS.some(view => view.id === id)) this.tabsFromLink.set(true);
+      });
+
     let status = this.status();
     effect(() => {
       const next = this.status();
@@ -124,12 +160,25 @@ export class ListComponent {
       untracked(() => void this.table().reloadFirstPage());
     });
     // Bật/tắt tab trạng thái thì về "Tất cả".
-    let tabs = this.settings().tabs;
+    let tabs = this.showTabs();
     effect(() => {
-      const next = this.settings().tabs;
+      const next = this.showTabs();
       if (next === tabs) return;
       tabs = next;
-      untracked(() => this.status.set(null));
+      if (next && untracked(this.tabsFromLink)) return;
+      untracked(() => {
+        this.status.set(null);
+        // why: tắt tab thì sd-view-tabs bị huỷ nhưng param của nó còn trên URL; bật lại, nó mở view cũ đè lên "Tất cả"
+        // và lên trạng thái vừa chọn ở score card. Param do strip quản lý, nên chỉ xoá khi strip không còn giữ nó.
+        if (this.#router.parseUrl(this.#router.url).queryParamMap.has(ORDER_STATUS_PARAM))
+          void this.#router.navigate([], {
+            relativeTo: this.#route,
+            queryParams: { [ORDER_STATUS_PARAM]: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+            preserveFragment: true,
+          });
+      });
     });
     // Lưu hoặc đổi trạng thái ở màn con xong rồi quay về: tải lại trang hiện tại, giữ bộ lọc.
     let changes = this.#orderService.changes();
@@ -141,8 +190,9 @@ export class ListComponent {
     });
   }
 
-  protected selectTab(index: number): void {
-    this.status.set(TABS[index]?.status ?? null);
+  /** View vừa mở (bấm tab hoặc vào bằng link): `meta.status` là trạng thái của view, `null` là tất cả. */
+  protected openView(view: SdViewTab<OrderDto>): void {
+    this.status.set((view.meta?.['status'] as OrderStatus | null | undefined) ?? null);
   }
 
   protected retryFailed(): void {
@@ -159,19 +209,25 @@ export class ListComponent {
     const status = untracked(this.status);
     // Số trên tab và thẻ theo cùng bộ lọc của bảng, chưa tính trạng thái đang chọn.
     void firstValueFrom(this.#orderService.counts(req.filters ?? []))
-      .then(counts => this.counts.set(counts))
-      .catch(() => this.counts.set(null));
+      .then(counts => {
+        this.counts.set(counts);
+        this.#countsFailed.set(false);
+      })
+      .catch(() => {
+        this.counts.set(null);
+        this.#countsFailed.set(true);
+      });
     const filters = status ? [...(req.filters ?? []), { field: 'status' as const, operator: 'EQUAL' as const, data: status }] : req.filters;
     return firstValueFrom(this.#orderService.list({ ...req, filters }));
   }
 
-  #tableOption(settings: PatternOrderSettings): SdTableOption<OrderDto> {
+  #tableOption(settings: PatternOrderSettings, withTabs: boolean): SdTableOption<OrderDto> {
     return {
       type: 'server',
       rowKey: 'id',
       items: (_, req) => this.#read(req),
       sort: { enable: true },
-      columns: columns(settings.tabs),
+      columns: columns(withTabs),
       paginate: { pageSize: settings.pageSize, pages: [10, 20, 50] },
       selector: settings.selector ? { visible: true, preserveSelection: true, actions: this.#selectorActions() } : { visible: false },
       reload: { visible: settings.footerButtons },

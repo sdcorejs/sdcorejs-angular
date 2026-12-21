@@ -62,13 +62,16 @@ kết quả, chưa chọn bộ lọc bắt buộc, hoặc chưa có dữ liệu 
 custom template, nhưng vẫn giữ signal/output/retry. Local mode giữ luồng hiện có.
 
 ```html
-<sd-table #table [option]="option" (sdReadStateChange)="readState.set($event)">
-  <ng-template sdDataStateTemplate let-state let-retry="retry">
+<sd-table #table [option]="option" (sdReadStateChange)="readState.set($event)" (sdDataStateAction)="create()">
+  <ng-template sdDataStateTemplate let-state let-retry="retry" let-action="action">
     <p>{{ state }}</p>
     <button type="button" (click)="retry()">Thử lại</button>
+    <button type="button" (click)="action()">Tạo đơn hàng</button>
   </ng-template>
 </sd-table>
 ```
+
+`action()` trong context phát output `sdDataStateAction` của bảng (trước đây không có ai nghe nên nút không chạy).
 
 Import directive từ `@sdcorejs/angular/components/data-state`; types từ
 `@sdcorejs/angular/utilities/read-state`. Xem
@@ -280,7 +283,7 @@ Everything is configured via the `SdTableOption<T>` object passed to `[option]`.
 | `rowReorder`        | `{ enabled?, onChange?, icon?, disabled?(row,i) }`               | no           | Drag-and-drop row reordering. Respects groups.                                                                                                                                                                                               |
 | `index`             | `{ enabled?, title?, width? }`                                   | no           | Adds a leading STT (row-number) column. Default `title: '#'`, `width: '50px'`. Numbering is global across pages — `pageIndex * pageSize + i + 1`. Placed after selector/tree/command(left)/group, before data columns. Hidden on group rows. |
 
-| `mobile` | `{ rowLabel?: (row: T) => string; template?: SdTableMobileTemplate<T> \| false }` | no | `rowLabel`: accessible label and command-bar title for mobile cards; falls back to `rowKey`, then row ordinal. `template`: card body on phones — a `TemplateRef`, or `{ data }` to build the card from row values; `false` keeps the desktop table. See [Card body](#card-body-mobiletemplate-and-autotemplate). |
+| `mobile` | `{ rowLabel?: (row: T) => string; template?: SdTableMobileTemplate<T> \| false }` | no | `rowLabel`: names the row in the accessible labels of row controls (desktop and phone) and in the command-bar title of mobile cards; falls back to `rowKey`, then row ordinal. `template`: card body on phones — a `TemplateRef`, or `{ data }` to build the card from row values; `false` keeps the desktop table. See [Card body](#card-body-mobiletemplate-and-autotemplate). |
 
 ### Row identity (`rowKey` → `SdTableItem.meta.id`)
 
@@ -929,7 +932,23 @@ The helper also accepts `search: { term?, filters? }` (the keyword and the field
 
 ## Outputs
 
-None. All callbacks live inside the `option` object (`onSelect`, `onReload`, `commands[].click`, `expand.onExpand`, `rowReorder.onChange`, `selector.actions[].click`, …). Use a `@ViewChild(SdTable)` ref for imperative API.
+| Name                | Payload       | Fires when                                                                                                                        |
+| ------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sdReadStateChange` | `SdReadState` | The read state of a server table changes (loading, ready, empty, error).                                                          |
+| `sdDataStateAction` | `void`        | A custom `sdDataStateTemplate` calls its `action()` context function, e.g. a "Create order" button in the empty state.            |
+
+Other callbacks live inside the `option` object (`onSelect`, `onReload`, `commands[].click`, `expand.onExpand`, `rowReorder.onChange`, `selector.actions[].click`, …). Use a `@ViewChild(SdTable)` ref for imperative API.
+
+## Row accessible names
+
+Desktop row controls are named after the row, from `mobile.rowLabel`, then the `rowKey` value, then "Row {n}" (i18n `core.component.table.mobile.row`; `n` counts data rows across pages, not group headings), the same label the phone cards use:
+
+- the select-all checkbox reads `core.component.table.mobile.select-page` ("Select this page");
+- each row checkbox or radio reads `core.component.table.mobile.select-row` ("Select ĐH-1024"); a group checkbox uses the group values as the row;
+- the expand button has the tooltip and name `core.component.table.mobile.expand-row` ("Toggle details for ĐH-1024");
+- an icon row command reads "{title}, {row}" ("Edit, ĐH-1024"). A command with `children` keeps its title as its name.
+
+Set `mobile.rowLabel` (or `rowKey`) on tables with selection, expansion or row commands so these names say which record they act on.
 
 ## Public API (via template ref)
 

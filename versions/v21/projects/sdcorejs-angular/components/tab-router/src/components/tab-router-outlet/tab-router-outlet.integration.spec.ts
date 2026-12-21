@@ -13,6 +13,7 @@ import { SdTabRouterTab } from '../../models/tab-router.model';
 import { SdTabActivated } from '../../events/tab-router.event';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdNotifyService } from '@sdcorejs/angular/services/notify';
+import { ɵSD_QUERY_PARAM_SCOPE, type ɵSdQueryParamScope } from '@sdcorejs/angular/services/query-params';
 
 @Component({ standalone: true, template: '<span data-cy="page-a"></span>' })
 class PageAComponent {}
@@ -277,6 +278,48 @@ describe('SdTabRouterOutletComponent (integration)', () => {
       expect(queryPageRoutes.every(route => route instanceof ActivatedRoute)).toBeTrue();
       expect(queryPageRoutes.length).toBe(1);
       expect(queryPageRoutes[0].snapshot.queryParamMap.get('x')).toBe('3');
+    });
+  });
+
+  describe('query param scope of a tab', () => {
+    // why: Angular dùng lại một ActivatedRoute cho các path cùng Route config; component `syncQueryParams` của tab nền chỉ
+    // biết URL không còn là của nó qua scope này. Ghi đang chờ được flush ngay sau NavigationEnd, trước khi tab mới dựng xong.
+    it('is active for the open tab only, from NavigationEnd on, even while the next tab is still being created', async () => {
+      let release!: () => void;
+      const outletLoad = new Promise<void>(resolve => (release = resolve));
+      let loads = 0;
+      router.resetConfig([
+        ...router.config,
+        { path: 'lazy', loadChildren: () => (++loads === 1 ? Promise.resolve(LazyPageModule) : outletLoad.then(() => LazyPageModule)) },
+      ]);
+      const scopeOf = (url: string) =>
+        outletCmp
+          .tabs()
+          .find(tab => tab.url === url)!
+          .injector.get(ɵSD_QUERY_PARAM_SCOPE) as ɵSdQueryParamScope;
+
+      await navigateAndStabilize(router, fixture, '/a');
+      const scopeA = scopeOf('/a');
+      expect(scopeA.active()).toBeTrue();
+
+      await router.navigateByUrl('/lazy');
+      expect(outletCmp.tabs().find(tab => tab.isActive)?.url)
+        .withContext('the lazy tab is not built yet')
+        .toBe('/a');
+      expect(scopeA.active()).toBeFalse();
+
+      release();
+      for (let round = 0; round < 3; round++) {
+        fixture.detectChanges();
+        await fixture.whenStable();
+        await new Promise(resolve => setTimeout(resolve));
+      }
+      expect(scopeOf('/lazy').active()).toBeTrue();
+      expect(scopeA.active()).toBeFalse();
+
+      await navigateAndStabilize(router, fixture, '/a');
+      expect(scopeA.active()).toBeTrue();
+      expect(scopeOf('/lazy').active()).toBeFalse();
     });
   });
 

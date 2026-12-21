@@ -59,6 +59,11 @@
     cursor: default;
     opacity: 0.6;
   }
+
+  // why: readonly giữ nút focus được (không dùng disabled) nên chỉ đổi con trỏ, không làm mờ.
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
 }
 
 .sd-entity-picker__placeholder {

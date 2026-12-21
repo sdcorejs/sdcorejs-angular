@@ -356,6 +356,17 @@ describe('SdConfirmService — view and backdrop flags', () => {
       expect(dialog.open).not.toHaveBeenCalled();
     });
 
+    // why: MatBottomSheet chỉ giữ một sheet: mở sheet mới đóng sheet đang hiện. Trên điện thoại `sd-modal` là một bottom
+    // sheet, nên confirm (vd prompt "thay đổi chưa lưu" của `beforeClose`) mở bằng sheet sẽ đóng luôn modal nó đang giữ.
+    it(`${name}() opens a MatDialog when a bottom sheet is already open, even when asked for a sheet`, () => {
+      const { service, dialog, sheet } = setup(true);
+      sheet._openedBottomSheetRef = {};
+      call(service, name).catch(() => undefined);
+      call(service, name, { view: 'bottom-sheet' }).catch(() => undefined);
+      expect(sheet.open).not.toHaveBeenCalled();
+      expect(dialog.open).toHaveBeenCalledTimes(2);
+    });
+
     it(`${name}() rejects 'CANCEL' when the bottom sheet is dismissed without a choice`, async () => {
       const { service, sheetDismissed$ } = setup(true);
       const settled = call(service, name);

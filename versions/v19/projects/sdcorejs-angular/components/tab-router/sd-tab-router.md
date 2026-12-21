@@ -291,6 +291,10 @@ export class EmployeeDetailComponent {
 
 Component dùng cả trong lẫn ngoài tab-router: dùng `inject(SD_TAB, { optional: true })` (trả về `null` ngoài tab-router context).
 
+Thay đổi đăng ký với `SdUnsavedChangesService` (vd `registerSdUnsavedChangesForm` trong field initializer) thuộc về tab của trang đó. Guard rời trang (`sdUnsavedChangesGuard`, `sdPageFormLeaveGuard`) chỉ hỏi về tab đang mở: rời tab này không hỏi, không lưu, không bỏ thay đổi của tab chạy nền. Điều hướng ra khỏi route render outlet (vd đăng xuất khỏi shell) gỡ luôn các tab nền, nên khi đó hai guard này hỏi về mọi tab. Outlet bị gỡ theo cách khác — `@if` trong layout (theo trạng thái đăng nhập hay URL) hoặc `[disabled]` — thì guard không biết: hỏi trước bằng `confirmLeave({ reason: 'manual' })` (hỏi mọi tab) rồi mới đăng xuất hay tắt outlet. Hai tab của cùng một màn (vd `product/1/update` và `product/2/update`) có registration riêng dù dùng chung `id`, khi trang đăng ký lúc được tạo (field initializer, constructor); đăng ký trong `ngOnInit` thì không biết thuộc tab nào.
+
+Đóng tab gỡ tab khỏi danh sách trước. Đóng tab đang mở rồi mới điều hướng sang tab bên cạnh: guard rời trang vẫn chạy nhưng không còn hỏi về tab vừa gỡ (chỉ hỏi watcher đăng ký ngoài mọi tab), nên chỉ `beforeClose` bảo vệ được thay đổi của tab bị đóng. Gán `createSdUnsavedChangesCloseGuard` tạo trong trang (field initializer) cho `tab.beforeClose`: guard đó chỉ hỏi về tab của trang (và watcher đăng ký ngoài mọi tab), không hỏi, lưu hay bỏ thay đổi của tab khác. `forceReload` bỏ trạng thái của tab mà không hỏi, kể cả trong guard rời trang.
+
 An explicit `forceReload` does not call this hook; use it only when the caller intentionally wants to discard and recreate the existing tab.
 
 ### 7. Updating tab info at runtime
@@ -326,7 +330,7 @@ export class OrderListPage {
 }
 ```
 
-- Query params written by `sd-table`, `sd-tab-group` or `sd-anchor` with `syncQueryParams` (`table-<autoId>`, `tab-<autoId>`, `anchor-<autoId>`) are handled by those components; the screen does nothing for them.
+- Query params written by `sd-table`, `sd-tab-group`, `sd-anchor` or `sd-view-tabs` with `syncQueryParams` (`table-<autoId>`, `tab-<autoId>`, `anchor-<autoId>`, `view-<autoId>`) are handled by those components; the screen does nothing for them. Such a component reads and writes the URL only while its tab is the open one. Angular reuses one `ActivatedRoute` for paths of the same route config (`/orders/1/edit`, `/orders/2/edit`), and a parent route of the open tab stays in the router state, so a background tab would otherwise see the query of the open tab. It keeps its state instead, and the URL is checked again when its tab opens.
 - When each record needs its own tab, put its identity in the path (`/orders/detail/:id`), not in the query.
 
 ## Anti-patterns

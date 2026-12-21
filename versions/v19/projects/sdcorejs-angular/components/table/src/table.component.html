@@ -37,6 +37,7 @@
   _tableOption?.filter?.hideInlineFilter !== true &&
   !(_tableOption?.filter?.hideInlineFilter === 'auto' && !_isFiltered && knownRowCount()! <= 10);
 @let _commandHeaderDef = sdCommandHeaderDef();
+@let _rowOffset = pageOffset();
 @let _aggregate = aggregateSnapshot();
 @let _aggregateColumns = aggregateColumns();
 @let _aggregateColumnIds = aggregateColumnIds();
@@ -151,6 +152,7 @@
             color="primary"
             [checked]="isGroupAllSelected(item)"
             [indeterminate]="isGroupIndeterminate(item)"
+            [aria-label]="'core.component.table.select-group' | sdTranslate: { group: groupLabel(item) }"
             (change)="onSelectGroup(item, $event.checked)">
           </mat-checkbox>
         </div>
@@ -162,6 +164,7 @@
           [autoId]="_autoId ? _autoId + '-group-toggle-' + (item.meta.group?.key || item.meta.id) : null"
           type="text"
           [prefixIcon]="item.meta.group.isExpanded ? 'expand_more' : 'chevron_right'"
+          [tooltip]="'core.component.table.toggle-group' | sdTranslate: { group: groupLabel(item) }"
           width="32px"
           (click)="toggleGroupExpand(item)">
         </sd-button>
@@ -381,9 +384,13 @@
                 *matHeaderCellDef
                 style="width: 1px"
                 [attr.rowspan]="_configuration.multipleHeader ? 2 : 1"></th>
-              <td class="text-center" mat-cell *matCellDef="let element">
+              <td class="text-center" mat-cell *matCellDef="let element; let i = dataIndex">
                 @if (!_tableOption.expand?.always) {
                   @let _expanding = !!element.meta.expand?.isExpanding;
+                  @let _rowLabel =
+                    (element.data | sdTableRowLabel: _tableOption) ||
+                    ('core.component.table.mobile.row'
+                      | sdTranslate: { index: _rowOffset + (aggregateRenderHost.ordinals.get(element) ?? i) + 1 });
                   <!-- why: nút 35px giữ nguyên khi đang tải ([loading] thay prefix icon bằng spinner) để focus bàn phím
                        không mất; onExpand bỏ qua click trong lúc tải. color primary chỉ để spinner theo màu nhấn. -->
                   <sd-button
@@ -393,6 +400,7 @@
                     [loading]="_expanding"
                     [attr.aria-busy]="_expanding ? 'true' : null"
                     [prefixIcon]="element.meta.expand?.isExpanded ? 'expand_less' : 'expand_more'"
+                    [tooltip]="'core.component.table.mobile.expand-row' | sdTranslate: { row: _rowLabel }"
                     (click)="onExpand(element)"
                     width="35px">
                   </sd-button>
@@ -407,6 +415,7 @@
                     class="c-selection"
                     color="primary"
                     [indeterminate]="_isSelectIndeterminate"
+                    [aria-label]="'core.component.table.mobile.select-page' | sdTranslate"
                     [ngModel]="_isSelectAll"
                     (ngModelChange)="isSelectAll.set($event)"
                     (change)="onSelectAll()">
@@ -414,14 +423,20 @@
                 }
               </th>
 
-              <td class="sd-selection-cell p-0" mat-cell *matCellDef="let item">
+              <td class="sd-selection-cell p-0" mat-cell *matCellDef="let item; let i = dataIndex">
                 @let visible = item.meta.selector?.visible;
                 @if (visible) {
+                  @let _rowLabel =
+                    (item.data | sdTableRowLabel: _tableOption) ||
+                    ('core.component.table.mobile.row'
+                      | sdTranslate: { index: _rowOffset + (aggregateRenderHost.ordinals.get(item) ?? i) + 1 });
+                  @let _selectLabel = 'core.component.table.mobile.select-row' | sdTranslate: { row: _rowLabel };
                   @if (_tableOption.selector?.single) {
                     <mat-radio-button
                       class="c-selection"
                       color="primary"
                       [checked]="item.meta.selector.isSelected"
+                      [aria-label]="_selectLabel"
                       (change)="item.meta.selector.isSelected = true; onSelect(item)"
                       [disabled]="item.meta.selector?.disabled">
                     </mat-radio-button>
@@ -430,6 +445,7 @@
                       class="c-selection"
                       color="primary"
                       [(ngModel)]="item.meta.selector.isSelected"
+                      [aria-label]="_selectLabel"
                       (change)="onSelect(item)"
                       [disabled]="item.meta.selector?.disabled">
                     </mat-checkbox>
@@ -439,7 +455,6 @@
               <td mat-footer-cell *matFooterCellDef></td>
             </ng-container>
             @if (_tableOption.index?.enabled) {
-              @let _pageOffset = pageOffset();
               @let _indexWidth = _tableOption.index?.width || '50px';
               <!-- why: khi tree, cột Index "ôm" thêm chevron + indent. Dùng width:1px +
                  nowrap (.sd-tree-index-cell) để cột co SÁT nội dung, không chiếm chỗ
@@ -479,7 +494,7 @@
                         }
                       </span>
                     } @else {
-                      {{ _pageOffset + (aggregateRenderHost.indices.get(item) ?? i) + 1 }}
+                      {{ _rowOffset + (aggregateRenderHost.ordinals.get(item) ?? i) + 1 }}
                     }
                   }
                 </td>
@@ -509,7 +524,12 @@
                  quét toàn mảng cho MỖI dòng render ở MỖI CD pass (O(n²) trên đường render),
                  và còn trả sai index khi 2 dòng trùng reference. -->
               <td class="px-8" mat-cell *matCellDef="let item; let i = dataIndex">
+                @let _rowLabel =
+                  (item.data | sdTableRowLabel: _tableOption) ||
+                  ('core.component.table.mobile.row'
+                    | sdTranslate: { index: _rowOffset + (aggregateRenderHost.ordinals.get(item) ?? i) + 1 });
                 <desktop-command
+                  [rowLabel]="_rowLabel"
                   [autoId]="_autoId"
                   [commands]="_rowCommands"
                   [item]="item"
@@ -785,7 +805,11 @@
              — end user không bao giờ thấy dữ liệu và lỗi cùng lúc (NSP-4877). -->
         @let _noRows = !_readError && !_loading && !_total && !_items.length && _loadingView === 'none';
         @if ((_readError && !_hideReadError) || (_noRows && _readState.status === 'empty' && !!_dataStateTemplate)) {
-          <sd-data-state [state]="_readError ? 'error' : 'empty'" [retryable]="_readError" (sdRetry)="retryRead()">
+          <sd-data-state
+            [state]="_readError ? 'error' : 'empty'"
+            [retryable]="_readError"
+            (sdRetry)="retryRead()"
+            (sdAction)="sdDataStateAction.emit()">
             @if (_dataStateTemplate; as custom) {
               <ng-template sdDataStateTemplate let-current let-retry="retry" let-action="action">
                 <ng-container
@@ -797,7 +821,7 @@
         } @else if (!_loading && loadError() && !_hideReadError) {
           <!-- why: bảng local lỗi dùng cùng giao diện lỗi với bảng server (sd-data-state, role="alert") và cùng
                sdDataStateTemplate; thử lại = reload() vì local không có snapshot đọc để retryRead(). -->
-          <sd-data-state state="error" [retryable]="true" (sdRetry)="reload()">
+          <sd-data-state state="error" [retryable]="true" (sdRetry)="reload()" (sdAction)="sdDataStateAction.emit()">
             @if (_dataStateTemplate; as custom) {
               <ng-template sdDataStateTemplate let-current let-retry="retry" let-action="action">
                 <ng-container
@@ -1023,7 +1047,7 @@
   }
 } @else if (_readState.status === 'error' && !_hideReadError) {
   <!-- why: lookup có thể lỗi trước khi có configuration; vẫn phải có lối retry và custom error template. -->
-  <sd-data-state state="error" [retryable]="true" (sdRetry)="retryRead()">
+  <sd-data-state state="error" [retryable]="true" (sdRetry)="retryRead()" (sdAction)="sdDataStateAction.emit()">
     @if (_dataStateTemplate; as custom) {
       <ng-template sdDataStateTemplate let-current let-retry="retry" let-action="action">
         <ng-container

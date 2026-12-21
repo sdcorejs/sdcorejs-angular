@@ -324,8 +324,12 @@ describe('SdTable search bar', () => {
 
     for (const applyOn of ['commit', 'search'] as const) {
       it(`applyOn ${applyOn}: the Reload button goes to the first page when the filters changed, and stays otherwise`, fakeAsync(() => {
-        host.loader.and.callFake(() => ({ items: ROWS, total: 500 }));
-        mount({ search: search(), applyOn }, entry => (entry.option().reload = { visible: true }));
+        // why: host chỉ có sau mount; đặt tổng 500 trong setup để lần đọc đầu đã có 500 dòng (chạy độc lập, không dựa
+        // vào host của spec trước).
+        mount({ search: search(), applyOn }, entry => {
+          entry.option().reload = { visible: true };
+          entry.loader.and.callFake(() => ({ items: ROWS, total: 500 }));
+        });
         const reload = query('.c-action button[data-autoid$="-reload"]')!;
         table.paginator()!.pageIndex = 4;
         reload.click();

@@ -2,7 +2,7 @@
 <sd-page-list title="Đơn hàng" description="Đơn bán lẻ từ mọi kênh." [detail]="detailMode()" [autoCompact]="_settings.autoCompact">
   <div headerRight class="d-flex align-items-center gap-8 flex-wrap">
     <!-- Chỉ có ở /pattern. -->
-    <sd-pattern-settings-button />
+    <sd-pattern-settings-button [(tabsFromLink)]="tabsFromLink" />
     <sd-button
       *sdPermission="'PATTERN_ORDER_C_CREATE'"
       title="Tạo đơn hàng"
@@ -13,12 +13,17 @@
       [routerLink]="['create']" />
   </div>
 
-  @if (_settings.tabs) {
-    <sd-tab-group sdSubheader [selectedIndex]="tabIndex()" (selectedIndexChange)="selectTab($event)">
-      @for (tab of tabs; track tab.label) {
-        <sd-tab [label]="tab.label" [badge]="counts()?.[tab.status ?? 'all']" />
-      }
-    </sd-tab-group>
+  <!-- Chỉ có ở /pattern: tab theo "Tuỳ chỉnh hiển thị" hoặc link mang trạng thái. Màn thật luôn có hoặc không có tab. -->
+  @if (showTabs()) {
+    <sd-view-tabs
+      sdSubheader
+      autoId="order-status"
+      syncQueryParams
+      [ariaLabel]="'core.module.pattern.order.status' | sdTranslate"
+      [views]="views"
+      [selectedId]="status() ?? 'all'"
+      [counts]="viewCounts()"
+      (sdChange)="openView($event)" />
   }
   @if (_settings.score) {
     <summary-cards [counts]="counts()" [(status)]="status" />

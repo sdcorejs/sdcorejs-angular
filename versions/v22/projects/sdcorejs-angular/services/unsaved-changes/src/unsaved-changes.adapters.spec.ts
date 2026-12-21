@@ -110,6 +110,121 @@ describe('unsaved changes adapters', () => {
     expect(service.hasChanges()).toBeTrue();
   });
 
+  for (const mode of ['control', 'value'] as const) {
+    it(`keeps an edit made while save runs as a change, with the saved value as the snapshot, when dirty is '${mode}'`, async () => {
+      const form = new FormGroup({ name: new FormControl('Initial') });
+      const stored = deferred<void>();
+      const save = jasmine.createSpy('save').and.returnValue(stored.promise);
+      const ref = registerSdUnsavedChangesForm(service, form, { id: 'profile', dirty: mode, save });
+      edit(form.controls.name, 'first');
+
+      const saving = ref.save();
+      edit(form.controls.name, 'second');
+      stored.resolve();
+
+      expect(await saving)
+        .withContext('only "first" was stored')
+        .toBeFalse();
+      expect(save).toHaveBeenCalledOnceWith({ name: 'first' });
+      expect(ref.dirty()).toBeTrue();
+      expect(await ref.discard()).toBeTrue();
+      expect(form.getRawValue()).toEqual({ name: 'first' });
+    });
+  }
+
+  it('keeps an edit made after the server record was applied but before the save finished', async () => {
+    const form = new FormGroup({ name: new FormControl('Initial') });
+    const stored = deferred<void>();
+    const ref = registerSdUnsavedChangesForm(service, form, {
+      id: 'profile',
+      dirty: 'value',
+      save: () => {
+        form.patchValue({ name: 'Server' });
+        form.markAsPristine();
+        return stored.promise;
+      },
+    });
+    edit(form.controls.name, 'Submitted');
+    const saving = ref.save();
+    edit(form.controls.name, 'New edit');
+    stored.resolve();
+
+    expect(await saving).toBeFalse();
+    expect(ref.dirty()).toBeTrue();
+    await ref.discard();
+    expect(form.controls.name.value).toBe('Server');
+  });
+
+  it('stays on the page when the form is edited while "save and leave" is saving', async () => {
+    const form = new FormGroup({ name: new FormControl('Initial') });
+    const started = deferred<void>();
+    const stored = deferred<void>();
+    const ref = registerSdUnsavedChangesForm(service, form, {
+      id: 'profile',
+      save: () => {
+        started.resolve();
+        return stored.promise;
+      },
+    });
+    edit(form.controls.name, 'first');
+
+    const leaving = service.confirmLeave({ reason: 'navigation', adapter: { confirm: () => 'save' } });
+    await started.promise;
+    edit(form.controls.name, 'second');
+    stored.resolve();
+
+    expect(await leaving).toBeFalse();
+    expect(ref.dirty()).toBeTrue();
+    expect(form.getRawValue()).toEqual({ name: 'second' });
+  });
+
+  it('protects a fresh edit to an already saved form while the next form is still saving', async () => {
+    const first = new FormGroup({ name: new FormControl('A') });
+    const second = new FormGroup({ name: new FormControl('B') });
+    const started = deferred<void>();
+    const stored = deferred<void>();
+    const save = jasmine.createSpy('save').and.returnValue(true);
+    const registration = registerSdUnsavedChangesForm(service, first, { id: 'first', save });
+    registerSdUnsavedChangesForm(service, second, {
+      id: 'second',
+      save: () => {
+        started.resolve();
+        return stored.promise;
+      },
+    });
+    edit(first.controls.name, 'A1');
+    edit(second.controls.name, 'B1');
+    const confirm = jasmine.createSpy('confirm').and.returnValues('save', 'cancel');
+    const leaving = service.confirmLeave({ reason: 'navigation', adapter: { confirm } });
+    await started.promise;
+    edit(first.controls.name, 'A2');
+    stored.resolve();
+
+    expect(await leaving).toBeFalse();
+    expect(registration.dirty()).toBeTrue();
+    expect(save).toHaveBeenCalledOnceWith({ name: 'A1' });
+    expect(confirm.calls.mostRecent().args[0].watchers).toEqual([registration]);
+  });
+
+  it('takes the form as saved when the save option writes the stored record back and marks the form pristine', async () => {
+    const form = new FormGroup({ name: new FormControl('Initial'), version: new FormControl(1) });
+    const ref = registerSdUnsavedChangesForm(service, form, {
+      id: 'profile',
+      dirty: 'value',
+      save: async () => {
+        await Promise.resolve();
+        form.patchValue({ version: 2 });
+        form.markAsPristine();
+      },
+    });
+    edit(form.controls.name, 'Saved');
+
+    expect(await ref.save()).toBeTrue();
+    expect(ref.dirty()).toBeFalse();
+    expect(await ref.discard()).toBeTrue();
+    expect(form.getRawValue()).toEqual({ name: 'Saved', version: 2 });
+  });
+
   it("does not count controls that join later or values written while pristine when dirty is 'value'", () => {
     // As a page with <sd-input [form] name [model]>: registered first, the controls arrive afterwards and the
     // entity value is written without an event.
@@ -238,3 +353,9 @@ describe('unsaved changes adapters with a Core field', () => {
     ref.destroy();
   });
 });
+
+function deferred<T>(): { promise: Promise<T>; resolve(value: T): void } {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(res => (resolve = res));
+  return { promise, resolve };
+}
