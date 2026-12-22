@@ -120,6 +120,7 @@ describe('SdTabRouterNav bar (wave 3 · 3a)', () => {
       imports: [BarHost, NoopAnimationsModule],
       providers: [provideRouter([])],
     }).compileComponents();
+    await TestBed.inject(I18nService).initialize();
     fixture = TestBed.createComponent(BarHost);
     fixture.detectChanges();
     pushInfos();
@@ -362,13 +363,17 @@ describe('SdTabRouterNav bar (wave 3 · 3a)', () => {
     const settle = async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      fixture.detectChanges();
+      // Render the overflow button before measuring the resized scroller and its fades.
+      for (let frame = 0; frame < 3; frame++) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        fixture.detectChanges();
+      }
     };
-    const scrollTo = async (left: number) => {
+    const scrollTo = (left: number) => {
       scroller().scrollLeft = left;
       scroller().dispatchEvent(new Event('scroll'));
-      await settle();
+      // Check this scroll event before a later ResizeObserver can reveal the active tab.
+      fixture.detectChanges();
     };
     const openList = async () => {
       listButton()!.click();
@@ -413,11 +418,11 @@ describe('SdTabRouterNav bar (wave 3 · 3a)', () => {
       expect(style.backgroundImage).toContain('linear-gradient');
       expect(fade('end')!.getAttribute('aria-hidden')).toBe('true');
 
-      await scrollTo(200);
+      scrollTo(200);
       expect(fade('start')).withContext('in the middle').not.toBeNull();
       expect(fade('end')).withContext('in the middle').not.toBeNull();
 
-      await scrollTo(scroller().scrollWidth);
+      scrollTo(scroller().scrollWidth);
       expect(fade('start')).withContext('at the end').not.toBeNull();
       expect(fade('end')).withContext('at the end').toBeNull();
     });

@@ -23,6 +23,7 @@ import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { SdTabRouterTab } from '../../models/tab-router.model';
 import { SdTabRouterService } from '../../services/tab-router.service';
+import { tabNavigationExtras } from '../../utils/tab-navigation';
 import { SdTabRouterItemComponent } from '../tab-router-item/tab-router-item.component';
 import { SdTabRouterListItemComponent } from '../tab-router-list-item/tab-router-list-item.component';
 
@@ -171,10 +172,7 @@ export class SdTabRouterNavComponent {
   /** Chọn một tab trong menu: đóng menu (focus về nút) rồi chuyển tab như khi bấm tab trên thanh. */
   pickTab = (tab: SdTabRouterTab): void => {
     this.closeList();
-    this.#router.navigate([tab.url], {
-      queryParams: tab.queryParams,
-      state: { switchTab: true },
-    });
+    this.#router.navigate([tab.url], tabNavigationExtras(tab));
   };
 
   closeTab = (tab: SdTabRouterTab): void => {

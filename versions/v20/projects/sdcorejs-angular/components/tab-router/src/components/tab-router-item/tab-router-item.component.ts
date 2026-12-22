@@ -17,6 +17,7 @@ import { debounceTime, startWith } from 'rxjs/operators';
 import { SdTooltipDirective } from '@sdcorejs/angular/directives';
 import { SdTabRouterTab, SdTabInfo } from '../../models';
 import { SdTabRouterService } from '../../services/tab-router.service';
+import { tabNavigationExtras } from '../../utils/tab-navigation';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { SdTabInfoPipe } from '../../pipes/tab-info.pipe';
@@ -85,10 +86,7 @@ export class SdTabRouterItemComponent implements OnInit, OnDestroy {
 
   onTabClick = (event: Event) => {
     event.preventDefault();
-    this.router.navigate([this.tab.url], {
-      queryParams: this.tab.queryParams,
-      state: { switchTab: true },
-    });
+    this.router.navigate([this.tab.url], tabNavigationExtras(this.tab));
   };
 
   // why: Enter/Space mở tab như bấm chuột. Chỉ khi chính tab nhận phím — Enter trên nút đóng (focus được bằng chuột) đã là

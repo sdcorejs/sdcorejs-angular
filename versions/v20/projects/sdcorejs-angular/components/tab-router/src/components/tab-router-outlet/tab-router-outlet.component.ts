@@ -28,7 +28,7 @@ import {
   RouterOutlet,
   RoutesRecognized,
 } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { defer, EMPTY, ReplaySubject, Subscription, isObservable, lastValueFrom } from 'rxjs';
@@ -47,7 +47,8 @@ import { sdTabInfoFromBuilders } from '../../pipes/tab-info.pipe';
 import { SdTabDecoratorService } from '../../services/tab-decorator.service';
 import { SdTabRouterService } from '../../services/tab-router.service';
 import { SdTabRouterNavComponent } from '../tab-router-nav/tab-router-nav.component';
-import { SdTabActivatedRouteRef } from '../../utils/tab-activated-route';
+import { SdTabActivatedRouteRef, shallowEqual } from '../../utils/tab-activated-route';
+import { tabNavigationExtras } from '../../utils/tab-navigation';
 
 type TabRouterNavigationEvent = RoutesRecognized | NavigationEnd | NavigationSkipped | NavigationCancel | NavigationError;
 
@@ -79,6 +80,7 @@ export class SdTabRouterOutletComponent implements OnDestroy {
   tabs = signal<SdTabRouterTab[]>([]);
 
   #router = inject(Router);
+  readonly #location = inject(Location);
   #errorHandler = inject(ErrorHandler);
   #injector = inject(Injector);
   #tabRouterService = inject(SdTabRouterService);
@@ -107,8 +109,12 @@ export class SdTabRouterOutletComponent implements OnDestroy {
   #destroyed = false;
   // Route render ra outlet (route của component chứa nó; root khi outlet nằm ở AppComponent).
   readonly #hostRoute = inject(ActivatedRoute, { optional: true });
+  #pendingActivations = 0;
 
   constructor() {
+    // why: replaceState đổi đường dẫn trên trình duyệt nhưng không phát NavigationEnd.
+    // Ghi nhớ URL khi chuyển tab, không điều hướng hoặc phát sự kiện kích hoạt lần nữa.
+    this.#subscription.add(this.#location.onUrlChange(() => this.#rememberView()));
     this.#subscription.add(
       this.#router.events
         .pipe(
@@ -132,14 +138,30 @@ export class SdTabRouterOutletComponent implements OnDestroy {
           // router đã sang URL sau trước khi tác vụ của URL này chạy; đọc routerState lúc đó làm tab nhận component,
           // route và tên của URL sau.
           map((event): TabRouterNavigationContext => {
+            const navigation = this.#router.getCurrentNavigation();
             const context: TabRouterNavigationContext = {
               event,
-              navigationState: this.#router.getCurrentNavigation()?.extras?.state ?? {},
+              // Browser history restores state, including commands meant only for the original navigation.
+              navigationState: navigation?.trigger === 'imperative' ? (navigation.extras.state ?? {}) : {},
             };
             if (event instanceof NavigationEnd || event instanceof NavigationSkipped) {
               const route = this.#getActivatedRouteSnapshot(this.#router.routerState.snapshot.root);
               context.route = route;
               context.activatedRoute = route ? this.#findActivatedRouteForSnapshot(this.#router.routerState.root, route) : null;
+              // Keep active-route observers current during NavigationEnd, before queued activation.
+              // A delayed activation must commit its snapshot before later queries are delivered.
+              if (
+                !this.#pendingActivations &&
+                event instanceof NavigationEnd &&
+                route &&
+                !this.disabled() &&
+                !context.navigationState['forceReload']
+              ) {
+                const active = this.tabs().find(tab => tab.isActive);
+                if (active?.url === tabPath(event.urlAfterRedirects) && active.injector instanceof SdOutletInjector) {
+                  active.injector.setRoute(context.activatedRoute, route);
+                }
+              }
             }
             if (event instanceof NavigationEnd && !this.disabled()) {
               this.#incoming = { id: event.id, key: tabKey(event.urlAfterRedirects || event.url) };
@@ -208,8 +230,23 @@ export class SdTabRouterOutletComponent implements OnDestroy {
     this.#disconnectTabBuilders = undefined;
   }
 
+  #rememberView(): void {
+    if (this.disabled() || this.#router.getCurrentNavigation()) return;
+    const active = this.tabs().find(tab => tab.isActive);
+    const url = this.#location.path(true);
+    if (!active || active.url !== tabPath(url)) return;
+    const { queryParams, fragment } = this.#router.parseUrl(url);
+    if (active.fragment === fragment && shallowEqual(active.queryParams, queryParams)) return;
+    const updated = updateTab(active, { queryParams, fragment });
+    this.tabs.update(tabs => tabs.map(tab => (tab === active ? updated : tab)));
+    this.#tabRouterService.setCurrentTab(updated);
+  }
+
   #scheduleActivation = (task: () => Promise<void>): Promise<void> => {
-    const run = this.#activationQueue.then(task);
+    this.#pendingActivations++;
+    const run = this.#activationQueue.then(task).finally(() => {
+      this.#pendingActivations--;
+    });
     this.#activationQueue = run.catch(() => undefined);
     return run;
   };
@@ -313,7 +350,10 @@ export class SdTabRouterOutletComponent implements OnDestroy {
     if (tab.beforeClose && !(await this.#canClose(tab))) return;
 
     const currentTabs = this.tabs();
-    const { isActive, key: activeKey } = tab;
+    // A delayed guard must never close a replacement pane with the same key.
+    const current = currentTabs.find(item => item.key === tab.key && item.injector === tab.injector);
+    if (!current) return;
+    const { isActive, key: activeKey } = current;
 
     if (isActive) {
       const activeIndex = currentTabs.findIndex(({ key }) => key === activeKey);
@@ -322,10 +362,7 @@ export class SdTabRouterOutletComponent implements OnDestroy {
       this.tabs.set(currentTabs.filter(({ key }) => key !== activeKey));
 
       if (nextTab) {
-        this.#router.navigate([nextTab.url], {
-          queryParams: { ...(nextTab.queryParams || {}) },
-          state: { switchTab: true },
-        });
+        this.#router.navigate([nextTab.url], tabNavigationExtras(nextTab));
       } else {
         this.#router.navigateByUrl('/', { state: { switchTab: true } });
       }
@@ -338,23 +375,21 @@ export class SdTabRouterOutletComponent implements OnDestroy {
   // nhận riêng), rồi gỡ một lần những tab cho đóng. Tab đang mở nằm trong số đó thì mở `keep`.
   #closeOthers = async (keep: SdTabRouterTab): Promise<void> => {
     if (this.disabled()) return;
-    const closing = new Set<string>();
+    const closing = new Map<string, SdTabRouterTab>();
     for (const tab of this.tabs()) {
-      if (tab.key !== keep.key && (!tab.beforeClose || (await this.#canClose(tab)))) closing.add(tab.key);
+      if (tab.key !== keep.key && (!tab.beforeClose || (await this.#canClose(tab)))) closing.set(tab.key, tab);
     }
     if (!closing.size || this.disabled()) return;
 
     // why: đọc lại sau các lần await — tab có thể đã đổi trong lúc chờ hộp xác nhận.
     const currentTabs = this.tabs();
     const kept = currentTabs.find(({ key }) => key === keep.key);
-    const closesActive = currentTabs.some(({ key, isActive }) => isActive && closing.has(key));
-    this.tabs.set(currentTabs.filter(({ key }) => !closing.has(key)));
+    const shouldClose = (tab: SdTabRouterTab) => closing.has(tab.key) && closing.get(tab.key)?.injector === tab.injector;
+    const closesActive = currentTabs.some(tab => tab.isActive && shouldClose(tab));
+    this.tabs.set(currentTabs.filter(tab => !shouldClose(tab)));
 
     if (closesActive && kept) {
-      this.#router.navigate([kept.url], {
-        queryParams: { ...(kept.queryParams || {}) },
-        state: { switchTab: true },
-      });
+      this.#router.navigate([kept.url], tabNavigationExtras(kept));
     }
   };
 
@@ -411,14 +446,15 @@ export class SdTabRouterOutletComponent implements OnDestroy {
       const latestRoute = this.#findActivatedRouteForSnapshot(this.#router.routerState.root, route) ?? capturedActivatedRoute;
       // why: component trong tab giữ ActivatedRoute (proxy) từ lúc tạo; trỏ nó sang route mới để subscription
       // `queryParamMap`/`fragment` của màn nhận query đổi kể cả khi tab vừa được mở lại.
-      if (existing.injector instanceof SdOutletInjector) existing.injector.setRoute(latestRoute);
-      const unchanged = existing.isActive && shallowEqualParams(existing.queryParams, queryParams);
-      const updated: SdTabRouterTab = unchanged ? existing : { ...existing, isActive: true, url, params, queryParams, data };
-      if (updated !== existing && existing.injector instanceof SdOutletInjector) existing.injector.setTab(updated);
+      if (existing.injector instanceof SdOutletInjector) existing.injector.setRoute(latestRoute, route);
+      const unchanged = existing.isActive && existing.fragment === route.fragment && shallowEqual(existing.queryParams, queryParams);
+      const updated: SdTabRouterTab = unchanged
+        ? existing
+        : updateTab(existing, { isActive: true, url, params, queryParams, fragment: route.fragment, data });
 
       let updatedTabs = currentTabs.map((tab, index) => {
         if (index === existedIndex) return updated;
-        return tab.isActive ? { ...tab, isActive: false } : tab;
+        return tab.isActive ? updateTab(tab, { isActive: false }) : tab;
       });
       if (replaceTab && activatedIndex >= 0) {
         updatedTabs = updatedTabs.filter((_, index) => index !== activatedIndex);
@@ -482,7 +518,7 @@ export class SdTabRouterOutletComponent implements OnDestroy {
     // owner bên dưới, nhưng đọc `shown()` trước cả `#incoming` để effect gọi nó luôn theo dõi được; `computed` để effect
     // chỉ chạy lại khi tab này mở hay ẩn, không phải mỗi lần danh sách tab đổi.
     const shown = computed(() => this.tabs().some(tab => tab.injector === sdInjector && tab.isActive));
-    const sdInjector: SdOutletInjector = new SdOutletInjector(activatedRoute, finalInjector, {
+    const sdInjector: SdOutletInjector = new SdOutletInjector(activatedRoute, route, finalInjector, {
       active: () => {
         const open = shown();
         if (this.#destroyed) return false;
@@ -499,6 +535,7 @@ export class SdTabRouterOutletComponent implements OnDestroy {
       url,
       params,
       queryParams,
+      fragment: route.fragment,
       data,
       // why: ReplaySubject(1) (vẫn là một Subject) — danh sách tab của thanh dựng hàng khi menu mở, sau khi màn hình đã
       // gửi tên qua đây; Subject thường làm hàng đó mất tên đã đổi.
@@ -511,8 +548,8 @@ export class SdTabRouterOutletComponent implements OnDestroy {
     // re-evaluate không cần thiết). Với tab cần đổi isActive: tạo object mới qua spread,
     // các nested fields (component, injector) vẫn giữ same reference nên component không bị recreate.
     let updatedTabs = currentTabs.map(tab => {
-      if (tab.key === key) return tab.isActive ? tab : { ...tab, isActive: true };
-      return tab.isActive ? { ...tab, isActive: false } : tab;
+      if (tab.key === key) return tab.isActive ? tab : updateTab(tab, { isActive: true });
+      return tab.isActive ? updateTab(tab, { isActive: false }) : tab;
     });
 
     // replaceTab: thay vì mở tab mới song song, xoá tab đang active rồi mở tab mới ở cuối.
@@ -571,16 +608,6 @@ const tabPath = (fullUrl: string): string => fullUrl.split(/[?#]/)[0];
 /** Key tab = hash(path). Query và fragment không tách tab. */
 const tabKey = (fullUrl: string): string => Utilities.hash({ url: tabPath(fullUrl) });
 
-const shallowEqualParams = (a: Record<string, unknown> | undefined, b: Record<string, unknown> | undefined): boolean => {
-  const left = a ?? {};
-  const right = b ?? {};
-  const keys = Object.keys(left);
-  return (
-    keys.length === Object.keys(right).length &&
-    keys.every(key => Object.prototype.hasOwnProperty.call(right, key) && left[key] === right[key])
-  );
-};
-
 // why: điều hướng ra khỏi route chủ của outlet (vd đăng xuất khỏi shell) huỷ outlet cùng mọi tab nền. Router (RouteReuseStrategy
 // mặc định) chỉ giữ component khi mọi cấp từ root tới route chủ có cùng Route config và outlet, nên so từng cấp của
 // pathFromRoot với cây đích. Outlet ở root (pathFromRoot chỉ có root) luôn còn. Outlet bị gỡ bằng `@if` hay `[disabled]`
@@ -604,20 +631,21 @@ class SdOutletInjector implements Injector {
 
   constructor(
     route: ActivatedRoute | null,
+    snapshot: ActivatedRouteSnapshot,
     private parentInjector: Injector,
     private readonly unsavedOwner: ɵSdUnsavedChangesOwner
   ) {
-    this.#routeRef = route ? new SdTabActivatedRouteRef(route) : null;
+    this.#routeRef = route ? new SdTabActivatedRouteRef(route, snapshot) : null;
   }
 
   setTab(tab: SdTabRouterTab): void {
     this.#tab = tab;
   }
 
-  setRoute(route: ActivatedRoute | null): void {
+  setRoute(route: ActivatedRoute | null, snapshot: ActivatedRouteSnapshot): void {
     if (!route) return;
-    if (this.#routeRef) this.#routeRef.setTarget(route);
-    else this.#routeRef = new SdTabActivatedRouteRef(route);
+    if (this.#routeRef) this.#routeRef.setTarget(route, snapshot);
+    else this.#routeRef = new SdTabActivatedRouteRef(route, snapshot);
   }
 
   get(token: any, notFoundValue?: any): any {
@@ -632,4 +660,21 @@ class SdOutletInjector implements Injector {
     }
     return this.parentInjector.get(token, notFoundValue);
   }
+}
+
+// SD_TAB is held by the component for its entire lifetime. Keep one mutable guard
+// even when the navigation bar needs a new descriptor for change detection.
+function updateTab(tab: SdTabRouterTab, changes: Partial<SdTabRouterTab>): SdTabRouterTab {
+  if (!(tab.injector instanceof SdOutletInjector)) return { ...tab, ...changes };
+  const owner: SdTabRouterTab = tab.injector.get(SD_TAB);
+  return {
+    ...tab,
+    ...changes,
+    get beforeClose() {
+      return owner.beforeClose;
+    },
+    set beforeClose(guard: SdTabRouterTab['beforeClose']) {
+      owner.beforeClose = guard;
+    },
+  };
 }

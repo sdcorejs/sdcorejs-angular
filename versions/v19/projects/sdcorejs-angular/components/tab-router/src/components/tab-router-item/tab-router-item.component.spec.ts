@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { I18nService } from '@sdcorejs/angular/i18n';
 
 import { SdTabInfo, SdTabRouterTab } from '../../models/tab-router.model';
 import { SdTabRouterService } from '../../services/tab-router.service';
@@ -28,6 +29,7 @@ describe('SdTabRouterItemComponent close delegation', () => {
       ],
     }).compileComponents();
 
+    await TestBed.inject(I18nService).initialize();
     fixture = TestBed.createComponent(SdTabRouterItemComponent);
     component = fixture.componentInstance;
 

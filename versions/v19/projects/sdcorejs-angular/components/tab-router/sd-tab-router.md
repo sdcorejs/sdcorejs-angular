@@ -55,7 +55,8 @@ None.
 - The leaf route snapshot and its `ActivatedRoute` are captured when `NavigationEnd` / `NavigationSkipped` is emitted, not when the queued activation runs, so navigations that finish while an earlier activation is still pending (for example an NgModule lazy route) each get their own component, route and tab name
 - Navigation state is snapshotted synchronously before serialized async handling. In-flight state is stored by navigation id so overlapping navigations cannot overwrite one another
 - `NavigationSkipped` continues only for `NavigationSkippedCode.IgnoredSameUrlNavigation` with a directly snapshotted `state.forceReload === true`; this is why reloading the currently active identical URL works even though Angular does not emit `NavigationEnd`
-- Tab identity = hash of the **path only** (the URL before `?` and `#`). The same path with another query or fragment is the same tab: navigating to it — while it is open or from another tab — keeps the per-tab injector, `tabInfoChanges` stream and component instance/state, and stores the latest `queryParams` on the tab (an immutably copied descriptor, so a function `name` sees the new query). Clicking the tab later navigates back to that latest query. See [Screens that read query params](#screens-that-read-query-params)
+- Tab identity is the hash of the **path only** (the URL before `?` and `#`). Navigating to the same path with a different query or fragment keeps the injector, `tabInfoChanges` stream, component and local state. The tab stores the latest `queryParams` and `fragment` from navigation. The tab bar, its menu and closing a neighboring tab restore both. See [Screens that read query params](#screens-that-read-query-params).
+- Each tab follows its own committed route snapshot, including when Angular reuses the same route for different record IDs. After a screen uses `Location.replaceState`, Back and Forward restore the URL through the router. The screen handles unavailable or unknown inner tab names.
 - `SdTabActivated` fires when a tab goes from the background to active. A query change on the tab that is already open (for example a component with `syncQueryParams` writing its state) does not fire it again
 - `state.replaceTab = true` → new tab replaces the current active tab (instead of stacking)
 - `state.switchTab = true` → user clicked an existing tab pill (used by item click handler to avoid creating duplicates)
@@ -117,7 +118,7 @@ The host is `height: 100vh` followed by `height: 100dvh`: browsers that support 
 ### Behaviors
 
 - The tab is a `role="tab"` element without `href` (`id="sd-tab-router-tab-<key>"`, `aria-selected`, `aria-controls` = the pane id `tab.key`). With an `<a href>`, CDK drag cancelled the mousedown of the natively draggable link, so a click could not focus the tab, and the browser link menu took the place of the bar menu
-- Click, or Enter/Space on the tab itself → router navigates to `tab.url` with `tab.queryParams` and `state: { switchTab: true }` (so the outlet doesn't recreate, it just activates)
+- Click or press Enter/Space on the tab to navigate to `tab.url` with `tab.queryParams`, its fragment and `state: { switchTab: true }`.
 - Middle-click (`mousedown` button 1 default-prevented; `mouseup` triggers close) → close tab
 - Close `×` / middle-click → `tabRouterService.close(tab)`; outlet `#closeTab` runs `tab.beforeClose` if defined. It closes only on `true`; `false`, throw, and rejection all fail closed.
 - Tab info (`name`, `icon`, `tooltip`, `color`, `dirty`) is reactive via `tab.tabInfoChanges: Subject<SdTabInfo>` — components can call `next(...)` to update their tab pill at runtime (e.g. show unsaved-changes dot, change name after rename). The outlet creates it as a `ReplaySubject(1)`, so the tab list menu (built when it opens) and any later subscriber get the last info sent
@@ -180,6 +181,7 @@ interface SdTabRouterTab {
   url: string;
   params?: Record<string, string | number>;
   queryParams?: Record<string, string | number>;
+  fragment?: string | null;
   data?: Record<string, any>;
   tabInfoChanges: Subject<SdTabInfo>; // a ReplaySubject(1) when the outlet creates the tab
   beforeClose?: () => boolean | Promise<boolean>;
@@ -339,7 +341,7 @@ export class OrderListPage {
 - ❌ Mutating `tab.isActive` directly in app code — the outlet rebuilds tabs immutably; your mutation will be overwritten on the next nav
 - ❌ Decorating a non-routable component with `@SdTabComponent` — the decorator only takes effect when the route activates the class
 - ❌ Counting on `ngOnDestroy` for cleanup when the user closes a tab — the component is destroyed only when its `*ngComponentOutlet` is removed; this happens on close, but timing is async after navigation
-- ❌ Relying on global state via `SdTabRouterService` from inside a tab without checking `tab === currentTab` — services are app-wide; multiple tabs can subscribe simultaneously
+- ❌ Relying on global state via `SdTabRouterService` without checking `tab.injector === currentTab?.injector`. A component retains its injected `SD_TAB` while the displayed descriptor can change with the URL.
 - ❌ Reading a query param once (`route.snapshot.queryParamMap` in the constructor or `ngOnInit`) in a screen hosted by the outlet — the same path with another query reuses the tab and the component, so the screen keeps showing the old value. Subscribe instead; see [Screens that read query params](#screens-that-read-query-params)
 - ❌ Expecting one tab per query value (`/orders/detail?id=5` and `?id=6`) — the key is the path, so both open the same tab. Put the identity in the path (`/orders/detail/:id`) when each record needs its own tab
 
