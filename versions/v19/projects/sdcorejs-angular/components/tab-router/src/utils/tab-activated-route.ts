@@ -1,13 +1,21 @@
-import { ActivatedRoute, Data, ParamMap, Params, UrlSegment, convertToParamMap } from '@angular/router';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { ActivatedRoute, ActivatedRouteSnapshot, Data, ParamMap, Params, UrlSegment, convertToParamMap } from '@angular/router';
+import { BehaviorSubject, Observable, isObservable, of } from 'rxjs';
 import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
 
-const shallowEqual = (a: Record<string, unknown> | null | undefined, b: Record<string, unknown> | null | undefined): boolean => {
+export const shallowEqual = (a: Record<string, unknown> | null | undefined, b: Record<string, unknown> | null | undefined): boolean => {
   if (a === b) return true;
   if (!a || !b) return false;
   const keys = Object.keys(a);
   if (keys.length !== Object.keys(b).length) return false;
-  return keys.every(key => Object.prototype.hasOwnProperty.call(b, key) && a[key] === b[key]);
+  return keys.every(key => {
+    if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
+    const left = a[key];
+    const right = b[key];
+    return (
+      left === right ||
+      (Array.isArray(left) && Array.isArray(right) && left.length === right.length && left.every((v, i) => v === right[i]))
+    );
+  });
 };
 
 const sameSegments = (a: UrlSegment[], b: UrlSegment[]): boolean =>
@@ -23,13 +31,23 @@ const sameSegments = (a: UrlSegment[], b: UrlSegment[]): boolean =>
  * đã đổi. Proxy chuyển nguồn sang route mới (`setTarget`) và không phát lại giá trị trùng.
  */
 export class SdTabActivatedRouteRef {
-  readonly #target: BehaviorSubject<ActivatedRoute>;
+  #target: ActivatedRoute;
+  readonly #source: BehaviorSubject<ActivatedRoute | ActivatedRouteSnapshot>;
   readonly route: ActivatedRoute;
 
-  constructor(initial: ActivatedRoute) {
-    this.#target = new BehaviorSubject(initial);
-    const follow = <T>(pick: (route: ActivatedRoute) => Observable<T>, equal: (a: T, b: T) => boolean): Observable<T> =>
-      this.#target.pipe(switchMap(pick), distinctUntilChanged(equal));
+  constructor(initial: ActivatedRoute, snapshot?: ActivatedRouteSnapshot) {
+    this.#target = initial;
+    // why: Angular có thể tái sử dụng một ActivatedRoute cho nhiều ID. Outlet chốt snapshot
+    // tại NavigationEnd để tab nền không nhận dữ liệu hoặc ghi query của bản ghi đang mở.
+    this.#source = new BehaviorSubject<ActivatedRoute | ActivatedRouteSnapshot>(snapshot ?? initial);
+    const follow = <T>(pick: (route: ActivatedRoute | ActivatedRouteSnapshot) => Observable<T> | T, equal: (a: T, b: T) => boolean) =>
+      this.#source.pipe(
+        switchMap(source => {
+          const value = pick(source);
+          return isObservable(value) ? value : of(value);
+        }),
+        distinctUntilChanged(equal)
+      );
 
     const params = follow<Params>(route => route.params, shallowEqual);
     const queryParams = follow<Params>(route => route.queryParams, shallowEqual);
@@ -50,27 +68,29 @@ export class SdTabActivatedRouteRef {
       queryParamMap: queryParams.pipe(map((value): ParamMap => convertToParamMap(value))),
     };
 
-    const current = () => this.#target.getValue();
     this.route = new Proxy(Object.create(ActivatedRoute.prototype) as ActivatedRoute, {
       get: (_, property) => {
+        if (property === 'snapshot') return this.#source.value === this.#target ? this.#target.snapshot : this.#source.value;
         if (Object.prototype.hasOwnProperty.call(overrides, property)) return overrides[property];
-        const target = current();
+        const target = this.#target;
         const value = Reflect.get(target, property, target);
         return typeof value === 'function' ? value.bind(target) : value;
       },
-      set: (_, property, value) => Reflect.set(current(), property, value),
-      has: (_, property) => Object.prototype.hasOwnProperty.call(overrides, property) || property in current(),
+      set: (_, property, value) => Reflect.set(this.#target, property, value),
+      has: (_, property) => Object.prototype.hasOwnProperty.call(overrides, property) || property in this.#target,
       getPrototypeOf: () => ActivatedRoute.prototype,
     });
   }
 
   /** Route Angular mà proxy đang theo. */
   get target(): ActivatedRoute {
-    return this.#target.getValue();
+    return this.#target;
   }
 
   /** Chuyển proxy sang route mới của cùng path (tab được mở lại / điều hướng tới). */
-  setTarget(route: ActivatedRoute): void {
-    if (route !== this.#target.getValue()) this.#target.next(route);
+  setTarget(route: ActivatedRoute, snapshot?: ActivatedRouteSnapshot): void {
+    this.#target = route;
+    const source = snapshot ?? route;
+    if (source !== this.#source.value) this.#source.next(source);
   }
 }

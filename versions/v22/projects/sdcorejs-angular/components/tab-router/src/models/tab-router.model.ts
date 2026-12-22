@@ -22,6 +22,7 @@ export interface SdTabRouterTab {
   url: string;
   params?: Record<string, string | number>;
   queryParams?: Record<string, string | number>;
+  fragment?: string | null;
   data?: Record<string, any>;
   tabInfoChanges: Subject<SdTabInfo>;
   beforeClose?: () => boolean | Promise<boolean>; // Return true thì mới được close

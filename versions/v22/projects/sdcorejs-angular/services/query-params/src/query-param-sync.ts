@@ -1,8 +1,10 @@
+import { Location } from '@angular/common';
 import { DestroyRef, Injectable, InjectionToken, effect, inject, signal, untracked } from '@angular/core';
 import {
   ActivatedRoute,
   ActivatedRouteSnapshot,
   Event as RouterEvent,
+  Navigation,
   NavigationCancel,
   NavigationEnd,
   NavigationError,
@@ -11,6 +13,12 @@ import {
 } from '@angular/router';
 import { NEVER, Observable, merge, timer } from 'rxjs';
 import { distinctUntilChanged, filter, map, startWith, take } from 'rxjs/operators';
+
+// Angular exposes the last navigation as a value or a signal, depending on version.
+const usesRouterAddress = (last: Navigation | null | (() => Navigation | null)): boolean => {
+  const extras = (typeof last === 'function' ? last() : last)?.extras;
+  return !extras?.skipLocationChange && !extras?.browserUrl;
+};
 
 const isNavigationDone = (event: RouterEvent): boolean =>
   event instanceof NavigationEnd ||
@@ -61,12 +69,14 @@ interface PendingWrite {
 @Injectable({ providedIn: 'root' })
 export class ɵSdQueryParamWriter {
   readonly #router = inject(Router, { optional: true });
+  readonly #location = inject(Location);
   readonly #pending = new Map<string, PendingWrite>();
   #scheduled = false;
   #waiting = false;
 
   queue(owner: object, route: ActivatedRoute | null, name: string, value: string | null, active = () => true): void {
-    if (!this.#router) return;
+    // Check before coalescing so a hidden tab cannot displace an active write.
+    if (!this.#router || !active() || (route && !isRouteActive(this.#router, route.snapshot))) return;
     this.#pending.set(name, { value, route, owner, active });
     this.#schedule();
   }
@@ -105,7 +115,15 @@ export class ɵSdQueryParamWriter {
       }
       return;
     }
-    const current = router.parseUrl(router.url).queryParamMap;
+    // why: replaceState không cập nhật router.url. Chỉ lấy trạng thái mới trên cùng đường dẫn.
+    const address = this.#location.path(true);
+    const replaced =
+      address !== router.url &&
+      usesRouterAddress(router.lastSuccessfulNavigation) &&
+      address.split(/[?#]/, 1)[0] === router.url.split(/[?#]/, 1)[0]
+        ? router.parseUrl(address)
+        : null;
+    const current = (replaced ?? router.parseUrl(router.url)).queryParamMap;
     const queryParams: Record<string, string | null> = {};
     let changed = false;
     for (const [name, write] of this.#pending) {
@@ -118,7 +136,14 @@ export class ɵSdQueryParamWriter {
     }
     this.#pending.clear();
     if (!changed) return;
-    void router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true, preserveFragment: true });
+    const options = replaced
+      ? {
+          queryParams: { ...replaced.queryParams, ...queryParams },
+          queryParamsHandling: 'replace' as const,
+          fragment: replaced.fragment ?? undefined,
+        }
+      : { queryParams, queryParamsHandling: 'merge' as const, preserveFragment: true };
+    void router.navigate([], { ...options, replaceUrl: true });
   }
 }
 
