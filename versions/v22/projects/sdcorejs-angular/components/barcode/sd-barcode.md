@@ -33,7 +33,7 @@ export class LabelComponent {}
 | Name              | Type                          | Default                                        | Notes                                                                                                                                                                |
 | ----------------- | ----------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `value`           | `string \| null \| undefined` | —                                              | Data to encode. Never trimmed or corrected. `null`, `undefined` and `''` draw nothing and emit no error.                                                             |
-| `format`          | `SdBarcodeFormat`             | `'code_128'`                                   | `'code_128' \| 'ean_13' \| 'qr_code'`. Same strings as W3C `BarcodeDetector` and `SdScanFormat` of `sd-scan-input`, so a scanned format can be passed straight back. |
+| `format`          | `SdBarcodeFormat`             | `'code_128'`                                   | `'code_128' \| 'ean_13' \| 'qr_code'`. Same strings as W3C `BarcodeDetector` and `SdScanFormat` of `sd-input-scan`, so a scanned format can be passed straight back. |
 | `height`          | `number`                      | `48`                                           | Bar height of Code 128 / EAN-13 in CSS px (1px = 1/96 in when printed). QR ignores it.                                                                               |
 | `moduleWidth`     | `number \| null \| undefined` | `0.25` (Code 128), `0.33` (EAN-13), `0.5` (QR) | Width of one module in mm. Invalid values (≤ 0, `NaN`) fall back to the default of the format.                                                                       |
 | `showText`        | `boolean`                     | `true`                                         | Human-readable text under the code.                                                                                                                                  |
@@ -144,5 +144,5 @@ On screen the host is `inline-block` with `max-width: 100%`; the SVG scales down
 
 - Not supported: GS1-128 (FNC1, application identifiers), Code 128 set A (control characters), UPC-A, EAN-8, DataMatrix, PDF417.
 - No PNG/canvas export or image download.
-- Scanning is `sd-scan-input`; page frames, paper sizes and repeated labels belong to a print sheet.
+- Scanning is `sd-input-scan`; page frames, paper sizes and repeated labels belong to a print sheet.
 - QR output is only as good as the application's encoder.

@@ -1,7 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
 /**
- * Định dạng mã. Cùng chuỗi với định dạng của W3C `BarcodeDetector` và `SdScanFormat` của `sd-scan-input`, nên giá trị
+ * Định dạng mã. Cùng chuỗi với định dạng của W3C `BarcodeDetector` và `SdScanFormat` của `sd-input-scan`, nên giá trị
  * quét được truyền thẳng vào `[format]` khi in lại.
  */
 export type SdBarcodeFormat = 'code_128' | 'ean_13' | 'qr_code';

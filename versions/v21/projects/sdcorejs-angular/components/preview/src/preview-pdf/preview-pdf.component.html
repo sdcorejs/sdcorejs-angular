@@ -363,6 +363,7 @@
     <!-- STAGE ............................................................... -->
     <div class="sd-preview-pdf-viewport">
       <div class="sd-preview-pdf-stage"
+        [class.sd-preview-pdf-stage--search]="_searchBarOpen && _searchTotal > 0"
         [class.sd-preview-pdf-stage--message]="_stage === 'error' || _stage === 'loading'"
         #stageRef (wheel)="onWheel($event)" (pointerdown)="onStagePointerDown()" (scroll)="onStageScroll()">
         @switch (_stage) {
@@ -473,7 +474,7 @@
         }
       </div>
 
-      <!-- FIND PANEL — floats over the stage so opening it does not move the page ............ -->
+      <!-- FIND PANEL — reserve space above the first page only while showing matches ............ -->
       @if (_stage === 'ready') {
         <div
           class="sd-preview-pdf-searchbar"

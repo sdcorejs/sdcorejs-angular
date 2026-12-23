@@ -2,6 +2,7 @@ import { DOC_CATEGORIES } from './documentation.models';
 import { DOC_NAV_GROUPS, DOC_PAGES, findDocPage, getDocPagesByCategory } from './documentation.registry';
 import { SHOWCASE_EXAMPLE_SOURCES } from '../generated/example-sources.generated';
 
+const EXPECTED_EXAMPLE_COUNT = 559;
 const EXPECTED_CATEGORY_COUNTS = {
   guides: 4,
   components: 54,
@@ -25,7 +26,7 @@ describe('documentation registry', () => {
     for (const category of DOC_CATEGORIES) {
       expect(getDocPagesByCategory(category)).withContext(category).toHaveSize(EXPECTED_CATEGORY_COUNTS[category]);
     }
-    expect(DOC_PAGES.reduce((total, page) => total + page.demoSectionCount, 0)).toBe(558);
+    expect(DOC_PAGES.reduce((total, page) => total + page.demoSectionCount, 0)).toBe(EXPECTED_EXAMPLE_COUNT);
   });
 
   it('uses unique stable page ids and category/slug pairs', () => {
@@ -47,7 +48,9 @@ describe('documentation registry', () => {
     const exampleIds = DOC_PAGES.flatMap(page => page.examples.map(example => example.id));
 
     expect(new Set(exampleIds).size).toBe(exampleIds.length);
-    expect(exampleIds).toHaveSize(558);
+    expect(exampleIds).toHaveSize(EXPECTED_EXAMPLE_COUNT);
+    expect(exampleIds).toContain('components-tree-example-tree-detail');
+    expect(exampleIds).toContain('forms-input-scan-example-receiving-station');
     expect(exampleIds).toContain('forms-segmented-example-types');
     const switchSections = findDocPage('forms', 'switch')?.examples.map(example => example.sectionId);
     expect(switchSections).toContain('example-kich-thuoc');
@@ -56,15 +59,23 @@ describe('documentation registry', () => {
     expect(findDocPage('components', 'table')?.examples.map(example => example.sectionId)).toContain('example-search-bar-voi-nut-tim-kiem');
     expect(findDocPage('components', 'table')?.examples.map(example => example.sectionId)).toContain('example-column-aggregate');
     expect(findDocPage('components', 'table')?.examples.map(example => example.sectionId)).toContain('example-server-khong-biet-tong');
+    const fullPageExamples: string[] = [];
     for (const page of DOC_PAGES) {
       expect(page.examples).toHaveSize(page.demoSectionCount);
       for (const example of page.examples) {
-        expect(example.id.startsWith(`${page.id}-example-`)).toBeTrue();
-        expect(example.sectionId?.startsWith('example-')).toBeTrue();
+        if (example.sectionId === null) {
+          fullPageExamples.push(example.sourceKey);
+          expect(page.examples).toHaveSize(1);
+          expect(example.id).toBe(`${page.id}-showcase`);
+        } else {
+          expect(example.id.startsWith(`${page.id}-example-`)).withContext(example.sourceKey).toBeTrue();
+          expect(example.sectionId.startsWith('example-')).withContext(example.sourceKey).toBeTrue();
+        }
         expect(SHOWCASE_EXAMPLE_SOURCES[example.sourceKey]).toBeDefined();
         expect(typeof example.loadComponent).toBe('function');
       }
     }
+    expect(fullPageExamples.sort()).toEqual(['components/ai-chat', 'components/autoid-inspector']);
   });
 
   it('derives navigation groups and canonical/legacy lookup helpers from the registry', () => {

@@ -1,0 +1,251 @@
+@let _label = label();
+@let _labelTop = labelPlacement() === 'top';
+@let _required = required();
+@let _disabled = isDisabled();
+@let _error = errorMessage();
+@let _hideError = hideInlineError();
+@let _helper = helperText();
+@let _autoId = autoId();
+@let _feedback = feedbackState();
+@let _undo = undoTarget();
+@let _flash = flash();
+
+@if (isViewed()) {
+  <sd-view [label]="_label" [value]="model()" [display]="model() ?? null"></sd-view>
+} @else {
+  @if (_label && _labelTop) {
+    <sd-label [label]="_label" [required]="_required" [for]="inputId" [labelId]="labelId"></sd-label>
+  }
+
+  <div class="sd-input-scan" [attr.aria-busy]="busy() ? 'true' : null" [attr.data-busy]="busy() ? 'true' : 'false'">
+    @if (showField()) {
+      <div class="sd-input-scan__row">
+        <!-- why: the box is only a mouse convenience (a click anywhere in it focuses the field); keyboard users
+             reach the <input> itself with Tab. role="presentation" keeps the input in the accessibility tree. -->
+        <div
+          class="sd-input-scan__box"
+          role="presentation"
+          [class.sd-input-scan__box--disabled]="_disabled"
+          [class.sd-input-scan__box--invalid]="!!_error"
+          [class.sd-input-scan__box--flash-success]="_flash?.tone === 'success'"
+          [class.sd-input-scan__box--flash-error]="_flash?.tone === 'error'"
+          [attr.data-flash-cycle]="_flash ? _flash.cycle % 2 : null"
+          (click)="focusField($event)">
+          <sd-icon class="sd-input-scan__mode-icon" [name]="cameraOpen() ? 'photo_camera' : 'qr_code_scanner'" aria-hidden="true"></sd-icon>
+          <input
+            #input
+            class="sd-input-scan__input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            [id]="inputId"
+            [placeholder]="placeholderText()"
+            [disabled]="_disabled"
+            [attr.inputmode]="virtualKeyboard() ? null : 'none'"
+            [attr.aria-label]="_label ? null : placeholderText()"
+            [attr.aria-required]="_required ? 'true' : null"
+            [attr.aria-invalid]="_error ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
+            [attr.data-autoid]="_autoId"
+            [attr.data-value]="model() ?? null"
+            [attr.data-empty]="model() ? 'false' : 'true'"
+            [attr.data-required]="_required ? 'true' : 'false'"
+            [attr.data-disabled]="_disabled ? 'true' : 'false'"
+            [attr.data-invalid]="_error ? 'true' : 'false'"
+            (focus)="onFocus()"
+            (blur)="onBlur()" />
+          @if (_label && !_labelTop) {
+            <label class="sd-input-scan__float-label" [for]="inputId" [id]="labelId"
+              >{{ _label }}
+              @if (_required) {
+                <span class="sd-input-scan__required" aria-hidden="true">*</span>
+              }
+            </label>
+          }
+          @if (_hideError && _error) {
+            <sd-icon class="sd-input-scan__error-icon" name="error" [matTooltip]="_error" matTooltipPosition="above"></sd-icon>
+          }
+        </div>
+
+        @if (showChip()) {
+          <button
+            type="button"
+            class="sd-input-scan__chip"
+            [class.sd-input-scan__chip--pressed]="keepFocus()"
+            [attr.aria-pressed]="keepFocus() ? 'true' : 'false'"
+            [disabled]="_disabled"
+            [attr.data-autoid]="_autoId ? _autoId + '-mode' : null"
+            (click)="toggleKeepFocus()">
+            <sd-icon [name]="keepFocus() ? 'check' : 'keyboard'" size="sm" aria-hidden="true"></sd-icon>
+            <span>{{ 'core.component.input-scan.mode.scanner' | sdTranslate }}</span>
+          </button>
+        }
+
+        @if (showCameraButton()) {
+          <sd-button
+            class="sd-input-scan__camera"
+            type="outline"
+            prefixIcon="photo_camera"
+            [size]="buttonSize()"
+            [tooltip]="'core.component.input-scan.camera.open' | sdTranslate"
+            [disabled]="_disabled"
+            [attr.data-autoid]="_autoId ? _autoId + '-camera' : null"
+            (click)="openCamera()"></sd-button>
+        }
+      </div>
+    } @else {
+      <sd-button
+        #cameraOnly
+        class="sd-input-scan__camera-only"
+        type="fill"
+        color="primary"
+        prefixIcon="photo_camera"
+        [size]="buttonSize()"
+        [title]="'core.component.input-scan.camera.open' | sdTranslate"
+        [disabled]="_disabled"
+        [attr.data-autoid]="_autoId ? _autoId + '-camera' : null"
+        (click)="openCamera()"></sd-button>
+    }
+
+    @if (cameraUnavailable()) {
+      <sd-inform
+        class="sd-input-scan__camera-warning"
+        warning
+        [description]="'core.component.input-scan.camera.unavailable' | sdTranslate"></sd-inform>
+    }
+
+    @if (_error && !_hideError) {
+      <p class="sd-input-scan__error" [id]="errorId">{{ _error }}</p>
+    } @else if (_error) {
+      <span class="sd-visually-hidden" [id]="errorId">{{ _error }}</span>
+    } @else if (_helper) {
+      <p class="sd-input-scan__helper" [id]="helperId">{{ _helper }}</p>
+    }
+
+    <!-- Feedback line: one fixed height in every state, so a series of scans does not move the layout.
+         Two live regions always present: accepted scans are polite, the rest assertive. -->
+    <div
+      class="sd-input-scan__feedback"
+      [attr.data-tone]="feedbackTone()"
+      [attr.data-state]="_feedback?.kind ?? (focused() ? 'ready' : 'idle')">
+      <div class="sd-input-scan__live" role="status" aria-live="polite" aria-atomic="true" [attr.aria-busy]="busy() ? 'true' : null">
+        @if (_feedback?.live === 'status') {
+          <ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ $implicit: _feedback }" />
+        }
+      </div>
+      <div class="sd-input-scan__live" role="alert" aria-atomic="true">
+        @if (_feedback?.live === 'alert') {
+          <ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ $implicit: _feedback }" />
+        }
+      </div>
+      @if (!_feedback && focused()) {
+        <span class="sd-input-scan__ready">{{ 'core.component.input-scan.ready' | sdTranslate }}</span>
+      }
+      @if (_undo) {
+        <sd-button
+          class="sd-input-scan__undo"
+          type="text"
+          size="sm"
+          prefixIcon="undo"
+          [title]="'core.component.input-scan.undo' | sdTranslate"
+          [disabled]="_disabled"
+          [attr.data-autoid]="_autoId ? _autoId + '-undo' : null"
+          (click)="undo()"></sd-button>
+      }
+    </div>
+
+    @if (showHistory()) {
+      <table class="sd-input-scan__history" [attr.data-autoid]="_autoId ? _autoId + '-history' : null">
+        <caption [id]="historyCaptionId">
+          {{
+            'core.component.input-scan.history.title' | sdTranslate
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'core.component.input-scan.history.time' | sdTranslate }}</th>
+            <th scope="col">{{ 'core.component.input-scan.history.code' | sdTranslate }}</th>
+            <th scope="col">{{ 'core.component.input-scan.history.result' | sdTranslate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of history(); track row.id) {
+            <tr [attr.data-status]="row.status" [attr.data-code]="row.code">
+              <td class="sd-input-scan__history-time">{{ row.time }}</td>
+              <td class="sd-input-scan__history-code">{{ row.code }}</td>
+              <td class="sd-input-scan__history-result">
+                <span class="sd-input-scan__badge" [attr.data-status]="row.status">
+                  <sd-icon [name]="statusIcon(row.status)" size="sm" aria-hidden="true"></sd-icon>
+                  {{ row.result }}
+                </span>
+                @if (row.message) {
+                  <span class="sd-input-scan__history-message">{{ row.message }}</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="sd-input-scan__history-empty" colspan="3">{{ 'core.component.input-scan.history.empty' | sdTranslate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <sd-modal
+    #cameraModal
+    class="sd-input-scan__camera-modal"
+    width="480px"
+    hideClose
+    [title]="'core.component.input-scan.camera.open' | sdTranslate"
+    [enableBackdropClose]="true"
+    [lazyLoadContent]="false"
+    (sdClosed)="onCameraClosed()">
+    <sd-button
+      sdHeaderRight
+      type="text"
+      prefixIcon="close"
+      [tooltip]="'core.common.close' | sdTranslate"
+      [attr.data-autoid]="_autoId ? _autoId + '-camera-close' : null"
+      (click)="closeCamera()"></sd-button>
+    <div class="sd-input-scan__viewfinder">
+      <video #video class="sd-input-scan__video" muted playsinline autoplay aria-hidden="true"></video>
+      <span class="sd-input-scan__aim" aria-hidden="true"></span>
+    </div>
+    @if (cameraCount() > 1) {
+      <sd-button
+        sdFooterLeft
+        type="outline"
+        prefixIcon="cameraswitch"
+        [title]="'core.component.input-scan.camera.switch' | sdTranslate"
+        [attr.data-autoid]="_autoId ? _autoId + '-camera-switch' : null"
+        (click)="switchCamera()"></sd-button>
+    }
+    <sd-button
+      sdFooterRight
+      type="outline"
+      prefixIcon="keyboard"
+      [title]="'core.component.input-scan.camera.manual' | sdTranslate"
+      [attr.data-autoid]="_autoId ? _autoId + '-camera-manual' : null"
+      (click)="typeManually()"></sd-button>
+  </sd-modal>
+}
+
+<ng-template #line let-feedback>
+  <span class="sd-input-scan__line" aria-hidden="true">
+    @if (feedback.kind === 'validating') {
+      <span class="sd-input-scan__spinner"></span>
+    } @else {
+      <sd-icon class="sd-input-scan__line-icon" [name]="statusIcon(feedback.kind)" size="sm"></sd-icon>
+    }
+    <span class="sd-input-scan__line-code">{{ feedback.code }}</span>
+    <span class="sd-input-scan__line-result">{{ feedback.result }}</span>
+    @if (feedback.message) {
+      <span class="sd-input-scan__line-message">{{ feedback.message }}</span>
+    }
+  </span>
+  <span class="sd-visually-hidden">{{ feedback.announce }}</span>
+</ng-template>

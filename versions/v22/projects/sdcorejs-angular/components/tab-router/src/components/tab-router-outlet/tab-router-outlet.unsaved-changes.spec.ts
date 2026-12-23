@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy as SdAngular22ChangeDetectionStrategy } from '@angular/core';
-import { Component, NgModule, inject, signal } from '@angular/core';
+import { Component, DestroyRef, NgModule, inject, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router, RouterModule, RouterOutlet, provideRouter } from '@angular/router';
@@ -10,10 +10,12 @@ import {
   SD_UNSAVED_CHANGES_WINDOW,
   type SdUnsavedChangesPromptContext,
   SdUnsavedChangesService,
+  createSdUnsavedChangesCloseGuard,
   sdUnsavedChangesGuard,
 } from '@sdcorejs/angular/services/unsaved-changes';
 
 import { SdTabRouterOutletComponent } from './tab-router-outlet.component';
+import { SD_TAB } from '../../models';
 import { SdTabDecoratorService } from '../../services/tab-decorator.service';
 import { SdTabRouterService } from '../../services/tab-router.service';
 
@@ -138,6 +140,216 @@ describe('SdTabRouterOutletComponent — unsaved changes of background tabs', ()
     expect(await service.confirmLeave({ reason: 'navigation' })).toBeTrue();
     expect(await service.ɵconfirmNavigation(router.routerState.snapshot)).toBeTrue();
     expect(contexts).toEqual([]);
+  });
+});
+
+@Component({
+  changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+  standalone: true,
+  template: 'Edit',
+})
+class EditorComponent {
+  constructor() {
+    const tab = inject(SD_TAB, { optional: true });
+    if (!tab) return; // The disabled outlet uses a plain RouterOutlet.
+    const changes = inject(SdUnsavedChangesService);
+    const ref = changes.register({ id: 'editor', isDirty: true });
+    inject(DestroyRef).onDestroy(() => ref.destroy());
+    tab.beforeClose = createSdUnsavedChangesCloseGuard(changes);
+  }
+}
+
+describe('SdTabRouterOutletComponent — pending close', () => {
+  let fixture: ComponentFixture<SdTabRouterOutletComponent>;
+  let router: Router;
+  let tabs: SdTabRouterService;
+  let changes: SdUnsavedChangesService;
+  let answer: (allowed: boolean) => void;
+  let confirm: jasmine.Spy;
+
+  beforeEach(async () => {
+    const decision = new Promise<boolean>(resolve => (answer = resolve));
+    confirm = jasmine.createSpy('confirm').and.returnValue(decision);
+    await TestBed.configureTestingModule({
+      imports: [SdTabRouterOutletComponent, NoopAnimationsModule],
+      providers: [
+        provideRouter([
+          { path: 'edit', component: EditorComponent },
+          { path: 'other', component: LazyPageComponent },
+          { path: '', component: LazyPageComponent },
+        ]),
+        SdTabRouterService,
+        SdTabDecoratorService,
+        { provide: SdNotifyService, useValue: jasmine.createSpyObj('SdNotifyService', ['warning']) },
+        { provide: SD_UNSAVED_CHANGES_WINDOW, useValue: null },
+        { provide: SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER, useValue: { confirm } },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(SdTabRouterOutletComponent);
+    router = TestBed.inject(Router);
+    tabs = TestBed.inject(SdTabRouterService);
+    changes = TestBed.inject(SdUnsavedChangesService);
+    fixture.detectChanges();
+    await go('/edit');
+  });
+
+  async function go(url: string, state = {}): Promise<void> {
+    await router.navigateByUrl(url, { state });
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  function requestClose(): void {
+    expect(changes.registrations()).toHaveSize(1);
+    tabs.close();
+    expect(confirm).toHaveBeenCalledTimes(1);
+  }
+
+  async function settleClose(): Promise<void> {
+    // Router and guard continuations run in microtasks. A destroyed fixture cannot report stability.
+    await new Promise(resolve => setTimeout(resolve));
+  }
+
+  async function decide(allowed: boolean): Promise<void> {
+    answer(allowed);
+    await settleClose();
+  }
+
+  for (const mode of ['destroy', 'disable', 'disable and re-enable'] as const) {
+    it(`ignores a close that resolves after ${mode}`, async () => {
+      requestClose();
+      const outlet = fixture.componentInstance;
+      const initial = outlet.tabs();
+      const active = tabs.currentTab;
+      if (mode === 'destroy') {
+        fixture.destroy();
+      } else {
+        fixture.componentRef.setInput('disabled', true);
+        fixture.detectChanges();
+      }
+      expect(changes.registrations()).toHaveSize(0);
+      if (mode === 'disable and re-enable') {
+        fixture.componentRef.setInput('disabled', false);
+        fixture.detectChanges();
+        expect(changes.registrations()).toHaveSize(1);
+      }
+      await decide(true);
+      expect(router.url).toBe('/edit');
+      expect(outlet.tabs() === initial)
+        .withContext('unchanged tab list')
+        .toBeTrue();
+      expect(tabs.currentTab === active)
+        .withContext('unchanged active tab')
+        .toBeTrue();
+      expect(confirm).toHaveBeenCalledTimes(1);
+      if (mode === 'disable and re-enable') expect(changes.hasChanges()).toBeTrue();
+    });
+  }
+
+  for (const replace of [true, false]) {
+    it(`ignores an answer for a tab that was ${replace ? 'replaced' : 'recreated at the same URL'}`, async () => {
+      requestClose();
+      const old = tabs.currentTab;
+      if (replace) await go('/other', { replaceTab: true });
+      else await go('/edit', { forceReload: true });
+      const current = tabs.currentTab;
+      const initial = fixture.componentInstance.tabs();
+      expect(current?.injector).not.toBe(old?.injector);
+      await decide(true);
+      expect(router.url).toBe(replace ? '/other' : '/edit');
+      expect(fixture.componentInstance.tabs() === initial)
+        .withContext('unchanged tab list')
+        .toBeTrue();
+      expect(tabs.currentTab === current)
+        .withContext('unchanged active tab')
+        .toBeTrue();
+    });
+  }
+
+  it('closes a now inactive editor without navigating away from the new active tab', async () => {
+    requestClose();
+    await go('/other?x=2');
+    const navigate = spyOn(router, 'navigate').and.callThrough();
+    await decide(true);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(router.url).toBe('/other?x=2');
+    expect(fixture.componentInstance.tabs().map(tab => tab.url)).toEqual(['/other']);
+  });
+
+  it('does not replay a stale close guard when a new outlet subscribes', async () => {
+    const guard = jasmine.createSpy('guard').and.returnValue(false);
+    tabs.currentTab!.beforeClose = guard;
+    tabs.close();
+    await settleClose();
+    fixture.destroy();
+    fixture = TestBed.createComponent(SdTabRouterOutletComponent);
+    fixture.detectChanges();
+    await settleClose();
+    expect(guard).toHaveBeenCalledTimes(1);
+    expect(router.url).toBe('/edit');
+  });
+
+  it('stops asking other tabs when the kept tab is replaced during closeOthers', async () => {
+    await go('/other');
+    const kept = tabs.currentTab!;
+    await go('/');
+    const guard = jasmine.createSpy('guard').and.returnValue(true);
+    tabs.currentTab!.beforeClose = guard;
+    tabs.closeOthers(kept);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    await go('/other', { forceReload: true });
+    await decide(true);
+    expect(guard).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.tabs()).toHaveSize(3);
+  });
+
+  it('keeps the close valid when only the query changes', async () => {
+    requestClose();
+    await go('/edit?mode=full');
+    await decide(true);
+    expect(router.url).toBe('/');
+  });
+
+  for (const mode of ['destroy', 'replace editor', 'replace kept tab'] as const) {
+    it(`does not act on stale tabs during closeOthers after ${mode}`, async () => {
+      await go('/other');
+      const kept = tabs.currentTab!;
+      await go('/edit');
+      tabs.closeOthers(kept);
+      expect(confirm).toHaveBeenCalledTimes(1);
+
+      const outlet = fixture.componentInstance;
+      if (mode === 'destroy') fixture.destroy();
+      else await go(mode === 'replace editor' ? '/edit' : '/other', { forceReload: true });
+      const before = outlet.tabs();
+      const url = router.url;
+      await decide(true);
+      expect(router.url).toBe(url);
+      expect(outlet.tabs() === before)
+        .withContext('unchanged tab list')
+        .toBeTrue();
+    });
+  }
+
+  it('keeps the current tab on cancel, then navigates home on approval', async () => {
+    requestClose();
+    await decide(false);
+    expect(router.url).toBe('/edit');
+    expect(fixture.componentInstance.tabs()).toHaveSize(1);
+    confirm.and.returnValue(true);
+    tabs.close();
+    await settleClose();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(router.url).toBe('/');
+  });
+
+  it('uses the current neighbor and restores its query on approval', async () => {
+    await go('/other?x=2');
+    await go('/edit');
+    requestClose();
+    await decide(true);
+    expect(router.url).toBe('/other?x=2');
+    expect(fixture.componentInstance.tabs().map(tab => tab.url)).toEqual(['/other']);
   });
 });
 

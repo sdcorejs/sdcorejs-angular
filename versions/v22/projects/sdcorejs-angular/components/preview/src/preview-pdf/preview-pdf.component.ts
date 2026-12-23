@@ -2484,8 +2484,11 @@ export class SdPreviewPdf {
     if (box.top < view.top + coveredTop || box.bottom > view.top + stage.clientHeight - 16) {
       const centred = stage.scrollTop + box.top - view.top - (stage.clientHeight - box.height) / 2;
       const top = Math.max(0, Math.min(centred, stage.scrollHeight - stage.clientHeight));
-      if (this.#scrollModeInternal() === 'continuous') this.#setContinuousOffset(top);
-      else stage.scrollTop = top;
+      // A hit at the scroll limit can stay outside the inset. Ignore the same offset and browser rounding.
+      if (Math.abs(top - stage.scrollTop) >= 1) {
+        if (this.#scrollModeInternal() === 'continuous') this.#setContinuousOffset(top);
+        else stage.scrollTop = top;
+      }
     }
     if (box.left < view.left || box.right > view.left + stage.clientWidth) {
       stage.scrollLeft += box.left - view.left - (stage.clientWidth - box.width) / 2;

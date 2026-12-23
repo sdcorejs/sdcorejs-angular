@@ -602,24 +602,24 @@ describe('sd-angular public API', () => {
     expect(components.sdViewsFromSavedFilters).toBe(leaf.sdViewsFromSavedFilters);
   });
 
-  it('exposes Scan Input from its leaf entrypoint and the forms barrel', async () => {
-    const leaf = await import('../forms/scan-input');
+  it('exposes Input Scan from its leaf entrypoint and the forms barrel', async () => {
+    const leaf = await import('../forms/input-scan');
     const forms = await import('../forms');
 
-    expect(Object.keys(leaf).sort()).toEqual(['SD_SCAN_DECODER', 'SD_SCAN_FORMATS', 'SdScanInput', 'sdBarcodeDetectorScanDecoder']);
+    expect(Object.keys(leaf).sort()).toEqual(['SD_SCAN_DECODER', 'SD_SCAN_FORMATS', 'SdInputScan', 'sdBarcodeDetectorScanDecoder']);
     expect(forms.SD_SCAN_DECODER).toBe(leaf.SD_SCAN_DECODER);
     expect(forms.SD_SCAN_FORMATS).toBe(leaf.SD_SCAN_FORMATS);
-    expect(forms.SdScanInput).toBe(leaf.SdScanInput);
+    expect(forms.SdInputScan).toBe(leaf.SdInputScan);
     expect(forms.sdBarcodeDetectorScanDecoder).toBe(leaf.sdBarcodeDetectorScanDecoder);
   });
 
   it('exposes the operations components from the root entrypoint', async () => {
     const root = await import('./public-api');
     const barcode = await import('../components/barcode');
-    const scanInput = await import('../forms/scan-input');
+    const inputScan = await import('../forms/input-scan');
 
     expect(root.SdBarcode).toBe(barcode.SdBarcode);
-    expect(root.SdScanInput).toBe(scanInput.SdScanInput);
+    expect(root.SdInputScan).toBe(inputScan.SdInputScan);
   });
 
   it('exposes entity-picker and tree-select form entrypoints with generic key models', async () => {

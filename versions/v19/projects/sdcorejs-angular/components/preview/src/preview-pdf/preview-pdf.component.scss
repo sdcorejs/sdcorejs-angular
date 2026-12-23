@@ -962,6 +962,11 @@
   }
 }
 
+// Match the find panel inset in #scrollToMark when the first hit cannot scroll any higher.
+.sd-preview-pdf-stage--search {
+  padding-top: 64px;
+}
+
 // Keep the error actions in reach even in a compact document drawer.
 .sd-preview-pdf-stage--message {
   padding: 12px;

@@ -35,7 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 > [!IMPORTANT]
-> **Before upgrading:** Move `externalFilters` and `quickSearch` of every `sd-table` to `filter.search` with the conversion table under **Table**, give tables whose users turned filters on `config: { visible: true }`, then go through the changes there that compile without an error. Rename `inlineExternal` to `visible` where code reads `filterRegister.configuration`. Remove `externalFilterCollapsed` from `sd-page-list`. Remove `(click)` from an `sd-button` with `sd-button-item` where it was dead code: it now runs. Move `sd-query-bar` code and tests to its one input: `(searchChange)` fires when the term is confirmed, and its `data-autoid`s and classes changed. Set `initialZoom="page-fit"` and `scrollMode="page"` on `sd-preview-pdf` to keep its previous view. Set `disableEscapeClose` on an `sd-modal` that ESC must not close, in place of the deprecated `disableBackdropClose`. Give tests that stub `window.confirm` to answer the unsaved-changes prompt an `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER`, and set `canSave: false` on a watcher whose `save` does not store the changes. Check `context.canSave` in custom prompt adapters. Mark server values applied by a form's `save` callback pristine. Before removing all tabs through a custom guard, `@if` or `[disabled]`, use `confirmLeave({ reason: 'manual' })` to include background tabs. Custom i18n catalogs need the new keys listed under **General**, must take `{count}` out of `core.component.query-bar.clear-all`, and must turn `core.service.unsaved-changes.message` into a statement.
+> **Before upgrading:** Replace `SdScanInput` with `SdInputScan` as shown under **Input Scan**. Move `externalFilters` and `quickSearch` of every `sd-table` to `filter.search` with the conversion table under **Table**, give tables whose users turned filters on `config: { visible: true }`, then go through the changes there that compile without an error. Rename `inlineExternal` to `visible` where code reads `filterRegister.configuration`. Remove `externalFilterCollapsed` from `sd-page-list`. Remove `(click)` from an `sd-button` with `sd-button-item` where it was dead code: it now runs. Move `sd-query-bar` code and tests to its one input: `(searchChange)` fires when the term is confirmed, and its `data-autoid`s and classes changed. Set `initialZoom="page-fit"` and `scrollMode="page"` on `sd-preview-pdf` to keep its previous view. Set `disableEscapeClose` on an `sd-modal` that ESC must not close, in place of the deprecated `disableBackdropClose`. Give tests that stub `window.confirm` to answer the unsaved-changes prompt an `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER`, and set `canSave: false` on a watcher whose `save` does not store the changes. Check `context.canSave` in custom prompt adapters. Mark server values applied by a form's `save` callback pristine. Before removing all tabs through a custom guard, `@if` or `[disabled]`, use `confirmLeave({ reason: 'manual' })` to include background tabs. Custom i18n catalogs need the new keys listed under **General**, must take `{count}` out of `core.component.query-bar.clear-all`, and must turn `core.service.unsaved-changes.message` into a statement.
 
 **Highlights**
 
@@ -51,6 +51,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An `sd-button` with `sd-button-item` now runs its `(click)`, which never fired before. An arrow joined at its right opens the menu; with `openOnHover` the menu opens on hover and there is no arrow. Remove a `(click)` that was dead code.
   - Listening from code (`click.subscribe()`) counts too. Such a button keeps its `htmlType`, so `htmlType="submit"` submits the form.
   - A button with a menu and no `(click)` opens the menu as before.
+
+#### Input Scan
+
+- Use `SdInputScan` and `<sd-input-scan>` to match the naming of `SdInputNumber`. The old exports, selector and entry point have been removed. Update standalone `imports` and any component queries at the same time. The scan events, decoder and validation contract are unchanged.
+
+```diff
+-import { SdScanInput, type SdScanInputSize } from '@sdcorejs/angular/forms/scan-input';
++import { SdInputScan, type SdInputScanSize } from '@sdcorejs/angular/forms/input-scan';
+
+-imports: [SdScanInput]
++imports: [SdInputScan]
+
+-<sd-scan-input autoId="parcel" (sdScan)="receive($event)" />
++<sd-input-scan autoId="parcel" (sdScan)="receive($event)" />
+```
+
+- Update overrides and automation using these prefixes.
+
+| Previous prefix | New prefix |
+| --- | --- |
+| `core.component.scan-input.` | `core.component.input-scan.` |
+| `--sd-scan-input-` | `--sd-input-scan-` |
+| `.sd-scan-input` | `.sd-input-scan` |
+| `forms-scan-input-` | `forms-input-scan-` |
 
 #### Modal
 
@@ -227,6 +251,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Modal
 
 - `disableEscapeClose` blocks closing by ESC, with the same name as `sd-window`.
+- `ariaLabel` names a dialog or bottom sheet without a visible title or heading. Use a short description of the task, such as `ariaLabel="Choose a delivery time"`.
 
 #### Pattern
 
@@ -277,7 +302,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### General
 
-- New i18n keys in the five locales: `core.component.button.menu`, `.menu-of` and `.menu-hint`; `core.component.query-bar.active`, `.chip-selected`, `.edit-term`, `.pending`, `.placeholder.add`, `.placeholder.search-or-add`, `.saved-filters.count`, `.saved-filters.full` and `.search-for`; `core.component.table.filters-dropped`, `.select-group` and `.toggle-group`; `core.component.table.config.mode-search-bar` and `.mode-search-bar-hint`; `core.module.pattern.order.status`, `core.service.unsaved-changes.title`, `.stay`, `.discard` and `.save`; `core.component.preview-pdf.more`, `.open-new-tab`, `.renewal.title`, `.renewal.body` and `.retrying`.
+- New i18n keys in the five locales: `core.component.button.menu`, `.menu-of` and `.menu-hint`; `core.component.modal.label`; `core.component.query-bar.active`, `.chip-selected`, `.edit-term`, `.pending`, `.placeholder.add`, `.placeholder.search-or-add`, `.saved-filters.count`, `.saved-filters.full` and `.search-for`; `core.component.table.filters-dropped`, `.select-group` and `.toggle-group`; `core.component.table.config.mode-search-bar` and `.mode-search-bar-hint`; `core.module.pattern.order.status`, `core.service.unsaved-changes.title`, `.stay`, `.discard` and `.save`; `core.component.preview-pdf.more`, `.open-new-tab`, `.renewal.title`, `.renewal.body` and `.retrying`.
 
 ### Changed
 
@@ -351,6 +376,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Closing the detail card returns keyboard focus to the active view switch when the list is hidden on a narrow screen.
 
+#### Modal
+
+- Both dialog and bottom-sheet containers have an accessible name when opened without a title or a projected heading. Changing or removing the heading updates the name while the overlay is open.
+
 #### Notify
 
 - `clearAll()` and `clearByType()` also drop the warnings and errors still being collected. A cleared message no longer comes back with the next one.
@@ -360,6 +389,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Preview PDF
 
 - `sd-preview-pdf` accepts a single-source signal or a sync, promise or observable provider. Signed links can renew twice automatically. A compact error view lets readers request a fresh link manually.
+- The PDF find bar no longer covers a match at the top of the first page. Returning to a match at the scroll limit skips redundant scrolling.
 - PDF search preserves spaces between words when a Vietnamese keyboard replaces a letter, including when typing `chủ đầu tư`.
 - Download saves the file. A URL on another origin no longer opens in a new tab once the document has loaded.
 - Search highlights sit on the matching words instead of along the edge of the page, and the current result is scrolled into view. Words that the file splits into pieces or across lines are found.
@@ -387,7 +417,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A condition wraps by its own width instead of pushing its value and remove button out of view in nested groups, narrow dialogs and on phones.
 - The Vietnamese labels of the date mode, value source and relative unit pickers are no longer cut off.
 
-#### Scan Input
+#### Input Scan
 
 - Disabling the field discards scans that are waiting for validation. A scan already being checked can finish, and discarded codes can be scanned again.
 
@@ -411,12 +441,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Closing a tab with its close button keeps the focus on the tabs instead of sending it to the top of the page.
 - With `syncQueryParams`, a link to a disabled tab no longer opens it when the tabs come from `@for`.
 
+#### Tab router
+
+- A pending close no longer removes a replacement tab or navigates after the outlet is disabled or destroyed. If the tab has moved to the background, closing it keeps the current route.
+
 #### Time
 
 - On a phone numeric keyboard, which has no `:` key, digits are completed: four digits become `HH:mm` while typing (`0905` → `09:05`, not while deleting or during an IME composition, nor on the Enter that ends one); on blur or Enter, three digits read as `H:mm` (`930` → `09:30`) and one or two digits as a whole hour (`9` → `09:00`).
 
 #### Unsaved changes
 
+- A watcher that throws while checking for changes keeps browser unload protection active, including for other dirty forms.
+- An adapter that calls `confirmLeave()` synchronously for the same scope opens one prompt and runs each save or discard callback once per answer.
 - With `sd-tab-router-outlet`, leaving the open tab no longer asks about the changes of pages kept alive in other tabs, and no longer discards them. "Lưu và rời" saves only the open tab and watchers registered outside any tab. The tab of a page is known when the page registers its watcher while it is created (a field initializer or the constructor); a watcher registered later, for example in `ngOnInit`, is asked about on every navigation. For custom guards and an outlet removed without a navigation, see **Changed (BREAKING for consumers)**.
 - `createSdUnsavedChangesCloseGuard` created inside a tab page asks only about that tab and about watchers registered outside any tab, so closing a background tab no longer discards the changes of the open one.
 - Two tabs of the same screen that register the same `id` while the page is created (for example `product/1/update` and `product/2/update`) get their own registration. The second tab used to share the first one's, so its edits were not tracked and closing it removed the protection of the first.
