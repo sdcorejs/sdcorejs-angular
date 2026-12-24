@@ -128,7 +128,7 @@ export const EN_PAGE_CONTENT: Readonly<Record<string, DocsContentTranslation>> =
   'forms-input-color': { description: 'HEX code input with a swatch and a color palette.' },
   'forms-input-number': { description: 'Number input with thousands formatting, min/max, prefix and suffix.' },
   'forms-radio': { description: 'Pick one value from a group in a horizontal or vertical layout.' },
-  'forms-scan-input': {
+  'forms-input-scan': {
     description: 'Barcode and QR field for a scanner or the camera: tells a scan from typing, checks each code and gives clear feedback.',
   },
   'forms-select': { description: 'Single-value dropdown with templates and footer actions.' },
@@ -1067,6 +1067,10 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'components/tree/example-static-tree': {
     description:
       'Static tree takes SdTreeItemStatic items that already wrap id, label, data and children. Branches use the default folder icon; leaves show no icon unless one is declared.',
+  },
+  'components/tree/example-tree-detail': {
+    description:
+      'Click a row or press Enter to open a category. Two-way binding keeps activeId in sync with ?category= in the URL. Reopening a link expands the tree to that category. Counts follow each label, and server search highlights matches. To add a child, call reloadNode, expand its parent, then set activeId.',
   },
   'components/upload-file/example-anh-va-tai-lieu-xem-truoc': {
     title: 'Images and documents, preview',

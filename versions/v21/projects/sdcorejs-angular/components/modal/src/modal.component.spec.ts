@@ -855,7 +855,7 @@ class HeadingHost {
 @Component({
   imports: [SdModal],
   template: `
-    <sd-modal view="bottom-sheet">
+    <sd-modal [view]="view">
       @if (heading) {
         <h2 sdHeaderLeft>{{ name() }}</h2>
       }
@@ -864,6 +864,7 @@ class HeadingHost {
   `,
 })
 class TitlelessHost {
+  view: 'dialog' | 'bottom-sheet' = 'bottom-sheet';
   heading = true;
   readonly name = signal('Chọn kho');
 }
@@ -897,6 +898,97 @@ describe('SdModal — real overlay teardown', () => {
 
     expect(overlayPanes().length).toBe(1);
   }));
+
+  // MutationObserver callbacks run after the current task's microtasks in a zone-based fixture.
+  const afterDomChange = () => new Promise<void>(resolve => setTimeout(resolve));
+
+  for (const view of ['dialog', 'bottom-sheet'] as const) {
+    it(`names the untitled ${view} on the actual dialog container`, async () => {
+      const own = TestBed.createComponent(SdModal);
+      own.componentRef.setInput('view', view);
+      own.detectChanges();
+      own.componentInstance.open();
+      own.detectChanges();
+      await own.whenStable();
+      own.detectChanges();
+      const dialog = document.querySelector('.cdk-overlay-container .sd-modal-root')!.closest('[role="dialog"]')!;
+      expect(dialog.getAttribute('aria-labelledby')).toBeNull();
+      expect(dialog.getAttribute('aria-label')?.trim()).toBeTruthy();
+      expect(dialog.getAttribute('aria-label')).not.toBe(dialog.querySelector('button.sd-modal-close-btn')!.getAttribute('aria-label'));
+      const i18n = TestBed.inject(I18nService);
+      const names = { vi: 'Hộp thoại', en: 'Dialog', ja: 'ダイアログ', ko: '대화 상자', zh: '对话框' };
+      for (const locale of ['vi', 'en', 'ja', 'ko', 'zh'] as const) {
+        await i18n.setLanguage(locale, { reload: false });
+        own.detectChanges();
+        await own.whenStable();
+        expect(dialog.getAttribute('aria-label')).withContext(locale).toBe(names[locale]);
+      }
+      own.destroy();
+      await own.whenStable();
+    });
+  }
+
+  for (const view of ['dialog', 'bottom-sheet'] as const) {
+    it(`tracks explicit names and visible titles on a ${view}, including a hidden header`, async () => {
+      const own = TestBed.createComponent(SdModal);
+      own.componentRef.setInput('view', view);
+      own.componentRef.setInput('hideClose', true);
+      own.componentRef.setInput('ariaLabel', '  Order details  ');
+      own.detectChanges();
+      own.componentInstance.open();
+      const render = async () => {
+        own.detectChanges();
+        await own.whenStable();
+        own.detectChanges();
+        await afterDomChange();
+      };
+      await render();
+      const dialog = document.querySelector('.cdk-overlay-container .sd-modal-root')!.closest('[role="dialog"]')!;
+      expect(dialog.getAttribute('aria-label')).toBe('Order details');
+      expect(dialog.getAttribute('aria-labelledby')).toBeNull();
+      own.componentRef.setInput('title', 'Visible title');
+      await render();
+      const id = dialog.getAttribute('aria-labelledby');
+      expect(document.getElementById(id ?? '')?.textContent).toBe('Visible title');
+      own.componentRef.setInput('title', '');
+      own.componentRef.setInput('ariaLabel', 'New label');
+      await render();
+      expect(dialog.getAttribute('aria-labelledby')).toBeNull();
+      expect(dialog.getAttribute('aria-label')).toBe('New label');
+      own.componentRef.setInput('ariaLabel', '   ');
+      own.componentRef.setInput('title', '   ');
+      await render();
+      expect(dialog.getAttribute('aria-labelledby')).toBeNull();
+      expect(dialog.getAttribute('aria-label')?.trim()).toBeTruthy();
+      own.destroy();
+    });
+
+    it(`follows a changed or removed heading id in a ${view}`, async () => {
+      const own = TestBed.createComponent(TitlelessHost);
+      own.componentInstance.view = view;
+      own.detectChanges();
+      const modal = own.debugElement.query(By.directive(SdModal)).componentInstance as SdModal;
+      modal.open();
+      own.detectChanges();
+      await own.whenStable();
+      own.detectChanges();
+      const dialog = document.querySelector('.cdk-overlay-container .sd-modal-root')!.closest('[role="dialog"]')!;
+      const heading = dialog.querySelector('h2')!;
+      heading.id = 'order-heading';
+      await afterDomChange();
+      expect(dialog.getAttribute('aria-labelledby')).toBe('order-heading');
+      heading.removeAttribute('id');
+      await afterDomChange();
+      expect(heading.id).toBeTruthy();
+      expect(dialog.getAttribute('aria-labelledby')).toBe(heading.id);
+      own.componentInstance.name.set('  ');
+      own.detectChanges();
+      await afterDomChange();
+      expect(dialog.getAttribute('aria-labelledby')).toBeNull();
+      expect(dialog.getAttribute('aria-label')?.trim()).toBeTruthy();
+      own.destroy();
+    });
+  }
 
   it('names a real bottom sheet from its live heading', fakeAsync(() => {
     const ownFixture = TestBed.createComponent(SdModal);

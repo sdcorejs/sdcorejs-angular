@@ -354,13 +354,13 @@ $component-tokens: (
   // lighter than the value, still >= 4.5:1 on surface and surface-muted, and it follows custom palettes.
   'view-label-color': (color-mix(in srgb, var(--sd-text) 70%, var(--sd-surface)), color-mix(in srgb, var(--sd-text) 70%, var(--sd-surface))),
   'view-value-color': (var(--sd-text), var(--sd-text)),
-  // Operations components (#178): sd-scan-input, sd-dispatch-board, sd-view-tabs, sd-print-sheet, sd-map-panel.
+  // Operations components (#178): sd-input-scan, sd-dispatch-board, sd-view-tabs, sd-print-sheet, sd-map-panel.
   // Every value derives from a semantic palette token; the hex inside var(--x, #hex) is only the fallback, taken
   // from the default light or dark palette. Light and dark differ in the mix ratio where a dark surface needs more
   // tint to read.
-  // scan-input — background flash of the field when a scan is accepted, rejected or duplicate.
-  'scan-input-flash-success': (color-mix(in srgb, var(--sd-success, #2e7d32) 14%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-success, #7fd48a) 20%, var(--sd-surface, #121316))),
-  'scan-input-flash-error': (color-mix(in srgb, var(--sd-error, #ba1a1a) 12%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-error, #ffb4ab) 20%, var(--sd-surface, #121316))),
+  // input-scan — background flash of the field when a scan is accepted, rejected or duplicate.
+  'input-scan-flash-success': (color-mix(in srgb, var(--sd-success, #2e7d32) 14%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-success, #7fd48a) 20%, var(--sd-surface, #121316))),
+  'input-scan-flash-error': (color-mix(in srgb, var(--sd-error, #ba1a1a) 12%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-error, #ffb4ab) 20%, var(--sd-surface, #121316))),
   // dispatch-board — queue column, and the track and normal fill of a resource capacity bar (warning and over
   // capacity use --sd-status-*).
   'dispatch-queue-bg': (color-mix(in srgb, var(--sd-surface-muted, #e7e8ed) 45%, var(--sd-surface, #fdfbff)), color-mix(in srgb, var(--sd-surface-muted, #2e3035) 45%, var(--sd-surface, #121316))),

@@ -38,15 +38,16 @@ export class SdUnsavedChangesService {
   readonly #pendingPrompts = new Map<unknown, PendingPrompt>();
 
   readonly registrations = computed(() => this.#entries().map(entry => entry.ref));
-  readonly dirty = computed(() => this.#dirtyEntries().length > 0);
+  // why: watcher ném lỗi lúc đọc isDirty thì không biết trang còn thay đổi hay không; coi như còn (fail safe) để effect
+  // beforeunload không ném lỗi và vẫn chặn rời trang. Prompt vẫn đọc cờ qua #dirtyEntries và giữ trang lại khi lỗi.
+  readonly dirty = computed(() => this.hasChanges());
 
   constructor() {
     effect(onCleanup => {
       if (!this.#window || !this.dirty()) return;
       const listener = (event: BeforeUnloadEvent): void => {
-        const message = this.#dirtyEntries()[0]?.watcher.message ?? this.#i18n.t('core.service.unsaved-changes.message');
         event.preventDefault();
-        event.returnValue = message;
+        event.returnValue = this.#unloadMessage();
       };
       this.#window.addEventListener('beforeunload', listener);
       onCleanup(() => this.#window?.removeEventListener('beforeunload', listener));
@@ -98,7 +99,7 @@ export class SdUnsavedChangesService {
   }
 
   hasChanges(scope?: unknown): boolean {
-    return this.#dirtyEntries(scope).length > 0;
+    return this.#entries().some(entry => (scope === undefined || Object.is(entry.ref.scope, scope)) && dirtyOrUnknown(entry));
   }
 
   confirmLeave(options: SdUnsavedChangesConfirmOptions = {}): Promise<boolean> {
@@ -185,11 +186,17 @@ export class SdUnsavedChangesService {
       }
     };
 
-    const asked: Promise<boolean> = run().finally(() => {
-      if (this.#pendingPrompts.get(promptKey)?.asked === asked) this.#pendingPrompts.delete(promptKey);
-    });
-    const prompt = { entries, asked, acting, stillDirty };
+    // why: adapter được gọi đồng bộ trong run(); nó (hay code nó gọi) có thể hỏi lại ngay cùng scope. Ghi prompt trước khi
+    // gọi để lần hỏi đó dùng chung prompt này thay vì mở prompt thứ hai và chạy save / discard hai lần.
+    let settle!: (allowed: boolean) => void;
+    const asked = new Promise<boolean>(resolve => (settle = resolve));
+    const prompt: PendingPrompt = { entries, asked, acting, stillDirty };
     this.#pendingPrompts.set(promptKey, prompt);
+    const finish = (allowed: boolean): void => {
+      if (this.#pendingPrompts.get(promptKey) === prompt) this.#pendingPrompts.delete(promptKey);
+      settle(allowed);
+    };
+    void run().then(finish, () => finish(false));
     return this.#askRest(prompt, options, include, followUp);
   }
 
@@ -260,6 +267,18 @@ export class SdUnsavedChangesService {
     );
   }
 
+  // Message of the first registration known to have changes, like the prompt; one whose isDirty throws has none.
+  #unloadMessage(): string {
+    for (const entry of this.#entries()) {
+      try {
+        if (entry.dirty() && entry.ref.message) return entry.ref.message;
+      } catch {
+        // Unknown state: protected by `dirty`, named by the fallback.
+      }
+    }
+    return this.#i18n.t('core.service.unsaved-changes.message');
+  }
+
   #destroyEntry(entry: RegistryEntry): void {
     if (entry.destroyed()) return;
     entry.destroyed.set(true);
@@ -287,6 +306,14 @@ function leavesPage(next?: RouterStateSnapshot): (entry: RegistryEntry) => boole
 // `canSave: true` without `save` stores nothing either.
 function savesChanges(watcher: SdUnsavedChangesWatcher): boolean {
   return typeof watcher.save === 'function' && watcher.canSave !== false;
+}
+
+function dirtyOrUnknown(entry: RegistryEntry): boolean {
+  try {
+    return entry.dirty();
+  } catch {
+    return true;
+  }
 }
 
 function readDirty(source: SdUnsavedChangesWatcher['isDirty']): boolean {

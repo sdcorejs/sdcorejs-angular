@@ -45,14 +45,14 @@ describe('SdPreviewPdf text layer', () => {
   let comp: SdPreviewPdf;
 
   /** One page per entry. Each line is drawn 24pt below the previous one; an array draws one line in several runs. */
-  function makePdf(pages: readonly (readonly (string | readonly string[])[])[]): Uint8Array {
+  function makePdf(pages: readonly (readonly (string | readonly string[])[])[], firstBaseline = 770): Uint8Array {
     const bodies = ['<</Type/Catalog/Pages 2 0 R>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
     const kids: string[] = [];
     for (const lines of pages) {
       const stream = lines
         .map((line, index) => {
           const runs = (typeof line === 'string' ? [line] : line).map(part => `(${part}) Tj`).join(' ');
-          return `BT /F1 14 Tf 1 0 0 1 72 ${770 - index * 24} Tm ${runs} ET`;
+          return `BT /F1 14 Tf 1 0 0 1 72 ${firstBaseline - index * 24} Tm ${runs} ET`;
         })
         .join('\n');
       const page = bodies.length + 1;
@@ -219,17 +219,79 @@ describe('SdPreviewPdf text layer', () => {
     fixture.autoDetectChanges();
     await open(makePdf(Array.from({ length: 9 }, () => [...filler, 'the needle', ...filler])), { sidebarOpen: true });
     expect(await comp.search('needle')).toBe(9);
+    // PDF.js resizes the canvas before it paints the page and redraws the active highlight.
+    const secondHitReady = (): boolean => {
+      const canvas = stage().querySelector<HTMLCanvasElement>('canvas[data-page="2"]');
+      const mark = activeMark();
+      if (!mark || !canvas || !canvas.parentElement?.contains(mark)) return false;
+      const box = mark.getBoundingClientRect();
+      const view = stage().getBoundingClientRect();
+      return box.top >= view.top && box.bottom <= view.bottom && inkInside(mark, canvas) > 0;
+    };
+
     comp.searchNext();
-    await settle();
+    await until(secondHitReady, 'second page hit');
     for (const width of ['380px', '1280px']) {
+      const zoom = comp.zoom();
       fixture.nativeElement.style.width = width;
-      await settle();
-      await settle();
+      await until(() => comp.zoom() !== zoom && secondHitReady(), `second page hit at ${width}`);
       expect(comp.activePage()).toBe(2);
       const mark = activeMark();
       if (!mark) return fail(`No active hit at ${width}`);
       expectInView(mark);
     }
+  });
+
+  it('settles on a first-line hit at the upper scroll limit with the find panel open', async () => {
+    fixture.nativeElement.style.width = '420px';
+    fixture.autoDetectChanges();
+    await open(makePdf([['First hit'], ['Last hit']], 818), { scrollMode: 'continuous', initialZoom: 'page-width' });
+    const padding = getComputedStyle(stage()).paddingTop;
+    comp.openSearch();
+    expect(await comp.search('missing')).toBe(0);
+    fixture.detectChanges();
+    expect(getComputedStyle(stage()).paddingTop).toBe(padding);
+    expect(await comp.search('hit')).toBe(2);
+    await until(() => !!activeMark(), 'first-line hit');
+    await settle();
+    expect(stage().scrollTop).toBe(0);
+    expectInView(activeMark()!);
+    const panel = all('.sd-preview-pdf-searchbar')[0].getBoundingClientRect();
+    expect(activeMark()!.getBoundingClientRect().top).toBeGreaterThanOrEqual(panel.bottom);
+    comp.searchNext();
+    await until(() => comp.activePage() === 2 && !!activeMark(), 'second page');
+    await settle();
+    expect(stage().scrollTop).toBeGreaterThan(0);
+    expectInView(activeMark()!);
+    comp.searchPrev();
+    await settle();
+    expect(comp.activePage()).toBe(1);
+    expect(stage().scrollTop).toBe(0);
+    expect(activeMark()!.getBoundingClientRect().top).toBeGreaterThanOrEqual(panel.bottom);
+    comp.clearSearch();
+    fixture.detectChanges();
+    expect(getComputedStyle(stage()).paddingTop).toBe(padding);
+  });
+
+  it('does not repeatedly schedule a scroll when a continuous hit cannot move any further', async () => {
+    fixture.nativeElement.style.width = '420px';
+    fixture.autoDetectChanges();
+    await open(makePdf([['Top line']], 818), { scrollMode: 'continuous', initialZoom: 'page-width' });
+    // A host may override stage padding. The hit cannot be centered beyond the top of the scroll range.
+    stage().style.paddingTop = '0';
+    comp.openSearch();
+    expect(await comp.search('Top')).toBe(1);
+    await until(() => !!activeMark(), 'clamped hit');
+    await settle();
+
+    // Isolate repeat navigation from the initial layout and its ResizeObserver.
+    const scroll = spyOnProperty(stage(), 'scrollTop', 'set').and.callThrough();
+    comp.activateSearchResult(0);
+    await settle();
+    expect(stage().scrollTop).toBe(0);
+    expect(comp.searchCurrent()).toBe(1);
+    expect(scroll).not.toHaveBeenCalled();
+    expectInView(activeMark()!);
   });
 
   it('does not scroll when the next hit is already visible', async () => {

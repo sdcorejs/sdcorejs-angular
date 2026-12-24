@@ -214,6 +214,121 @@ describe('SdUnsavedChangesService', () => {
     expect(discard).toHaveBeenCalledTimes(1);
   });
 
+  for (const brokenFirst of [false, true]) {
+    it(`keeps one beforeunload listener when a throwing watcher is registered ${brokenFirst ? 'first' : 'last'}`, () => {
+      const fails = signal(true);
+      const addBroken = () =>
+        service.register({
+          id: 'broken',
+          isDirty: () => {
+            if (fails()) throw new Error('dirty check error');
+            return false;
+          },
+        });
+      const addEditor = () => service.register({ id: 'editor', isDirty: true, message: 'Unsaved editor' });
+      const first = brokenFirst ? addBroken() : addEditor();
+      expect(() => TestBed.flushEffects()).not.toThrow();
+      const second = brokenFirst ? addEditor() : addBroken();
+      const editor = brokenFirst ? second : first;
+      const broken = brokenFirst ? first : second;
+
+      const expectProtected = () => {
+        expect(() => TestBed.flushEffects()).not.toThrow();
+        expect(service.dirty()).toBeTrue();
+        expect(windowRef.listeners.size).toBe(1);
+        const event = { preventDefault: jasmine.createSpy(), returnValue: '' } as unknown as BeforeUnloadEvent;
+        expect(() => windowRef.listeners.forEach(listener => listener(event))).not.toThrow();
+        expect(event.preventDefault).toHaveBeenCalledTimes(1);
+        expect(event.returnValue).toBeTruthy();
+        return event.returnValue;
+      };
+      expect(expectProtected()).toBe('Unsaved editor');
+      editor.destroy();
+      expectProtected();
+      expect(service.hasChanges()).toBeTrue();
+      expect(service.hasChanges('other')).toBeFalse();
+
+      fails.set(false);
+      TestBed.flushEffects();
+      expect(windowRef.listeners.size).toBe(0);
+      fails.set(true);
+      expectProtected();
+      broken.destroy();
+      TestBed.flushEffects();
+      expect(windowRef.listeners.size).toBe(0);
+      expect(windowRef.addCount).toBe(windowRef.removeCount);
+    });
+  }
+
+  it('protects the unload event when a dirty getter starts throwing before the next effect', () => {
+    const fails = signal(false);
+    service.register({
+      id: 'editor',
+      isDirty: () => {
+        if (fails()) throw new Error('dirty check error');
+        return true;
+      },
+    });
+    TestBed.flushEffects();
+    fails.set(true);
+    const event = { preventDefault: jasmine.createSpy(), returnValue: '' } as unknown as BeforeUnloadEvent;
+    expect(() => windowRef.listeners.forEach(listener => listener(event))).not.toThrow();
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
+    expect(event.returnValue).toBeTruthy();
+  });
+
+  for (const decision of ['cancel', 'save', 'discard'] as const) {
+    it(`shares a synchronously re-entered prompt and applies ${decision} once per registration`, async () => {
+      const actions = ['editor', 'settings'].map(id => {
+        const save = jasmine.createSpy('save');
+        const discard = jasmine.createSpy('discard');
+        service.register({ id, isDirty: true, save, discard });
+        return { save, discard };
+      });
+      let nested: Promise<boolean> | undefined;
+      confirm.and.callFake(() => {
+        if (confirm.calls.count() === 1) nested = service.confirmLeave({ reason: 'navigation' });
+        return decision;
+      });
+      const outer = service.confirmLeave({ reason: 'navigation' });
+      expect(nested).toBeDefined();
+      expect(await outer).toBe(decision !== 'cancel');
+      expect(await nested).toBe(decision !== 'cancel');
+      expect(confirm).toHaveBeenCalledTimes(1);
+      for (const { save, discard } of actions) {
+        expect(save).toHaveBeenCalledTimes(decision === 'save' ? 1 : 0);
+        expect(discard).toHaveBeenCalledTimes(decision === 'discard' ? 1 : 0);
+      }
+      confirm.and.returnValue('cancel');
+      expect(await service.confirmLeave()).toBeFalse();
+      expect(confirm).toHaveBeenCalledTimes(2);
+    });
+  }
+
+  it('clears a re-entered prompt after a synchronous throw and keeps a nested scope independent', async () => {
+    service.register({ id: 'editor', scope: 'a', isDirty: true });
+    service.register({ id: 'editor', scope: 'b', isDirty: true });
+    let nested: Promise<boolean> | undefined;
+    let other: Promise<boolean> | undefined;
+    confirm.and.callFake(({ scope }: { scope: string }) => {
+      if (scope === 'b') return 'discard';
+      if (confirm.calls.count() === 1) {
+        nested = service.confirmLeave({ scope: 'a' });
+        other = service.confirmLeave({ scope: 'b' });
+      }
+      throw new Error('prompt failed');
+    });
+    expect(await service.confirmLeave({ scope: 'a' })).toBeFalse();
+    expect(await nested).toBeFalse();
+    expect(await other).toBeTrue();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(service.hasChanges('a')).toBeTrue();
+    expect(service.hasChanges('b')).toBeFalse();
+    confirm.and.returnValue('discard');
+    expect(await service.confirmLeave({ scope: 'a' })).toBeTrue();
+    expect(confirm).toHaveBeenCalledTimes(3);
+  });
+
   it('registers beforeunload only while dirty and cleans it up on destroy', () => {
     const dirty = signal(false);
     service.register({ id: 'editor', isDirty: dirty, message: 'Editor has changes' });

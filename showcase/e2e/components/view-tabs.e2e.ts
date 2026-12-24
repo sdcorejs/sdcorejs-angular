@@ -256,9 +256,12 @@ test.describe('sd-view-tabs', () => {
 
     await page.keyboard.press('Delete');
     const confirm = page.getByRole('button', { name: 'Xoá chế độ xem', exact: true });
-    await expect(confirm).toBeVisible();
-    await confirm.focus();
+    // Material focuses Cancel after opening. Start from that focus before moving to the destructive action.
+    await expect(page.getByRole('dialog').locator('[data-confirm-cancel] button')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(confirm).toBeFocused();
     await page.keyboard.press('Enter');
+    await expect(confirm).toHaveCount(0);
     await expect(root.getByRole('tab', { name: /^Đơn gấp ca sáng/ })).toHaveCount(0);
     await expect(selectedTab(root)).toHaveAccessibleName(/^Chờ xử lý/);
     const undo = page.getByRole('button', { name: 'Hoàn tác', exact: true });

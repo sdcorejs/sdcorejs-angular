@@ -90,8 +90,8 @@ const PAIRS = [
   ['upload-file-empty-text', 'surface', 4.5],
   // Operations components (#178): message text on the scan flash, job cards and counts on the dispatch queue, the
   // capacity fill on its track, the selected view-tab underline and the count chips, the print-preview ground.
-  ['text', 'scan-input-flash-success', 4.5],
-  ['text', 'scan-input-flash-error', 4.5],
+  ['text', 'input-scan-flash-success', 4.5],
+  ['text', 'input-scan-flash-error', 4.5],
   ['text', 'dispatch-queue-bg', 4.5],
   ['text-secondary', 'dispatch-queue-bg', 4.5],
   ['dispatch-capacity-fill', 'dispatch-capacity-track', 3],

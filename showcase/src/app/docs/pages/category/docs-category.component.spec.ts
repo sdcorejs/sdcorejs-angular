@@ -74,7 +74,9 @@ describe('DocsCategoryComponent', () => {
   it('routes a current live demo to Examples when its archived reference is absent', async () => {
     await create('components', []);
 
-    const card = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.page-card');
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('.page-card');
+    const card = Array.from(cards).find(link => link.querySelector('h2')?.textContent?.trim() === 'Anchor');
+    expect(card).toBeDefined();
     expect(card?.classList).not.toContain('page-card--unavailable');
     expect(card?.getAttribute('href')).toContain('/v/21.1.2/components/anchor/examples');
     expect(card?.textContent).toContain('Current live demo');

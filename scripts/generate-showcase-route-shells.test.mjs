@@ -194,7 +194,7 @@ test('matches the canonical v19 runtime registry and expected deployment route c
     assert.ok(pages.some(page => page.category === 'components' && page.slug === slug), slug);
   }
   assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'segmented'));
-  assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'scan-input'));
+  assert.ok(pages.some(page => page.category === 'forms' && page.slug === 'input-scan'));
   assert.ok(!pages.some(page => page.category === 'components' && page.slug === 'chart'));
   assert.ok(pages.some(page => page.category === 'pipes-utilities' && page.slug === 'read-state'));
   // 3.0 pages: sd-highlight, the Theme & tokens guide and the utilities/theme reference.

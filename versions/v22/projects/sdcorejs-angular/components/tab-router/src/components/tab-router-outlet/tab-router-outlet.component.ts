@@ -109,6 +109,10 @@ export class SdTabRouterOutletComponent implements OnDestroy {
   // navigation để chỉ đúng lần kích hoạt đó xoá được.
   #incoming: { readonly id: number; readonly key: string } | null = null;
   #destroyed = false;
+  // why: đóng tab chờ `beforeClose` (hộp xác nhận) có thể xong sau khi outlet bị tắt rồi bật lại: trang của tab đã bị huỷ
+  // và dựng lại dù tab, key và injector vẫn như cũ. Mỗi lần `disabled` đổi giá trị cho một object mới, nên câu trả lời
+  // của lần đóng trước đó bị bỏ, kể cả khi hai lần đổi xảy ra giữa hai lần change detection.
+  readonly #lifecycle = computed(() => ({ disabled: this.disabled() }));
   // Route render ra outlet (route của component chứa nó; root khi outlet nằm ở AppComponent).
   readonly #hostRoute = inject(ActivatedRoute, { optional: true });
   #pendingActivations = 0;
@@ -346,52 +350,69 @@ export class SdTabRouterOutletComponent implements OnDestroy {
     }
   };
 
+  // Outlet đã huỷ, hay đã tắt / bật lại từ lúc bắt đầu chờ `beforeClose`: câu trả lời không còn áp cho trang nào.
+  #outdated = (lifecycle: { disabled: boolean }): boolean => this.#destroyed || this.#lifecycle() !== lifecycle;
+
   #closeTab = async (tab: SdTabRouterTab): Promise<void> => {
-    if (this.disabled()) return;
-    // why: không có `beforeClose` thì đóng ngay trong cùng lượt (không await), như trước.
-    if (tab.beforeClose && !(await this.#canClose(tab))) return;
+    const lifecycle = this.#lifecycle();
+    if (lifecycle.disabled || this.#destroyed) return;
+    // actions là BehaviorSubject. Outlet mới không được chạy lại guard của tab thuộc outlet cũ.
+    const matches = sameTab(tab);
+    const target = this.tabs().find(matches);
+    if (!target) return;
+    // Không có guard thì vẫn đóng đồng bộ.
+    if (target.beforeClose && (!(await this.#canClose(target)) || this.#outdated(lifecycle))) return;
 
+    // why: đọc lại tab theo lần dựng của nó sau khi chờ: tab có thể đã thành tab nền, đổi query (object mới, cùng
+    // injector), hay bị thay (replaceTab, forceReload cùng URL: cùng key, injector mới) — khi đó không đóng tab mới.
     const currentTabs = this.tabs();
-    // A delayed guard must never close a replacement pane with the same key.
-    const current = currentTabs.find(item => item.key === tab.key && item.injector === tab.injector);
-    if (!current) return;
-    const { isActive, key: activeKey } = current;
+    const index = currentTabs.findIndex(matches);
+    if (index < 0) return;
 
-    if (isActive) {
-      const activeIndex = currentTabs.findIndex(({ key }) => key === activeKey);
-      const nextTab = currentTabs[activeIndex + 1] || currentTabs[activeIndex - 1];
+    this.tabs.set(currentTabs.filter((_, i) => i !== index));
+    if (!currentTabs[index].isActive) return;
 
-      this.tabs.set(currentTabs.filter(({ key }) => key !== activeKey));
-
-      if (nextTab) {
-        this.#router.navigate([nextTab.url], tabNavigationExtras(nextTab));
-      } else {
-        this.#router.navigateByUrl('/', { state: { switchTab: true } });
-      }
+    const nextTab = currentTabs[index + 1] || currentTabs[index - 1];
+    if (nextTab) {
+      this.#router.navigate([nextTab.url], tabNavigationExtras(nextTab));
     } else {
-      this.tabs.set(currentTabs.filter(({ key }) => key !== tab.key));
+      this.#router.navigateByUrl('/', { state: { switchTab: true } });
     }
   };
 
   // Menu chuột phải "Đóng các tab khác" (đợt 3 · 3c). Hỏi `beforeClose` lần lượt từng tab (mỗi tab có thể mở hộp xác
   // nhận riêng), rồi gỡ một lần những tab cho đóng. Tab đang mở nằm trong số đó thì mở `keep`.
   #closeOthers = async (keep: SdTabRouterTab): Promise<void> => {
-    if (this.disabled()) return;
-    const closing = new Map<string, SdTabRouterTab>();
+    const lifecycle = this.#lifecycle();
+    const isKept = sameTab(keep);
+    if (lifecycle.disabled || this.#destroyed || !this.tabs().some(isKept)) return;
+    const closing = new Set<unknown>();
     for (const tab of this.tabs()) {
-      if (tab.key !== keep.key && (!tab.beforeClose || (await this.#canClose(tab)))) closing.set(tab.key, tab);
+      if (isKept(tab)) continue;
+      const target = this.tabs().find(sameTab(tab));
+      if (!target) continue;
+      if (target.beforeClose) {
+        const allowed = await this.#canClose(target);
+        // Đừng hỏi hoặc chạy callback của tab tiếp theo khi thao tác đã mất hiệu lực.
+        if (this.#outdated(lifecycle) || !this.tabs().some(isKept)) return;
+        if (!allowed) continue;
+      }
+      closing.add(tabIdentity(target));
     }
-    if (!closing.size || this.disabled()) return;
+    if (!closing.size) return;
 
-    // why: đọc lại sau các lần await — tab có thể đã đổi trong lúc chờ hộp xác nhận.
+    // why: đọc lại sau các lần await — tab có thể đã đổi trong lúc chờ hộp xác nhận. Tab giữ lại đã bị thay (forceReload)
+    // hay đóng thì lệnh này không còn đúng: không gỡ gì.
     const currentTabs = this.tabs();
-    const kept = currentTabs.find(({ key }) => key === keep.key);
-    const shouldClose = (tab: SdTabRouterTab) => closing.has(tab.key) && closing.get(tab.key)?.injector === tab.injector;
-    const closesActive = currentTabs.some(tab => tab.isActive && shouldClose(tab));
-    this.tabs.set(currentTabs.filter(tab => !shouldClose(tab)));
+    const keptTab = currentTabs.find(isKept);
+    const closed = (candidate: SdTabRouterTab): boolean => closing.has(tabIdentity(candidate));
+    const remaining = currentTabs.filter(candidate => !closed(candidate));
+    if (!keptTab || remaining.length === currentTabs.length) return;
+    const closesActive = currentTabs.some(candidate => candidate.isActive && closed(candidate));
+    this.tabs.set(remaining);
 
-    if (closesActive && kept) {
-      this.#router.navigate([kept.url], tabNavigationExtras(kept));
+    if (closesActive) {
+      this.#router.navigate([keptTab.url], tabNavigationExtras(keptTab));
     }
   };
 
@@ -520,15 +541,20 @@ export class SdTabRouterOutletComponent implements OnDestroy {
     // owner bên dưới, nhưng đọc `shown()` trước cả `#incoming` để effect gọi nó luôn theo dõi được; `computed` để effect
     // chỉ chạy lại khi tab này mở hay ẩn, không phải mỗi lần danh sách tab đổi.
     const shown = computed(() => this.tabs().some(tab => tab.injector === sdInjector && tab.isActive));
-    const sdInjector: SdOutletInjector = new SdOutletInjector(activatedRoute, route, finalInjector, {
-      active: () => {
-        const open = shown();
-        if (this.#destroyed) return false;
-        return this.#incoming ? this.#incoming.key === key : open;
-      },
-      // Outlet đã huỷ: trang của nó đã mất, không còn gì để hỏi.
-      keptAlive: next => this.#destroyed || rendersHost(next.root, this.#hostRoute?.pathFromRoot ?? []),
+    // Tắt rồi bật outlet dựng lại trang với cùng injector. Tách owner để prompt cũ không hỏi tiếp hoặc
+    // bỏ thay đổi của registration mới. Đổi query hay chuyển tab vẫn giữ nguyên owner.
+    const owner = computed<ɵSdUnsavedChangesOwner>(() => {
+      const lifecycle = this.#lifecycle();
+      return {
+        active: () => {
+          const open = shown();
+          if (this.#outdated(lifecycle)) return false;
+          return this.#incoming ? this.#incoming.key === key : open;
+        },
+        keptAlive: next => this.#outdated(lifecycle) || rendersHost(next.root, this.#hostRoute?.pathFromRoot ?? []),
+      };
     });
+    const sdInjector: SdOutletInjector = new SdOutletInjector(activatedRoute, route, finalInjector, owner);
     const newTab: SdTabRouterTab = {
       key,
       component,
@@ -610,6 +636,14 @@ const tabPath = (fullUrl: string): string => fullUrl.split(/[?#]/)[0];
 /** Key tab = hash(path). Query và fragment không tách tab. */
 const tabKey = (fullUrl: string): string => Utilities.hash({ url: tabPath(fullUrl) });
 
+// Injector giữ nguyên qua các bản spread (isActive, query) và đổi khi forceReload cùng key.
+// Với tab dựng tay không có injector, chỉ cho phép đóng chính đối tượng đã yêu cầu.
+const tabIdentity = (tab: SdTabRouterTab): unknown => tab.injector ?? tab;
+const sameTab = (tab: SdTabRouterTab) => {
+  const identity = tabIdentity(tab);
+  return (candidate: SdTabRouterTab): boolean => tabIdentity(candidate) === identity;
+};
+
 // why: điều hướng ra khỏi route chủ của outlet (vd đăng xuất khỏi shell) huỷ outlet cùng mọi tab nền. Router (RouteReuseStrategy
 // mặc định) chỉ giữ component khi mọi cấp từ root tới route chủ có cùng Route config và outlet, nên so từng cấp của
 // pathFromRoot với cây đích. Outlet ở root (pathFromRoot chỉ có root) luôn còn. Outlet bị gỡ bằng `@if` hay `[disabled]`
@@ -635,7 +669,7 @@ class SdOutletInjector implements Injector {
     route: ActivatedRoute | null,
     snapshot: ActivatedRouteSnapshot,
     private parentInjector: Injector,
-    private readonly unsavedOwner: ɵSdUnsavedChangesOwner
+    private readonly unsavedOwner: () => ɵSdUnsavedChangesOwner
   ) {
     this.#routeRef = route ? new SdTabActivatedRouteRef(route, snapshot) : null;
   }
@@ -658,7 +692,7 @@ class SdOutletInjector implements Injector {
       return this.#tab ?? notFoundValue;
     }
     if (token === ɵSD_UNSAVED_CHANGES_OWNER || token === ɵSD_QUERY_PARAM_SCOPE) {
-      return this.unsavedOwner;
+      return untracked(this.unsavedOwner);
     }
     return this.parentInjector.get(token, notFoundValue);
   }

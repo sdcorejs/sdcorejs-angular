@@ -8,7 +8,7 @@ import {
   TemplateRef,
   booleanAttribute,
   computed,
-  effect,
+  afterRenderEffect,
   inject,
   input,
   output,
@@ -23,7 +23,7 @@ import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dial
 import { MatDividerModule } from '@angular/material/divider';
 import { BrowserUtilities } from '@sdcorejs/utils/fns';
 import { Color, Size } from '@sdcorejs/utils/models';
-import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
+import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { Observable } from 'rxjs';
 
@@ -34,6 +34,12 @@ export type SdModalBeforeClose = () => boolean | Promise<boolean>;
 interface SdModalDismissRef {
   backdropClick?: () => Observable<MouseEvent>;
   keydownEvents?: () => Observable<KeyboardEvent>;
+}
+
+// Writes only on change; an empty value removes the attribute.
+function syncAttribute(element: Element, name: string, value: string | undefined): void {
+  if (!value) element.removeAttribute(name);
+  else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 }
 
 @Component({
@@ -60,6 +66,11 @@ export class SdModal implements OnDestroy {
   readonly dataOpened = computed(() => (this.isOpened() ? 'true' : 'false'));
 
   title = input<string, string | null | undefined>('', { transform: v => v ?? '' });
+  /**
+   * Accessible name of the dialog while it shows no title or `sdHeaderLeft` heading with text (for example no `title`
+   * with `hideClose`). A visible title or heading names it instead. Without either, a translated "Dialog" names it.
+   */
+  readonly ariaLabel = input<string | null | undefined>(undefined);
   color = input<Color, Color | null | undefined>('primary', { transform: v => v ?? 'primary' });
   width = input<Size | string, Size | string | null | undefined>('md', { transform: v => v ?? 'md' });
   height = input<string, string | null | undefined>('auto', { transform: v => v ?? 'auto' });
@@ -112,44 +123,54 @@ export class SdModal implements OnDestroy {
   #dialog = inject(MatDialog);
   #bottomSheet = inject(MatBottomSheet);
   #destroyRef = inject(DestroyRef);
+  readonly #i18n = inject(I18nService);
 
   constructor() {
     this.#isMobile = BrowserUtilities.isMobile();
-    // BottomSheetConfig has no ariaLabelledBy; bind its real container to the live heading. A custom `sdHeaderLeft`
-    // may swap its heading (a sheet with pages), so the binding follows changes of the header.
-    effect(onCleanup => {
-      const title = this.title();
+    // Material names the container only at open (dialog: `ariaLabelledBy`, bottom sheet: `ariaLabel`). Name the real
+    // container from the live header instead: a title or `sdHeaderLeft` heading with text links it; without one,
+    // `ariaLabel` or a translated fallback names it. The header comes and goes with `title` / `hideClose`, and a custom
+    // `sdHeaderLeft` may swap its heading (a sheet with pages), so the binding follows those DOM changes.
+    // Material applies its initial ARIA bindings during rendering, after a normal component effect.
+    afterRenderEffect(onCleanup => {
       const root = this.modal()?.nativeElement as HTMLElement | undefined;
       const container = root?.closest('[role="dialog"]');
       if (!root || !container) return;
+      const explicit = this.ariaLabel()?.trim();
+      const name = explicit || this.#i18n.t('core.component.modal.label');
+      let left: HTMLElement | null | undefined;
+      const observer = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(() => bind());
       const bind = (): void => {
-        // why: không title thì header vẫn hiện (nút đóng); chỉ đặt tên khi `sdHeaderLeft` có chữ, không trỏ vào ô rỗng.
-        const projected = !!root.querySelector('.sd-modal-header-left')?.textContent?.trim();
-        const label = title || projected ? this.#labelOf(root) : undefined;
-        if (label) container.setAttribute('aria-labelledby', label);
-        else container.removeAttribute('aria-labelledby');
+        const current = root.querySelector<HTMLElement>(':scope > .sd-modal-header > .sd-modal-header-left');
+        if (observer && current !== left) {
+          // why: header vào / ra là con trực tiếp của root; ngoài nó chỉ theo dõi ô trái, không theo dõi cả thân modal.
+          // characterData: chữ của heading có thể tới sau (binding đổi nội dung text node); id: heading đổi hay mất id.
+          observer.disconnect();
+          observer.observe(root, { childList: true });
+          if (current) observer.observe(current, { childList: true, subtree: true, characterData: true, attributeFilter: ['id'] });
+        }
+        left = current;
+        const labelledBy = current ? this.#labelOf(current, !!explicit) : undefined;
+        syncAttribute(container, 'aria-labelledby', labelledBy);
+        syncAttribute(container, 'aria-label', labelledBy ? undefined : name);
       };
       bind();
-      const left = root.querySelector('.sd-modal-header-left');
-      if (!left || typeof MutationObserver === 'undefined') return;
-      const observer = new MutationObserver(bind);
-      // characterData: chữ của heading có thể tới sau (binding đổi nội dung text node, không thêm node).
-      observer.observe(left, { childList: true, subtree: true, characterData: true });
-      onCleanup(() => observer.disconnect());
+      onCleanup(() => observer?.disconnect());
     });
   }
 
   /**
    * Id of the element that names the modal: the default title, or the first heading of a custom `sdHeaderLeft`. Only
-   * without a heading does the whole left cell (with its buttons) name it.
+   * without a heading does the whole left cell (with its buttons) name it. None while that text is blank.
    */
-  #labelOf(root: HTMLElement): string | undefined {
-    const left = root.querySelector<HTMLElement>('.sd-modal-header-left');
-    if (!left) return undefined;
-    const heading = left.querySelector<HTMLElement>(`#${this.titleId}, h1, h2, h3, h4, h5, h6, [role="heading"]`) ?? left;
-    if (heading !== left && left.id === this.titleId) left.removeAttribute('id');
-    if (!heading.id) heading.id = this.titleId;
-    return heading.id;
+  #labelOf(left: HTMLElement, hasExplicitLabel: boolean): string | undefined {
+    const heading = left.querySelector<HTMLElement>('.sd-modal-title, h1, h2, h3, h4, h5, h6, [role="heading"]');
+    const target = heading ?? (hasExplicitLabel ? null : left);
+    if (!target?.textContent?.trim()) return undefined;
+    // Transfer only our own generated id when a plain header gains a heading.
+    if (target !== left && left.id === this.titleId) left.removeAttribute('id');
+    if (!target.id) target.id = this.titleId;
+    return target.id;
   }
 
   // why: PHẢI là ngOnDestroy, KHÔNG phải #destroyRef.onDestroy. Angular chạy executeOnDestroys

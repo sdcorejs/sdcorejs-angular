@@ -14,6 +14,7 @@ import { SdModal } from '@sdcorejs/angular/components/modal';
 | ---------------------- | ----------------------------------------------- | ----------- | ------------------------------------------------------------------------------- |
 | `autoId`               | `string \| null \| undefined`                   | `undefined` | Renders `data-autoid="components-modal-<autoId>"` on the root template wrapper. |
 | `title`                | `string`                                        | `''`        | Header title. The header renders when there is a title or a close button (`hideClose` not set), so a modal without a title still has its close button. |
+| `ariaLabel`            | `string \| null \| undefined`                   | `undefined` | Accessible name for a modal without a visible heading. See [Accessibility](#accessibility). |
 | `color`                | `Color` (`@sdcorejs/utils/models`)              | `'primary'` | Accepted and coerced (`null`/`undefined` → `'primary'`), but **currently has no visual effect** — nothing in the template or stylesheet reads it. Declared for a themed header that is not implemented yet; do not rely on it. |
 | `width`                | `Size \| string`                                | `'md'`      | `Size` is `'sm' \| 'md' \| 'lg'` → `40vw` / `60vw` / `80vw`. Anything else is passed through as a raw CSS width (`'600px'`, `'90%'`). The resolver also recognises one extra literal outside `Size`, `'sx'` → `20vw` (spelled `sx`, not `xs`). On mobile the token mapping is skipped and the value is used verbatim. |
 | `height`               | `string`                                        | `'auto'`    | Reserved for custom height.                                                     |
@@ -100,7 +101,18 @@ Two implementation constraints are load-bearing here, so do not "simplify" them:
 - `<sd-modal>` uses `ViewEncapsulation.None`, so its stylesheet is **global**. The rule `.sd-modal-root button:focus { outline: none !important }` therefore stripped the focus ring from every consumer-projected button inside any modal, and `!important` meant consumers could not win it back. A matching `.sd-modal-root button:focus-visible { outline: 2px solid var(--sd-primary) !important }` now restores a visible ring for keyboard navigation while mouse clicks stay borderless.
 - The built-in close button already had its own `:focus-visible` ring; it is unchanged.
 
-The real dialog/bottom-sheet container is associated with its visible heading using a unique `aria-labelledby` target: the default title, or the first heading (`h1`–`h6`, `role="heading"`) of a projected `[sdHeaderLeft]`, so buttons next to it are not part of the name. Only a header-left without a heading names the modal as a whole. The accessible name follows title changes and a heading that is swapped while the overlay is open (a sheet with pages).
+Give the dialog or bottom sheet a short name that describes its purpose. A visible title or a heading in `[sdHeaderLeft]` names the overlay through `aria-labelledby`. Use `h1`–`h6` or `role="heading"` to keep nearby buttons out of the name. The link follows changes to the heading while the modal is open.
+
+When the design has no visible heading, set `ariaLabel` on `sd-modal`. It labels the Material container with `role="dialog"`, including when `hideClose` hides the header. The close button has its own name.
+
+```html
+<sd-modal #delivery view="bottom-sheet" ariaLabel="Choose a delivery time">
+  <button type="button" (click)="chooseMorning()">Morning</button>
+  <button type="button" (click)="chooseAfternoon()">Afternoon</button>
+</sd-modal>
+```
+
+If both the heading and `ariaLabel` are blank, the modal uses the localized `core.component.modal.label` (for example, “Dialog” in English). Prefer a specific label for each task.
 
 ## Overlay presentation refresh
 

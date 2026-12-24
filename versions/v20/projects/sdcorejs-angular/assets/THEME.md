@@ -451,14 +451,14 @@ image) keeps its value.
 
 ## Operations component tokens
 
-Tokens for `sd-scan-input`, `sd-dispatch-board`, `sd-view-tabs`, `sd-print-sheet` and `sd-map-panel`. Every value derives
+Tokens for `sd-input-scan`, `sd-dispatch-board`, `sd-view-tabs`, `sd-print-sheet` and `sd-map-panel`. Every value derives
 from a semantic palette token; the hex inside `var(--x, #hex)` is only a fallback taken from the default palette. Warning
 and error states of these components use `--sd-status-*`.
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
-| `--sd-scan-input-flash-success` | `--sd-success` 14% on `--sd-surface` | `--sd-success` 20% on `--sd-surface` | Field flash when a scan is accepted |
-| `--sd-scan-input-flash-error` | `--sd-error` 12% on `--sd-surface` | `--sd-error` 20% on `--sd-surface` | Field flash when a scan is rejected or duplicate |
+| `--sd-input-scan-flash-success` | `--sd-success` 14% on `--sd-surface` | `--sd-success` 20% on `--sd-surface` | Field flash when a scan is accepted |
+| `--sd-input-scan-flash-error` | `--sd-error` 12% on `--sd-surface` | `--sd-error` 20% on `--sd-surface` | Field flash when a scan is rejected or duplicate |
 | `--sd-dispatch-queue-bg` | `--sd-surface-muted` 45% on `--sd-surface` | same | Background of the unassigned-jobs queue column |
 | `--sd-dispatch-capacity-track` | `--sd-border` 55% on `--sd-surface` | `--sd-border` 70% on `--sd-surface` | Track of a resource capacity bar |
 | `--sd-dispatch-capacity-fill` | `var(--sd-primary)` | same | Used part of the capacity bar at a normal load |
