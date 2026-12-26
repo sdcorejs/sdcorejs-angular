@@ -61,16 +61,18 @@ test('upload viewer keeps its toolbar and filmstrip reachable through portrait a
   const article = await example(page, 'components', 'upload-file', 'example-anh-va-tai-lieu-xem-truoc');
   await article.getByRole('button', { name: 'hien-truong-1.jpg', exact: true }).click();
   const viewer = page.locator('.sd-upload-file-viewer');
-  await expect(viewer.locator('.sd-upload-file-viewer__percent')).toBeVisible();
+  const percent = viewer.locator('.sd-upload-file-viewer__percent');
+  // The 1600 × 1000 sample fits this viewport below 50%, the first manual level: "+" must show 50% before any resize.
+  await expect(percent).toHaveText(/^\s*[1-4]\d%\s*$/);
   await viewer.locator('.sd-upload-file-viewer__stage').press('+');
-  const zoom = await viewer.locator('.sd-upload-file-viewer__percent').innerText();
+  await expect(percent).toHaveText('50%');
 
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await insideViewport(viewer);
     await insideViewport(viewer.locator('.sd-upload-file-viewer__bar'));
     await insideViewport(viewer.locator('.sd-upload-file-viewer__strip'));
-    await expect(viewer.locator('.sd-upload-file-viewer__percent')).toHaveText(zoom);
+    await expect(percent).toHaveText('50%');
   }
   const last = viewer.locator('.sd-upload-file-viewer__thumb').last();
   await last.click();

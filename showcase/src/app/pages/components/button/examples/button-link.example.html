@@ -1,0 +1,12 @@
+<sd-button title="Khách hàng" prefixIcon="group" type="fill" color="primary" autoId="link-customer" link="/pattern/customer" />
+<sd-button title="Đơn đang giao" color="primary" [link]="['/pattern', 'order']" [queryParams]="{ 'view-order-status': 'shipping' }" />
+<sd-button type="text" prefixIcon="open_in_new" tooltip="Mở danh sách đơn ở thẻ mới" link="/pattern/order" target="_blank" />
+<sd-button title="Cập nhật" type="outline" link="/pattern/customer/1/360" [disabled]="locked()" [loading]="checking()">
+  <sd-button-item prefixIcon="receipt_long" link="/pattern/order">Đơn của khách hàng</sd-button-item>
+  <sd-button-item prefixIcon="content_copy" (click)="message.set('Đã sao chép mã KH-0001.')">Sao chép mã</sd-button-item>
+</sd-button>
+<div class="button-toolbar">
+  <sd-button type="text" [title]="locked() ? 'Mở khoá nút Cập nhật' : 'Khoá nút Cập nhật'" (click)="locked.set(!locked())" />
+  <sd-button type="text" [title]="checking() ? 'Dừng loading' : 'Bật loading'" (click)="checking.set(!checking())" />
+</div>
+<p class="button-note" role="status">{{ message() }}</p>

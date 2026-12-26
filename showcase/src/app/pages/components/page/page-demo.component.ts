@@ -27,6 +27,20 @@ import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-pa
       </demo-section>
       }
 
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-header-nhieu-nut-tren-dien-thoai') {
+      <demo-section heading="Header nhiều nút trên điện thoại" [props]="[{ name: 'headerRight', value: 'slot, nhiều nút' }]" note="Dưới 768px, các nút xuống dưới tên trang và mô tả khi không đủ một hàng.">
+        <div class="frame">
+          <sd-page title="Tiến độ xử lý" backLink="." [badges]="progressBadges" description="Kế hoạch năm 2026, phòng Nghiệp vụ. Số liệu lúc 25/12/2026 05:52.">
+            <div sdHeaderRight class="d-flex flex-wrap gap-8">
+              <sd-button title="Xuất dữ liệu" prefixIcon="download" type="outline"></sd-button>
+              <sd-button title="Tải lại" prefixIcon="refresh" type="fill" color="primary"></sd-button>
+            </div>
+            <div class="body">Nội dung báo cáo tiến độ.</div>
+          </sd-page>
+        </div>
+      </demo-section>
+      }
+
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-be-rong-cot-noi-dung') {
       <demo-section heading="Bề rộng cột nội dung" [props]="[{ name: 'width', value: 'full | wide | medium | narrow' }]">
         <sd-segmented label="width" [items]="widths" [(model)]="widthChoice" />
@@ -131,6 +145,7 @@ import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-pa
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageDemoComponent {
+  readonly progressBadges: readonly SdBadgeData[] = [{ label: 'Đang mở', color: 'info' }];
   readonly orderBadges: readonly SdBadgeData[] = [
     { title: 'Chờ xác nhận', color: 'warning' },
     { type: 'pair', label: 'Kênh', title: 'Online', color: 'info' },

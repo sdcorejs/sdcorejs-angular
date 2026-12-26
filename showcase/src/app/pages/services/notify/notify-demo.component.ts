@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, createEnvironmentInjector, DestroyRef, EnvironmentInjector, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-page.component';
-import { SdNotifyService } from '@sdcorejs/angular/services/notify';
+import { ISdNotifyConfiguration, SD_NOTIFY_CONFIGURATION, SdNotifyPosition, SdNotifyService } from '@sdcorejs/angular/services/notify';
 import type { SdIconShape } from '@sdcorejs/angular/modules/icon';
 
 @Component({
@@ -51,12 +51,51 @@ import type { SdIconShape } from '@sdcorejs/angular/modules/icon';
           <button mat-stroked-button (click)="onShape('none')">none</button>
         </demo-section>
       }
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-vi-tri') {
+        <demo-section
+          heading="Vị trí"
+          [props]="[
+            { name: 'position', value: 'top-right / top-left / top-center / bottom-right / bottom-left / bottom-center' },
+            { name: 'offset', value: '{ block, inline }' },
+            { name: 'mobile', value: '{ position, offset }' },
+          ]"
+          note="Đặt một lần cho cả ứng dụng bằng SD_NOTIFY_CONFIGURATION. Chỉ cần offset.block lớn hơn chiều cao header là toast không che nút của header.">
+          @for (position of positions; track position) {
+            <button mat-stroked-button (click)="onPosition({ position })">{{ position }}</button>
+          }
+          <button mat-stroked-button (click)="onPosition({ offset: { block: '96px' } })">offset.block 96px</button>
+          <button mat-stroked-button (click)="onPosition({ offset: { block: '96px' }, mobile: { offset: { block: '4px', inline: '8px' } } })">
+            offset.block 96px, mobile 4px
+          </button>
+        </demo-section>
+      }
     </demo-page>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotifyDemoComponent {
   readonly #notify = inject(SdNotifyService);
+  readonly #environment = inject(EnvironmentInjector);
+  #positioned?: EnvironmentInjector;
+
+  readonly positions: SdNotifyPosition[] = ['top-right', 'top-left', 'top-center', 'bottom-right', 'bottom-left', 'bottom-center'];
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.#positioned?.destroy());
+  }
+
+  /** Ứng dụng khai SD_NOTIFY_CONFIGURATION một lần ở root; demo dựng một service riêng cho mỗi vị trí để thử tại chỗ. */
+  onPosition(configuration: ISdNotifyConfiguration) {
+    this.#positioned?.destroy();
+    this.#positioned = createEnvironmentInjector(
+      [SdNotifyService, { provide: SD_NOTIFY_CONFIGURATION, useValue: configuration }],
+      this.#environment,
+    );
+    const notify = this.#positioned.get(SdNotifyService);
+    notify.info('Thông báo trước');
+    const mobile = configuration.mobile?.offset?.block;
+    notify.success(configuration.position ?? `offset.block: ${configuration.offset?.block}${mobile ? `, mobile: ${mobile}` : ''}`);
+  }
 
   onInfo() { this.#notify.info('Đã tải dữ liệu xong.'); }
   onSuccess() { this.#notify.success('Lưu bản ghi thành công.'); }

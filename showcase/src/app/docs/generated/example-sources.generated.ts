@@ -3064,6 +3064,53 @@ export class ButtonSizesExampleComponent {}`,
   font-size: 13px;
 }`,
   },
+  "components/button/example-lien-ket": {
+    typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { SdButton, SdButtonItem } from '@sdcorejs/angular/components/button';
+
+@Component({
+  selector: 'app-button-link-example',
+  standalone: true,
+  imports: [SdButton, SdButtonItem],
+  templateUrl: './button-link.example.html',
+  styleUrl: './button-example.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ButtonLinkExampleComponent {
+  readonly locked = signal(false);
+  readonly checking = signal(false);
+  readonly message = signal('');
+}`,
+    scss: `:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.button-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+}
+
+// A full-width line of text under the buttons: a hint, a link or the role="status" result.
+.button-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--sd-text-secondary, #5f6368);
+  font-size: 13px;
+}
+
+.button-label {
+  min-width: 120px;
+  color: var(--sd-text-secondary, #5f6368);
+  font-size: 13px;
+}`,
+  },
   "components/button/example-search-filter": {
     typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { SdButton } from '@sdcorejs/angular/components/button';
@@ -12814,6 +12861,20 @@ import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-pa
       </demo-section>
       }
 
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-header-nhieu-nut-tren-dien-thoai') {
+      <demo-section heading="Header nhiều nút trên điện thoại" [props]="[{ name: 'headerRight', value: 'slot, nhiều nút' }]" note="Dưới 768px, các nút xuống dưới tên trang và mô tả khi không đủ một hàng.">
+        <div class="frame">
+          <sd-page title="Tiến độ xử lý" backLink="." [badges]="progressBadges" description="Kế hoạch năm 2026, phòng Nghiệp vụ. Số liệu lúc 25/12/2026 05:52.">
+            <div sdHeaderRight class="d-flex flex-wrap gap-8">
+              <sd-button title="Xuất dữ liệu" prefixIcon="download" type="outline"></sd-button>
+              <sd-button title="Tải lại" prefixIcon="refresh" type="fill" color="primary"></sd-button>
+            </div>
+            <div class="body">Nội dung báo cáo tiến độ.</div>
+          </sd-page>
+        </div>
+      </demo-section>
+      }
+
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-be-rong-cot-noi-dung') {
       <demo-section heading="Bề rộng cột nội dung" [props]="[{ name: 'width', value: 'full | wide | medium | narrow' }]">
         <sd-segmented label="width" [items]="widths" [(model)]="widthChoice" />
@@ -12918,6 +12979,7 @@ import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-pa
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageDemoComponent {
+  readonly progressBadges: readonly SdBadgeData[] = [{ label: 'Đang mở', color: 'info' }];
   readonly orderBadges: readonly SdBadgeData[] = [
     { title: 'Chờ xác nhận', color: 'warning' },
     { type: 'pair', label: 'Kênh', title: 'Online', color: 'info' },
@@ -26909,6 +26971,17 @@ import { SdInputNumber } from '@sdcorejs/angular/forms/input-number';
       </demo-section>
       }
 
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-dau-thap-phan') {
+      <demo-section heading="Dấu thập phân" [props]="[{ name: 'format', value: '1.234.567,89 | 1,234,567.89' }]" note="Gõ 49.5 hay 49,5 đều ra 49.5 ở cả hai định dạng. Phím thập phân của bàn phím số luôn là dấu thập phân.">
+        <div style="width: 320px; display:flex; flex-direction:column; gap:12px">
+          <sd-input-number label="Định dạng 1.234.567,89" autoId="decimal-comma" format="1.234.567,89" [(model)]="commaValue"></sd-input-number>
+          <div style="font-size:12px; color:#555">Giá trị: <b data-e2e="decimal-comma-model">{{ commaValue() ?? 'null' }}</b></div>
+          <sd-input-number label="Định dạng 1,234,567.89" autoId="decimal-point" format="1,234,567.89" [(model)]="pointValue"></sd-input-number>
+          <div style="font-size:12px; color:#555">Giá trị: <b data-e2e="decimal-point-model">{{ pointValue() ?? 'null' }}</b></div>
+        </div>
+      </demo-section>
+      }
+
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-validator') {
       <demo-section heading="Validator" [props]="[{ name: 'required', value: 'true' }, { name: 'min', value: '10' }, { name: 'max', value: '100' }]" note="min=10, max=100. Bấm Kiểm tra để hiện lỗi.">
         <div style="width: 320px; display:flex; flex-direction:column; gap:12px">
@@ -26985,6 +27058,8 @@ export class InputNumberDemoComponent {
   formIcon = new FormGroup({});
 
   qty = signal<number | null>(1500);
+  commaValue = signal<number | null>(null);
+  pointValue = signal<number | null>(null);
   age = signal<number | null>(null);
   lockedA = signal<number | null>(12345);
   lockedB = signal<number | null>(9999);
@@ -29969,7 +30044,7 @@ const DEMO_CONFIGURATION: ISdLayoutConfiguration = {
     role: {
       text: 'Product Owner',
       icon: 'badge',
-      color: '#005cbb',
+      color: 'var(--sd-primary)',
     },
   },
   signout: () => undefined,
@@ -32138,10 +32213,10 @@ export class LoadingDemoComponent {
 }`,
   },
   "services/notify": {
-    typescript: `import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+    typescript: `import { ChangeDetectionStrategy, Component, createEnvironmentInjector, DestroyRef, EnvironmentInjector, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-page.component';
-import { SdNotifyService } from '@sdcorejs/angular/services/notify';
+import { ISdNotifyConfiguration, SD_NOTIFY_CONFIGURATION, SdNotifyPosition, SdNotifyService } from '@sdcorejs/angular/services/notify';
 import type { SdIconShape } from '@sdcorejs/angular/modules/icon';
 
 @Component({
@@ -32191,12 +32266,51 @@ import type { SdIconShape } from '@sdcorejs/angular/modules/icon';
           <button mat-stroked-button (click)="onShape('none')">none</button>
         </demo-section>
       }
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-vi-tri') {
+        <demo-section
+          heading="Vị trí"
+          [props]="[
+            { name: 'position', value: 'top-right / top-left / top-center / bottom-right / bottom-left / bottom-center' },
+            { name: 'offset', value: '{ block, inline }' },
+            { name: 'mobile', value: '{ position, offset }' },
+          ]"
+          note="Đặt một lần cho cả ứng dụng bằng SD_NOTIFY_CONFIGURATION. Chỉ cần offset.block lớn hơn chiều cao header là toast không che nút của header.">
+          @for (position of positions; track position) {
+            <button mat-stroked-button (click)="onPosition({ position })">{{ position }}</button>
+          }
+          <button mat-stroked-button (click)="onPosition({ offset: { block: '96px' } })">offset.block 96px</button>
+          <button mat-stroked-button (click)="onPosition({ offset: { block: '96px' }, mobile: { offset: { block: '4px', inline: '8px' } } })">
+            offset.block 96px, mobile 4px
+          </button>
+        </demo-section>
+      }
     </demo-page>
   \`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotifyDemoComponent {
   readonly #notify = inject(SdNotifyService);
+  readonly #environment = inject(EnvironmentInjector);
+  #positioned?: EnvironmentInjector;
+
+  readonly positions: SdNotifyPosition[] = ['top-right', 'top-left', 'top-center', 'bottom-right', 'bottom-left', 'bottom-center'];
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.#positioned?.destroy());
+  }
+
+  /** Ứng dụng khai SD_NOTIFY_CONFIGURATION một lần ở root; demo dựng một service riêng cho mỗi vị trí để thử tại chỗ. */
+  onPosition(configuration: ISdNotifyConfiguration) {
+    this.#positioned?.destroy();
+    this.#positioned = createEnvironmentInjector(
+      [SdNotifyService, { provide: SD_NOTIFY_CONFIGURATION, useValue: configuration }],
+      this.#environment,
+    );
+    const notify = this.#positioned.get(SdNotifyService);
+    notify.info('Thông báo trước');
+    const mobile = configuration.mobile?.offset?.block;
+    notify.success(configuration.position ?? \`offset.block: \${configuration.offset?.block}\${mobile ? \`, mobile: \${mobile}\` : ''}\`);
+  }
 
   onInfo() { this.#notify.info('Đã tải dữ liệu xong.'); }
   onSuccess() { this.#notify.success('Lưu bản ghi thành công.'); }
@@ -34207,8 +34321,8 @@ Bởi Nguyễn Văn A"></sd-badge>
   },
   "components/button/example-crud-chung-khuyen-khich": {
     ...SHOWCASE_PAGE_SOURCES["components/button/example-crud-chung-khuyen-khich"],
-    html: `<sd-button title="Tạo mới" prefixIcon="add" type="fill" color="primary" routerLink="/pattern/customer" />
-<sd-button title="Cập nhật" prefixIcon="edit" type="fill" color="primary" routerLink="/pattern/customer/1/360" />
+    html: `<sd-button title="Tạo mới" prefixIcon="add" type="fill" color="primary" link="/pattern/customer" />
+<sd-button title="Cập nhật" prefixIcon="edit" type="fill" color="primary" link="/pattern/customer/1/360" />
 <sd-button title="Lưu" prefixIcon="save" type="fill" color="primary" [loading]="saving()" [disabled]="saving()" (click)="save()" />
 <sd-button title="Xoá" prefixIcon="delete" type="fill" color="error" [disabled]="deleted()" (click)="remove()" />
 <p class="button-note">Xem chi tiết qua hyperlink mã: <a routerLink="/pattern/customer/1/360">KH-0001</a>.</p>
@@ -34216,8 +34330,8 @@ Bởi Nguyễn Văn A"></sd-badge>
   },
   "components/button/example-crud-theo-doi-tuong": {
     ...SHOWCASE_PAGE_SOURCES["components/button/example-crud-theo-doi-tuong"],
-    html: `<sd-button title="Tạo khách hàng" prefixIcon="add" type="fill" color="primary" routerLink="/pattern/customer" />
-<sd-button title="Cập nhật khách hàng" prefixIcon="edit" type="fill" color="primary" routerLink="/pattern/customer/1/360" />
+    html: `<sd-button title="Tạo khách hàng" prefixIcon="add" type="fill" color="primary" link="/pattern/customer" />
+<sd-button title="Cập nhật khách hàng" prefixIcon="edit" type="fill" color="primary" link="/pattern/customer/1/360" />
 <sd-button
   title="Lưu khách hàng"
   prefixIcon="save"
@@ -34275,6 +34389,21 @@ Bởi Nguyễn Văn A"></sd-badge>
     html: `<sd-button type="fill" color="primary" size="sm" title="sm" prefixIcon="add"></sd-button>
 <sd-button type="fill" color="primary" size="md" title="md" prefixIcon="add"></sd-button>
 <sd-button type="fill" color="primary" size="lg" title="lg" prefixIcon="add"></sd-button>`,
+  },
+  "components/button/example-lien-ket": {
+    ...SHOWCASE_PAGE_SOURCES["components/button/example-lien-ket"],
+    html: `<sd-button title="Khách hàng" prefixIcon="group" type="fill" color="primary" autoId="link-customer" link="/pattern/customer" />
+<sd-button title="Đơn đang giao" color="primary" [link]="['/pattern', 'order']" [queryParams]="{ 'view-order-status': 'shipping' }" />
+<sd-button type="text" prefixIcon="open_in_new" tooltip="Mở danh sách đơn ở thẻ mới" link="/pattern/order" target="_blank" />
+<sd-button title="Cập nhật" type="outline" link="/pattern/customer/1/360" [disabled]="locked()" [loading]="checking()">
+  <sd-button-item prefixIcon="receipt_long" link="/pattern/order">Đơn của khách hàng</sd-button-item>
+  <sd-button-item prefixIcon="content_copy" (click)="message.set('Đã sao chép mã KH-0001.')">Sao chép mã</sd-button-item>
+</sd-button>
+<div class="button-toolbar">
+  <sd-button type="text" [title]="locked() ? 'Mở khoá nút Cập nhật' : 'Khoá nút Cập nhật'" (click)="locked.set(!locked())" />
+  <sd-button type="text" [title]="checking() ? 'Dừng loading' : 'Bật loading'" (click)="checking.set(!checking())" />
+</div>
+<p class="button-note" role="status">{{ message() }}</p>`,
   },
   "components/button/example-search-filter": {
     ...SHOWCASE_PAGE_SOURCES["components/button/example-search-filter"],
@@ -36806,6 +36935,20 @@ Bởi Nguyễn Văn A"></sd-badge>
       <sd-page title="Đơn hàng ĐH-2400" description="Tạo lúc 08:30 · Nguyễn An" backLink="." [badges]="orderBadges">
         <sd-button headerRight title="Cập nhật" type="fill" color="primary"></sd-button>
         <div class="body">Nội dung chi tiết đơn hàng.</div>
+      </sd-page>
+    </div>
+  </demo-section>`,
+  },
+  "components/page/example-header-nhieu-nut-tren-dien-thoai": {
+    ...SHOWCASE_PAGE_SOURCES["components/page"],
+    html: `<demo-section heading="Header nhiều nút trên điện thoại" [props]="[{ name: 'headerRight', value: 'slot, nhiều nút' }]" note="Dưới 768px, các nút xuống dưới tên trang và mô tả khi không đủ một hàng.">
+    <div class="frame">
+      <sd-page title="Tiến độ xử lý" backLink="." [badges]="progressBadges" description="Kế hoạch năm 2026, phòng Nghiệp vụ. Số liệu lúc 25/12/2026 05:52.">
+        <div sdHeaderRight class="d-flex flex-wrap gap-8">
+          <sd-button title="Xuất dữ liệu" prefixIcon="download" type="outline"></sd-button>
+          <sd-button title="Tải lại" prefixIcon="refresh" type="fill" color="primary"></sd-button>
+        </div>
+        <div class="body">Nội dung báo cáo tiến độ.</div>
       </sd-page>
     </div>
   </demo-section>`,
@@ -41024,6 +41167,17 @@ Bởi Nguyễn Văn A"></sd-badge>
     </div>
   </demo-section>`,
   },
+  "forms/input-number/example-dau-thap-phan": {
+    ...SHOWCASE_PAGE_SOURCES["forms/input-number"],
+    html: `<demo-section heading="Dấu thập phân" [props]="[{ name: 'format', value: '1.234.567,89 | 1,234,567.89' }]" note="Gõ 49.5 hay 49,5 đều ra 49.5 ở cả hai định dạng. Phím thập phân của bàn phím số luôn là dấu thập phân.">
+    <div style="width: 320px; display:flex; flex-direction:column; gap:12px">
+      <sd-input-number label="Định dạng 1.234.567,89" autoId="decimal-comma" format="1.234.567,89" [(model)]="commaValue"></sd-input-number>
+      <div style="font-size:12px; color:#555">Giá trị: <b data-e2e="decimal-comma-model">{{ commaValue() ?? 'null' }}</b></div>
+      <sd-input-number label="Định dạng 1,234,567.89" autoId="decimal-point" format="1,234,567.89" [(model)]="pointValue"></sd-input-number>
+      <div style="font-size:12px; color:#555">Giá trị: <b data-e2e="decimal-point-model">{{ pointValue() ?? 'null' }}</b></div>
+    </div>
+  </demo-section>`,
+  },
   "forms/input-number/example-trang-thai": {
     ...SHOWCASE_PAGE_SOURCES["forms/input-number"],
     html: `<demo-section heading="Trạng thái" [props]="[{ name: 'disabled', value: 'true' }, { name: 'readonly', value: 'true' }, { name: 'viewed', value: 'true' }]" note="Ba trạng thái không cho chỉnh sửa.">
@@ -42864,6 +43018,25 @@ Bởi Nguyễn Văn A"></sd-badge>
     html: `<demo-section heading="Toast có action" [props]="[{ name: 'actionLabel', value: 'text' }]" note="actionLabel + onAction để gắn nút bấm vào toast.">
     <button mat-stroked-button color="primary" (click)="onAction()">Toast có nút "Hoàn tác"</button>
   </demo-section>`,
+  },
+  "services/notify/example-vi-tri": {
+    ...SHOWCASE_PAGE_SOURCES["services/notify"],
+    html: `<demo-section
+      heading="Vị trí"
+      [props]="[
+        { name: 'position', value: 'top-right / top-left / top-center / bottom-right / bottom-left / bottom-center' },
+        { name: 'offset', value: '{ block, inline }' },
+        { name: 'mobile', value: '{ position, offset }' },
+      ]"
+      note="Đặt một lần cho cả ứng dụng bằng SD_NOTIFY_CONFIGURATION. Chỉ cần offset.block lớn hơn chiều cao header là toast không che nút của header.">
+      @for (position of positions; track position) {
+        <button mat-stroked-button (click)="onPosition({ position })">{{ position }}</button>
+      }
+      <button mat-stroked-button (click)="onPosition({ offset: { block: '96px' } })">offset.block 96px</button>
+      <button mat-stroked-button (click)="onPosition({ offset: { block: '96px' }, mobile: { offset: { block: '4px', inline: '8px' } } })">
+        offset.block 96px, mobile 4px
+      </button>
+    </demo-section>`,
   },
   "services/persistence/example-deterministic-identity": {
     ...SHOWCASE_PAGE_SOURCES["services/persistence"],

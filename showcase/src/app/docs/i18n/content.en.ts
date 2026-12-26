@@ -363,6 +363,11 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
     description:
       'The Delete button uses the delete icon with error fill. State the target and the consequence clearly in the confirmation dialog; the cancel button is Keep.',
   },
+  'components/button/example-lien-ket': {
+    title: 'Link',
+    description:
+      'Buttons that open another screen use link: a real link, so Ctrl + click, the middle button and the context menu can open a new tab. disabled and loading take the address away. Menu items take link too.',
+  },
   'components/button/example-indicator': {
     description:
       'A dot or number at the top-right corner that does not change the button size. A number greater than indicatorMax shows {max}+; indicatorLabel is appended to aria-describedby.',
@@ -673,6 +678,10 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   },
   'components/page/example-be-rong-cot-noi-dung': { title: 'Content column width' },
   'components/page/example-header-co-nut-quay-lai-va-badge': { title: 'Header with back button and badge' },
+  'components/page/example-header-nhieu-nut-tren-dien-thoai': {
+    title: 'Header with several buttons on a phone',
+    description: 'Below 768px the buttons move under the title and the description when one row is not enough.',
+  },
   'components/page/example-man-cu-chi-dung-title-va-headerright': {
     title: 'Legacy screen using only title and headerRight',
     description: 'Without using any new input or slot, the header and body stay the same as before; the title still wraps.',
@@ -1390,6 +1399,10 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
       'A transparent number input that looks like text; focus to edit, and on blur it reformats (e.g. 12.345). Hover darkens the background.',
   },
   'forms/input-number/example-co-ban': { title: 'Basic', description: 'Formats automatically while typing.' },
+  'forms/input-number/example-dau-thap-phan': {
+    title: 'Decimal separator',
+    description: 'Typing 49.5 or 49,5 gives 49.5 in both formats. The decimal key of the numeric keypad always types the decimal separator.',
+  },
   'forms/input-number/example-trang-thai': { title: 'States', description: 'Three non-editable states.' },
   'forms/input-number/example-validator': { description: 'min=10, max=100. Click Validate to show the errors.' },
   'forms/input/example-bao-loi-dang-icon-hideinlineerror': {
@@ -1716,6 +1729,11 @@ export const EN_EXAMPLE_CONTENT: Readonly<Partial<Record<ShowcaseExampleSourceKe
   'services/notify/example-toast-co-action': {
     title: 'Toast with action',
     description: 'actionLabel + onAction attach a button to the toast.',
+  },
+  'services/notify/example-vi-tri': {
+    title: 'Position',
+    description:
+      'Set once for the whole app with SD_NOTIFY_CONFIGURATION. An offset.block larger than the header is enough to keep toasts off the header buttons.',
   },
   'services/storage/example-gia-tri-dang-luu-cap-nhat-truc-tiep-qua-subject': { title: 'Stored values (live updates via subject)' },
   'services/storage/example-localstorage': { description: "Key 'demo:user-name'. It persists after closing and reopening the browser." },

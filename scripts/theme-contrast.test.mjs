@@ -55,6 +55,8 @@ const PAIRS = [
   ['sidebar-v4-focus-ring-color', 'sidebar-v4-active-bg', 3],
   ['sidebar-v4-focus-ring-color', 'sidebar-v4-active-hover-bg', 3],
   ['sidebar-v4-focus-ring-color', 'surface', 3],
+  // The header of sd-page and the panels of Sidebar V1–V3 and the account menu: titles, menu items and descriptions.
+  ...['page-header-bg', 'sidebar-bg'].flatMap(surface => ['text', 'text-secondary'].map(ink => [ink, surface, 4.5])),
   // sd-table: header text on the header band and body text on a selected or activated row, all derived
   // from the palette and --sd-table-bg.
   ['table-header-text', 'table-header-bg', 4.5],

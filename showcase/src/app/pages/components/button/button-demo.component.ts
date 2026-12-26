@@ -10,6 +10,7 @@ import { ButtonGroupedExampleComponent } from './examples/button-grouped.example
 import { ButtonIconOnlyExampleComponent } from './examples/button-icon-only.example';
 import { ButtonIconSetExampleComponent } from './examples/button-icon-set.example';
 import { ButtonIndicatorExampleComponent } from './examples/button-indicator.example';
+import { ButtonLinkExampleComponent } from './examples/button-link.example';
 import { ButtonQueryExampleComponent } from './examples/button-query.example';
 import { ButtonSecondaryBlackExampleComponent } from './examples/button-secondary-black.example';
 import { ButtonSizesExampleComponent } from './examples/button-sizes.example';
@@ -32,6 +33,7 @@ import { ButtonWorkflowExampleComponent } from './examples/button-workflow.examp
     ButtonStatesExampleComponent,
     ButtonActionPopoverExampleComponent,
     ButtonIndicatorExampleComponent,
+    ButtonLinkExampleComponent,
     ButtonCrudExampleComponent,
     ButtonCrudEntityExampleComponent,
     ButtonQueryExampleComponent,
@@ -151,6 +153,22 @@ import { ButtonWorkflowExampleComponent } from './examples/button-workflow.examp
         ]"
         note="Chấm hoặc số ở góc trên phải, không đổi kích thước nút. Số lớn hơn indicatorMax hiện {max}+; indicatorLabel nối vào aria-describedby.">
         <app-button-indicator-example></app-button-indicator-example>
+      </demo-section>
+    }
+    @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-lien-ket') {
+      <demo-section
+        heading="Liên kết"
+        data-example-typescript="./examples/button-link.example.ts"
+        data-example-template="./examples/button-link.example.html"
+        data-example-style="./examples/button-example.scss"
+        [props]="[
+          { name: 'link', value: 'string / commands / UrlTree' },
+          { name: 'queryParams', value: 'Params' },
+          { name: 'fragment', value: 'string' },
+          { name: 'target', value: '_blank' },
+        ]"
+        note="Nút chuyển màn dùng link: là một liên kết thật, nên Ctrl + bấm, bấm chuột giữa và menu chuột phải mở được thẻ mới. disabled và loading bỏ đích đi. Mục trong menu cũng nhận link.">
+        <app-button-link-example></app-button-link-example>
       </demo-section>
     }
     @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-crud-chung-khuyen-khich') {

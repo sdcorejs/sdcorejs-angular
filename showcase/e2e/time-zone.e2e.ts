@@ -40,28 +40,28 @@ const calendar = (page: Page): Locator => page.locator('.mat-datepicker-content'
 
 /**
  * Navigates an open calendar to a past month through the year and multi-year views.
- * why: reads the page range from the period label and waits for it to change after each "Previous 24 years". Checking
+ * why: reads the page range from the period label and waits for it to change after each "24 năm trước". Checking
  * `isVisible()` right after a click raced the re-render on a slow runner: the loop paged past the target and never found it.
  */
-const goToMonth = async (page: Page, year: number, month: string): Promise<void> => {
+const goToMonth = async (page: Page, year: number, month: number): Promise<void> => {
   const panel = calendar(page);
-  await panel.getByRole('button', { name: 'Choose month and year' }).click();
+  await panel.getByRole('button', { name: 'Chọn tháng và năm' }).click();
   await expect(panel.locator('mat-multi-year-view')).toBeVisible();
   const period = panel.locator('.sd-calendar-header__period');
   for (let step = 0; step < 6; step++) {
     const label = (await period.textContent()) ?? '';
     const start = Number(label.match(/\d{4}/)?.[0]);
     if (!start || start <= year) break;
-    await panel.getByRole('button', { name: 'Previous 24 years' }).click();
+    await panel.getByRole('button', { name: '24 năm trước' }).click();
     await expect(period).not.toHaveText(label);
   }
   const yearCell = panel.getByRole('button', { name: String(year), exact: true });
   await yearCell.click();
-  await panel.getByRole('button', { name: new RegExp(`^${month} ${year}$`) }).click();
+  await panel.getByRole('button', { name: new RegExp(`^tháng ${month} năm ${year}$`) }).click();
 };
 
 /** Opens the picker of a control and clicks a day. */
-const pick = async (page: Page, host: Locator, year: number, month: string, day: RegExp): Promise<void> => {
+const pick = async (page: Page, host: Locator, year: number, month: number, day: RegExp): Promise<void> => {
   // why: picking a day closes the calendar with an animation. Opening the next one right away let
   // `.mat-datepicker-content` resolve to the one still leaving the screen, and the click waited on it until the timeout.
   await expect(calendar(page)).toHaveCount(0);
@@ -86,9 +86,9 @@ test.describe('services/date-time demo with ?timeZone=Asia/Ho_Chi_Minh', () => {
     await expect(zoneLabel(page)).toHaveText(VN);
     await reveal(page, FORM);
 
-    await pick(page, host(page, 'forms-date-tz-date', 'sd-date'), 1960, 'May', /^May 20, 1960$/);
+    await pick(page, host(page, 'forms-date-tz-date', 'sd-date'), 1960, 5, /^20 thg 5, 1960$/);
     await expect(page.locator('[data-autoid="forms-date-tz-date"]')).toHaveValue('20/05/1960');
-    await pick(page, host(page, 'forms-date-tz-date-iso', 'sd-date'), 1960, 'May', /^May 20, 1960$/);
+    await pick(page, host(page, 'forms-date-tz-date-iso', 'sd-date'), 1960, 5, /^20 thg 5, 1960$/);
 
     await expect.poll(async () => (await formValue(page))['date']).toBe('1960/05/20');
     await expect.poll(async () => (await formValue(page))['dateIso']).toBe('1960-05-19T16:00:00.000Z');
@@ -109,16 +109,16 @@ test.describe('services/date-time demo with ?timeZone=Asia/Ho_Chi_Minh', () => {
 
   test('AC-003 a 1975/06/12 range bounds the 25-hour day in the form and in the table filter', async ({ page }) => {
     await open(page, VN);
-    const day = /^Jun 12, 1975$/;
+    const day = /^12 thg 6, 1975$/;
 
     await reveal(page, FORM);
-    await pick(page, host(page, 'forms-date-range-tz-range', 'sd-date-range'), 1975, 'June', day);
+    await pick(page, host(page, 'forms-date-range-tz-range', 'sd-date-range'), 1975, 6, day);
     await calendar(page).getByRole('button', { name: day }).first().click();
     await expect.poll(async () => (await formValue(page))['range']).toEqual({ from: '1975/06/12', to: '1975/06/12' });
 
     // The table has its rows before the filter is used, so the section no longer grows while the calendar is open.
     await expect((await reveal(page, TABLE)).locator('[data-e2e="table"]')).toContainText('20/05/1960');
-    await pick(page, host(page, 'forms-date-range-components-table-tz-table-search-period', 'sd-date-range'), 1975, 'June', day);
+    await pick(page, host(page, 'forms-date-range-components-table-tz-table-search-period', 'sd-date-range'), 1975, 6, day);
     await calendar(page).getByRole('button', { name: day }).first().click();
     await expect
       .poll(() => pagingFilters(page))
@@ -143,7 +143,7 @@ test.describe('services/date-time demo with ?timeZone=Asia/Ho_Chi_Minh', () => {
     await reveal(page, FORM);
 
     await host(page, 'forms-date-tz-date', 'sd-date').getByRole('button', { name: 'Mở lịch' }).click();
-    await expect(calendar(page).getByRole('button', { name: 'Choose month and year' })).toContainText('Tháng 8 năm 2026');
+    await expect(calendar(page).getByRole('button', { name: 'Chọn tháng và năm' })).toContainText('Tháng 8 năm 2026');
     await expect(calendar(page).locator('.mat-calendar-body-today')).toHaveText('15');
 
     // why: with a fixed clock the close animation of the picker never ends, so its backdrop stays;

@@ -149,7 +149,7 @@ const DEMO_CONFIGURATION: ISdLayoutConfiguration = {
     role: {
       text: 'Product Owner',
       icon: 'badge',
-      color: '#005cbb',
+      color: 'var(--sd-primary)',
     },
   },
   signout: () => undefined,

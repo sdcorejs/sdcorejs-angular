@@ -18,6 +18,17 @@ import { SdInputNumber } from '@sdcorejs/angular/forms/input-number';
       </demo-section>
       }
 
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-dau-thap-phan') {
+      <demo-section heading="Dấu thập phân" [props]="[{ name: 'format', value: '1.234.567,89 | 1,234,567.89' }]" note="Gõ 49.5 hay 49,5 đều ra 49.5 ở cả hai định dạng. Phím thập phân của bàn phím số luôn là dấu thập phân.">
+        <div style="width: 320px; display:flex; flex-direction:column; gap:12px">
+          <sd-input-number label="Định dạng 1.234.567,89" autoId="decimal-comma" format="1.234.567,89" [(model)]="commaValue"></sd-input-number>
+          <div style="font-size:12px; color:#555">Giá trị: <b data-e2e="decimal-comma-model">{{ commaValue() ?? 'null' }}</b></div>
+          <sd-input-number label="Định dạng 1,234,567.89" autoId="decimal-point" format="1,234,567.89" [(model)]="pointValue"></sd-input-number>
+          <div style="font-size:12px; color:#555">Giá trị: <b data-e2e="decimal-point-model">{{ pointValue() ?? 'null' }}</b></div>
+        </div>
+      </demo-section>
+      }
+
       @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-validator') {
       <demo-section heading="Validator" [props]="[{ name: 'required', value: 'true' }, { name: 'min', value: '10' }, { name: 'max', value: '100' }]" note="min=10, max=100. Bấm Kiểm tra để hiện lỗi.">
         <div style="width: 320px; display:flex; flex-direction:column; gap:12px">
@@ -94,6 +105,8 @@ export class InputNumberDemoComponent {
   formIcon = new FormGroup({});
 
   qty = signal<number | null>(1500);
+  commaValue = signal<number | null>(null);
+  pointValue = signal<number | null>(null);
   age = signal<number | null>(null);
   lockedA = signal<number | null>(12345);
   lockedB = signal<number | null>(9999);

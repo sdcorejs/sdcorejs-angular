@@ -73,6 +73,7 @@ export type ShowcaseExampleSourceKey =
   | "components/button/example-hanh-dong-nguy-hiem"
   | "components/button/example-indicator"
   | "components/button/example-kich-thuoc"
+  | "components/button/example-lien-ket"
   | "components/button/example-search-filter"
   | "components/button/example-secondary-vs-black"
   | "components/button/example-tac-vu-gop-popover"
@@ -198,6 +199,7 @@ export type ShowcaseExampleSourceKey =
   | "components/page-list/example-man-song-toan-trang"
   | "components/page/example-be-rong-cot-noi-dung"
   | "components/page/example-header-co-nut-quay-lai-va-badge"
+  | "components/page/example-header-nhieu-nut-tren-dien-thoai"
   | "components/page/example-man-cu-chi-dung-title-va-headerright"
   | "components/page/example-subheader-cot-phu-va-footer"
   | "components/page/example-trang-chi-tiet-co-cot-phu-o-dau"
@@ -431,6 +433,7 @@ export type ShowcaseExampleSourceKey =
   | "forms/input-number/example-cac-trang-thai-bao-loi-inline"
   | "forms/input-number/example-chinh-sua-noi-tuyen"
   | "forms/input-number/example-co-ban"
+  | "forms/input-number/example-dau-thap-phan"
   | "forms/input-number/example-trang-thai"
   | "forms/input-number/example-validator"
   | "forms/input-scan/example-camera"
@@ -543,6 +546,7 @@ export type ShowcaseExampleSourceKey =
   | "services/notify/example-icon-shape"
   | "services/notify/example-thoi-luong-tuy-chinh"
   | "services/notify/example-toast-co-action"
+  | "services/notify/example-vi-tri"
   | "services/persistence/example-deterministic-identity"
   | "services/persistence/example-graph-round-trip"
   | "services/persistence/example-invalid-input-containment"
@@ -1060,6 +1064,13 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-indicator",
     title: "Indicator",
     description: "Chấm hoặc số ở góc trên phải, không đổi kích thước nút. Số lớn hơn indicatorMax hiện {max}+; indicatorLabel nối vào aria-describedby.",
+  },
+  {
+    sourceKey: "components/button/example-lien-ket",
+    pageKey: "components/button",
+    sectionId: "example-lien-ket",
+    title: "Liên kết",
+    description: "Nút chuyển màn dùng link: là một liên kết thật, nên Ctrl + bấm, bấm chuột giữa và menu chuột phải mở được thẻ mới. disabled và loading bỏ đích đi. Mục trong menu cũng nhận link.",
   },
   {
     sourceKey: "components/button/example-crud-chung-khuyen-khich",
@@ -1921,6 +1932,13 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-header-co-nut-quay-lai-va-badge",
     title: "Header có nút quay lại và badge",
     description: "Existing “Header có nút quay lại và badge” scenario preserved from the showcase.",
+  },
+  {
+    sourceKey: "components/page/example-header-nhieu-nut-tren-dien-thoai",
+    pageKey: "components/page",
+    sectionId: "example-header-nhieu-nut-tren-dien-thoai",
+    title: "Header nhiều nút trên điện thoại",
+    description: "Dưới 768px, các nút xuống dưới tên trang và mô tả khi không đủ một hàng.",
   },
   {
     sourceKey: "components/page/example-be-rong-cot-noi-dung",
@@ -3610,6 +3628,13 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     description: "Tự động format khi gõ.",
   },
   {
+    sourceKey: "forms/input-number/example-dau-thap-phan",
+    pageKey: "forms/input-number",
+    sectionId: "example-dau-thap-phan",
+    title: "Dấu thập phân",
+    description: "Gõ 49.5 hay 49,5 đều ra 49.5 ở cả hai định dạng. Phím thập phân của bàn phím số luôn là dấu thập phân.",
+  },
+  {
     sourceKey: "forms/input-number/example-validator",
     pageKey: "forms/input-number",
     sectionId: "example-validator",
@@ -4357,6 +4382,13 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-icon-shape",
     title: "Icon shape",
     description: "Mặc định square bo 8px (token --sd-icon-shape-radius). circle giữ kiểu tròn cũ; none bỏ nền, giữ kích thước ô.",
+  },
+  {
+    sourceKey: "services/notify/example-vi-tri",
+    pageKey: "services/notify",
+    sectionId: "example-vi-tri",
+    title: "Vị trí",
+    description: "Đặt một lần cho cả ứng dụng bằng SD_NOTIFY_CONFIGURATION. Chỉ cần offset.block lớn hơn chiều cao header là toast không che nút của header.",
   },
   {
     sourceKey: "services/persistence/example-graph-round-trip",

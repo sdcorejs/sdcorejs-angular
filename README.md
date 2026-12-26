@@ -1,192 +1,162 @@
-<div align="center">
-
-<a href="https://sdcorejs.github.io/sdcorejs-angular/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/logo-text-dark.png" />
-    <img src="images/logo-text.png" alt="SDCoreJS" width="320" />
-  </picture>
-</a>
-
-<h3>Reusable Angular UI for data-heavy business applications.</h3>
-
-<p>Built on Angular Material, with standalone controls, consistent form patterns, workflow components,<br />application services, theming, and localization for Angular 19, 20, 21, and 22.</p>
-
-<p>
-  <a href="https://www.npmjs.com/package/@sdcorejs/angular"><img src="https://img.shields.io/npm/v/@sdcorejs/angular?style=flat-square&color=1E6FE8&label=npm" alt="npm version" /></a>
-  <a href="https://www.npmjs.com/package/@sdcorejs/angular"><img src="https://img.shields.io/npm/dm/@sdcorejs/angular?style=flat-square&color=1E6FE8&label=downloads" alt="monthly npm downloads" /></a>
-  <a href="#compatibility"><img src="https://img.shields.io/badge/Angular-19%20%7C%2020%20%7C%2021%20%7C%2022-DD0031?style=flat-square&logo=angular&logoColor=white" alt="Angular 19, 20, 21, and 22" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/sdcorejs/sdcorejs-angular?style=flat-square&color=FF7A1A" alt="MIT license" /></a>
-  <a href="https://www.linkedin.com/in/tran-thuan-nghia/"><img src="https://img.shields.io/badge/LinkedIn-Tr%E1%BA%A7n%20Thu%E1%BA%ADn%20Ngh%C4%A9a-0A66C2?style=flat-square" alt="Maintainer on LinkedIn" /></a>
+<p align="center">
+  <a href="https://sdcorejs.github.io/sdcorejs-angular/">
+    <img src="images/readme/banner.png" width="100%" alt="SDCoreJS for Angular. An orders screen built with the library: app menu, query bar, data table and status badges." />
+  </a>
 </p>
 
-<p>
+<p align="center">
+  <a href="https://www.npmjs.com/package/@sdcorejs/angular"><img src="https://img.shields.io/npm/v/@sdcorejs/angular?style=flat-square&color=1E6FE8&label=npm" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@sdcorejs/angular"><img src="https://img.shields.io/npm/dm/@sdcorejs/angular?style=flat-square&color=1E6FE8&label=downloads" alt="Monthly npm downloads" /></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Angular-19%20%7C%2020%20%7C%2021%20%7C%2022-DD0031?style=flat-square&logo=angular&logoColor=white" alt="Angular 19, 20, 21 and 22" /></a>
+  <a href="https://github.com/sdcorejs/sdcorejs-angular/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sdcorejs/sdcorejs-angular/ci.yml?branch=main&style=flat-square&label=tests" alt="Test status on main" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/sdcorejs/sdcorejs-angular?style=flat-square&color=FF7A1A" alt="MIT license" /></a>
+</p>
+
+<p align="center">
   <a href="https://sdcorejs.github.io/sdcorejs-angular/"><b>Live showcase</b></a>
   &nbsp;·&nbsp;
   <a href="#quick-start"><b>Quick start</b></a>
   &nbsp;·&nbsp;
-  <a href="#examples-and-documentation"><b>Docs</b></a>
+  <a href="#whats-inside"><b>What's inside</b></a>
   &nbsp;·&nbsp;
-  <a href="https://www.npmjs.com/package/@sdcorejs/angular"><b>npm</b></a>
+  <a href="#documentation"><b>Docs</b></a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md"><b>Changelog</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/sdcorejs/sdcorejs-angular/issues"><b>Issues</b></a>
+  <a href="https://www.npmjs.com/package/@sdcorejs/angular"><b>npm</b></a>
 </p>
-
-</div>
 
 <br />
 
-## Why SDCoreJS
+`@sdcorejs/angular` is a component library for back-office apps, internal tools and portals. It builds on Angular Material and adds the larger pieces those apps need: data tables with saved filters and Excel export, planning boards, an app layout with permissions, and form controls that all bind and validate the same way.
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h4>Business UI above the Material primitives</h4>
-      Use tables, query builders, import/export flows, drawers, modals, and application layout modules without rebuilding those patterns for every portal.
+      <img src="images/readme/kanban.png" alt="Kanban board of work orders in four lanes, with priority badges on the cards" />
+      <p><b>Kanban</b><br />Move cards by mouse, touch or keyboard. The board changes only after your <code>onMove</code> accepts.</p>
     </td>
     <td width="50%" valign="top">
-      <h4>One form contract</h4>
-      Controls share <code>[(model)]</code>, validation, disabled, read-only, and viewed-state conventions, with optional <code>FormGroup</code> registration for larger forms.
+      <img src="images/readme/scheduler.png" alt="Scheduler day view with one row per driver and their deliveries" />
+      <p><b>Scheduler</b><br />Day, week and month plans with one row per person, room or vehicle.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h4>Focused application bundles</h4>
-      Components, forms, services, and modules are published as secondary entry points, and the package declares <code>sideEffects: false</code>. Import only the leaf entry points your application uses.
+      <img src="images/readme/form.png" alt="Purchase order form with a required email field showing its error" />
+      <p><b>Forms</b><br />21 controls with one way to bind, validate, disable and show read-only values.</p>
     </td>
     <td width="50%" valign="top">
-      <h4>Angular-aligned releases</h4>
-      Matching package lines for Angular 19, 20, 21, and 22 from the same canonical v19 source workspace. Angular 22 begins with <code>22.2.5</code>.
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <h4>Documentation for people and tools</h4>
-      The live showcase is paired with version-pinned Markdown and JSON manifests that can be consumed by developers, automation, and AI coding agents.
+      <img src="images/readme/dark.png" alt="Orders table with a query bar in dark mode" />
+      <p><b>Dark mode</b><br />Set <code>data-sd-theme="dark"</code> on <code>&lt;html&gt;</code>, or follow the operating system.</p>
     </td>
   </tr>
 </table>
 
 ## Quick start
 
-Start with an existing Angular 19, 20, 21, or 22 application. This repository and its CI use npm.
+### Install
 
-**1. Install** — match the major to your Angular application ([compatibility](#compatibility)).
+Use the package major that matches your Angular version.
 
-```bash
-npm install @sdcorejs/angular@^19 @angular/material@^19 @angular/material-date-fns-adapter@^19
-```
+| Angular | Command |
+| :-----: | :------ |
+| 22 | `npm install @sdcorejs/angular@^22 @angular/material@^22 @angular/material-date-fns-adapter@^22` |
+| 21 | `npm install @sdcorejs/angular@^21 @angular/material@^21 @angular/material-date-fns-adapter@^21` |
+| 20 | `npm install @sdcorejs/angular@^20 @angular/material@^20 @angular/material-date-fns-adapter@^20` |
+| 19 | `npm install @sdcorejs/angular@^19 @angular/material@^19 @angular/material-date-fns-adapter@^19` |
 
-`@sdcorejs/utils`, `date-fns`, and the other implementation dependencies install transitively.
-
-**2. Load the stylesheet** — once, before application-owned overrides.
+Load the stylesheet once, before your own overrides. It brings the Roboto and Material icon fonts with it, so you don't need a Google Fonts link.
 
 ```scss
 /* styles.scss */
 @use '@sdcorejs/angular/assets/scss/sd-core';
 ```
 
-The stylesheet ships the Roboto, Material Icons, and Material Symbols font files used by the library. No Google Fonts link and no SDCoreJS-specific provider is required.
-
-**3. Use a component** — a primary action that shows a spinner, suppresses repeated clicks through `loading`, and announces the final status.
+Built-in text is Vietnamese until you choose a language. For English, add one provider:
 
 ```ts
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { SdButton } from '@sdcorejs/angular/components/button';
+// app.config.ts
+import { ApplicationConfig } from '@angular/core';
+import { SD_CORE_CONFIGURATION } from '@sdcorejs/angular/configurations';
+
+export const appConfig: ApplicationConfig = {
+  providers: [{ provide: SD_CORE_CONFIGURATION, useValue: { language: 'en' } }],
+};
+```
+
+### Your first table
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { SdTable, type SdTableOption } from '@sdcorejs/angular/components/table';
+
+interface Order {
+  code: string;
+  customer: string;
+  createdAt: string;
+  total: number;
+}
 
 @Component({
-  selector: 'app-root',
+  selector: 'app-orders',
   standalone: true,
-  imports: [SdButton],
+  imports: [SdTable],
+  template: `<sd-table [option]="orders" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <sd-button type="fill" color="primary" title="Save changes" [loading]="saving()" (click)="save()" />
-
-    <p aria-live="polite">{{ status() }}</p>
-  `,
 })
-export class AppComponent {
-  readonly saving = signal(false);
-  readonly status = signal('Ready');
-
-  async save(): Promise<void> {
-    this.saving.set(true);
-    this.status.set('Saving…');
-
-    await new Promise<void>(resolve => setTimeout(resolve, 700));
-
-    this.status.set('Saved');
-    this.saving.set(false);
-  }
+export class OrdersComponent {
+  readonly orders: SdTableOption<Order> = {
+    type: 'local',
+    items: () => [
+      { code: 'SO-24180', customer: 'Lotus Trading', createdAt: '2026-12-22', total: 1840 },
+      { code: 'SO-24179', customer: 'Riverside Hotel', createdAt: '2026-12-21', total: 625.5 },
+      { code: 'SO-24178', customer: 'An Phu Clinic', createdAt: '2026-12-19', total: 3120 },
+    ],
+    sort: { enable: true },
+    columns: [
+      { field: 'code', title: 'Order', type: 'string', width: '120px', sortable: true },
+      { field: 'customer', title: 'Customer', type: 'string' },
+      { field: 'createdAt', title: 'Created', type: 'date', width: '140px', sortable: true },
+      { field: 'total', title: 'Total', type: 'number', width: '120px', align: 'right', sortable: true },
+    ],
+  };
 }
 ```
 
-> [!TIP]
-> For production work, replace the timer with your typed service call and reset `saving` in a `finally` block.
-
-## Compatibility
-
-Use the package major that matches the Angular major in your application.
-
-| Angular | Package | Recommended install                                                                              |
-| :-----: | :-----: | ------------------------------------------------------------------------------------------------ |
-|  19.x   |  `^19`  | `npm install @sdcorejs/angular@^19 @angular/material@^19 @angular/material-date-fns-adapter@^19` |
-|  20.x   |  `^20`  | `npm install @sdcorejs/angular@^20 @angular/material@^20 @angular/material-date-fns-adapter@^20` |
-|  21.x   |  `^21`  | `npm install @sdcorejs/angular@^21 @angular/material@^21 @angular/material-date-fns-adapter@^21` |
-|  22.x   |  `^22`  | `npm install @sdcorejs/angular@^22 @angular/material@^22 @angular/material-date-fns-adapter@^22` |
-
-The Angular 19–21 package lines keep the shared `^19.0.0 || ^20.0.0 || ^21.0.0` peer contract; the Angular 22 line advertises Angular 22 peers only (`^22.0.0`).
-
-> [!IMPORTANT]
-> The first version number is reserved for Angular compatibility. Read the [changelog](CHANGELOG.md) before upgrading — consumer-breaking changes are called out there explicitly rather than through a semver-major bump.
+You get sorting, a filter under each column title, and paging. When the data lives on your server, change `type` to `'server'` and return `{ items, total }` from `items(filter, paging)`. The [table guide](versions/v19/projects/sdcorejs-angular/components/table/sd-table.md) covers grouping, tree rows, totals, selection, saved filters and phone cards.
 
 ## What's inside
 
-The published [documentation manifest](https://sdcorejs.github.io/sdcorejs-angular/docs/latest/index.json) is the canonical catalog. These groups summarize the main surfaces.
+The [live showcase](https://sdcorejs.github.io/sdcorejs-angular/) runs every component. The names below link to their guides.
 
-| Area | What the library provides |
-| :--- | :--- |
-| **UI components** | Navigation/data state, PDF preview, job progress, audit diff, modals, drawers, tabs, and editors<br /><sub>`SdModal` `SdPreviewPdf` `SdBreadcrumb` `SdDataState` `SdJobProgress` `SdAuditDiff`</sub> |
-| **Data and workflow** | Local/server tables, query builders, entity/tree pickers, unsaved-change guards, background tasks, file upload, and Excel import<br /><sub>`SdTable` `SdTree` `SdQueryBuilder` `SdEntityPicker` `SdTreeSelect`</sub> |
-| **Form controls** | Text/mask, number, time/time range, date/date range, datetime, select, autocomplete, checkbox, radio, switch, chip, color, and inline text<br /><sub>`SdInput` `SdTime` `SdTimeRange` `SdDate` `SdSelect` `SdInlineText`</sub> |
-| **Application services** | Typed API/retry/cancel, ref-counted loading, graph-safe storage/cache/persistence, viewport signals, notifications, and Excel<br /><sub>`SdApiService` `SdLoadingService` `SdCacheService` `SdStorageService` `SdViewportService` `SdTaskService`</sub> |
-| **Portal modules** | Auth, Keycloak, permission, layout, and icon modules |
-| **Directives and pipes** | Responsive, tooltip, href, scroll, copy, date, datetime, number, safe-HTML, and view helpers |
-| **Developer experience** | Standalone imports, typed APIs, signal-oriented state, `OnPush` components, shared SCSS utilities, and E2E-friendly `data-*` attributes |
-| **Localization** | Built-in Vietnamese, English, Japanese, Korean, and Chinese catalogs, plus a synchronous custom-catalog hook |
+| Area | Guides |
+| :-- | :-- |
+| **Data** | [Table](versions/v19/projects/sdcorejs-angular/components/table/sd-table.md) · [Query bar](versions/v19/projects/sdcorejs-angular/components/query-bar/sd-query-bar.md) · [Query builder](versions/v19/projects/sdcorejs-angular/components/query-builder/sd-query-builder.md) · [View tabs](versions/v19/projects/sdcorejs-angular/components/view-tabs/sd-view-tabs.md) · [Tree](versions/v19/projects/sdcorejs-angular/components/tree/sd-tree.md) · [Org chart](versions/v19/projects/sdcorejs-angular/components/org-chart/sd-org-chart.md) · [Excel import](versions/v19/projects/sdcorejs-angular/components/import-excel/sd-import-excel.md) |
+| **Planning** | [Kanban](versions/v19/projects/sdcorejs-angular/components/kanban/sd-kanban.md) · [Scheduler](versions/v19/projects/sdcorejs-angular/components/scheduler/sd-scheduler.md) · [Dispatch board](versions/v19/projects/sdcorejs-angular/components/dispatch-board/sd-dispatch-board.md) · [Calendar](versions/v19/projects/sdcorejs-angular/components/calendar/sd-calendar.md) · [Timeline](versions/v19/projects/sdcorejs-angular/components/timeline/sd-timeline.md) · [Map panel](versions/v19/projects/sdcorejs-angular/components/map-panel/sd-map-panel.md) |
+| **App frame** | [Layout and menu](versions/v19/projects/sdcorejs-angular/modules/layout/sd-layout.md) · [Page](versions/v19/projects/sdcorejs-angular/modules/layout/components/page/sd-page.md) · [Page list](versions/v19/projects/sdcorejs-angular/modules/layout/components/page-list/sd-page-list.md) · [Tab router](versions/v19/projects/sdcorejs-angular/components/tab-router/sd-tab-router.md) · [Breadcrumb](versions/v19/projects/sdcorejs-angular/components/breadcrumb/sd-breadcrumb.md) · [Modal](versions/v19/projects/sdcorejs-angular/components/modal/sd-modal.md) · [Side drawer](versions/v19/projects/sdcorejs-angular/components/side-drawer/sd-side-drawer.md) · [Window](versions/v19/projects/sdcorejs-angular/components/window/sd-window.md) · [Splitter](versions/v19/projects/sdcorejs-angular/components/splitter/sd-splitter.md) · [Stepper](versions/v19/projects/sdcorejs-angular/components/stepper/sd-stepper.md) |
+| **Files and content** | [PDF and file preview](versions/v19/projects/sdcorejs-angular/components/preview/sd-preview.md) · [File explorer](versions/v19/projects/sdcorejs-angular/components/file-explorer/sd-file-explorer.md) · [Upload](versions/v19/projects/sdcorejs-angular/components/upload-file/sd-upload-file.md) · [Editor](versions/v19/projects/sdcorejs-angular/components/editor/sd-editor.md) · [Code editor](versions/v19/projects/sdcorejs-angular/components/code-editor/sd-code-editor.md) · [Image editor](versions/v19/projects/sdcorejs-angular/components/image-editor/sd-image-editor.md) · [Print sheet](versions/v19/projects/sdcorejs-angular/components/print-sheet/sd-print-sheet.md) · [Barcode](versions/v19/projects/sdcorejs-angular/components/barcode/sd-barcode.md) |
+| **Status** | [Badge](versions/v19/projects/sdcorejs-angular/components/badge/sd-badge.md) · [Data state](versions/v19/projects/sdcorejs-angular/components/data-state/sd-data-state.md) · [Job progress](versions/v19/projects/sdcorejs-angular/components/job-progress/sd-job-progress.md) · [Audit diff](versions/v19/projects/sdcorejs-angular/components/audit-diff/sd-audit-diff.md) · [AI chat](versions/v19/projects/sdcorejs-angular/components/ai-chat/sd-ai-chat.md) |
+| **Forms** | [Input](versions/v19/projects/sdcorejs-angular/forms/input/sd-input.md) · [Number](versions/v19/projects/sdcorejs-angular/forms/input-number/sd-input-number.md) · [Select](versions/v19/projects/sdcorejs-angular/forms/select/sd-select.md) · [Autocomplete](versions/v19/projects/sdcorejs-angular/forms/autocomplete/sd-autocomplete.md) · [Entity picker](versions/v19/projects/sdcorejs-angular/forms/entity-picker/sd-entity-picker.md) · [Tree select](versions/v19/projects/sdcorejs-angular/forms/tree-select/sd-tree-select.md) · [Date](versions/v19/projects/sdcorejs-angular/forms/date/sd-date.md) · [Date range](versions/v19/projects/sdcorejs-angular/forms/date-range/sd-date-range.md) · [Time](versions/v19/projects/sdcorejs-angular/forms/time/sd-time.md) · [Barcode scan](versions/v19/projects/sdcorejs-angular/forms/input-scan/sd-input-scan.md) and 11 more |
+| **Services** | [API calls with retry](versions/v19/projects/sdcorejs-angular/services/api/sd-api.md) · [Cache](versions/v19/projects/sdcorejs-angular/services/cache/sd-cache.md) · [Storage](versions/v19/projects/sdcorejs-angular/services/storage/sd-storage.md) · [Notify](versions/v19/projects/sdcorejs-angular/services/notify/sd-notify.md) · [Confirm](versions/v19/projects/sdcorejs-angular/services/confirm/sd-confirm.md) · [Excel export](versions/v19/projects/sdcorejs-angular/services/excel/sd-excel.md) · [Background tasks](versions/v19/projects/sdcorejs-angular/services/task/sd-task.md) · [Unsaved changes](versions/v19/projects/sdcorejs-angular/services/unsaved-changes/sd-unsaved-changes.md) |
+| **Modules** | [Auth](versions/v19/projects/sdcorejs-angular/modules/auth/sd-auth.md) · [Keycloak](versions/v19/projects/sdcorejs-angular/modules/keycloak/sd-keycloak.md) · [Permissions](versions/v19/projects/sdcorejs-angular/modules/permission/sd-permission.md) · [Icons](versions/v19/projects/sdcorejs-angular/modules/icon/sd-icon.md) · [Sample screens](versions/v19/projects/sdcorejs-angular/modules/pattern/README.md) |
 
-<details>
-<summary><b>Representative workflows</b></summary>
-<br />
+Built-in text comes in English, Vietnamese, Japanese, Korean and Chinese. Charts are left to the library of your choice.
 
-- `SdTable` covers local and server data, paging, sorting, filters, selection, grouping, tree rows, custom cell templates, and export-oriented workflows.
-- `SdQueryBuilder` and `SdQueryBar` build typed filtering experiences without coupling the UI to a specific backend.
-- The editor components, Excel import, and upload controls support document-heavy application flows.
-- `SdEntityPicker` and `SdTreeSelect` compose existing table/tree primitives for typed server and lazy-data selection.
-- `SdTaskService` + `SdJobProgress`, `SdUnsavedChangesService`, and `SdAuditDiff` cover long-running work, safe exits, and audit presentation.
-- `SdGraphSerializer` is shared by cache/storage so `Date`, `Map`, `Set`, shared references, and cycles survive a versioned persistence round-trip.
-- Auth, Keycloak, permission, and layout modules provide optional portal-level building blocks; adopt only the modules your application needs.
-
-</details>
-
-## Core concepts
+## Working with it
 
 <details>
-<summary><b>Standalone and subpath imports</b></summary>
+<summary><b>Imports</b></summary>
 <br />
 
-Prefer leaf entry points. They are public secondary entry points and keep feature dependencies explicit.
+Everything is standalone and has its own entry point. Import the leaf you need, so that features you don't use stay out of your bundle.
 
 ```ts
 import { SdButton } from '@sdcorejs/angular/components/button';
 import { SdTable, type SdTableOption } from '@sdcorejs/angular/components/table';
 import { SdInput } from '@sdcorejs/angular/forms/input';
 import { SdNotifyService } from '@sdcorejs/angular/services/notify';
-import { I18nService } from '@sdcorejs/angular/i18n';
 ```
-
-Import standalone components in the host component's `imports` array. Services use Angular dependency injection. Avoid importing a broad barrel when a supported leaf entry point is available.
 
 </details>
 
@@ -194,7 +164,7 @@ Import standalone components in the host component's `imports` array. Services u
 <summary><b>Forms and validation</b></summary>
 <br />
 
-Form controls use SDCoreJS's `[(model)]` binding. For group validation, pass a `FormGroup` through `[form]` and provide a stable `name`; the control registers and removes its internal control automatically.
+Controls bind with `[(model)]`. To validate several together, pass the same `FormGroup` to `[form]` and give each control a `name`. The control registers itself and cleans up when it goes away.
 
 ```ts
 import { Component } from '@angular/core';
@@ -215,39 +185,15 @@ export class CustomerFormComponent {
 }
 ```
 
-Controls support combinations of required, length, range, pattern, and custom async validation where applicable. They also distinguish editable, disabled, read-only, and viewed states, and expose projected templates on controls that support custom labels, suffixes, or viewed values.
-
-> [!NOTE]
-> `formControlName` and `[(ngModel)]` are not the SDCoreJS form-control contract.
+Where they apply, controls support required, length, range, pattern and async custom validation, plus disabled, read-only and viewed states. They don't use `formControlName` or `[(ngModel)]`.
 
 </details>
 
 <details>
-<summary><b>Signals and change detection</b></summary>
+<summary><b>Theming and dark mode</b></summary>
 <br />
 
-The component source favors signal inputs, models, computed state, signal outputs, field-level `inject()`, and `ChangeDetectionStrategy.OnPush`. Template binding names remain stable, so normal `[input]` and `(output)` usage does not change when an implementation moves to the signal APIs.
-
-Direct class consumers and tests must use the Angular signal contract after a public member is migrated:
-
-```ts
-fixture.componentRef.setInput('value', nextValue);
-const currentValue = fixture.componentInstance.value();
-
-const observed: unknown[] = [];
-const subscription = fixture.componentInstance.sdChange.subscribe(value => observed.push(value));
-subscription.unsubscribe();
-```
-
-Signal outputs support `emit()` and Angular-managed subscriptions; do not assume RxJS-only `EventEmitter` methods such as `pipe()`, `complete()`, or `error()`. A small number of outputs intentionally remain `EventEmitter` instances where listener presence through `.observed` is part of the component behavior.
-
-</details>
-
-<details>
-<summary><b>Theming</b></summary>
-<br />
-
-`sd-core.scss` loads the reset, utilities, bundled fonts, semantic colors, form styling, and Angular Material theme baseline. Override the public semantic tokens through the `sd.theme()` mixin:
+Colours, spacing, radius, shadows and motion are CSS variables. Change them with the `sd.theme()` mixin:
 
 ```scss
 @use '@sdcorejs/angular/assets/scss/sd-core';
@@ -264,158 +210,113 @@ html {
 }
 ```
 
-The public token surface includes semantic values such as `--sd-primary`, `--sd-success`, `--sd-error`, `--sd-surface`, `--sd-text`, and `--sd-border`. Applications that own their Angular Material theme can also configure Material M3 with `mat.theme()` in the global stylesheet. See the [assets and SCSS reference](https://sdcorejs.github.io/sdcorejs-angular/docs/latest/assets/STYLE-GUIDE.md) for the complete supported token and utility list.
+For dark mode, set `data-sd-theme="dark"` on `<html>`, or use `@include sd.theme($mode: 'auto')` to follow the operating system. See the [theme and tokens guide](versions/v19/projects/sdcorejs-angular/assets/THEME.md) and the [SCSS reference](versions/v19/projects/sdcorejs-angular/assets/STYLE-GUIDE.md).
 
 </details>
 
 <details>
-<summary><b>Internationalization</b></summary>
+<summary><b>Languages</b></summary>
 <br />
 
-Core UI messages include `vi`, `en`, `ja`, `ko`, and `zh` catalogs. Configure a default language at bootstrap:
+The provider in [Quick start](#install) sets the default language: `en`, `vi`, `ja`, `ko` or `zh`.
+
+`I18nService.setLanguage()` switches language, remembers it and reloads the page by default. You can also supply your own catalog with `language: () => catalog`. See the [i18n guide](versions/v19/projects/sdcorejs-angular/i18n/i18n.md).
+
+</details>
+
+<details>
+<summary><b>Signals in tests and class code</b></summary>
+<br />
+
+Inputs, models and outputs use Angular's signal APIs, and components are `OnPush`. Templates bind as usual. In tests or class code, use the signal contract:
 
 ```ts
-import { ApplicationConfig } from '@angular/core';
-import { type ISdCoreConfiguration, SD_CORE_CONFIGURATION } from '@sdcorejs/angular/configurations';
+fixture.componentRef.setInput('value', nextValue);
+const currentValue = fixture.componentInstance.value();
 
-const sdCoreConfig = {
-  language: 'en',
-} satisfies ISdCoreConfiguration;
-
-export const appConfig: ApplicationConfig = {
-  providers: [{ provide: SD_CORE_CONFIGURATION, useValue: sdCoreConfig }],
-};
+const observed: unknown[] = [];
+const subscription = fixture.componentInstance.sdChange.subscribe(value => observed.push(value));
+subscription.unsubscribe();
 ```
 
-`I18nService.setLanguage()` persists a built-in language and reloads by default so the pure `SdTranslatePipe` sees the new catalog. Applications can provide a complete custom catalog through the synchronous `language: () => catalog` configuration hook. See the [i18n reference](https://sdcorejs.github.io/sdcorejs-angular/docs/latest/i18n/i18n.md) for catalog typing, interpolation, fallbacks, and custom-language constraints.
+Signal outputs have `emit()` and `subscribe()` but not the RxJS methods of `EventEmitter`, such as `pipe()`. For end-to-end tests, components expose stable `data-*` attributes, listed in [E2E attributes](versions/v19/projects/sdcorejs-angular/docs/E2E-ATTRIBUTES.md).
 
 </details>
 
-## Examples and documentation
+## Documentation
 
-The [live showcase](https://sdcorejs.github.io/sdcorejs-angular/) is the visual entry point. Use the version registry and manifest when you need a package-matched API reference; each manifest links to raw Markdown for the selected release.
+| Where | What it covers |
+| :-- | :-- |
+| [Live showcase](https://sdcorejs.github.io/sdcorejs-angular/) | Interactive demos with their source code |
+| [Sample screens](versions/v19/projects/sdcorejs-angular/modules/pattern/README.md) | List, detail, form, approval and import screens to copy from |
+| [Changelog](CHANGELOG.md) | What changed, with migration notes |
+| [Docs for your version](https://sdcorejs.github.io/sdcorejs-angular/docs/versions.json) | Markdown guides kept for each published version |
 
-| Resource | Use it for |
-| :--- | :--- |
-| [Live showcase](https://sdcorejs.github.io/sdcorejs-angular/) | Browse interactive component, form, and service demos |
-| [Button example](showcase/src/app/pages/components/button/button-demo.component.ts) | Basic actions, variants, icons, disabled state, and loading state |
-| [Input example](showcase/src/app/pages/forms/input/input-demo.component.ts) | Model binding, validation, viewed states, and input variants |
-| [Table example](showcase/src/app/pages/components/table/table-demo.component.ts) | Data, filters, selection, grouping, paging, and tree workflows |
-| [Modal example](showcase/src/app/pages/components/modal/modal-demo.component.ts) | Dialog structure, projected content, and open/close flows |
-| [Notify example](showcase/src/app/pages/services/notify/notify-demo.component.ts) | Notification service usage and message variants |
-| [Persistence example](showcase/src/app/pages/services/persistence/persistence-demo.component.ts) | Graph round-trip, stable identity, envelopes, and corrupt-input containment |
-| [Latest API manifest](https://sdcorejs.github.io/sdcorejs-angular/docs/latest/index.json) | Discover every published Markdown document for the newest package line |
-| [Styling reference](https://sdcorejs.github.io/sdcorejs-angular/docs/latest/assets/STYLE-GUIDE.md) | Supported SCSS entry points, tokens, fonts, images, and utility classes |
-| [E2E attributes](versions/v19/projects/sdcorejs-angular/docs/E2E-ATTRIBUTES.md) | Stable runtime selectors and state attributes for automated tests |
-| [Changelog](CHANGELOG.md) | Consumer-visible changes, breaking notes, and migration guidance |
+### For AI coding agents
 
-### AI-readable documentation
-
-The documentation site exposes a small, stable discovery flow:
+Every guide is also published as plain Markdown with a JSON index, and the sample screens ship inside the npm package. Give your agent these addresses:
 
 ```text
-https://sdcorejs.github.io/sdcorejs-angular/docs/versions.json
-https://sdcorejs.github.io/sdcorejs-angular/docs/catalog.json
-https://sdcorejs.github.io/sdcorejs-angular/docs/latest/index.json
-https://sdcorejs.github.io/sdcorejs-angular/docs/<version>/index.json
+https://sdcorejs.github.io/sdcorejs-angular/docs/versions.json           choose the version you installed
+https://sdcorejs.github.io/sdcorejs-angular/docs/<version>/index.json    list that version's guides
+node_modules/@sdcorejs/angular/modules/pattern/README.md                 choose a sample screen to follow
 ```
 
-Read `versions.json` to select a release that matches the installed package, then follow the document URLs in that release's `index.json`. `catalog.json` provides a cross-version inventory when a tool needs to discover all maintained lines.
+## Versions
 
-## Versioning and releases
+- The first number is always the Angular major. `22.3.14` and `19.3.14` are the same release, built for Angular 22 and Angular 19.
+- Because that number is taken, a breaking change can arrive in a minor release. The [changelog](CHANGELOG.md) marks each one, so read it before you upgrade.
+- Packages for Angular 19 to 21 accept `^19.0.0 || ^20.0.0 || ^21.0.0` peers. The Angular 22 package accepts `^22.0.0` only and starts at `22.2.5`.
+- Each change is tested on Angular 19 and 22 with the full unit suite, on 20 and 21 with a build and regression tests, and in the browser against the showcase.
 
-- Package major `19`, `20`, `21`, or `22` identifies the matching Angular line. The Angular 22 line starts at `22.2.5`; there are no earlier Angular 22 releases.
-- A release suffix is published across the maintained lines from the same v19 source surface, with only required Angular-major adaptations.
-- Pin the package major in applications, for example `@sdcorejs/angular@^20` for Angular 20.
-- Review [CHANGELOG.md](CHANGELOG.md) before every upgrade. Because the package major is reserved for Angular compatibility, breaking changes are labeled explicitly in the changelog.
-- Version-pinned API docs remain available under `/docs/<package-version>/` after release. Each published version ships its own `CHANGELOG.md` plus a diff link against the previous release.
+## Contributing
 
-## Development
+Bug reports and focused pull requests are welcome. For a bug, [open an issue](https://github.com/sdcorejs/sdcorejs-angular/issues) with your Angular major, package version, a small reproduction, and what you expected to happen.
 
 <details>
-<summary><b>Local setup, build, and test</b></summary>
+<summary><b>Set up the repository</b></summary>
 <br />
 
-The repository uses `versions/v19` as the canonical source workspace. Work on shared library code, tests, and package documentation there; the root sync process derives the v20, v21, and v22 workspaces. The standalone `showcase/` consumes the built v19 library rather than being mirrored into version workspaces.
-
-Prerequisites: exact Node.js `24.22.1`, npm, and a Chromium installation for the headless Karma suite.
+You need Node.js `24.22.1`, npm and Chromium. The source lives in `versions/v19`. The Angular 20, 21 and 22 workspaces are generated from it, so don't edit those by hand.
 
 ```bash
 git clone https://github.com/sdcorejs/sdcorejs-angular.git
 cd sdcorejs-angular
 
-# Historical package lines retain their reviewed peer-resolution route.
+# Install and build the library
 npm --prefix versions/v19 ci --legacy-peer-deps
-npm --prefix versions/v20 ci --legacy-peer-deps
-npm --prefix versions/v21 ci --legacy-peer-deps
-
-# Angular 22 must resolve normally, without a peer bypass.
-npm --prefix versions/v22 ci
-
-# Build the library
 npm --prefix versions/v19 run build
 
 # Run the showcase at http://localhost:4200
 npm --prefix showcase ci --legacy-peer-deps
 npm --prefix showcase run start
 
-# Test and lint the v19 library
+# Test and lint
 npm --prefix versions/v19 run test:ci
 npm --prefix versions/v19 run lint
 ```
 
-After a shared v19 change, return to the repository root:
-
-```bash
-npm run sync
-npm run check:sync
-```
-
-`npm run sync` updates the derived Angular 20, 21, and 22 workspaces. Always review that generated diff before committing it.
-
 </details>
 
 <details>
-<summary><b>Contributing</b></summary>
+<summary><b>Send a pull request</b></summary>
 <br />
 
-1. Create a focused branch from `main`.
-2. Make shared changes in `versions/v19`; update tests, showcase examples, and documentation together when the public contract changes.
-3. Run the relevant v19 build, tests, and lint commands.
-4. Run `npm run sync` and `npm run check:sync` from the repository root.
-5. Record the change under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md), following the release template at the top of that file.
-6. Open a pull request that explains the consumer impact and any migration steps.
+1. Branch from `main` and change `versions/v19`. Update tests, showcase and guides when the public API changes.
+2. Run the v19 build, tests and lint.
+3. From the repository root, run `npm run sync` and `npm run check:sync`, then review the generated changes for Angular 20, 21 and 22.
+4. Describe the change under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md). Put anything that breaks existing apps under `Changed (BREAKING for consumers)`.
+5. Open the pull request and say what users of the library will notice.
 
-Keep public imports backward compatible where possible. Record consumer-breaking behavior under `Changed (BREAKING for consumers)` in the changelog.
-
-Release-preparation branches keep package versions unchanged while review is in progress. Apply the shared release suffix only after the reviewed changes are merged into `main`. The release workflow builds and verifies all four immutable tarballs before one sequential publisher releases Angular 19/20/21 under `angular19`/`angular20`/`angular21`, then Angular 22 under `latest`. Trusted publishing is OIDC-only on exact Node `24.22.1` and npm `11.5.1`; it does not use `NODE_AUTH_TOKEN` or a separate `npm dist-tag` mutation.
+To install the other workspaces, use `npm --prefix versions/v20 ci --legacy-peer-deps`, the same for `v21`, and plain `npm --prefix versions/v22 ci` for Angular 22. The release process is in [AGENTS.md](AGENTS.md).
 
 </details>
 
-## Support
-
-Use [GitHub Issues](https://github.com/sdcorejs/sdcorejs-angular/issues) for reproducible bugs and focused feature proposals. Include the Angular major, `@sdcorejs/angular` version, a minimal reproduction, and the observed and expected behavior.
-
 ## Maintainer
 
-<table>
-  <tr>
-    <td width="96" valign="top">
-      <img src="images/logo.png" alt="" width="80" />
-    </td>
-    <td valign="top">
-      <h3>Trần Thuận Nghĩa</h3>
-      <b>Full Stack Developer</b> and maintainer of <code>@sdcorejs/angular</code>. He builds practical, strongly typed web applications and reusable tools that make complex business workflows easier to deliver and maintain.
-      <br /><br />
-      <a href="https://www.linkedin.com/in/tran-thuan-nghia/"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge" alt="LinkedIn" /></a>
-      <a href="https://github.com/sdcorejs"><img src="https://img.shields.io/badge/GitHub-sdcorejs-181717?style=for-the-badge&logo=github&logoColor=white" alt="SDCoreJS on GitHub" /></a>
-      <a href="mailto:tran.thuan.nghia@gmail.com"><img src="https://img.shields.io/badge/Email-Contact-FF7A1A?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
-    </td>
-  </tr>
-</table>
+Built and maintained by **Trần Thuận Nghĩa**, full stack developer.
+[GitHub](https://github.com/sdcorejs) · [LinkedIn](https://www.linkedin.com/in/tran-thuan-nghia/) · [Email](mailto:tran.thuan.nghia@gmail.com)
 
 ## License
 
-`@sdcorejs/angular` is released under the [MIT License](LICENSE).
-
-<div align="right"><a href="#readme">Back to top ↑</a></div>
+[MIT](LICENSE)

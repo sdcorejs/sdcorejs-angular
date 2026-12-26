@@ -2,7 +2,7 @@ import { DOC_CATEGORIES } from './documentation.models';
 import { DOC_NAV_GROUPS, DOC_PAGES, findDocPage, getDocPagesByCategory } from './documentation.registry';
 import { SHOWCASE_EXAMPLE_SOURCES } from '../generated/example-sources.generated';
 
-const EXPECTED_EXAMPLE_COUNT = 559;
+const EXPECTED_EXAMPLE_COUNT = 563;
 const EXPECTED_CATEGORY_COUNTS = {
   guides: 4,
   components: 54,

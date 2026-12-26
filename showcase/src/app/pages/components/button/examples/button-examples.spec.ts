@@ -12,6 +12,7 @@ import { ButtonGroupedExampleComponent } from './button-grouped.example';
 import { ButtonIconOnlyExampleComponent } from './button-icon-only.example';
 import { ButtonIconSetExampleComponent } from './button-icon-set.example';
 import { ButtonIndicatorExampleComponent } from './button-indicator.example';
+import { ButtonLinkExampleComponent } from './button-link.example';
 import { ButtonQueryExampleComponent } from './button-query.example';
 import { ButtonSecondaryBlackExampleComponent } from './button-secondary-black.example';
 import { ButtonSizesExampleComponent } from './button-sizes.example';
@@ -25,6 +26,7 @@ const EXAMPLES: readonly { readonly name: string; readonly component: Type<unkno
   { name: 'icon only', component: ButtonIconOnlyExampleComponent },
   { name: 'icon set', component: ButtonIconSetExampleComponent },
   { name: 'indicator', component: ButtonIndicatorExampleComponent },
+  { name: 'link', component: ButtonLinkExampleComponent },
   { name: 'secondary and black', component: ButtonSecondaryBlackExampleComponent },
   { name: 'sizes', component: ButtonSizesExampleComponent },
   { name: 'states', component: ButtonStatesExampleComponent },

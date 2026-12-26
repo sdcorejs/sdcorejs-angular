@@ -229,7 +229,7 @@ const COMPONENT_PAGES = [
     publishedDocId: 'components/button/sd-button',
     keywords: ['action', 'submit', 'loading', 'icon'],
     status: 'stable',
-    demoSectionCount: 16,
+    demoSectionCount: 17,
     loadComponent: () => import('../../pages/components/button/button-demo.component').then(m => m.ButtonDemoComponent),
   }),
   defineDocPage({
@@ -627,7 +627,7 @@ const COMPONENT_PAGES = [
     publishedDocId: 'modules/layout/components/page/sd-page',
     keywords: ['layout', 'header', 'back', 'badge', 'width', 'aside', 'footer', 'detail', 'form', 'toc', 'unsaved'],
     status: 'stable',
-    demoSectionCount: 6,
+    demoSectionCount: 7,
     loadComponent: () => import('../../pages/components/page/page-demo.component').then(m => m.PageDemoComponent),
   }),
   defineDocPage({
@@ -1023,7 +1023,7 @@ const FORM_PAGES = [
     publishedDocId: 'forms/input-number/sd-input-number',
     keywords: ['number field', 'currency', 'min max', 'format'],
     status: 'stable',
-    demoSectionCount: 6,
+    demoSectionCount: 7,
     loadComponent: () => import('../../pages/forms/input-number/input-number-demo.component').then(m => m.InputNumberDemoComponent),
   }),
   defineDocPage({
@@ -1182,7 +1182,7 @@ const SERVICE_PAGES = [
     publishedDocId: 'services/notify/sd-notify',
     keywords: ['toast', 'notification', 'feedback', 'message'],
     status: 'stable',
-    demoSectionCount: 5,
+    demoSectionCount: 6,
     loadComponent: () => import('../../pages/services/notify/notify-demo.component').then(m => m.NotifyDemoComponent),
   }),
   defineDocPage({

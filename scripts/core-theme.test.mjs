@@ -10,7 +10,12 @@ const loadPaths = [
   fileURLToPath(new URL('../versions/v19/projects/sdcorejs-angular/assets/scss', import.meta.url)),
   fileURLToPath(new URL('../versions/v19/node_modules', import.meta.url)),
 ];
-const compile = source => sass.compileString(`@use 'themes/default' as sd; ${source}`, { loadPaths }).css;
+// Many tests read the same few themes, and one compile takes seconds.
+const compiled = new Map();
+const compile = source => {
+  if (!compiled.has(source)) compiled.set(source, sass.compileString(`@use 'themes/default' as sd; ${source}`, { loadPaths }).css);
+  return compiled.get(source);
+};
 
 test('Core colors are independent and consumer overrides win within their scope', () => {
   const css = compile(`html { @include sd.theme(); }
@@ -186,7 +191,9 @@ test('VAL-001: only additions — no module-level output, new declarations are -
   const light = declarations(compile('.x { @include sd.theme(); }'));
   for (const name of Object.keys(light).filter(n => !(n in V215_DEFAULT))) {
     // The Material tier (themes/_material-tokens.scss) only points Material tokens at a Core token.
-    if (/^--(mat|mdc)-/.test(name)) assert.match(light[name], /^var\(--sd-[\w-]+\)$/, name);
+    // A ripple also needs Material's pressed opacity.
+    if (/^--(mat|mdc)-.*-ripple-color$/.test(name)) assert.match(light[name], /^(var\(--sd-[\w-]+\)|color-mix\(in srgb, var\(--sd-[\w-]+\) 12%, transparent\))$/, name);
+    else if (/^--(mat|mdc)-/.test(name)) assert.match(light[name], /^var\(--sd-[\w-]+\)$/, name);
     else assert.match(name, /^--sd-/, name);
   }
   // The Material form-field variables moved from :root into theme(), so every scope re-declares them.
@@ -229,6 +236,39 @@ test('Material tier: focus and selection use the primary, an error reddens only 
     for (const prefix of ['--mat-full-pseudo-checkbox-', '--mat-pseudo-checkbox-full-']) {
       assert.equal(tokens[`${prefix}unselected-icon-color`], 'var(--sd-border-strong)', `${mode} ${prefix}unselected-icon-color`);
     }
+  }
+});
+
+test('Material tier: a checked checkbox or radio, a text button and a bottom sheet follow the Core palette', () => {
+  for (const mode of ['light', 'dark']) {
+    const tokens = declarations(compile(`.x { @include sd.theme($mode: '${mode}'); }`));
+    for (const prefix of ['--mdc-checkbox-', '--mat-checkbox-', '--mdc-radio-', '--mat-radio-']) {
+      for (const state of ['', 'hover-', 'focus-', 'pressed-']) {
+        assert.equal(tokens[`${prefix}selected-${state}icon-color`], 'var(--sd-primary)', `${mode} ${prefix}selected-${state}icon-color`);
+      }
+    }
+    for (const prefix of ['--mdc-checkbox-', '--mat-checkbox-']) {
+      assert.equal(tokens[`${prefix}selected-checkmark-color`], 'var(--sd-primary-contrast)', `${mode} ${prefix}checkmark`);
+      for (const state of ['selected-hover', 'selected-focus', 'selected-pressed', 'unselected-pressed']) {
+        assert.equal(tokens[`${prefix}${state}-state-layer-color`], 'var(--sd-primary)', `${mode} ${prefix}${state}`);
+      }
+    }
+    assert.equal(tokens['--mat-radio-checked-ripple-color'], 'var(--sd-primary)');
+    for (const name of ['--mdc-text-button-label-text-color', '--mat-button-text-label-text-color', '--mat-text-button-state-layer-color', '--mat-button-text-state-layer-color']) {
+      assert.equal(tokens[name], 'var(--sd-primary)', `${mode} ${name}`);
+    }
+    assert.equal(tokens['--mat-bottom-sheet-container-text-color'], 'var(--sd-text)');
+  }
+});
+
+test('Material source: checkboxes keep the colours of the Material theme, without a reference cycle', () => {
+  const tokens = declarations(compile(".x { @include sd.theme($source: 'material'); }"));
+  assert.equal(tokens['--mdc-checkbox-selected-checkmark-color'], 'var(--mat-sys-on-primary, var(--sd-primary-contrast))');
+  assert.equal(tokens['--mdc-checkbox-selected-pressed-state-layer-color'], 'var(--sd-text)');
+  // --sd-primary reads --mat-sys-primary, so nothing in theme() may point a system token back at Core.
+  for (const mode of ['light', 'dark']) {
+    const all = declarations(compile(`.x { @include sd.theme($source: 'material', $mode: '${mode}'); }`));
+    for (const [name, value] of Object.entries(all)) if (name.startsWith('--mat-sys-')) assert.doesNotMatch(value, /--sd-/, name);
   }
 });
 

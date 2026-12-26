@@ -36,11 +36,11 @@ test.describe('product list', () => {
   test('hides create and shows the code as text for a role without the permissions', async ({ page }) => {
     await openPattern(page, 'product', { role: 'viewer' });
     const rows = await tableRows(page);
-    await expect(page.getByRole('button', { name: 'Tạo mới' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Tạo mới' })).toHaveCount(0);
     // The viewer still reads details, so the code stays a link; the update button is hidden there.
     await rows.first().getByRole('link').click();
     await expect(title(page)).toContainText('#SP-001');
-    await expect(page.getByRole('button', { name: 'Cập nhật' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Cập nhật' })).toHaveCount(0);
 
     await page.goto('/pattern/product/create');
     await expect(page).toHaveURL(/\/pattern-error\/forbidden$/);
@@ -76,7 +76,7 @@ test.describe('product create', () => {
   test('focuses the first invalid field, shows an API field error and opens the detail after saving', async ({ page }) => {
     await openPattern(page, 'product');
     await tableRows(page);
-    await page.getByRole('button', { name: 'Tạo mới' }).click();
+    await page.getByRole('link', { name: 'Tạo mới' }).click();
     await expect(title(page)).toHaveText('Tạo mới sản phẩm');
     const save = page.getByRole('button', { name: 'Tạo sản phẩm' });
 
@@ -117,7 +117,7 @@ test.describe('product update', () => {
     await page.getByRole('button', { name: 'Huỷ' }).click();
     await expect(page).toHaveURL(/\/pattern\/product\/1\/detail$/);
 
-    await page.getByRole('button', { name: 'Cập nhật' }).click();
+    await page.getByRole('link', { name: 'Cập nhật' }).click();
     await name.fill('Nước suối 1,5L');
     await page.getByRole('button', { name: 'Huỷ' }).click();
     await expect(confirmDialog(page)).toContainText('Rời trang khi chưa lưu?');
