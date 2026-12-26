@@ -30,7 +30,7 @@ import { SdPageComponent, sdPageFormLeaveGuard } from '@sdcorejs/angular/modules
 | `title`       | `string`                                            | `''`        | Rendered in an `<h1 class="T20M">` when `[headerLeft]` / `[sdHeaderLeft]` is not projected.                                                                                    |
 | `description` | `string`                                            | `''`        | Second line under the title (`T14R text-secondary`).                                                                                                                            |
 | `noHeader`    | `boolean`                                           | `false`     | Hides the header and the subheader. Bare attribute = true.                                                                                                                      |
-| `backLink`    | `SdPageBackLink \| null \| undefined`               | `undefined` | `string \| readonly unknown[]`: a URL or router commands, as `routerLink`. Shows a ← link before the title. The title, description and badges still come from the inputs.       |
+| `backLink`    | `SdPageBackLink \| null \| undefined`               | `undefined` | `string \| readonly unknown[] \| UrlTree`: a path, router commands or a `UrlTree`, as `routerLink`. Use a `UrlTree` to keep query params, see *Back to a filtered list*. Shows a ← link before the title. The title, description and badges still come from the inputs. |
 | `badges`      | `readonly SdBadgeData[] \| null \| undefined`       | `undefined` | At most two badges next to the title, see *Badges*.                                                                                                                             |
 | `width`       | `SdPageWidth \| null \| undefined`                  | `undefined` | `'full' \| 'wide' \| 'medium' \| 'narrow'`. Unset or `null` uses the default of the selector: `full` for `sd-page`, `wide` for `sd-page-detail`, `medium` for `sd-page-form`. See *Width*. |
 | `aside`       | `SdPageAside \| null \| undefined`                  | `undefined` | `'end' \| 'start'`. Unset or `null` means `end`. `start` puts the aside column (or the table of contents) before the body. Below 1200px of viewport the aside always moves under the body. |
@@ -76,6 +76,10 @@ sd-page (flex column, height 100%)
 | `narrow` | At most 720px, centred, 16px / 24px padding.                |
 
 The limit includes the 24px side padding. The subheader and the footer use the same side padding, so their content lines up with the body. The host gets the class `sd-page--wide`, `sd-page--medium` or `sd-page--narrow`; `full` adds no class.
+
+### Header on phones
+
+Below 768px, `headerRight` moves under the title and the description when both do not fit in one row, and stays at the end edge. A short title with one button stays in one row. Put several buttons in one element with `d-flex flex-wrap` (and `gap-8`), so they wrap by themselves on very narrow screens.
 
 ### Header with a back link and badges
 
@@ -136,7 +140,8 @@ async save(): Promise<void> {
 
 ## Accessibility
 
-- The header is a `<header>` element (classes `c-page-header bg-white` unchanged) and its title is the page's `<h1>`. A page that projects `[headerLeft]` renders its own heading (generic-list, generic-form-host and generic-configuration do).
+- The header is a `<header>` element (classes `c-page-header bg-white` unchanged; the background comes from `--sd-page-header-bg`, so it follows dark mode) and its title is the page's `<h1>`. A page that projects `[headerLeft]` renders its own heading (generic-list, generic-form-host and generic-configuration do).
+- The title of the page is level 1, so a `sd-section` placed directly in the page keeps its default `headingLevel` `2`; a section inside another one sets `[headingLevel]="3"`. See *Heading level* in `components/section/sd-section.md`.
 - The footer is a `role="group"` labelled `core.module.layout.page.actions` ("Thao tác của trang" / "Page actions"); it is hidden from assistive technology while empty.
 - No focus trap.
 
@@ -145,6 +150,7 @@ async save(): Promise<void> {
 | Token                         | Light     | Used for                                   |
 | ----------------------------- | --------- | ------------------------------------------ |
 | `--sd-page-bg`                | `#f9f9f9` | Page background                            |
+| `--sd-page-header-bg`         | `#ffffff` | Header background                          |
 | `--sd-page-shadow`            | 10% ink   | Header shadow                              |
 | `--sd-page-divider`           | `#eceef2` | Subheader and footer top border            |
 | `--sd-page-back-fg`           | `#44474e` | ← icon                                     |
@@ -166,6 +172,27 @@ async save(): Promise<void> {
   <div sdAside>Người phụ trách, lịch sử</div>
 </sd-page>
 ```
+
+### Back to a filtered list
+
+A list whose `sd-table` has `syncQueryParams` keeps its search, filters, sort and page in the query param `table-<autoId>`. Pass the address of the list to the detail screen, and give `backLink` a `UrlTree` so the ← link carries those params. A string does not work here: `routerLink` encodes its `?` as part of the path.
+
+```ts
+// List: <sd-table [option]="option" autoId="orders" syncQueryParams></sd-table>
+openDetail(order: Order) {
+  this.#router.navigate(['/orders', order.id], { state: { list: this.#router.url } });
+}
+```
+
+```ts
+// Detail: <sd-page-detail [title]="order().code" [backLink]="backLink">
+readonly #router = inject(Router);
+readonly #state = inject(Location).getState() as { list?: string } | null;
+/** Opened from a link or in a new tab there is no state: go to the unfiltered list. */
+readonly backLink = this.#router.parseUrl(this.#state?.list ?? '/orders');
+```
+
+The ← stays a real link, so opening it in a new tab, copying it and pressing Enter all lead to the same filtered address.
 
 ### Detail with the aside first
 

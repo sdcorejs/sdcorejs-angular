@@ -856,6 +856,26 @@ describe('SdSidebarV4MenuTree', () => {
       expect(document.activeElement).toBe(group);
     });
 
+    it('closes on the first Escape while a tooltip of another rail item is open above the flyout', () => {
+      create({ mode: 'collapsed' });
+      const group = q<HTMLButtonElement>('[data-v4-rail-item="id:settings"]') as HTMLButtonElement;
+      group.click();
+      fixture.detectChanges();
+      const tooltip = fixture.debugElement.query(By.css('[data-v4-rail-item="id:overview"]')).injector.get(MatTooltip);
+      tooltip.show(0);
+      fixture.detectChanges();
+      expect(overlayRoot().querySelector('mat-tooltip-component')).not.toBeNull();
+
+      (document.activeElement as HTMLElement).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true })
+      );
+      fixture.detectChanges();
+
+      expect(overlayRoot().querySelector('[data-v4-flyout]')).toBeNull();
+      expect(group.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(group);
+    });
+
     it('closes the flyout after navigating from it and on an outside click, with focus back on the group (AC-005)', () => {
       create({ mode: 'collapsed', activePath: '/settings/members' });
       const navigated: SdLayoutRootMenu[] = [];

@@ -33,15 +33,29 @@
   height: 32px;
   min-width: 32px;
   margin: 0;
-  padding: 0 4px 0 12px;
   border: 1px solid var(--sd-border);
   border-radius: var(--sd-radius-8, 8px);
   background: transparent;
-  color: var(--sd-text-secondary);
   font-size: var(--sd-font-size-14, 14px);
   font-weight: var(--sd-font-weight-medium, 500);
+  // why: `.mat-mdc-button:has(mat-icon)` pads by 16px and ties with one class of ours, so the stylesheet that loads last
+  // would win. Material's padding tokens take one value for both sides; the second class settles it instead.
+  --sd-mobile-chip-padding: 0 4px 0 12px;
+  // why: colours go through Material's tokens (names of Material 19, then 20+). A direct `color` ties with
+  // `.mat-mdc-button:not(:disabled)`, so the stylesheet that loads last would win.
+  --sd-mobile-chip-text: var(--sd-text-secondary);
+  --mdc-text-button-label-text-color: var(--sd-mobile-chip-text);
+  --mat-button-text-label-text-color: var(--sd-mobile-chip-text);
+  --mat-text-button-state-layer-color: var(--sd-primary);
+  --mat-button-text-state-layer-color: var(--sd-primary);
+  --mat-text-button-ripple-color: color-mix(in srgb, var(--sd-primary) 12%, transparent);
+  --mat-button-text-ripple-color: var(--mat-text-button-ripple-color);
   --mat-text-button-container-height: 32px;
   --mdc-text-button-container-height: 32px;
+
+  &.mat-mdc-button {
+    padding: var(--sd-mobile-chip-padding);
+  }
 
   // 44px touch area without a taller row. why: ::after — Material's focus indicator owns ::before (pointer-events: none).
   &::after {
@@ -65,8 +79,8 @@
   text-overflow: ellipsis;
 }
 .sd-mobile-chip--filter {
-  padding: 0 8px;
-  color: var(--sd-text);
+  --sd-mobile-chip-padding: 0 8px;
+  --sd-mobile-chip-text: var(--sd-text);
 
   sd-icon {
     color: var(--sd-primary);
@@ -76,7 +90,7 @@
 .sd-mobile-chip--sort {
   justify-content: center;
   width: 32px;
-  padding: 0;
+  --sd-mobile-chip-padding: 0;
 
   sd-icon {
     color: var(--sd-text-secondary);
@@ -84,8 +98,8 @@
 }
 .sd-mobile-chip--sorted {
   width: auto;
-  padding: 0 10px 0 6px;
-  color: var(--sd-text);
+  --sd-mobile-chip-padding: 0 10px 0 6px;
+  --sd-mobile-chip-text: var(--sd-text);
 
   sd-icon {
     color: var(--sd-primary);
@@ -107,7 +121,7 @@
 .sd-mobile-chip--active {
   border-color: transparent;
   background: var(--sd-primary-light);
-  color: var(--sd-primary-dark);
+  --sd-mobile-chip-text: var(--sd-primary-dark);
 }
 .sd-mobile-chip-divider {
   flex: 0 0 1px;

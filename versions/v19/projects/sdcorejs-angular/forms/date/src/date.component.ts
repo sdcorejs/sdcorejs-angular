@@ -28,7 +28,7 @@ import { FloatLabelType, MatFormFieldAppearance, MatFormFieldModule } from '@ang
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { SdView } from '@sdcorejs/angular/components/view';
-import { SdLabelDefDirective, SdViewDefDirective, ɵSdCalendarHeader } from '@sdcorejs/angular/forms/directives';
+import { SdLabelDefDirective, SdViewDefDirective, ɵprovideSdCalendarIntl, ɵSdCalendarHeader } from '@sdcorejs/angular/forms/directives';
 import { SdLabel } from '@sdcorejs/angular/forms/label';
 import {
   provideSdStrictDateFnsAdapter,
@@ -44,6 +44,7 @@ import {
   ɵsdNormalizeCalendarDay,
   sdViewedTransform,
   ɵsdFormControlConnector,
+  ɵsdIsUnusedCharacterKey,
   ɵsdModelFacingControl,
   ɵsdTimerScope,
 } from '@sdcorejs/angular/forms/models';
@@ -103,8 +104,9 @@ function dateControlToModel(value: Date | null): SdDateModelValue {
   },
   providers: [
     // DateFnsAdapter inject MAT_DATE_LOCALE; nếu undefined sẽ throw khi format/parse.
-    // Provide locale en-US tại scope component để hành vi giống Moment cũ (English default).
+    // Locale này chỉ dùng cho ô nhập `dd/MM/yyyy`; lịch theo I18nService (xem SdStrictDateFnsAdapter).
     { provide: MAT_DATE_LOCALE, useValue: dfEnUS },
+    ɵprovideSdCalendarIntl(),
     // Adapter parse chặt: Material parse lại ô nhập sau mỗi phím gõ, adapter mặc
     // định nhận cả chuỗi dở dang nên `11/12/2` từng thành năm 0002.
     provideSdStrictDateFnsAdapter({
@@ -585,27 +587,8 @@ export class SdDate implements OnDestroy, OnInit {
     this.inputRef()?.nativeElement?.focus();
   }
 
-  onKeyDown = (event: KeyboardEvent) => {
-    const key = event.keyCode || event.charCode;
-    const isShift = key === 16;
-
-    if (event.ctrlKey && (key === 67 || key === 86)) return true;
-
-    if (
-      ((key >= 48 && key <= 57) ||
-        key === 8 ||
-        key <= 37 ||
-        key <= 39 ||
-        (key >= 96 && key <= 105) ||
-        key === 191 ||
-        key === 186 ||
-        key === 59) &&
-      !isShift
-    ) {
-      return true;
-    }
-    return false;
-  };
+  /** `false` (chặn phím) với ký tự không có trong `dd/MM/yyyy`. */
+  onKeyDown = (event: KeyboardEvent) => !ɵsdIsUnusedCharacterKey(event, /[\d/]/);
 
   onInput = (event: Event) => {
     const input = event.target as HTMLInputElement | null;
@@ -622,7 +605,9 @@ export class SdDate implements OnDestroy, OnInit {
 
     if (formattedValue !== rawValue) {
       input.value = formattedValue;
-      const caretPosition = getCaretPosition(rawValue, selectionStart, formattedValue, addTrailingSeparator);
+      let caretPosition = getCaretPosition(rawValue, selectionStart, formattedValue, addTrailingSeparator);
+      // why: Delete ngay trước `/` chỉ xoá được dấu mà bước định dạng vừa chèn lại. Bước qua nó để lần bấm sau xoá chữ số.
+      if (inputType === 'deleteContentForward' && formattedValue[caretPosition] === '/') caretPosition++;
       input.setSelectionRange?.(caretPosition, caretPosition);
       this.#syncPicker(input);
     }

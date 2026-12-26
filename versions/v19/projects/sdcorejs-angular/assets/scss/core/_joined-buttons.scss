@@ -11,7 +11,7 @@
 @mixin after {
   box-shadow: -1px 0 0 color-mix(in srgb, var(--sd-primary, #005cbb) 18%, var(--sd-primary-light, #dbe8f6));
 
-  ::ng-deep button.c-button {
+  ::ng-deep :is(button, a).c-button {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
   }
@@ -19,7 +19,7 @@
 
 /// Nút có nút khác liền sau: cạnh phải vuông góc.
 @mixin before {
-  ::ng-deep button.c-button {
+  ::ng-deep :is(button, a).c-button {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
   }

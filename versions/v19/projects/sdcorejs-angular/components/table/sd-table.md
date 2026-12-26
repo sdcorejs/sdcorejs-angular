@@ -1196,7 +1196,17 @@ footer cùng tổng, grouped headers, nhóm dòng, static tree và lazy caveat.
 
 ## Row height and fill mode
 
-A one-line row is 36px high (`--mat-table-row-item-container-height: 36px` on the host; Material's default is 52px). Rows with longer text, buttons or other taller content grow as before.
+A one-line row is 36px high (`--mat-table-row-item-container-height: 36px` on the host; Material's default is 52px). Rows with longer text, buttons or other taller content grow.
+
+Every data cell has 6px of vertical padding, so the text of a cell with two or more lines keeps away from the row lines and from the next row. 20px of text plus the padding still fits in 36px, so one-line rows keep their height. A cell whose content is taller than 24px (a 32px button, a stacked template) makes its row taller by the padding. Set `--sd-table-cell-padding-block` on the table or on a parent to change it:
+
+```css
+sd-table.compact {
+  --sd-table-cell-padding-block: 0px;
+}
+```
+
+The cards on a phone, group rows, skeleton rows and the command and selection columns do not use this padding.
 
 Inside `sd-page-list`, the main table runs in **fill mode**: the page list provides `SD_TABLE_LAYOUT` (`@sdcorejs/angular/components/table`) and names the table, or a wrapper around it, as its fill target. The host then gets the class `sd-table--fill` and:
 
@@ -1256,7 +1266,7 @@ timezone conversion; `SdExcelService` only writes the supplied values and format
 
 - `[sdTableCellDef]="'<field>'"` — custom cell template per column. Inside `<ng-template sdTableCellDef="fieldName" let-row>...</ng-template>`.
 - `[sdTableTitleDef]="'<field>'"` — custom header template per column.
-- `[sdTableFooterDef]="'<field>'"` — custom footer cell (totals row). Presence of any footer def turns on the footer row.
+- `[sdTableFooterDef]="'<field>'"` — custom footer cell (totals row). Presence of any footer def turns on the footer row. The cell has the same 8px side padding as the header and the data cells; `align` of the column does not apply to it, so add `text-right` for a number.
 - `[sdTableFilterDef]="'<field>'"` — a filter control drawn only in the filter sheet of the phone, with the context `{ form, filters, autoId }`; `filters` holds the values of the fields of `filter.search`. A field with such a template is not offered on the Query bar. For a control under a column title use `columns[].filter.filterDef`, a `TemplateRef` with the context `{ columnFilter, autoId }` (example 4); for a field of your own above the table, a `custom` field of `filter.search`.
 - `sdTableSearchRightDef` — optional template at the end of the Search bar or the Query bar; rendered only while the table has that row.
 - `[sdTableExpandDef]` — custom row-expansion (sub-information) template.
@@ -2052,7 +2062,7 @@ Only selection uses a contained `SdQuickAction`, with 16px horizontal padding. A
 
 The card list sits on a low surface (`--sd-surface-muted` 35% over `--sd-surface`) with `8px 12px` padding and 8px between cards; cards have a 1px `--sd-border` border and 12px corners. A selected card has a primary border and a light primary background.
 
-The footer holds only the shared paginator. **⋮** in the top row opens **Table tools**, a Core bottom sheet with export (two choices laid out flat) and configuration; filters, sort and reload have their own places (see [Filters, sort and tools on phones](#filters-sort-and-tools-on-phones)).
+The footer holds only the shared paginator. After a page change, the page or the box that scrolls moves up to the top of the table when that top is out of view, and the focus stays on the paginator. A scrolling box with a sticky header can set `scroll-padding-top` to its height. `reload()` and pull to refresh keep the position, and so does a table on desktop. **⋮** in the top row opens **Table tools**, a Core bottom sheet with export (two choices laid out flat) and configuration; filters, sort and reload have their own places (see [Filters, sort and tools on phones](#filters-sort-and-tools-on-phones)).
 
 Changing data, filtering, paging or calling `table.detectChanges()` after an in-place edit invalidates row commands. Async `hidden` results are tied to their row and render revision. Renderer changes, owner destruction and enclosing Core modal/drawer closure dismiss owned sheets. Tables keep independent state even when Material replaces a previously open sheet.
 

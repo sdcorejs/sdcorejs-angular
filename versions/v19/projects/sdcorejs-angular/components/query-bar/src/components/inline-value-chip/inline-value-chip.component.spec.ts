@@ -140,6 +140,73 @@ describe('SdQueryInlineValueChip', () => {
     });
   });
 
+  // The chip used to accept whole numbers only: 12.5 was 125 in Vietnamese and an error in English, with no way to filter by it.
+  describe('decimals', () => {
+    let i18n: I18nService;
+
+    beforeEach(() => (i18n = TestBed.inject(I18nService)));
+
+    afterEach(() => i18n.setLanguage('vi', { reload: false }));
+
+    function commit(text: string): unknown[] {
+      const emitted: unknown[] = [];
+      const subscription = component.valueChange.subscribe(value => emitted.push(value));
+      component.draft.set(text);
+      component.commitSingle();
+      subscription.unsubscribe();
+      return emitted;
+    }
+
+    for (const [language, text, value] of [
+      ['vi', '12,5', 12.5],
+      ['vi', '12.5', 12.5],
+      ['vi', '-0.125', -0.125],
+      ['vi', '1.234', 1234],
+      ['vi', '1.234,5', 1234.5],
+      ['vi', '1,234.5', 1234.5],
+      ['en', '12.5', 12.5],
+      ['en', '12,5', 12.5],
+      ['en', '1,234', 1234],
+      ['en', '1.234,5', 1234.5],
+    ] as const) {
+      it(`reads ${text} as ${value} in ${language}`, () => {
+        i18n.setLanguage(language, { reload: false });
+        setup(numberField, null, 'EQUAL');
+        expect(commit(text)).toEqual([value]);
+        expect(component.hasError()).toBeFalse();
+      });
+    }
+
+    for (const text of ['1.2.3', '1,2,3', '12abc', '1e3', '-']) {
+      it(`flags ${text} instead of reading another number`, () => {
+        setup(numberField, null, 'EQUAL');
+        expect(commit(text)).toEqual([]);
+        expect(component.hasError()).toBeTrue();
+      });
+    }
+
+    it('keeps every decimal when a value is only looked at', () => {
+      setup(numberField, 0.12345, 'EQUAL');
+      expect(component.draft()).toBe('0,12345');
+      expect(commit(component.draft())).toEqual([0.12345]);
+    });
+
+    it('shows a decimal stored as text as the same number', () => {
+      setup(numberField, '12.5', 'EQUAL');
+      expect(component.draft()).toBe('12,5');
+    });
+
+    it('reads both ends of a range', () => {
+      setup(numberField, null, 'BETWEEN');
+      const emitted: unknown[] = [];
+      component.valueChange.subscribe(value => emitted.push(value));
+      component.draftFrom.set('0.5');
+      component.draftTo.set('1,5');
+      component.commitRange();
+      expect(emitted).toEqual([{ from: 0.5, to: 1.5 }]);
+    });
+  });
+
   describe('no-data operators', () => {
     it('hides the input segment for NULL / NOT_NULL', () => {
       setup(stringField, null, 'NULL');

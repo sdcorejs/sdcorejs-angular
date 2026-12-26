@@ -3,6 +3,36 @@
 @use './color.scss' as color;
 @use 'sass:map';
 
+// Câu lỗi và helperText của field Core.
+// why: Material xếp câu lỗi `position: absolute` lên một dòng giữ chỗ sẵn, nên câu từ hai dòng trở lên đè lên field
+// kế tiếp. Ở đây khối câu lỗi là float rộng 100%: nó bắt đầu ngang dòng giữ chỗ đó (dòng vẫn cao như cũ, nên câu một dòng
+// hiện ra hay mất đi không làm form nhảy) và `flow-root` cho vùng này cao theo khi câu dài hơn một dòng.
+:is(
+    sd-input,
+    sd-textarea,
+    sd-input-number,
+    sd-select,
+    sd-tree-select,
+    sd-autocomplete,
+    sd-date,
+    sd-date-range,
+    sd-datetime,
+    sd-time,
+    sd-chip,
+    sd-chip-calendar
+  ) {
+  .mat-mdc-form-field-subscript-wrapper {
+    display: flow-root;
+  }
+  .mat-mdc-form-field-error-wrapper,
+  .mat-mdc-form-field-hint-wrapper {
+    position: static;
+    float: left;
+    box-sizing: border-box;
+    width: 100%;
+  }
+}
+
 // Form field
 .mat-mdc-form-field {
   font-size: var(--sd-font-size-16, 16px);

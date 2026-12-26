@@ -37,14 +37,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
-import { ErrorStateMatcher, MatNativeDateModule } from '@angular/material/core';
+import { DateAdapter, ErrorStateMatcher, MatNativeDateModule } from '@angular/material/core';
 import { MatCalendar, MatDatepickerModule } from '@angular/material/datepicker';
 import { FloatLabelType, MatFormField, MatFormFieldAppearance, MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { SdButton } from '@sdcorejs/angular/components/button';
 import { SdView } from '@sdcorejs/angular/components/view';
-import { SdLabelDefDirective, SdViewDefDirective, ɵSdCalendarHeader } from '@sdcorejs/angular/forms/directives';
+import { SdLabelDefDirective, SdViewDefDirective, ɵprovideSdCalendarIntl, ɵSdCalendarHeader } from '@sdcorejs/angular/forms/directives';
 import { SdLabel } from '@sdcorejs/angular/forms/label';
 import {
   SdFormControl,
@@ -56,6 +56,7 @@ import {
   sdSerializeTemporalValue,
   sdViewedInline,
   sdViewedTransform,
+  ɵSdCalendarDateAdapter,
   ɵsdFormControlConnector,
   ɵsdModelFacingControl,
   ɵsdNormalizeCalendarDay,
@@ -118,6 +119,7 @@ function dayToDate(day: string): Date {
     '[class.sd-viewed]': 'isViewed()',
     '[class.sd-label-top]': "labelPlacement() === 'top'",
   },
+  providers: [{ provide: DateAdapter, useClass: ɵSdCalendarDateAdapter }, ɵprovideSdCalendarIntl()],
   imports: [
     SdIcon,
     CommonModule,

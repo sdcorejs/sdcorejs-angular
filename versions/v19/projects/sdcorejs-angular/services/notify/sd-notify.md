@@ -18,8 +18,11 @@ Toast notification service that auto-mounts an internal toast container on `body
 | `SdNotifyOption` | type (interface `NotifyOption`) | Option bag for every emit method. |
 | `SdToastData` | type (interface `ToastData`) | Shape of one toast — the element type of `toasts()`. |
 | `SdToastType` | type (union `ToastType`) | `'success' \| 'info' \| 'warning' \| 'error'` — the `clearByType()` argument. |
+| `SD_NOTIFY_CONFIGURATION` | `InjectionToken<ISdNotifyConfiguration>` | Optional, app-wide: where the toasts appear. |
+| `ISdNotifyConfiguration` | interface | `{ position?, offset?, mobile? }`. |
+| `SdNotifyPosition` | type | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'`. |
 
-The container and toast components (`ToastContainerComponent`, selector `toast-container`; `ToastComponent`, selector `toast`) are **internal** — they are not exported from the entry point and there is no `…/services/notify/components` entry point. Style them with global CSS against their selectors; do not import the classes.
+The container and toast components (`ToastContainerComponent`, selector `toast-container`; `ToastComponent`, selector `toast`) are **internal** — they are not exported from the entry point and there is no `…/services/notify/components` entry point. Do not import the classes. Set the place of the toasts with `SD_NOTIFY_CONFIGURATION`, not with global CSS.
 
 ## When to use
 - Standard user feedback after an action: success ("Saved"), info ("Email sent"), warning, error.
@@ -86,7 +89,44 @@ clearByType(type: SdToastType): void;   // 'success' | 'info' | 'warning' | 'err
 Signal of currently visible toasts (newest first). Declared `readonly` on the class, so the reference cannot be reassigned — but it is a `WritableSignal`, not a `Signal`. Treat it as read-only: mutate through `success()` / `error()` / `remove()` / `clearAll()` / `clearByType()`, never `toasts.set(...)`, or the container and the service's buffers fall out of sync.
 
 ## Configuration / DI tokens
-None. The container is created automatically via `createComponent(ToastContainerComponent, ...)` and appended to the injected `DOCUMENT` body in the constructor, and torn down through `DestroyRef.onDestroy` when the owning injector is destroyed.
+
+### `SD_NOTIFY_CONFIGURATION`
+
+Optional. Without it the toasts stay 20px from the top right corner, as before.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `position` | `SdNotifyPosition` | `'top-right'` | `top-right`, `top-left`, `top-center`, `bottom-right`, `bottom-left` or `bottom-center`. |
+| `offset.block` | `string` | `'20px'` | Distance to the top or bottom edge, a CSS length. At the bottom it is never smaller than the safe area of the phone. |
+| `offset.inline` | `string` | `'20px'` | Distance to the left or right edge, a CSS length. Not used by the `*-center` positions. On a narrow screen it shrinks to at most 20px, so the toast keeps its width. |
+| `mobile` | `{ position?, offset? }` | the values above | The place on a phone, by the `mobile` breakpoint of `SdViewportService` (below 768px by default). Every value it leaves out comes from the common ones. |
+
+The top right corner is also where `sd-page` puts its buttons. To keep a toast from covering the button that was just pressed, move it under the header, or to another edge:
+
+```ts
+import { ISdNotifyConfiguration, SD_NOTIFY_CONFIGURATION } from '@sdcorejs/angular/services/notify';
+
+// Under a 64px header, same corner
+{ provide: SD_NOTIFY_CONFIGURATION, useValue: { offset: { block: '72px' } } satisfies ISdNotifyConfiguration }
+
+// Bottom right corner
+{ provide: SD_NOTIFY_CONFIGURATION, useValue: { position: 'bottom-right' } satisfies ISdNotifyConfiguration }
+
+// Under the page header on a desktop, close to the top edge on a phone
+{
+  provide: SD_NOTIFY_CONFIGURATION,
+  useValue: {
+    offset: { block: '120px' },
+    mobile: { offset: { block: '4px', inline: '8px' } },
+  } satisfies ISdNotifyConfiguration,
+}
+```
+
+Provide it in the root injector, next to `provideSdCore()`: the service is `providedIn: 'root'` and reads it once. It applies to every type of toast. At the bottom the newest toast is nearest the edge.
+
+### Container
+
+The container is created automatically via `createComponent(ToastContainerComponent, ...)` and appended to the injected `DOCUMENT` body in the constructor, and torn down through `DestroyRef.onDestroy` when the owning injector is destroyed.
 
 ### `SdNotifyOption`
 ```typescript
@@ -127,7 +167,7 @@ export interface SdToastData {
 - **Title behavior**:
   - Immediate (`success`/`info`): uses `option.title` verbatim if provided.
   - Buffered (`warning`/`error`): default title is `'Warning'` / `'Error'`; if N > 1, suffix `" (N)"` is appended.
-- **Position / styling**: rendered by the internal `ToastContainerComponent` (fixed, `top: 20px; right: 20px`) — not configurable through the service API. Override with global CSS targeting `toast-container` / `.toast-container` to change position or animation.
+- **Position**: rendered by the internal `ToastContainerComponent` (fixed, 20px from the top right corner). Change it with `SD_NOTIFY_CONFIGURATION`; the enter and leave animations follow the side.
 - **`actionLabel` + `onAction`**: passed through to the toast; the container calls `onAction()` on click and then closes the toast, so an action such as Undo cannot run twice. `onAction` is an **app-authored callback** (the consuming app writes it) — it is not untrusted/attacker input. Don't build it from untrusted data.
 - **Message rendering (XSS-safe by default)**: `message` is rendered as **plain text** (auto-escaped via Angular interpolation) by default — safe for any string, including user-derived content. Pass `html: true` only for **trusted, developer-authored markup**; in that mode the message is rendered via `[innerHTML]` after an explicit `DomSanitizer.sanitize(SecurityContext.HTML, …)` pass (strips `<script>`, `on*` handlers, `javascript:` URLs — no JS execution). **Never** put user-supplied content in an `html: true` toast.
   ```typescript
@@ -291,11 +331,11 @@ Covers:
 
 ## Related
 - `SdConfirmService` (`@sdcorejs/angular/services/confirm`) — modal alternative for blocking interactions.
-- `ToastContainerComponent` / `ToastComponent` — internal, not exported. Customize via global CSS on the `toast-container` / `toast` selectors.
+- `ToastContainerComponent` / `ToastComponent` — internal, not exported. Their position comes from `SD_NOTIFY_CONFIGURATION`.
 - `Utilities.generateUuid` (`@sdcorejs/utils/fns`) — used internally for toast ids.
 
 ## Status icon presentation
 
 The status icon uses an outlined SVG (22px) centered in a 32px circular background, matching the compact data-state presentation. Success, info, warning and error use their existing semantic `--sd-<type>-dark` / `--sd-<type>-light` tokens. The decorative icon is hidden from assistive technology; the visible title and message convey the status. Long messages wrap beside the fixed-size tile.
 
-Notification timing, grouping, actions and sanitized HTML behavior are unchanged. A toast is 350px wide but never wider than the viewport minus 40px, so it fits a 360px phone screen. Enter/leave animations continue to respect `prefers-reduced-motion: reduce`.
+Notification timing, grouping, actions and sanitized HTML behavior are unchanged. A toast is 350px wide but never wider than the viewport minus 40px (20px on each side), so it fits a 320px phone screen. Enter/leave animations continue to respect `prefers-reduced-motion: reduce`.

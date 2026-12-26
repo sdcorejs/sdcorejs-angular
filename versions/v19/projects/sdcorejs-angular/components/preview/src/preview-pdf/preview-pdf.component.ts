@@ -470,9 +470,15 @@ export class SdPreviewPdf {
   readonly #renderedGeneration = new WeakMap<HTMLCanvasElement, number>();
   readonly #pendingScrollTop = signal<number | null>(null);
   #appliedScrollTop: number | null = null;
+  // Where the reader was while the viewer had a size. A hidden stage reports scrollTop 0.
+  #readingTop = 0;
+  // Hidden since the last layout: stage.scrollTop cannot be trusted until the position is restored.
+  #layoutPaused = false;
   #continuousFrame: number | null = null;
   #layoutGeneration = 0;
   #pageHeights: number[] = [];
+  // The estimate and rotation behind #pageHeights, so another fit can scale the pages already measured.
+  #heightBasis = { estimate: 1, rotation: 0 };
   readonly #heightIndex = new PdfHeightIndex(24);
 
   // Cached resolved source object that getDocument actually consumed — used
@@ -787,9 +793,9 @@ export class SdPreviewPdf {
       // The browser clamps scrollTop until the virtual spacers reflect the new zoom or page.
       const offset = this.#pendingScrollTop();
       const stage = this.stageEl()?.nativeElement;
-      if (offset !== null && stage && this.continuousCanvases().length) {
+      if (offset !== null && stage && this.continuousCanvases().length && this.#isLaidOut()) {
         stage.scrollTop = offset;
-        this.#appliedScrollTop = stage.scrollTop;
+        this.#appliedScrollTop = this.#readingTop = stage.scrollTop;
         this.#pendingScrollTop.set(null);
       }
     });
@@ -805,13 +811,21 @@ export class SdPreviewPdf {
       // A fit can remove a scrollbar, changing the observed box again.
       let resizeFrame: number | null = null;
       const cleanup = this.#browser.observeResize(stage, () => {
+        if (!this.#isLaidOut()) this.#layoutPaused = true;
         if (resizeFrame !== null) return;
         resizeFrame = this.#browser.scheduleFrame(() => {
           resizeFrame = null;
-          if (this.#destroyed || this.#stage() !== 'ready') return;
-          this.#syncLayout();
-          if (this.#scrollModeInternal() === 'continuous') this.#invalidateContinuousLayout();
-          else if (this.#zoomMode() === 'page-width' || this.#zoomMode() === 'page-fit') void this.#renderActivePage();
+          // Nothing to fit while hidden (background tab, minimised window): keep the layout and the reading position as they are.
+          if (this.#destroyed || !this.#isLaidOut()) return;
+          if (this.#stage() === 'ready') {
+            this.#syncLayout();
+            if (this.#scrollModeInternal() === 'continuous') this.#invalidateContinuousLayout();
+            else {
+              if (this.#layoutPaused) stage.scrollTop = this.#readingTop;
+              if (this.#zoomMode() === 'page-width' || this.#zoomMode() === 'page-fit') void this.#renderActivePage();
+            }
+          }
+          this.#layoutPaused = false;
         });
       });
       onCleanup(() => {
@@ -2065,7 +2079,10 @@ export class SdPreviewPdf {
 
   onStageScroll(): void {
     const top = this.stageEl()?.nativeElement.scrollTop;
-    if (top === undefined || this.#pendingScrollTop() !== null || this.#appliedScrollTop === top) return;
+    // The browser reports a scroll of its own when a hidden viewer comes back.
+    if (top === undefined || this.#layoutPaused || !this.#isLaidOut()) return;
+    this.#readingTop = top;
+    if (this.#pendingScrollTop() !== null || this.#appliedScrollTop === top) return;
     this.#appliedScrollTop = null;
     this.#updateContinuousWindow(true);
   }
@@ -2508,6 +2525,7 @@ export class SdPreviewPdf {
     this.#continuousTopSpacer.set(0);
     this.#continuousBottomSpacer.set(0);
     const stage = this.stageEl()?.nativeElement;
+    this.#readingTop = 0;
     if (stage) stage.scrollTop = 0;
   }
 
@@ -2518,9 +2536,31 @@ export class SdPreviewPdf {
   }
 
   #resetContinuousLayout(pageCount: number): void {
-    const estimatedHeight = this.#estimatedContinuousHeight();
-    this.#pageHeights = Array.from({ length: pageCount }, () => estimatedHeight);
-    this.#heightIndex.reset(this.#pageHeights);
+    const estimate = this.#estimatedContinuousHeight();
+    this.#setPageHeights(
+      Array.from({ length: pageCount }, () => estimate),
+      estimate
+    );
+  }
+
+  /** Fits the known heights to the new scale. Going back to the estimate would move the reader each time the viewer is shown again. */
+  #rescaleContinuousLayout(): void {
+    const { estimate: previous, rotation } = this.#heightBasis;
+    if (rotation !== this.#rotation() || this.#pageHeights.length !== this.numPages()) {
+      this.#resetContinuousLayout(this.numPages());
+      return;
+    }
+    const estimate = this.#estimatedContinuousHeight();
+    this.#setPageHeights(
+      this.#pageHeights.map(height => (height * estimate) / previous),
+      estimate
+    );
+  }
+
+  #setPageHeights(heights: number[], estimate: number): void {
+    this.#pageHeights = heights;
+    this.#heightBasis = { estimate, rotation: this.#rotation() };
+    this.#heightIndex.reset(heights);
     this.#continuousHeightVersion.update(version => version + 1);
   }
 
@@ -2528,12 +2568,25 @@ export class SdPreviewPdf {
     return this.#heightIndex.indexAt(offset);
   }
 
+  /** `false` while the viewer is hidden: it has no size, its scroll offset reads 0 and nothing can be fitted to it. */
+  #isLaidOut(): boolean {
+    const stage = this.stageEl()?.nativeElement;
+    return !!stage && stage.clientWidth > 0 && stage.clientHeight > 0;
+  }
+
+  /** The offset to keep when the layout changes, also while the viewer is hidden or just came back. */
+  #currentScrollTop(): number {
+    const pending = this.#pendingScrollTop();
+    if (pending !== null) return pending;
+    return this.#layoutPaused || !this.#isLaidOut() ? this.#readingTop : this.stageEl()!.nativeElement.scrollTop;
+  }
+
   #updateContinuousWindow(updateActivePage: boolean): void {
     const stage = this.stageEl()?.nativeElement;
     const pageCount = this.#pageHeights.length;
     if (!stage || pageCount === 0 || this.#scrollModeInternal() !== 'continuous') return;
     const viewportHeight = Math.max(1, stage.clientHeight || stage.getBoundingClientRect().height || 1);
-    const top = this.#pendingScrollTop() ?? stage.scrollTop;
+    const top = this.#currentScrollTop();
     const firstVisible = this.#continuousPageIndexAt(top);
     const lastVisible = this.#continuousPageIndexAt(top + viewportHeight - 1);
     let first = Math.max(0, firstVisible - 1);
@@ -2573,9 +2626,10 @@ export class SdPreviewPdf {
 
   #setContinuousOffset(offset: number): void {
     const stage = this.stageEl()?.nativeElement;
-    if (stage) {
+    if (stage && !this.#isLaidOut()) this.#pendingScrollTop.set(offset);
+    else if (stage) {
       stage.scrollTop = offset;
-      this.#appliedScrollTop = stage.scrollTop;
+      this.#appliedScrollTop = this.#readingTop = stage.scrollTop;
       this.#pendingScrollTop.set(Math.abs(stage.scrollTop - offset) > 1 ? offset : null);
     }
     this.#updateContinuousWindow(false);
@@ -2583,13 +2637,13 @@ export class SdPreviewPdf {
 
   #invalidateContinuousLayout(): void {
     if (!this.#pageHeights.length) return;
-    const top = this.#pendingScrollTop() ?? this.stageEl()?.nativeElement.scrollTop ?? 0;
+    const top = this.#currentScrollTop();
     const anchorIndex = this.#continuousPageIndexAt(top);
     const oldHeight = this.#pageHeights[anchorIndex] || 1;
     const oldOffset = this.#heightIndex.offsetAt(anchorIndex);
     const anchorRatio = Math.max(0, Math.min(1, (top - oldOffset) / oldHeight));
     this.#cancelContinuousRenders();
-    this.#resetContinuousLayout(this.numPages());
+    this.#rescaleContinuousLayout();
     this.#setContinuousOffset(this.#heightIndex.offsetAt(anchorIndex) + this.#pageHeights[anchorIndex] * anchorRatio);
     this.#rescheduleContinuousRenders();
   }
@@ -2631,7 +2685,8 @@ export class SdPreviewPdf {
     let page: SdPdfPageProxy | null = null;
     try {
       page = await doc.getPage(pageNumber);
-      if (!this.#isCurrentContinuousPage(doc, generation, pageNumber)) return;
+      // A hidden viewer has no width to fit the page to. It renders when it is shown again.
+      if (!this.#isCurrentContinuousPage(doc, generation, pageNumber) || !this.#isLaidOut()) return;
       const rotation = this.#rotation();
       const baseViewport = page.getViewport({ scale: 1, rotation });
       const scale = this.#resolveScale(baseViewport);
@@ -2676,7 +2731,7 @@ export class SdPreviewPdf {
   #updateContinuousMeasurement(pageNumber: number, height: number): void {
     const index = pageNumber - 1;
     if (!Number.isFinite(height) || height <= 0 || Math.abs((this.#pageHeights[index] ?? 0) - height) < 0.5) return;
-    const top = this.#pendingScrollTop() ?? this.stageEl()?.nativeElement.scrollTop ?? 0;
+    const top = this.#currentScrollTop();
     const anchorIndex = this.#continuousPageIndexAt(top);
     const anchorDelta = top - this.#heightIndex.offsetAt(anchorIndex);
     this.#pageHeights[index] = height;

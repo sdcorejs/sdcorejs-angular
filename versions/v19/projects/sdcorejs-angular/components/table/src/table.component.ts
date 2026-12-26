@@ -261,7 +261,7 @@ interface ScheduledTableRead {
   force: boolean;
   revision: number;
   delay: number;
-  source: 'filter' | 'read';
+  source: 'filter' | 'read' | 'page';
 }
 
 @Injectable()
@@ -1307,7 +1307,7 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
         untracked(() => {
           const subscription = paginator.page.subscribe(() => {
             this.pageRevision.update(n => n + 1);
-            this.#requestReload(false);
+            this.#requestReload(false, 200, 'page');
           });
           onCleanup(() => subscription.unsubscribe());
         });
@@ -1381,7 +1381,7 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
                     if (data.revision !== this.#optionRevision || !result) return undefined;
                     // why: a blocked initial local read must still load its source after required values arrive.
                     if (isSearchValueComplete(this.filterSession.searchOption(), filterInfo.search)) this.#loadCompleted = true;
-                    return { result, revision: data.revision };
+                    return { result, revision: data.revision, paged: data.source === 'page' };
                   })
                 )
               : EMPTY
@@ -1390,6 +1390,7 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
         .subscribe(loadResult => {
           if (!loadResult || loadResult.revision !== this.#optionRevision) return;
           this.#render(loadResult.result);
+          if (loadResult.paged && this.isMobile()) afterNextRender(() => this.#revealTop(), { injector: this.#injector });
         })
     );
   }
@@ -1471,7 +1472,7 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
     this.#reload.next(undefined);
   };
 
-  #requestReload = (force: boolean, delay = 200, source: 'filter' | 'read' = 'read') => {
+  #requestReload = (force: boolean, delay = 200, source: ScheduledTableRead['source'] = 'read') => {
     if (this.#destroyed || !this.#configurationReady) return;
     if (this.#preparingFilterRequest) {
       Object.assign(this.#preparingFilterRequest, this.getFilterRequest());
@@ -1532,7 +1533,7 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
       sizeChanged ? { pageIndex: 0, pageSize: event.pageSize } : { pageIndex: event.pageIndex, pageSize: pager.pageSize }
     );
     this.pageRevision.update(n => n + 1);
-    this.#requestReload(false);
+    this.#requestReload(false, 200, 'page');
   };
 
   #resetStateForNewOption = () => {
@@ -2021,6 +2022,24 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
     const result = await this.#runServerRead(request);
     if (result) await this.#render(result, false, { fromSource: 'RELOAD' });
   };
+
+  /**
+   * Điện thoại, sau khi sang trang: đưa đầu bảng vào tầm nhìn khi nó đang bị cuộn khuất phía trên. Danh sách dài theo
+   * trang nên vùng cuộn là một phần tử bên ngoài; `SdScrollDirective` chỉ đưa vùng cuộn của chính bảng về đầu.
+   */
+  #revealTop(): void {
+    const surface = this.#host.querySelector<HTMLElement>(':scope > .sd-table-surface');
+    if (!surface) return;
+    const root = this.#host.ownerDocument.scrollingElement;
+    // why: không dùng `scrollIntoView`: nó dời cả những vùng cuộn ngoài đang hiện sẵn đầu bảng.
+    for (let box: Element | null = this.#host; box; box = box.parentElement) {
+      if (!box.scrollTop) continue;
+      const edge = (box === root ? 0 : box.getBoundingClientRect().top) + (parseFloat(getComputedStyle(box).scrollPaddingTop) || 0);
+      const hidden = edge - surface.getBoundingClientRect().top;
+      // `instant`: với `scroll-behavior: smooth`, vùng ngoài sẽ đo khi vùng trong chưa cuộn xong.
+      if (hidden > 0) box.scrollTo({ top: box.scrollTop - hidden, behavior: 'instant' });
+    }
+  }
 
   #render = async (args: TableReadResult<T> | undefined, scrollTop = true, additionArgs?: { fromSource?: 'PAGING' | 'RELOAD' }) => {
     if (this.#destroyed) return;

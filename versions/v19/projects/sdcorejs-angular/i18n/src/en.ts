@@ -344,6 +344,8 @@ export const EN_MESSAGES = {
   'core.form.select.selectAllCount': '{selected} of {total} selected',
   'core.form.select.selected-count': '{count} items selected',
   'core.form.select.clear': 'Clear',
+  'core.form.select.not-found': 'Not found',
+  'core.form.select.label-unavailable': 'Name not loaded',
 
   // ---- Forms: textarea ----
   'core.form.textarea.required': 'Please enter information',
@@ -1108,6 +1110,16 @@ export const EN_MESSAGES = {
   'core.module.layout.menu.unpin': 'Unpin {title}',
 
   // ---- Per-control accessible names (replacing borrowed keys) ----
+  'core.form.calendar.prev-month': 'Previous month',
+  'core.form.calendar.next-month': 'Next month',
+  'core.form.calendar.prev-year': 'Previous year',
+  'core.form.calendar.next-year': 'Next year',
+  'core.form.calendar.prev-years': 'Previous 24 years',
+  'core.form.calendar.next-years': 'Next 24 years',
+  'core.form.calendar.choose-date': 'Choose date',
+  'core.form.calendar.choose-month': 'Choose month and year',
+  'core.form.calendar.close': 'Close calendar',
+  'core.form.calendar.comparison': 'Comparison range',
   'core.form.date.open-picker': 'Open calendar',
   'core.form.datetime.open-picker': 'Open calendar',
   'core.form.date-range.open-picker': 'Open calendar',

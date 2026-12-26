@@ -101,6 +101,10 @@ const SD_SELECT_VIRTUAL_PAGE = 10;
 /** Same window as Material's typeahead (`withTypeAhead()`). */
 const SD_SELECT_TYPEAHEAD_MS = 200;
 const SD_SELECT_VIRTUAL_NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
+/** Keys of the search box that move through the rows of the non-virtual list. Home/End keep moving the caret there. */
+const SD_SELECT_SEARCH_NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp']);
+/** Controls of the panel that are not rows: the search box, "Select all", the read-error retry and the footer actions. */
+const SD_SELECT_PANEL_CONTROLS = 'input:not([disabled]), button:not([disabled]), a[href], [tabindex="0"]';
 let nextSelectAllCountId = 0;
 
 /**
@@ -325,6 +329,8 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
    * SdSearch lazy vì dataset không xác định). Opt-in, default `false`.
    */
   showSelectAll = input(false, { transform: booleanAttribute });
+  /** Thêm giá trị của `valueField` vào tooltip của select đơn đang khoá: `• <giá trị> - <nhãn>`. Mặc định chỉ có nhãn. */
+  showTooltipValue = input(false, { transform: booleanAttribute });
   /**
    * Whether a clear-× can empty the value: the suffix button of the box and the hover × of the
    * `viewed='inline'` text face. Default `true`. Set `false` where the value may only be swapped
@@ -502,6 +508,13 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
       : { $implicit: items[0], item: items[0], items, display, multiple: false };
   });
 
+  /** Từ khoá của danh sách đang hiện. Khác `searchText()` khi kết quả mới chưa về. */
+  #listedSearch = '';
+  /** Từ khoá đã được trỏ vào kết quả đầu tiên. Chọn thêm một mục cũng tính lại danh sách, nhưng không được kéo dòng đang trỏ về đầu. */
+  #activatedSearch = '';
+  /** `aria-activedescendant` của ô tìm kiếm ở danh sách thường; `virtualScroll` dùng `virtualActiveDescendant`. */
+  protected readonly searchActiveOptionId = signal<string | null>(null);
+
   /** Row the keyboard made active, tracked by value so re-sorting the list keeps it. */
   readonly #virtualActiveKey = signal<{ value: unknown } | null>(null);
   /** Index of the active row in the full filtered list, or -1. */
@@ -639,6 +652,7 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
     });
   };
 
+  /** Gạch đầu dòng `• nhãn`. Chọn nhiều có thêm dòng đếm ở đầu. */
   tooltip = computed(() => {
     const items = this.selectedItems();
     if (!items || !items.length) return '';
@@ -649,7 +663,10 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
       ].join('\n');
     }
     const vF = this.valueField();
-    return items.map(item => (vF ? `• ${this.itemValue(item)} - ${this.itemDisplay(item)}` : `• ${item}`)).join('\n');
+    if (!vF) return items.map(item => `• ${item}`).join('\n');
+    // why: `valueField` thường là mã nội bộ (UUID) mà người dùng cuối không đọc được. Không có nhãn riêng thì mã chính là nhãn.
+    const showValue = this.showTooltipValue() || !this.#hasOwnLabel();
+    return items.map(item => `• ${showValue ? `${this.itemValue(item)} - ` : ''}${this.itemDisplay(item)}`).join('\n');
   });
 
   updatePanelWidth = () => {
@@ -860,9 +877,12 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
         const vField = this.valueField();
 
         if (typeof items === 'function') {
-          return await this.#loadItems(sText, items);
+          const loaded = await this.#loadItems(sText, items);
+          if (loaded) this.#listedSearch = sText;
+          return loaded;
         }
 
+        this.#listedSearch = sText;
         this.#addToDict(items);
         const isArray = Array.isArray(formValue);
         const hasFields = !!vField && !!this.displayField();
@@ -934,9 +954,13 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
     filteredItems$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe(val => {
       this.filteredItems.set(val || []);
       this.#ref.markForCheck();
+      this.#activateSearchResult();
     });
     selectedItems$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe(items => this.#setSelectedItems(items));
   }
+
+  /** Nhãn lấy từ một trường khác với giá trị. */
+  #hasOwnLabel = (): boolean => !!this.valueField() && !!this.displayField() && this.valueField() !== this.displayField();
 
   #setSelectedItems = (items: T[]): void => {
     // why: VALUE, SEARCH và retry phải cập nhật cùng một nhãn cho trigger, template và tooltip.
@@ -975,6 +999,152 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
     event.preventDefault();
     event.stopImmediatePropagation();
     button.focus();
+  };
+
+  /** Phím ở ô tìm kiếm của panel. Ô này không nhường tiêu điểm: các dòng được trỏ tới bằng `aria-activedescendant`. */
+  protected onSearchKeydown = (event: KeyboardEvent): void => {
+    this.focusReadRetry(event);
+    // why: MatSelect coi chữ, dấu cách, Home và End là phím của danh sách, nên ô tìm kiếm chỉ chuyển cho nó các phím bên dưới.
+    event.stopPropagation();
+    // why: bộ gõ (tiếng Việt, Nhật…) đang gõ dở thì Enter, mũi tên và Escape là phím của bộ gõ; 229 là cách Safari báo Enter chốt chữ.
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || this.#leavePanel(event)) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    if (event.key === 'Enter') {
+      // why: từ Material 21 panel nằm ngay trong trang, có thể ở trong <form>; Enter ở đây không được gửi form đó.
+      event.preventDefault();
+      // why: kết quả của từ khoá vừa gõ chưa về thì dòng đang trỏ còn là của từ khoá trước.
+      if (this.#listedSearch !== this.searchText()) return;
+      if (this.virtualScroll()) this.#commitVirtualIndex(this.virtualActiveIndex());
+      else this.#chooseActiveOption();
+    } else if (this.virtualScroll()) {
+      if (!SD_SELECT_VIRTUAL_NAV_KEYS.has(event.key)) return;
+      // why: the search box only filters, so Home/End move through the rows instead of the caret (the
+      // MUI autocomplete default) — otherwise nothing past the first screen of 10,000 rows is reachable.
+      event.preventDefault();
+      this.#moveVirtualActive(event.key);
+    } else if (SD_SELECT_SEARCH_NAV_KEYS.has(event.key)) {
+      event.preventDefault();
+      this.selectRef()?._handleKeydown(event);
+      this.#syncSearchActiveOption();
+      // why: Shift + mũi tên của `multiple` cũng chọn dòng, và MatSelect đưa tiêu điểm về ô chọn mỗi khi chọn.
+      this.#refocusSearch();
+    }
+  };
+
+  /** Phím ở các điều khiển khác của panel: hàng "Tất cả" và nút ở chân danh sách. */
+  protected onPanelControlKeydown = (event: KeyboardEvent): void => {
+    // why: MatSelect nhận được thì Enter và dấu cách chọn dòng đang trỏ thay vì bấm nút, Tab cũng chọn dòng đó.
+    event.stopPropagation();
+    if (!event.defaultPrevented && !event.isComposing) this.#leavePanel(event);
+  };
+
+  /**
+   * Escape, Alt + mũi tên và Tab đóng panel, giữ nguyên giá trị. Tab đi qua các điều khiển còn lại của panel trước.
+   * Trả về `true` khi phím đã được xử lý.
+   */
+  #leavePanel = (event: KeyboardEvent): boolean => {
+    const select = this.selectRef();
+    if (!select?.panelOpen || event.ctrlKey || event.metaKey) return false;
+    if (event.key === 'Tab' && !event.altKey) {
+      const next = this.#nextPanelControl(event);
+      if (next) {
+        event.preventDefault();
+        next.focus();
+        return true;
+      }
+    } else if (
+      (event.key === 'Escape' && !event.altKey && !event.shiftKey) ||
+      (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown'))
+    ) {
+      event.preventDefault();
+    } else {
+      return false;
+    }
+    // why: trả tiêu điểm về ô chọn trước khi panel biến mất; Tab không bị chặn nên trình duyệt đi tiếp từ ô chọn.
+    select.focus();
+    select.close();
+    return true;
+  };
+
+  /** Điều khiển kế tiếp trong panel theo chiều của Tab, không tính các dòng. */
+  #nextPanelControl = (event: KeyboardEvent): HTMLElement | undefined => {
+    const panel = this.selectRef()?.panel?.nativeElement as HTMLElement | undefined;
+    const controls = Array.from(panel?.querySelectorAll<HTMLElement>(SD_SELECT_PANEL_CONTROLS) ?? []).filter(
+      control => !control.closest('mat-option') && control.getClientRects().length > 0
+    );
+    const current = controls.indexOf(event.target as HTMLElement);
+    return current < 0 ? undefined : controls[current + (event.shiftKey ? -1 : 1)];
+  };
+
+  #refocusSearch = (): void => {
+    if (this.multiple()) this.matInputRef()?.focus();
+  };
+
+  #chooseActiveOption = (): void => {
+    const select = this.selectRef();
+    const option = select?._keyManager.activeItem;
+    // why: danh sách vừa đổi thì key manager có thể còn giữ một dòng đã bị gỡ.
+    if (!option || option.disabled || !select?.options.some(entry => entry === option)) return;
+    option._selectViaInteraction();
+    this.#refocusSearch();
+  };
+
+  /** Gõ từ khoá mới thì trỏ vào kết quả đầu tiên, để Enter chọn nó và mũi tên đi tiếp từ đó. */
+  #activateSearchResult = (): void => {
+    const text = this.searchText();
+    if (!this.panelOpen() || this.#listedSearch !== text || this.#activatedSearch === text) return;
+    this.#activatedSearch = text;
+    // why: đợi các dòng mới hiện ra rồi MatSelect đồng bộ xong lựa chọn của nó, vì bước đó cũng đổi dòng đang trỏ. Chỉ hẹn
+    // giờ là chưa đủ: app zoneless có thể vẽ danh sách sau hẹn giờ đó.
+    afterNextRender(() => this.#timers.schedule(() => this.#activateFirstResult(text), 0), { injector: this.#operatorInjector });
+  };
+
+  #activateFirstResult = (text: string): void => {
+    if (!this.panelOpen() || this.searchText() !== text) return;
+    const index = this.#firstResultIndex(text);
+    if (this.virtualScroll()) {
+      if (index >= 0) this.#activateVirtual(index);
+      else this.#virtualActiveKey.set(null);
+      return;
+    }
+    const select = this.selectRef();
+    const value = this.itemValue(this.filteredItems()[index]);
+    const option = index < 0 ? undefined : select?.options.find(entry => !entry.disabled && entry.value === value);
+    if (option) select?._keyManager.setActiveItem(option);
+    else select?._keyManager.setActiveItem(-1);
+    this.#syncSearchActiveOption();
+  };
+
+  #firstResultIndex = (text: string): number => {
+    const items = this.filteredItems();
+    const model = this.normalizedValue();
+    const selected = new Set<unknown>(Array.isArray(model) ? model : [model]);
+    const enabled = (item: T) => !this.itemDisabled(item);
+    if (!text) {
+      const index = items.findIndex(item => selected.has(this.itemValue(item)));
+      return index >= 0 ? index : items.findIndex(enabled);
+    }
+    const index = items.findIndex(
+      item =>
+        enabled(item) &&
+        [this.itemValue(item), this.itemDisplay(item)].some(part => StringUtilities.aliasIncludes(String(part ?? ''), text))
+    );
+    // why: mục đã chọn luôn được ghim lên đầu dù không khớp từ khoá, còn máy chủ có thể tìm theo một trường không hiện ra.
+    return index >= 0 ? index : items.findIndex(item => enabled(item) && !selected.has(this.itemValue(item)));
+  };
+
+  /** Báo dòng đang trỏ cho trình đọc màn hình và kéo nó ra khỏi phần đầu dính của panel. */
+  #syncSearchActiveOption = (): void => {
+    const select = this.selectRef();
+    const option = select?.panelOpen ? select._keyManager.activeItem : null;
+    this.searchActiveOptionId.set(option?.id ?? null);
+    // why: MatSelect cuộn theo mép trên của panel, chỗ đang bị ô tìm kiếm dính che.
+    const panel = select?.panel?.nativeElement as HTMLElement | undefined;
+    const header = panel?.querySelector('.c-filter-input-container');
+    if (!panel || !header || !option) return;
+    const covered = header.getBoundingClientRect().bottom - option._getHostElement().getBoundingClientRect().top;
+    if (covered > 0) panel.scrollTop -= covered;
   };
 
   protected onReadRegionKeydown = (event: KeyboardEvent): void => {
@@ -1034,11 +1204,15 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
     }
     if (!request.valid()) return undefined;
 
+    // why: giá trị không tra được nhãn thường là mã nội bộ (UUID). Hiện câu có nghĩa; model và `data-value` vẫn giữ mã.
+    const unresolved = this.#hasOwnLabel()
+      ? this.#i18n.t(this.#failedValue?.key === request.key ? 'core.form.select.label-unavailable' : 'core.form.select.not-found')
+      : undefined;
     return values.map(val => {
       if (this.#allItem[val?.toString()]) return this.#allItem[val?.toString()];
       const dummy = {};
       this.setNestedValue(dummy, vField, val);
-      if (dField) this.setNestedValue(dummy, dField, val);
+      if (dField) this.setNestedValue(dummy, dField, unresolved ?? val);
       return dummy;
     });
   };
@@ -1307,9 +1481,14 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
     this.panelOpen.set(isOpened);
     if (isOpened) {
       this.focused.set(true);
+      // why: dòng đang trỏ lúc này là của danh sách đang hiện, có thể còn theo từ khoá của lần mở trước.
+      this.#activatedSearch = this.#listedSearch;
       this.clearSearch();
       // why: vẫn 100ms như cũ — chỉ scope handle theo DestroyRef.
-      this.#timers.schedule(() => this.matInputRef()?.focus(), 100);
+      this.#timers.schedule(() => {
+        this.matInputRef()?.focus();
+        if (!this.virtualScroll()) this.#syncSearchActiveOption();
+      }, 100);
       this.#hashedValue = Utilities.hash({ value: this.formControl.value });
       if (this.virtualScroll()) this.#onVirtualOpened();
     } else {
@@ -1318,6 +1497,7 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
         this.formControl.markAsTouched();
         this.#virtualActiveKey.set(null);
       }
+      this.searchActiveOptionId.set(null);
       this.focused.set(false);
       const hashedValue = Utilities.hash({ value: this.formControl.value });
 
@@ -1351,24 +1531,13 @@ export class SdSelect<T extends object | string | number = Record<string, unknow
     if (!this.selectRef()?.panelOpen) this.formControl.markAsTouched();
   };
 
-  /** Keys in the search box: rows move with the arrows/Page/Home/End, Enter chooses the active row. */
-  protected onVirtualSearchKeydown = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (SD_SELECT_VIRTUAL_NAV_KEYS.has(event.key)) {
-      // why: the search box only filters, so Home/End move through the rows instead of the caret (the
-      // MUI autocomplete default) — otherwise nothing past the first screen of 10,000 rows is reachable.
-      event.preventDefault();
-      this.#moveVirtualActive(event.key);
-    } else if (event.key === 'Enter' && this.virtualActiveIndex() >= 0) {
-      event.preventDefault();
-      this.#commitVirtualIndex(this.virtualActiveIndex());
-    }
-  };
-
   /** Keys on the trigger. Material's own handling only reaches the rendered rows, so the list-wide keys are ours. */
   #onVirtualTriggerKeydown = (event: KeyboardEvent): void => {
     const select = this.selectRef();
     if (!select || select.disabled || event.defaultPrevented) return;
+    // why: from Material 21 the open panel sits inside the trigger, so this capture listener also sees keys typed in the
+    // search box and on the other controls of the panel. Those have their own handlers.
+    if ((select.panel?.nativeElement as HTMLElement | undefined)?.contains(event.target as Node)) return;
     const modified = event.altKey || event.ctrlKey || event.metaKey;
     const printable = event.key.length === 1 && event.key !== ' ' && !modified;
     let handled = false;

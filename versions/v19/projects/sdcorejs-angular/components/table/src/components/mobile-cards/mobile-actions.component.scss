@@ -153,6 +153,9 @@ button:focus-visible {
   padding: 12px;
   text-align: start;
   border-radius: var(--sd-radius-10, 10px);
+  // why: mục của tấm thao tác là mục menu: chữ trung tính, màu của lệnh nằm ở icon. Tên token của Material 19 rồi 20+.
+  --mdc-text-button-label-text-color: var(--sd-text);
+  --mat-button-text-label-text-color: var(--sd-text);
 }
 .sd-mobile-sheet-label {
   min-width: 0;

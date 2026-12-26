@@ -66,8 +66,17 @@
   height: 36px;
   min-height: 36px;
   margin-top: 4px;
-  padding-inline: 0;
   font-size: var(--sd-font-size-13, 13px);
   font-weight: var(--sd-font-weight-medium, 500);
-  color: var(--sd-primary);
+  // why: as the filter chips — a direct `color` or `padding` loses to Material's rule when its stylesheet loads last.
+  --mat-text-button-horizontal-padding: 0;
+  --mat-button-text-horizontal-padding: 0;
+  --mat-text-button-with-icon-horizontal-padding: 0;
+  --mat-button-text-with-icon-horizontal-padding: 0;
+  --mdc-text-button-label-text-color: var(--sd-primary);
+  --mat-button-text-label-text-color: var(--sd-primary);
+  --mat-text-button-state-layer-color: var(--sd-primary);
+  --mat-button-text-state-layer-color: var(--sd-primary);
+  --mat-text-button-ripple-color: color-mix(in srgb, var(--sd-primary) 12%, transparent);
+  --mat-button-text-ripple-color: var(--mat-text-button-ripple-color);
 }

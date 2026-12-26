@@ -140,7 +140,9 @@ Applied automatically on `<sd-date>` for styling hooks:
 
 ## Typing behaviour
 
-Separators are inserted as you type: `2` → `2`, `22` → `22/`, `2208` → `22/08/`, `22081991` → `22/08/1991`. Non-digits are dropped and input is capped at eight digits. Deleting never re-adds the separator you just removed.
+Separators are inserted as you type: `2` → `2`, `22` → `22/`, `2208` → `22/08/`, `22081991` → `22/08/1991`. Non-digits are dropped and input is capped at eight digits. Deleting never re-adds the separator you just removed. Delete in front of a separator moves the caret past it.
+
+Only characters that are not part of `dd/MM/yyyy` are blocked. Delete, the arrows, F5 and every combination with Ctrl, Cmd or Alt (select all, cut, undo, reload) work as in a plain input.
 
 **A half-typed date is never accepted as a value.** The field is bound with `[matDatepicker]`, so Angular Material re-parses the text after *every* keystroke and writes the result straight into the form control. The stock date-fns adapter is too permissive for that:
 
@@ -162,6 +164,10 @@ Separators are inserted as you type: `2` → `2`, `22` → `22/`, `2208` → `22
 - The error goes away when the text becomes a date, when the field is emptied and left, on a calendar pick, on the clear button, or when `model` is set from outside. It survives `updateValueAndValidity()`: it comes from a validator, not from `setErrors()`.
 - `required` is therefore not reported while an existing date is being edited; it appears once the emptied field is left.
 - The control is marked dirty on the first keystroke.
+
+## Calendar language
+
+The calendar follows the language of `I18nService`: weekdays, months, the names of the days for screen readers, the names of its buttons, and the first day of the week (Monday in `vi` and `zh`, Sunday in `en`, `ja` and `ko`). A language changed at runtime applies the next time the calendar opens. The text in the field stays `dd/MM/yyyy`. To name the buttons yourself, provide a `MatDatepickerIntl` in the application: a label that differs from Material's default is kept.
 
 ## Public methods & getters
 

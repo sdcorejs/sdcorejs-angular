@@ -178,7 +178,7 @@ $modes: 'light', 'dark', 'auto';
   @include semantic.emit($scheme);
   @include scales.emit();
   @include component-tokens.emit($scheme, $components);
-  @include material-tokens.emit();
+  @include material-tokens.emit($source);
 
   @if $scheme == dark {
     color-scheme: dark;

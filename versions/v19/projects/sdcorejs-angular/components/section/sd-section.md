@@ -14,6 +14,7 @@ import { SdSection, SdSectionItem } from '@sdcorejs/angular/components/section';
 | --- | --- | --- | --- |
 | `title` | `string \| null \| undefined` | `undefined` | Header title. |
 | `subTitle` | `string \| null \| undefined` | `undefined` | Optional secondary line below the title. |
+| `headingLevel` | `SdSectionHeadingLevel` | `2` | `2 \| 3 \| 4 \| 5 \| 6 \| 'none'`: heading level of the title for assistive technology. The look does not change. See *Heading level*. |
 | `icon` | `string \| null \| undefined` | `undefined` | Material icon name shown before the title, centered at 20px inside a 32px soft background tile. |
 | `iconColor` | `Color` | `'primary'` | Icon color token; the tile background uses the matching light tone. |
 | `iconShape` | `SdIconShape \| null \| undefined` | `undefined` | Tile shape: `'square'` (8px radius), `'circle'` or `'none'` (no background). Leave unset to inherit `provideSdIcon({ defaultShape })` (default `square`). See [icon tile shape](../../modules/icon/sd-icon.md#icon-tile-shape). |
@@ -22,6 +23,26 @@ import { SdSection, SdSectionItem } from '@sdcorejs/angular/components/section';
 | `hideHeader` | `boolean` | `false` | Hides the header row. Bare attribute = true. |
 | `dividers` | `SdSectionDividers` | `'all'` | Show both inner rules, only `'header'`, only `'footer'`, or `'none'`. |
 | `appearance` | `SdSectionAppearance` | `'elevated'` | `'outlined'` uses a flat inset stroke in `--sd-border`. `'flush'` provides a transparent, square-edged surface. |
+
+## Heading level
+
+The title is a heading (`role="heading"` with `aria-level`), so screen reader users can list the sections of a page and jump between them. Choose the level from the place of the section, not from its look:
+
+| Place | `headingLevel` |
+| --- | --- |
+| Directly in `sd-page`, `sd-page-detail`, `sd-page-form` or `sd-page-list` (their title is the `<h1>`) | `2` (default) |
+| Inside another section | One level deeper than the parent, for example `3`. The library does not guess it. |
+| In `sd-side-drawer` or `sd-modal` | `2` for the main sections of the panel |
+| A section that only frames a block and is not part of the outline of the page | `'none'` |
+
+```html
+<sd-section title="Customer">
+  <sd-section title="Address" appearance="flush" dividers="none" [headingLevel]="3">…</sd-section>
+</sd-section>
+<sd-section title="Tip" headingLevel="none">…</sd-section>
+```
+
+There is no heading without a `title`, with `hideHeader`, or when `[sdHeaderLeft]` replaces the title block. Content projected into `[sdHeaderLeft]` brings its own heading element.
 
 ## Horizontal padding
 
@@ -118,6 +139,7 @@ Each item row uses `8px 16px` padding and projects the value in the default slot
 ## Accessibility
 
 - The header is **never** `aria-hidden`. It holds the title/subtitle and everything projected into `[sdHeaderLeft]` / `[sdHeaderRight]` (usually real buttons) — hiding it erased all of that from the accessibility tree while the region still took clicks.
+- The title is a heading of level `headingLevel`, see *Heading level*.
 - When `collapsible` is set, a localized native `<button>` exposes the collapse action through `aria-label`, `aria-expanded`, `aria-controls`, and a visible focus ring. Native Enter/Space behavior works without turning the projected header container into a nested interactive control.
 - When `collapsible` is **not** set, the header stays non-interactive and no collapse trigger is rendered.
 - Header whitespace remains clickable for compatibility. Clicks from projected links, buttons, form controls, editable content, roles, or explicit tab stops do not bubble into a second collapse action. Only elements inside the header count: a focusable element around the section, such as a host with `tabindex="0"`, does not block the header click.

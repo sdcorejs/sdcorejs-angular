@@ -3,6 +3,14 @@ import { DateFnsAdapter, provideDateFnsAdapter } from '@angular/material-date-fn
 import { DateAdapter, MatDateFormats } from '@angular/material/core';
 import { ɵsdInjectDateTime } from '@sdcorejs/angular/services/date-time';
 import { isValid as isValidDate, parse as parseDate } from 'date-fns';
+import { ɵsdInjectCalendarLanguage } from './sd-calendar-language';
+
+/** Nhãn của lịch trong `MatDateFormats.display`. Các mẫu khác là của ô nhập và không đổi theo ngôn ngữ. */
+const CALENDAR_LABEL_FORMATS: Readonly<Record<string, Intl.DateTimeFormatOptions>> = {
+  'MMM yyyy': { month: 'short', year: 'numeric' },
+  'MMMM yyyy': { month: 'long', year: 'numeric' },
+  PP: { day: 'numeric', month: 'short', year: 'numeric' },
+};
 
 /**
  * DateAdapter từ chối mọi chuỗi người dùng chưa gõ xong.
@@ -18,10 +26,31 @@ import { isValid as isValidDate, parse as parseDate } from 'date-fns';
  *
  * Cả hai đường đều bị chặn ở đây: control chỉ nhận giá trị khi người dùng thực
  * sự gõ xong.
+ *
+ * Lịch (thứ, tháng, nhãn ngày, ngày đầu tuần) theo `I18nService`, không theo `MAT_DATE_LOCALE`: locale của date-fns phải
+ * import tĩnh, tức là kéo cả năm ngôn ngữ vào gói đầu.
  */
 @Injectable()
 export class SdStrictDateFnsAdapter extends DateFnsAdapter {
   readonly #dateTime = ɵsdInjectDateTime();
+  readonly #language = ɵsdInjectCalendarLanguage();
+
+  override getDayOfWeekNames(style: 'long' | 'short' | 'narrow'): string[] {
+    return this.#language.weekdays(style);
+  }
+
+  override getMonthNames(style: 'long' | 'short' | 'narrow'): string[] {
+    return this.#language.months(style);
+  }
+
+  override getFirstDayOfWeek(): number {
+    return this.#language.firstDayOfWeek();
+  }
+
+  override format(date: Date, displayFormat: string): string {
+    const label = CALENDAR_LABEL_FORMATS[displayFormat];
+    return label && this.isValid(date) ? this.#language.format(date, label) : super.format(date, displayFormat);
+  }
 
   /** Calendar today marker: today in `ISdCoreConfiguration.timeZone` when one is set. */
   override today(): Date {

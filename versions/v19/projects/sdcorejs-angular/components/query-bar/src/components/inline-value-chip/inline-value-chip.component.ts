@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, ou
 import { SdOperator } from '@sdcorejs/angular/components/operator';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdInlineText } from '@sdcorejs/angular/forms/inline-text';
+import { ɵsdReadNumberText } from '@sdcorejs/angular/forms/models';
 import { Operator } from '@sdcorejs/utils/models';
 
 import { SD_QUERY_NO_DATA_OPERATORS, SdQueryField } from '../../query-bar.model';
@@ -212,24 +213,25 @@ export class SdQueryInlineValueChip {
     this.remove.emit();
   }
 
-  /** Format a stored value for display — number → digits grouped by `I18nService.locale()`. */
+  /** Format a stored value for display — number → digits grouped by `I18nService.locale()`, with all of its decimals. */
   #format(v: any): string {
     if (v == null || v === '') return '';
     if (this.isNumber()) {
-      const n = typeof v === 'number' ? v : Number(this.#stripGrouping(String(v)));
-      return Number.isFinite(n) ? n.toLocaleString(this.#i18n.locale()) : String(v);
+      // why: a number stored as text (a link, a saved filter) is written the machine way first: `12.5` is 12.5 in every language.
+      const n = Number.isFinite(Number(v)) ? Number(v) : Number(this.#readNumber(String(v)) ?? NaN);
+      // why: the default stops at 3 decimals, and leaving the chip reads this text back into the filter.
+      return Number.isFinite(n) ? n.toLocaleString(this.#i18n.locale(), { maximumFractionDigits: 20 }) : String(v);
     }
     return String(v);
   }
 
   /**
-   * Remove the current locale's thousands separator (vi `.`, en/ja/ko/zh `,`) and whitespace.
-   * why: the separator depends on the language now that display follows `locale()`, so parsing must
-   * follow it too — a fixed `.` would turn an English `1,000` into an error.
+   * Read a number the way the current locale writes it (vi `1.234,5`, en/ja/ko/zh `1,234.5`), then the other way.
+   * Same rule as typing and pasting in `sd-input-number`: `12.5` is 12.5 in Vietnamese too, `1.234` is 1234 there.
    */
-  #stripGrouping(s: string): string {
-    const group = new Intl.NumberFormat(this.#i18n.locale()).formatToParts(11111).find(part => part.type === 'group')?.value ?? '';
-    return (group ? s.split(group).join('') : s).replace(/\s/g, '');
+  #readNumber(s: string): string | undefined {
+    const decimal = new Intl.NumberFormat(this.#i18n.locale()).formatToParts(1.5).find(part => part.type === 'decimal')?.value;
+    return ɵsdReadNumberText(s, decimal === ',' ? ',' : '.');
   }
 
   /** Parse a draft back to a stored value. Number kind rejects non-numeric input. */
@@ -237,11 +239,8 @@ export class SdQueryInlineValueChip {
     const t = (s ?? '').trim();
     if (t === '') return { ok: true, value: this.isNumber() ? null : '' };
     if (this.isNumber()) {
-      // Strip the locale's thousands separator + spaces, then require a plain (optionally
-      // negative) integer — anything else (letters, stray symbols) is an error.
-      const cleaned = this.#stripGrouping(t);
-      if (!/^-?\d+$/.test(cleaned)) return { ok: false, value: t };
-      const n = Number(cleaned);
+      // Anything that is not one whole number text (letters, stray symbols, broken groups) is an error.
+      const n = Number(this.#readNumber(t) ?? NaN);
       return Number.isFinite(n) ? { ok: true, value: n } : { ok: false, value: t };
     }
     return { ok: true, value: t };

@@ -386,8 +386,10 @@ export class SdSidebarV4MenuTree {
     (panel.querySelector<HTMLElement>('button') ?? panel).focus({ preventScroll: true });
   }
 
-  protected onFlyoutKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return;
+  // why: nghe cả trên panel lẫn qua (overlayKeydown). CDK chỉ giao phím cho overlay mở sau cùng, nên tooltip của một mục
+  // rail khác mở sau flyout sẽ nhận Esc thay; focus nằm trong panel thì panel bắt được phím trước.
+  protected onFlyoutKeydown(event: Event): void {
+    if (!(event instanceof KeyboardEvent) || event.key !== 'Escape') return;
     event.preventDefault();
     // why: Esc chỉ đóng flyout — không tới handler Esc của lớp ngoài (xoá search, đóng drawer mobile).
     event.stopPropagation();

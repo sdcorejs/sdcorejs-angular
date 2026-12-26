@@ -9,7 +9,7 @@
 }
 
 .wrapper {
-  --sidebar-surface: var(--sd-white, #fff);
+  --sidebar-surface: var(--sd-sidebar-bg, #ffffff);
   --sidebar-rail: color-mix(in srgb, var(--sd-surface-muted, #e7e8ed) 35%, var(--sidebar-surface));
   --sidebar-line: color-mix(in srgb, var(--sd-border, #c4c6d0) 45%, var(--sidebar-surface));
   --sidebar-ink: var(--sd-text, #252c38);
