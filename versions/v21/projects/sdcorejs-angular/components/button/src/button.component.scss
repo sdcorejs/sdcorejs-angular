@@ -38,16 +38,18 @@ $sd-button-black-color: map.get(color.$basic_color_map, 'black');
     display: block;
     width: 100%;
 
-    button {
+    :is(button, a) {
       width: 100%;
     }
   }
 }
 
 :host ::ng-deep {
-  button.c-button {
+  // `<a>` khi nút có `link`.
+  :is(button, a).c-button {
     // Mặc định button nhận click
     pointer-events: auto;
+    text-decoration: none; // why: reset của Core gạch chân mọi `a:hover`.
     min-width: auto;
 
     // why: button height fixed (32/40/48px). Default mat-button cho text wrap → khi
@@ -445,7 +447,7 @@ $button-arrow-widths: (
   display: flex;
 }
 
-:host(.sd-split) ::ng-deep button.c-button {
+:host(.sd-split) ::ng-deep :is(button, a).c-button {
   // why: vòng focus của phần này không bị phần kia che.
   &:focus-visible {
     z-index: 1;
@@ -486,7 +488,7 @@ $button-arrow-widths: (
 
 // --- LOGIC LOADING ---
 // Khi host có class .sd-loading thì tác động vào button con
-:host.sd-loading ::ng-deep button.c-button:not([disabled]) {
+:host.sd-loading ::ng-deep :is(button, a).c-button:not([disabled]) {
   // Chặn click nhưng KHÔNG đổi màu xám (không áp dụng style disabled)
   pointer-events: none;
   opacity: 0.85;
@@ -498,7 +500,7 @@ $button-arrow-widths: (
 }
 
 @media (forced-colors: active) {
-  :host ::ng-deep button.c-button.c-outline.mat-mdc-outlined-button {
+  :host ::ng-deep :is(button, a).c-button.c-outline.mat-mdc-outlined-button {
     --sd-button-outline-focus-ring: Highlight;
     border-color: ButtonText;
     color: ButtonText !important;

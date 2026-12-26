@@ -1,3 +1,5 @@
+@use 'sass:list';
+
 // Material tier: Angular Material component tokens mapped onto the Core palette.
 //
 // why: the active (focused / selected) state of Material form controls used Material's own azure
@@ -14,12 +16,20 @@
 // - Focus: --sd-primary for the outline, floating label, caret and select arrow.
 // - Error: only the outline (and the filled active indicator) turns --sd-error. The floating label keeps
 //   the colour of a valid field; the error message, error icon and required marker stay red.
-// - Options, checkmarks and datepicker: selected state in --sd-primary.
+// - Options, checkmarks, checkboxes, radios and datepicker: selected state in --sd-primary, the mark in
+//   --sd-primary-contrast.
+// - Text button (`mat-button`): label, state layer and ripple in --sd-primary.
+// - Bottom sheet: text in --sd-text. Its type scale stays Material's, like every other typography token.
+//
+// why component tokens and not `--mat-sys-primary: var(--sd-primary)`: with $source: 'material' (or a
+// consumer palette built from --mat-sys-*) --sd-primary itself reads --mat-sys-primary, so that line would be
+// a reference cycle and both would become invalid. Nothing reads a component token back.
 //
 // The same source ships to four Angular majors. Material 19 names the text-field tokens
-// `--mdc-{outlined,filled}-text-field-*` and the pseudo-checkbox tokens `--mat-{full,minimal}-pseudo-
-// checkbox-*`; Material 20+ names them `--mat-form-field-{outlined,filled}-*` and
-// `--mat-pseudo-checkbox-{full,minimal}-*`. Both names are declared; the unused one is inert.
+// `--mdc-{outlined,filled}-text-field-*`, the pseudo-checkbox tokens `--mat-{full,minimal}-pseudo-
+// checkbox-*` and the text button `--{mdc,mat}-text-button-*`; Material 20+ names them
+// `--mat-form-field-{outlined,filled}-*`, `--mat-pseudo-checkbox-{full,minimal}-*` and
+// `--mat-button-text-*`. Both names are declared; the unused one is inert.
 
 $-text-field-prefixes: (
   outlined: (
@@ -33,7 +43,8 @@ $-text-field-prefixes: (
 );
 
 // Checkbox and radio: Material 19 `--mdc-{checkbox,radio}-*`, Material 20+ `--mat-{checkbox,radio}-*`.
-$-check-prefixes: ('--mdc-checkbox-', '--mat-checkbox-', '--mdc-radio-', '--mat-radio-');
+$-checkbox-prefixes: ('--mdc-checkbox-', '--mat-checkbox-');
+$-check-prefixes: list.join($-checkbox-prefixes, ('--mdc-radio-', '--mat-radio-'));
 
 $-pseudo-checkbox-prefixes: (
   full: (
@@ -46,7 +57,15 @@ $-pseudo-checkbox-prefixes: (
   ),
 );
 
-@mixin emit() {
+/// `$source: 'material'`: Material keeps its own ink on primary and its own pressed layer, so its checkboxes look the same.
+@mixin emit($source: 'core') {
+  $on-primary: var(--sd-primary-contrast);
+  $selected-pressed: var(--sd-primary);
+  @if $source == 'material' {
+    $on-primary: var(--mat-sys-on-primary, var(--sd-primary-contrast));
+    $selected-pressed: var(--sd-text);
+  }
+
   @each $appearance, $prefixes in $-text-field-prefixes {
     @each $prefix in $prefixes {
       #{$prefix}caret-color: var(--sd-primary);
@@ -89,7 +108,19 @@ $-pseudo-checkbox-prefixes: (
     #{$prefix}unselected-icon-color: var(--sd-border-strong);
     #{$prefix}unselected-hover-icon-color: var(--sd-text-secondary);
     #{$prefix}unselected-focus-icon-color: var(--sd-text-secondary);
+    #{$prefix}selected-icon-color: var(--sd-primary);
+    #{$prefix}selected-hover-icon-color: var(--sd-primary);
+    #{$prefix}selected-focus-icon-color: var(--sd-primary);
+    #{$prefix}selected-pressed-icon-color: var(--sd-primary);
   }
+  @each $prefix in $-checkbox-prefixes {
+    #{$prefix}selected-checkmark-color: #{$on-primary};
+    #{$prefix}selected-hover-state-layer-color: var(--sd-primary);
+    #{$prefix}selected-focus-state-layer-color: var(--sd-primary);
+    #{$prefix}selected-pressed-state-layer-color: #{$selected-pressed};
+    #{$prefix}unselected-pressed-state-layer-color: var(--sd-primary);
+  }
+  --mat-radio-checked-ripple-color: var(--sd-primary);
   @each $variant, $prefixes in $-pseudo-checkbox-prefixes {
     @each $prefix in $prefixes {
       @if $variant == full {
@@ -101,6 +132,16 @@ $-pseudo-checkbox-prefixes: (
       }
     }
   }
+
+  --mdc-text-button-label-text-color: var(--sd-primary);
+  --mat-button-text-label-text-color: var(--sd-primary);
+  @each $prefix in ('--mat-text-button-', '--mat-button-text-') {
+    #{$prefix}state-layer-color: var(--sd-primary);
+    // 12% is Material's pressed opacity.
+    #{$prefix}ripple-color: color-mix(in srgb, var(--sd-primary) 12%, transparent);
+  }
+
+  --mat-bottom-sheet-container-text-color: var(--sd-text);
 
   --mat-datepicker-calendar-date-selected-state-background-color: var(--sd-primary);
   --mat-datepicker-calendar-date-selected-state-text-color: var(--sd-primary-contrast);

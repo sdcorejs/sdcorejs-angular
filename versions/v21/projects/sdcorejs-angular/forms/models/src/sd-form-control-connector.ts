@@ -3,6 +3,7 @@ import { AbstractControl, AsyncValidatorFn, FormGroup, NgForm, ValidatorFn, Vali
 
 import { sdFormControlState } from './form-control-state';
 import { SdViewed } from './sd-viewed';
+import { markValidatorsChanged } from './validator-revision';
 
 export type ɵSdFormControlParent = FormGroup | NgForm | { readonly form: unknown } | null | undefined;
 
@@ -274,6 +275,7 @@ export function ɵsdFormControlConnector<TModel, TControl>(
         if (validatorsToAdd.length > 0) control.addValidators(validatorsToAdd);
         if (asyncValidatorsToAdd.length > 0) control.addAsyncValidators(asyncValidatorsToAdd);
         control.updateValueAndValidity({ emitEvent: false });
+        markValidatorsChanged(control);
       });
 
       onCleanup(() => {

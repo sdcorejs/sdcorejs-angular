@@ -47,7 +47,7 @@ export class SdDispatchJobMenuDirective {
   }
 
   /** The native trigger, once rendered. */
-  get trigger(): HTMLButtonElement | null {
+  get trigger(): HTMLElement | null {
     return this.#button.trigger()?.nativeElement ?? null;
   }
 

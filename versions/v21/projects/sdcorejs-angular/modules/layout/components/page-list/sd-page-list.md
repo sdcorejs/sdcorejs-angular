@@ -32,7 +32,7 @@ The feature writes no height class, no SCSS and no `h-full` wrapper.
 | ------------- | --------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `title`       | `string`                                      | `''`        | As `sd-page`.                                                                                                              |
 | `description` | `string`                                      | `''`        | As `sd-page`.                                                                                                              |
-| `backLink`    | `SdPageBackLink \| null \| undefined`         | `undefined` | As `sd-page`.                                                                                                              |
+| `backLink`    | `SdPageBackLink \| null \| undefined`         | `undefined` | As `sd-page`: a path, router commands or a `UrlTree`.                                                                                                              |
 | `badges`      | `readonly SdBadgeData[] \| null \| undefined` | `undefined` | As `sd-page`.                                                                                                              |
 | `width`       | `SdPageWidth \| null \| undefined`            | `undefined` | As `sd-page`; a list stays `full` by default.                                                                              |
 | `detail`      | `SdPageListDetail`                            | `'page'`    | `'page' \| 'drawer' \| 'none'`: how the child route opens, see *Detail as a child route*.                                  |

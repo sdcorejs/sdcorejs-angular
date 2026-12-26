@@ -89,7 +89,7 @@ SOFTWARE.
 
 
 ================================================================================
-entities@6.0.1 (BSD-2-Clause)
+entities@9.0.0 (BSD-2-Clause)
 
 Copyright (c) Felix Böhm
 All rights reserved.
@@ -203,7 +203,7 @@ THE SOFTWARE.
 
 
 ================================================================================
-parse5@7.3.0 (MIT)
+parse5@8.1.1 (MIT)
 
 Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)
 

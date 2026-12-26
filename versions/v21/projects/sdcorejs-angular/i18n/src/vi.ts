@@ -345,6 +345,8 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.form.select.selectAllCount': 'Đã chọn {selected}/{total}',
   'core.form.select.selected-count': 'Đã chọn {count} phần tử',
   'core.form.select.clear': 'Xóa',
+  'core.form.select.not-found': 'Không tìm thấy',
+  'core.form.select.label-unavailable': 'Chưa tải được tên',
 
   // ---- Forms: textarea ----
   'core.form.textarea.required': 'Vui lòng nhập thông tin',
@@ -1108,6 +1110,16 @@ export const VI_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.module.layout.menu.unpin': 'Bỏ ghim {title}',
 
   // ---- Nhãn khả truy cập riêng cho từng control (thay cho key mượn tạm) ----
+  'core.form.calendar.prev-month': 'Tháng trước',
+  'core.form.calendar.next-month': 'Tháng sau',
+  'core.form.calendar.prev-year': 'Năm trước',
+  'core.form.calendar.next-year': 'Năm sau',
+  'core.form.calendar.prev-years': '24 năm trước',
+  'core.form.calendar.next-years': '24 năm sau',
+  'core.form.calendar.choose-date': 'Chọn ngày',
+  'core.form.calendar.choose-month': 'Chọn tháng và năm',
+  'core.form.calendar.close': 'Đóng lịch',
+  'core.form.calendar.comparison': 'Khoảng so sánh',
   'core.form.date.open-picker': 'Mở lịch',
   'core.form.datetime.open-picker': 'Mở lịch',
   'core.form.date-range.open-picker': 'Mở lịch',

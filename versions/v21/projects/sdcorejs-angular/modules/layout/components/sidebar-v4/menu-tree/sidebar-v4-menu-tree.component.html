@@ -130,6 +130,7 @@
                 tabindex="-1"
                 [attr.aria-label]="item.title"
                 [style.--sd-sidebar-v4-item-radius]="flyoutRadius()"
+                (keydown.escape)="onFlyoutKeydown($event)"
                 cdkTrapFocus>
                 <div data-v4-flyout-title class="sd-sidebar-v4-menu-tree__flyout-title">{{ item.title }}</div>
                 @for (node of flyoutNodes(); track node.key) {

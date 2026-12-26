@@ -84,7 +84,7 @@
 
 // V3 opts into V1's quiet hierarchy; the shared default remains unchanged.
 .sd-layout-menu-tree--structured {
-  --menu-surface: var(--sd-white, #fff);
+  --menu-surface: var(--sd-sidebar-bg, #ffffff);
   --menu-line: color-mix(in srgb, var(--sd-border, #c4c6d0) 45%, var(--menu-surface));
   --menu-ink: var(--sd-text, #252c38);
   --menu-muted: var(--sd-text-secondary, #6b7280);

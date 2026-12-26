@@ -263,7 +263,7 @@ onFiles(e: Event) {
 
 # `<sd-preview-pdf>`
 
-The viewer works like the PDF viewer of a browser: one toolbar on top, pages below it that scroll vertically, and text that can be selected, copied and searched. It opens at the available width and fits the document again when the container changes size.
+The viewer works like the PDF viewer of a browser: one toolbar on top, pages below it that scroll vertically, and text that can be selected, copied and searched. It opens at the available width and fits the document again when the container changes size. A viewer that is hidden and shown again (a background tab, a minimised window) keeps the page and the reading position.
 
 Every toolbar button is an icon with a tooltip that names the action and its shortcut. What does not fit moves into the **More options** menu. The width of the viewer decides, not the width of the window:
 

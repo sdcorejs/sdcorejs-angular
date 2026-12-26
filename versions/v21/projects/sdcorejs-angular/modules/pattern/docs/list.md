@@ -32,7 +32,7 @@ Danh sách đơn giản: ô từ khoá, filter dưới cột, mã là link theo 
       type="fill"
       color="primary"
       autoId="product-create"
-      [routerLink]="['create']" />
+      [link]="['create']" />
   </div>
 
   <sd-table autoId="product-list" [option]="tableOption">
@@ -193,7 +193,7 @@ Mở `/pattern/order?view-order-status=shipping` trong phiên mới sẽ hiện 
       type="fill"
       color="primary"
       autoId="order-create"
-      [routerLink]="['create']" />
+      [link]="['create']" />
   </div>
 
   <!-- Chỉ có ở /pattern: tab theo "Tuỳ chỉnh hiển thị" hoặc link mang trạng thái. Màn thật luôn có hoặc không có tab. -->

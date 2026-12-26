@@ -124,6 +124,7 @@ Pass an element to `container` to open the drawer inside that region instead of 
 ## Accessibility
 
 - The drawer root is a labelled modal: `role="dialog"`, `aria-modal="true"`, `aria-label` bound to `title`.
+- The title of the drawer names the dialog and is not a heading. Main sections in the body keep the default `headingLevel` of `sd-section` (`2`); a section inside another one sets `[headingLevel]="3"`. See *Heading level* in `components/section/sd-section.md`.
 - **Escape closes the drawer** (new). Previously "click the backdrop" was the only dismissal besides the close button, and it had no keyboard equivalent at all. Escape is gated on the same `disableBackdropClose` flag: with `[disableBackdropClose]="true"` neither the backdrop click nor Escape dismisses the drawer.
 - The backdrop declares `role="presentation"` instead of `aria-hidden="true"` — it is a decorative click-catcher with no content, and `role="presentation"` is the accurate signal for that.
 - The close button uses an i18n `aria-label` (`core.common.close`, previously the hard-coded English string `"Close"`) and keeps a `:focus-visible` ring.

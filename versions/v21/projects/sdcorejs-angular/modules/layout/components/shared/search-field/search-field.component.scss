@@ -53,9 +53,9 @@
 .sd-layout-search-field--compact {
   min-height: 36px;
   padding: 0 9px;
-  border: 1px solid color-mix(in srgb, var(--sd-border, #c4c6d0) 45%, var(--sd-white, #fff));
+  border: 1px solid color-mix(in srgb, var(--sd-border, #c4c6d0) 45%, var(--sd-sidebar-bg, #ffffff));
   border-radius: 7px;
-  background: color-mix(in srgb, var(--sd-surface-muted, #e7e8ed) 35%, var(--sd-white, #fff));
+  background: color-mix(in srgb, var(--sd-surface-muted, #e7e8ed) 35%, var(--sd-sidebar-bg, #ffffff));
   color: var(--sd-text-secondary, #6b7280);
   outline: 0;
   --mat-form-field-container-height: 34px;
@@ -63,6 +63,6 @@
   --mat-form-field-container-text-size: 13px;
 
   &:focus-within {
-    border-color: color-mix(in srgb, var(--sd-primary, #005cbb) 75%, var(--sd-white, #fff));
+    border-color: color-mix(in srgb, var(--sd-primary, #005cbb) 75%, var(--sd-sidebar-bg, #ffffff));
   }
 }

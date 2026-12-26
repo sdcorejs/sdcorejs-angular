@@ -10,5 +10,8 @@ export * from './src/sd-temporal-transform';
 export * from './src/sd-calendar-day';
 export * from './src/sd-model-facing-control';
 export * from './src/sd-timer-scope';
+export * from './src/sd-number-text';
+export * from './src/sd-text-keys';
+export * from './src/sd-calendar-language';
 export * from './src/sd-form-control-connector';
 export * from './src/sd-strict-date-adapter';

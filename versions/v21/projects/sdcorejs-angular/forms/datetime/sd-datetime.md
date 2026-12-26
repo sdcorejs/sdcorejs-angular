@@ -150,7 +150,12 @@ The input writes its text into `formControl` after every keystroke (the editor c
 - On blur or Enter, shorthand such as `1/2/2027 9:05` is accepted, rewritten to the display format and committed. Unfinished text raises `date: 'Sai định dạng'` (`core.form.datetime.invalid-format`) and keeps the value.
 - **A datetime that does not exist stays in the field with an error.** Text that matches the format but names a day or a time that does not exist (`31/02/2026 10:30`, `29/02/2026 10:30`, `19/11/2026 25:30`, `19/11/2026 10:65`) raises `date: 'Ngày giờ không hợp lệ'` (`core.form.datetime.invalid-date`) on blur / Enter. Before, such text passed the format check and was left in the field with no error at all, while the form stayed valid with the old value. The text is kept as typed, `model` / `sdChange` are untouched, and the control is invalid, so the parent form cannot be submitted until the text is corrected.
 - Both errors go away as soon as the text becomes a real datetime, when the empty field is left, on a picker confirm, on the clear button, or when `model` is set from outside.
+- Only characters that are not part of `dd/MM/yyyy HH:mm` are blocked. Delete, the arrows, F5 and every combination with Ctrl, Cmd or Alt (select all, cut, undo, reload) work as in a plain input.
 - Outside typing (the field is not focused), a string written to `formControl` from code is read as before: an empty string clears the model.
+
+## Calendar language
+
+The calendar follows the language of `I18nService`: weekdays, months, the names of the days for screen readers, the names of its buttons, and the first day of the week (Monday in `vi` and `zh`, Sunday in `en`, `ja` and `ko`). A language changed at runtime applies the next time the calendar opens. The text in the field stays `dd/MM/yyyy HH:mm`. To name the buttons yourself, provide a `MatDatepickerIntl` in the application: a label that differs from Material's default is kept.
 
 ## Public methods & getters
 

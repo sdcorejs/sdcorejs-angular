@@ -17,6 +17,8 @@ import { SD_SECTION_REGISTRY } from './section-registry';
 
 export type SdSectionDividers = 'all' | 'header' | 'footer' | 'none';
 export type SdSectionAppearance = 'elevated' | 'outlined' | 'flush';
+/** Cấp heading của tiêu đề (`aria-level`); `'none'` khi tiêu đề không phải là một mục của trang. */
+export type SdSectionHeadingLevel = 2 | 3 | 4 | 5 | 6 | 'none';
 
 const SECTION_INTERACTIVE_SELECTOR =
   'a[href], button, input, select, textarea, [role="button"], [role="link"], [contenteditable="true"], [tabindex]';
@@ -39,6 +41,8 @@ export class SdSection {
 
   title = input<string | undefined | null>(undefined);
   subTitle = input<string | undefined | null>(undefined);
+  /** Cấp heading của `title`, để khớp dàn ý tiêu đề của trang. Section lồng trong section khác tự khai cấp thấp hơn. */
+  readonly headingLevel = input<SdSectionHeadingLevel>(2);
   icon = input<string | undefined | null>(undefined);
   iconColor = input<Color>('primary', { alias: 'iconColor' });
   /** Hình nền ô icon header; bỏ trống thì dùng `defaultShape` của `provideSdIcon` (mặc định `square`). */

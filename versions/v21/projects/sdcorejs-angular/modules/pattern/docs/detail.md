@@ -41,7 +41,7 @@ export const entityResolver: ResolveFn<ProductDto> = route => {
 ```ts
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { SdButton } from '@sdcorejs/angular/components/button';
 import { SdSection } from '@sdcorejs/angular/components/section';
@@ -55,7 +55,7 @@ import { PRODUCT_STATUS_OPTIONS, productStatusBadge, type ProductDto } from '../
   selector: 'detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SdPageComponent, SdButton, SdSection, SdView, SdPermissionDirective, SdFormatNumberPipe],
+  imports: [SdPageComponent, SdButton, SdSection, SdView, SdPermissionDirective, SdFormatNumberPipe],
   template: `
     @let product = entity();
     <sd-page-detail [title]="'Chi tiết sản phẩm #' + product.code" [description]="product.name" [badges]="badges()" [backLink]="['../..']">
@@ -67,7 +67,7 @@ import { PRODUCT_STATUS_OPTIONS, productStatusBadge, type ProductDto } from '../
         type="fill"
         color="primary"
         autoId="product-update"
-        [routerLink]="['../update']" />
+        [link]="['../update']" />
       <div class="d-flex flex-column gap-16 py-16">
         <sd-section title="Thông tin chung">
           <div class="row p-8">

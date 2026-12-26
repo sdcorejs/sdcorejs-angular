@@ -345,6 +345,8 @@ export const KO_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.form.select.selectAllCount': '{total}개 중 {selected}개 선택됨',
   'core.form.select.selected-count': '{count}개 선택됨',
   'core.form.select.clear': '지우기',
+  'core.form.select.not-found': '찾을 수 없음',
+  'core.form.select.label-unavailable': '이름을 불러오지 못함',
 
   // ---- Forms: textarea ----
   'core.form.textarea.required': '정보를 입력해 주세요',
@@ -1108,6 +1110,16 @@ export const KO_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.module.layout.menu.unpin': '{title} 고정 해제',
 
   // ---- Per-control accessible names (replacing borrowed keys) ----
+  'core.form.calendar.prev-month': '이전 달',
+  'core.form.calendar.next-month': '다음 달',
+  'core.form.calendar.prev-year': '이전 연도',
+  'core.form.calendar.next-year': '다음 연도',
+  'core.form.calendar.prev-years': '이전 24년',
+  'core.form.calendar.next-years': '다음 24년',
+  'core.form.calendar.choose-date': '날짜 선택',
+  'core.form.calendar.choose-month': '연도와 월 선택',
+  'core.form.calendar.close': '달력 닫기',
+  'core.form.calendar.comparison': '비교 기간',
   'core.form.date.open-picker': '달력 열기',
   'core.form.datetime.open-picker': '달력 열기',
   'core.form.date-range.open-picker': '달력 열기',

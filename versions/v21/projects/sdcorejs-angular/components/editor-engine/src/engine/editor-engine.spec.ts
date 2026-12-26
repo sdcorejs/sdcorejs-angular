@@ -23,6 +23,11 @@ describe('SdEditorEngine source preservation', () => {
     expect(engine.diagnostics).toEqual([]);
     expect(engine.editor.isEditable).toBeTrue();
   });
+  // GHSA-wp8c-jm64-5g84: two low surrogates in a row made parse5 7 throw a RangeError and the editor never opened.
+  it('opens content with two consecutive low surrogates', () => {
+    expect(() => (engine = new SdEditorEngine(host, { content: '<p>a\uDC00\uDC00b</p>' }))).not.toThrow();
+    expect(host.textContent).toContain('b');
+  });
   // Synthetic fixtures derived from the existing Core sanitizer corpus; no production data.
   const corpus = [
     '<p>Hello <strong>world</strong> <i>and</i> <u>more</u> <s>s</s><code>x</code><sub>2</sub><sup>3</sup></p>',

@@ -25,7 +25,7 @@ import { FloatLabelType, MatFormField, MatFormFieldAppearance, MatFormFieldModul
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { SdView } from '@sdcorejs/angular/components/view';
-import { SdViewDefDirective } from '@sdcorejs/angular/forms/directives';
+import { SdViewDefDirective, ɵprovideSdCalendarIntl } from '@sdcorejs/angular/forms/directives';
 import { SdLabel } from '@sdcorejs/angular/forms/label';
 import {
   SD_FORM_CONFIGURATION,
@@ -41,6 +41,7 @@ import {
   sdViewedInline,
   sdViewedTransform,
   ɵsdFormControlConnector,
+  ɵsdIsUnusedCharacterKey,
   ɵsdModelFacingControl,
   ɵsdTimerScope,
 } from '@sdcorejs/angular/forms/models';
@@ -156,6 +157,7 @@ function isFinishedDatetimeDisplay(value: string): boolean {
     SdDatetimeTimeZoneAdapter,
     { provide: SdNativeDateAdapter, useExisting: SdDatetimeTimeZoneAdapter },
     { provide: MAT_DATE_LOCALE, useValue: 'en-US' },
+    ɵprovideSdCalendarIntl(),
     { provide: DateAdapter, useExisting: SdDatetimeTimeZoneAdapter },
     { provide: SdDateAdapter, useExisting: SdDatetimeTimeZoneAdapter },
     { provide: MAT_DATE_FORMATS, useValue: SD_NATIVE_DATE_FORMATS },
@@ -598,27 +600,8 @@ export class SdDatetime implements OnDestroy, OnInit {
     this.inputRef()?.nativeElement?.focus();
   }
 
-  onKeyDown = (event: KeyboardEvent) => {
-    const key = event.keyCode || event.charCode;
-    const isShift = key === 16;
-
-    if (event.ctrlKey && (key === 67 || key === 86)) return true;
-
-    if (
-      ((key >= 48 && key <= 57) ||
-        key === 8 ||
-        key <= 37 ||
-        key <= 39 ||
-        (key >= 96 && key <= 105) ||
-        key === 191 ||
-        key === 186 ||
-        key === 59) &&
-      !isShift
-    ) {
-      return true;
-    }
-    return false;
-  };
+  /** `false` (chặn phím) với ký tự không có trong `dd/MM/yyyy HH:mm:ss`. */
+  onKeyDown = (event: KeyboardEvent) => !ɵsdIsUnusedCharacterKey(event, /[\d/: ]/);
 
   /**
    * Khi user gõ trực tiếp vào input và rời focus → validate format dd/MM/yyyy HH:mm

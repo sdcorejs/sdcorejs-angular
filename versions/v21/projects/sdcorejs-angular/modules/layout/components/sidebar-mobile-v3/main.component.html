@@ -1,6 +1,5 @@
 <div class="sd-sidebar-mobile-v3 d-flex flex-column">
-  <header
-    class="sd-sidebar-mobile-v3__topbar d-flex align-items-center justify-content-between gap-8 px-16 bg-white border-bottom border-black200">
+  <header class="sd-sidebar-mobile-v3__topbar d-flex align-items-center justify-content-between gap-8 px-16 border-bottom border-black200">
     <div class="d-flex align-items-center gap-8 overflow-hidden">
       @if (sidebar().logoUrl) {
         <img class="sd-sidebar-mobile-v3__logo" [src]="sidebar().logoUrl" alt="" />
@@ -26,7 +25,7 @@
   @if (isDrawerOpen()) {
     <button type="button" class="sd-sidebar-mobile-v3__backdrop" aria-label="Đóng menu" (click)="closeFromBackdrop()"></button>
     <aside
-      class="sd-sidebar-mobile-v3__drawer d-flex flex-column bg-white mat-elevation-z8"
+      class="sd-sidebar-mobile-v3__drawer d-flex flex-column mat-elevation-z8"
       role="dialog"
       aria-modal="true"
       aria-label="Menu chính"
@@ -54,7 +53,7 @@
       </header>
       <div class="sd-sidebar-mobile-v3__navigation d-flex flex-column gap-16 flex-1 overflow-auto p-12">
         <sd-layout-user-menu presentation="mobile-inline" [userInfo]="userInfo()"></sd-layout-user-menu>
-        <div class="sd-sidebar-mobile-v3__search bg-white">
+        <div class="sd-sidebar-mobile-v3__search">
           <sd-layout-search-field
             placeholder="Tìm trong tất cả menu"
             [autoId]="'layout-v3-mobile-global-search'"

@@ -195,7 +195,8 @@
                     autocomplete="off"
                     class="c-search-input"
                     [attr.aria-label]="'core.form.select.search' | sdTranslate"
-                    (keydown)="focusReadRetry($event); $event.stopPropagation()" />
+                    [attr.aria-activedescendant]="searchActiveOptionId()"
+                    (keydown)="onSearchKeydown($event)" />
                 </sd-search-field>
               }
               @if (_selectAllVisible) {
@@ -254,7 +255,7 @@
 
           @let _visibleFooterActions = visibleFooterActions();
           @if (_visibleFooterActions.length) {
-            <div class="sd-select-footer-actions">
+            <div class="sd-select-footer-actions" role="presentation" (keydown)="onPanelControlKeydown($event)">
               @for (action of _visibleFooterActions; track action) {
                 <ng-container *ngTemplateOutlet="action.templateRef; context: footerActionContext()"> </ng-container>
               }
@@ -370,7 +371,8 @@
                   autocomplete="off"
                   class="c-search-input"
                   [attr.aria-label]="'core.form.select.search' | sdTranslate"
-                  (keydown)="focusReadRetry($event); $event.stopPropagation()" />
+                  [attr.aria-activedescendant]="searchActiveOptionId()"
+                    (keydown)="onSearchKeydown($event)" />
               </sd-search-field>
             </div>
           }
@@ -426,7 +428,7 @@
 
           @let _visibleFooterActions = visibleFooterActions();
           @if (_visibleFooterActions.length) {
-            <div class="sd-select-footer-actions">
+            <div class="sd-select-footer-actions" role="presentation" (keydown)="onPanelControlKeydown($event)">
               @for (action of _visibleFooterActions; track action) {
                 <ng-container *ngTemplateOutlet="action.templateRef; context: footerActionContext()"> </ng-container>
               }
@@ -508,7 +510,7 @@
     (click)="toggleSelectAll()"
     (keydown.enter)="toggleSelectAll(); $event.preventDefault()"
     (keydown.space)="toggleSelectAll(); $event.preventDefault()"
-    (keydown)="$event.stopPropagation()">
+    (keydown)="onPanelControlKeydown($event)">
     <mat-pseudo-checkbox class="mat-mdc-option-pseudo-checkbox" [state]="_selectAllState" aria-hidden="true"></mat-pseudo-checkbox>
     <span class="mdc-list-item__primary-text">{{ 'core.form.select.selectAll' | sdTranslate }}</span>
     <span class="sd-select-all-count" aria-hidden="true">{{ _selectAllCount.selected }}/{{ _selectAllCount.total }}</span>
@@ -604,7 +606,7 @@
                 class="c-search-input"
                 [attr.aria-label]="'core.form.select.search' | sdTranslate"
                 [attr.aria-activedescendant]="virtualActiveDescendant()"
-                (keydown)="focusReadRetry($event); onVirtualSearchKeydown($event); $event.stopPropagation()" />
+                (keydown)="onSearchKeydown($event)" />
             </sd-search-field>
           }
           @if (_selectAllVisible) {
@@ -663,7 +665,7 @@
 
       @let _visibleFooterActions = visibleFooterActions();
       @if (_visibleFooterActions.length) {
-        <div class="sd-select-footer-actions">
+        <div class="sd-select-footer-actions" role="presentation" (keydown)="onPanelControlKeydown($event)">
           @for (action of _visibleFooterActions; track action) {
             <ng-container *ngTemplateOutlet="action.templateRef; context: footerActionContext()"> </ng-container>
           }

@@ -40,6 +40,7 @@
   left: 0;
   bottom: calc(100% + 8px);
   width: 272px;
+  background: var(--sd-sidebar-bg, #ffffff);
 }
 
 // why: Long account labels must use the available popup/mobile width without creating uneven hit targets.
@@ -80,7 +81,7 @@
   padding: 1px 6px;
   border-radius: var(--sd-radius-999, 999px);
   background: var(--sd-error, #ba1a1a);
-  color: var(--sd-white, #ffffff);
+  color: var(--sd-error-contrast, #ffffff);
   font-size: var(--sd-font-size-11, 11px);
   line-height: var(--sd-line-height-18, 18px);
   text-align: center;

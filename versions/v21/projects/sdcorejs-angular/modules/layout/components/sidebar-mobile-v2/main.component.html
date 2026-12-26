@@ -3,7 +3,7 @@
     <ng-content></ng-content>
   </main>
 
-  <nav class="sd-sidebar-mobile-v2__bar d-flex align-items-stretch bg-white border-top border-black200" [attr.aria-label]="'core.module.layout.sidebar.primary-nav' | sdTranslate">
+  <nav class="sd-sidebar-mobile-v2__bar d-flex align-items-stretch border-top border-black200" [attr.aria-label]="'core.module.layout.sidebar.primary-nav' | sdTranslate">
     @for (menu of primaryMenus(); track menu.id || menu.title) {
       <button
         type="button"
@@ -37,7 +37,7 @@
     <button type="button" class="sd-sidebar-mobile-v2__backdrop" [attr.aria-label]="'core.module.layout.sidebar.close-menu' | sdTranslate" (click)="closeSheet()"></button>
     <section
       data-v2-sheet
-      class="sd-sidebar-mobile-v2__sheet d-flex flex-column bg-white rounded-top-16 mat-elevation-z8"
+      class="sd-sidebar-mobile-v2__sheet d-flex flex-column rounded-top-16 mat-elevation-z8"
       role="dialog"
       aria-modal="true"
       [attr.aria-label]="sheetTitle()"
