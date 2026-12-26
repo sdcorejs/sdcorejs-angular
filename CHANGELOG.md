@@ -34,6 +34,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [3.15] - 2026-12-27
+
+Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.3.14`.
+
 > [!IMPORTANT]
 > **Before upgrading:** Replace `SdScanInput` with `SdInputScan` as shown under **Input Scan**. Move `externalFilters` and `quickSearch` of every `sd-table` to `filter.search` with the conversion table under **Table**, give tables whose users turned filters on `config: { visible: true }`, then go through the changes there that compile without an error. Rename `inlineExternal` to `visible` where code reads `filterRegister.configuration`. Remove `externalFilterCollapsed` from `sd-page-list`. Remove `(click)` from an `sd-button` with `sd-button-item` where it was dead code: it now runs. Move `sd-query-bar` code and tests to its one input: `(searchChange)` fires when the term is confirmed, and its `data-autoid`s and classes changed. Set `initialZoom="page-fit"` and `scrollMode="page"` on `sd-preview-pdf` to keep its previous view. Set `disableEscapeClose` on an `sd-modal` that ESC must not close, in place of the deprecated `disableBackdropClose`. Give tests that stub `window.confirm` to answer the unsaved-changes prompt an `SD_UNSAVED_CHANGES_CONFIRMATION_ADAPTER`, and set `canSave: false` on a watcher whose `save` does not store the changes. Check `context.canSave` in custom prompt adapters. Mark server values applied by a form's `save` callback pristine. Before removing all tabs through a custom guard, `@if` or `[disabled]`, use `confirmLeave({ reason: 'manual' })` to include background tabs. Custom i18n catalogs need the new keys listed under **General**, must take `{count}` out of `core.component.query-bar.clear-all`, and must turn `core.service.unsaved-changes.message` into a statement.
 
@@ -241,6 +245,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Button
 
+- `link` turns `sd-button` and `sd-button-item` into a real link to a route, with `queryParams`, `fragment` and `target`. It is one Tab stop, reads as a link and opens in a new tab with Ctrl or Cmd + click, the middle button or the browser's menu. `disabled` and `loading` take the address away.
+  - `[routerLink]` on `<sd-button>` still navigates. It no longer adds an empty Tab stop and warns in development mode.
+
+    ```diff
+    -<sd-button title="Tạo mới" routerLink="/customer/create" [queryParams]="params" />
+    +<sd-button title="Tạo mới" link="/customer/create" [queryParams]="params" />
+    ```
+
 - `openOnHover` also works on a button with `(click)`: hovering for 0.2 s opens the menu, clicking runs the command. On a device that cannot hover, an arrow opens the menu.
 - The part that opens a menu can be used from the keyboard: ↓ and ↑ open it at the first or last item. Screen readers are told about the menu, and the arrow has its own name.
 
@@ -252,6 +264,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `disableEscapeClose` blocks closing by ESC, with the same name as `sd-window`.
 - `ariaLabel` names a dialog or bottom sheet without a visible title or heading. Use a short description of the task, such as `ariaLabel="Choose a delivery time"`.
+
+#### Notify
+
+- `SD_NOTIFY_CONFIGURATION` sets where toasts appear, once for the whole app: `position` (`top-right`, `top-left`, `top-center`, `bottom-right`, `bottom-left`, `bottom-center`) and `offset: { block, inline }`. Without it they stay 20px from the top right corner.
+  - `offset.block` alone moves the toasts under the header, so they no longer cover the button that was just pressed. It replaces the global CSS override.
+  - `mobile: { position, offset }` sets another place for phones. Values it leaves out come from the common ones.
+
+#### Page
+
+- `backLink` of `sd-page` and `sd-page-list` accepts a `UrlTree`, so the ← link can keep query params such as the filters of a table with `syncQueryParams`.
 
 #### Pattern
 
@@ -270,6 +292,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Typing in the input narrows the list of conditions, ignoring case and Vietnamese accents. Backspace in the empty input selects the last chip; pressed again, it removes the chip.
 - `focusInput()`, `openList()` and `removeTerm()`.
 
+#### Section
+
+- The title of `sd-section` is a heading for screen readers (`role="heading"`). `headingLevel` (`2`–`6` or `'none'`) sets its level; the default is `2`. The look does not change.
+  - A section inside another section sets its own, deeper level. Tests that look up headings by role now find section titles too.
+
+#### Select
+
+- `showTooltipValue` brings the bound value back into the tooltip of a disabled or read-only select.
+
 #### Table
 
 - Search bar: `filter.search` has the keyword and the filter fields in one row at the top of the card, with any type a filter field can have.
@@ -282,6 +313,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A field that is turned off shows itself while it has a value. A condition that a form cannot show is dropped when the user switches to that form, and a toast names it.
 - Output `sdDataStateAction` re-emits the action of the empty or error state, so an `sdDataStateTemplate` button wired to `action()` reaches the page.
 - Row controls on desktop have accessible names that say which row they act on: the select-all checkbox ("select page"), each row checkbox or radio, the expand button, and icon commands ("Sửa, ĐH-1"). The row is named by `mobile.rowLabel`, else a primitive `rowKey`, else its number, with the existing `core.component.table.mobile.*` i18n keys. The index column and fallback row numbers skip group headers. Group rows name their checkbox and their collapse button after the group values (new keys `core.component.table.select-group` and `core.component.table.toggle-group`).
+- `--sd-table-cell-padding-block` sets the vertical padding of desktop cells (default `6px`).
 
 #### Textarea
 
@@ -312,6 +344,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Pattern
 
+- Create and Update buttons that open another page use the new `link` of `sd-button`, so they are links that can open in a new tab. Tests that find them as buttons look for `role="link"`.
 - The list pages use `filter.search`. The display settings of `/pattern/order` choose the keyword, the filter fields and `filter.applyOn`. Stored settings and `?cfg=` links from before still work.
 - Decision E6 allows the keyword and filter fields on one screen, since they share one row; each field still has one place to filter. The warning in the display settings is gone.
 
@@ -321,6 +354,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Clear, Search and the saved filters are one block of round buttons at the end of the bar. With saved filters, hovering Search opens the menu; with `applyOn: 'commit'` there is the menu button alone. Clear reads “Bỏ lọc” / “Clear filters”.
 - Search is locked only while a `required` field is empty. Before, it was also locked on an empty bar, so removing the last chip could not be applied; `canSearch()` follows.
 
+#### Select
+
+- The tooltip of a disabled or read-only select shows only the label. It also showed the bound value, often an internal id. Set `showTooltipValue` to keep it.
+- A selected value whose item cannot be found shows "Không tìm thấy" / "Not found", or "Chưa tải được tên" / "Name not loaded" when reading it failed, instead of the raw value. The value itself is unchanged.
+
 #### Table
 
 - Filter values, the fields users turned on or off, the filter form, links and saved filters of 3.14 are still read. Links made by this version and opened in 3.14 lose the former external filters.
@@ -328,6 +366,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The settings modal names the forms **Thanh tìm kiếm** and **Thanh bộ lọc**. Its list of fields is for the search bar only, since the query bar offers every field.
 - Callbacks of a column get the column object of the option instead of the copy with the user's settings.
 - The dot on the footer settings button is red instead of primary.
+- Desktop cells have 6px of vertical padding, so the text of a multi-line row keeps away from the row lines and from the next row. One-line rows stay 36px high. A row whose cell holds something taller than 24px, such as a 32px button, grows by the padding.
+
 
 ### Deprecated
 
@@ -349,6 +389,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - While another bottom sheet is open (for example an `sd-modal` on a phone), every method opens a dialog, also with `view: 'bottom-sheet'`. Opening a second sheet closed the first, so a `beforeClose` prompt closed the modal it was guarding before the user answered.
 
+#### Date pickers
+
+- The calendar of `sd-date`, `sd-date-range`, `sd-datetime` and `sd-chip-calendar` follows the UI language: weekdays, months, day names for screen readers, button names and the first day of the week (Monday in Vietnamese and Chinese). It was always in English.
+- `sd-date` and `sd-datetime` block only characters they cannot use. Delete, F5 and shortcuts such as `Ctrl+A`, `Ctrl+X` and `Ctrl+Z` work again.
+
 #### Dispatch Board
 
 - Changing the queue source cancels a pending search from the previous source.
@@ -362,6 +407,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Dates in the additional sheets of `export()` and `generateTemplate()` show as dates. They showed as numbers when a cell before them held text.
 
+#### Form fields
+
+- An error or `helperText` longer than one line pushes the next field down instead of covering it. A one-line message still does not move the form.
+- The message updates when `required`, `inlineError` or a validator changes after the field was created. This applies to `sd-date`, `sd-date-range`, `sd-datetime`, `sd-time`, `sd-time-range`, `sd-autocomplete`, `sd-tree-select`, `sd-entity-picker` and `sd-switch`.
+
 #### Href directive
 
 - `a[sdHref]` no longer hands every non-http address to the router as a path.
@@ -371,6 +421,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Input number
 
 - `sd-input-number` no longer blocks keys that do not type a character: Enter (form submit), Escape, arrows, Home, End, Tab, Backspace, Delete, function keys, and shortcuts with Ctrl or Cmd (copy, cut, select all, undo, redo). Keys during IME composition and events without a key (autofill) pass through. The format check still applies to printable characters, including those typed with AltGr.
+- Typing the decimal separator of the other format no longer drops it: `49.5` and `49,5` are both 49.5, where `49.5` used to become 495 in a `1.234.567,89` field (and `49,5` in a `1,234,567.89` field). Typing follows the same rule as pasting: a single separator before exactly three digits (`1.234`) is read as the field's own format reads it.
+  - The decimal key of the numeric keypad always types the decimal separator. `.5` and `,5` are 0.5. Decimals beyond `precision` are dropped, also with `precision` 0: `49.5` gives 49.
+  - Pasting `0.125` or `0,125` gives 0.125, since a group of thousands never starts with 0.
+  - The caret stays behind the typed character when the thousands separators move. Deleting everything before the decimal separator shows `0` there instead of `null`.
 
 #### Map Panel
 
@@ -378,6 +432,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 #### Modal
 
+- Text in the bottom sheet of `sd-modal` has the same size, line height and letter spacing as in the dialog (those of `body`). It used Material's 16px / 24px.
 - Both dialog and bottom-sheet containers have an accessible name when opened without a title or a projected heading. Changing or removing the heading updates the name while the overlay is open.
 
 #### Notify
@@ -385,6 +440,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `clearAll()` and `clearByType()` also drop the warnings and errors still being collected. A cleared message no longer comes back with the next one.
 - A toast is never wider than the viewport minus 40px, so it fits a 360px phone screen.
 - Clicking the action of a toast runs `onAction` and closes the toast, so an action such as Undo cannot run twice, also with a held Enter during the exit animation. The toast closes even when `onAction` throws.
+
+#### Page
+
+- On a phone, the buttons in `headerRight` move under the title and the description when both do not fit in one row. They used to squeeze the title and the description into a narrow column.
+- The header of `sd-page` follows dark mode through the new token `--sd-page-header-bg`. It stayed white, with light text on it. Light mode is unchanged.
 
 #### Preview PDF
 
@@ -398,6 +458,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Opening a PDF with selectable text in `sd-preview-pdf` no longer adds an extra scrollbar to a full-height page. The document still scrolls inside the viewer.
 - The PDF viewer accounts for padding and scrollbars when fitting a page. Zoom preserves the aspect ratio and both edges stay reachable.
 - The PDF toolbar stays visible while a zoomed document scrolls. Scrolling over its buttons also moves the document.
+- A viewer that is hidden and shown again (a background tab, a minimised window) keeps its page and reading position. It went back to page 1 and emitted `pageChange`.
 
 #### Query Bar
 
@@ -405,6 +466,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Clear also drops a chip that is still being built. Before, `sd-table` kept the old chips on the bar until that chip was closed.
 - In `sd-table`, a pinned column whose `operator.list` has no `default` no longer calls `operatorChange` when another chip applies.
 - Saving, deleting and Undo of a saved filter keep the filters another browser tab or page has saved under the same key in the meantime.
+- The number chip accepts decimals. `12.5` used to become 125 in Vietnamese and an error in English. It reads both ways of writing a number, like `sd-input-number`, and shows every decimal of a stored value.
 
 #### Query builder
 
@@ -424,6 +486,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Select
 
 - A `#sdSelected` template that starts with an icon no longer makes the box taller or moves its content up.
+- The search box can be left and used with the keyboard. Tab goes to the next control of the panel and then to the next field, Escape closes only the panel, the arrows and Page keys move the active row, and Enter chooses it.
+
+#### Sidebar
+
+- Sidebar V1, V2 and V3, their mobile versions and the account menu follow dark mode through `--sd-sidebar-bg`. They stayed white, with light text on them. Light mode is unchanged.
+  - An app that overrides `--sd-sidebar-bg` now colours these panels too.
+  - The count on the Notifications item of the account menu is readable in dark mode. It was white on light red.
+- One Escape closes the flyout of the Sidebar V4 rail while the tooltip of another rail item is open. The tooltip used to take that Escape.
 
 #### Splitter
 
@@ -445,6 +515,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A pending close no longer removes a replacement tab or navigates after the outlet is disabled or destroyed. If the tab has moved to the background, closing it keeps the current route.
 
+#### Table
+
+- On a phone, changing the page shows the top of the table when it is out of view. The new page used to open at its end. `reload()` and pull to refresh keep the position.
+- A `sdTableFooterDef` cell lines up with its header and data cells. Its side padding was 16px instead of 8px.
+- The commands in the row action sheet are readable in dark mode and with every palette. They took Material's own text colour.
+- On a phone, the filter chips and the "more fields" button take their text, hover and ripple colours from `--sd-*` tokens and keep their own padding. They could show Material's default blue and 16px of padding, depending on which stylesheet loaded last; the sort icon then sat against the edge of its chip.
+
 #### Time
 
 - On a phone numeric keyboard, which has no `:` key, digits are completed: four digits become `HH:mm` while typing (`0905` → `09:05`, not while deleting or during an IME composition, nor on the Enter that ends one); on blur or Enter, three digits read as `H:mm` (`930` → `09:30`) and one or two digits as a whole hour (`9` → `09:00`).
@@ -458,6 +535,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Two tabs of the same screen that register the same `id` while the page is created (for example `product/1/update` and `product/2/update`) get their own registration. The second tab used to share the first one's, so its edits were not tracked and closing it removed the protection of the first.
 - Concurrent prompts in the same scope share a decision for the watchers they have in common. If the first decision allows leaving, the next prompt asks about any additional watchers.
 - Each answer covers the edits the prompt asked about. A single follow-up checks for new edits, including a form edited again after it was saved while another form was still saving. Further unconfirmed edits keep the page open.
+- "Lưu và rời" no longer hangs when `save` starts a navigation and waits for it. That navigation is cancelled, and the page is left once the save succeeds.
 
 #### View Tabs
 
@@ -468,6 +546,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 #### Window
 
 - Loading is announced once, with the localized label of the window. The loading overlay in the body also announced an English "Loading".
+
+#### General
+
+- A checked `mat-checkbox` and `mat-radio-button`, and `mat-button`, take their colours from `--sd-primary` and `--sd-primary-contrast` in every state, also when the palette changes at runtime and in dark mode. They kept Material's default blue. Text in a bottom sheet takes `--sd-text`.
+  - With `$source: 'material'`, or a palette that reads `--mat-sys-*`, nothing changes.
+
+### Security
+
+#### Editor
+
+- `parse5` is 8.1.1. Version 7.3.0 throws on two consecutive low surrogates ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)), so `sd-editor` could not open content that holds them.
+  - On Angular 19, `npm audit` can still list 7.3.0 under `@angular/cdk` 19, which pins `^7.1.2`. The CDK uses it only in its schematics (`ng add`, `ng update`), not in your app.
 
 ## [3.14] - 2026-12-09
 
@@ -4253,7 +4343,8 @@ Packages `19.0.0` · `20.0.0` · `21.0.0`.
 
 ---
 
-[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.14...HEAD
+[Unreleased]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.15...HEAD
+[3.15]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.14...v3.15
 [3.14]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.13...v3.14
 [3.13]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.12...v3.13
 [3.12]: https://github.com/sdcorejs/sdcorejs-angular/compare/v3.11...v3.12
