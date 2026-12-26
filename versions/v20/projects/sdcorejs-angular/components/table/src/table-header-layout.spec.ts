@@ -1,8 +1,35 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { SdViewportService } from '@sdcorejs/angular/services/viewport';
 import { SdTable } from './table.component';
+import { SdMaterialFooterDefDirective } from './directives/sd-table-footer-def.directive';
 import { SdTableOption } from './models/table-option.model';
+
+@Component({
+  standalone: true,
+  imports: [SdTable, SdMaterialFooterDefDirective],
+  template: `
+    <sd-table [option]="option">
+      <ng-template sdTableFooterDef="name"><span class="footer-name">Name total</span></ng-template>
+      <ng-template sdTableFooterDef="amount"><div class="footer-amount text-right">66</div></ng-template>
+      <ng-template sdTableFooterDef="code"><span class="footer-nested">Code total</span></ng-template>
+    </sd-table>
+  `,
+})
+class FooterHost {
+  readonly option: SdTableOption = {
+    type: 'local',
+    items: () => Array.from({ length: 3 }, (_, id) => ({ id, name: `Item ${id}`, amount: id, code: `C${id}` })),
+    columns: [
+      { field: 'name', title: 'Name', type: 'string', width: '180px' },
+      { field: 'amount', title: 'Amount', type: 'number', align: 'right', width: '140px' },
+      { field: 'group', title: 'Group', type: 'children', children: [{ field: 'code', title: 'Code', type: 'string', width: '140px' }] },
+    ],
+    selector: { visible: true },
+    index: { enabled: true },
+    filler: { enabled: true },
+  };
+}
 
 describe('sd-table grouped header layout', () => {
   let fixture: ComponentFixture<SdTable>;
@@ -34,6 +61,36 @@ describe('sd-table grouped header layout', () => {
     fixture = TestBed.createComponent(SdTable);
     fixture.nativeElement.style.width = '600px';
   });
+
+  it('lines the footer text up with the header and the cells, left and right', fakeAsync(() => {
+    // Utility của Core không có trong Karma.
+    const style = document.createElement('style');
+    style.textContent =
+      '.px-0 { padding-left: 0 !important; padding-right: 0 !important; } .px-8 { padding-left: 8px !important; padding-right: 8px !important; } .text-right { text-align: right; }';
+    document.head.append(style);
+    const host = TestBed.createComponent(FooterHost);
+    host.nativeElement.style.width = '700px';
+    host.detectChanges();
+    tick(1000);
+    flush();
+    host.detectChanges();
+    const edge = (selector: string, side: 'left' | 'right') => {
+      const range = document.createRange();
+      range.selectNodeContents(host.nativeElement.querySelector(selector)!);
+      return range.getBoundingClientRect()[side];
+    };
+    const cells = 'tr.mat-mdc-row td.mat-column-';
+    expect(Math.abs(edge('.footer-name', 'left') - edge(`${cells}name desktop-cell`, 'left'))).toBeLessThan(1);
+    expect(Math.abs(edge('.footer-name', 'left') - edge('th.mat-column-name column-title', 'left'))).toBeLessThan(1);
+    expect(Math.abs(edge('.footer-amount', 'right') - edge(`${cells}amount desktop-cell`, 'right'))).toBeLessThan(1);
+    expect(Math.abs(edge('.footer-nested', 'left') - edge(`${cells}code desktop-cell`, 'left'))).toBeLessThan(1);
+    for (const column of ['sdSelection', 'sdIndex', 'sdFiller']) {
+      const footer = host.nativeElement.querySelector(`td.mat-mdc-footer-cell.mat-column-${column}`);
+      expect(footer).withContext(column).not.toBeNull();
+      expect(footer.classList).withContext(column).not.toContain('px-8');
+    }
+    style.remove();
+  }));
 
   it('aligns filters across spanning and child headers', fakeAsync(() => {
     render(option());

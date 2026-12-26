@@ -12,6 +12,7 @@
 
 // why: The bottom navigation stays reachable while projected content scrolls independently.
 .sd-sidebar-mobile-v2__bar {
+  background: var(--sd-sidebar-bg, #ffffff);
   position: fixed;
   z-index: var(--sd-z-header, 30);
   inset: auto 0 0;
@@ -69,6 +70,7 @@
 
 // why: The navigation sheet is bottom-anchored and capped so content never overflows the viewport.
 .sd-sidebar-mobile-v2__sheet {
+  background: var(--sd-sidebar-bg, #ffffff);
   position: fixed;
   z-index: var(--sd-z-drawer-mobile, 50);
   inset: auto 0 0;

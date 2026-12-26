@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DoCheck,
   ElementRef,
   Injector,
   NgZone,
@@ -15,6 +16,7 @@ import {
   computed,
   inject,
   input,
+  isDevMode,
   output,
   contentChildren,
   viewChild,
@@ -26,6 +28,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink, type Params, type UrlTree } from '@angular/router';
 import { Color } from '@sdcorejs/utils/models';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdIcon, type SdIconSet } from '@sdcorejs/angular/modules/icon';
@@ -37,11 +40,16 @@ export type SdButtonType = 'fill' | 'light' | 'outline' | 'text';
 export type SdButtonSize = 'sm' | 'md' | 'lg';
 export type SdButtonHtmlType = 'button' | 'submit' | 'reset';
 export type SdButtonColor = Color | 'black';
+/** Đích của nút, như `routerLink`: đường dẫn, router commands, hoặc `UrlTree` (đã gồm query params và fragment của nó). */
+export type SdButtonLink = string | readonly unknown[] | UrlTree;
 
 /** Nút vừa chạy lệnh vừa có menu: rê lướt qua, hoặc rê tới để bấm, không bật menu. */
 const HOVER_OPEN_DELAY = 200;
 /** Đủ để con trỏ đi qua khe giữa nút và menu. */
 const HOVER_CLOSE_DELAY = 150;
+
+/** Thẻ của phần chính: `<a>` khi nút có `link`. */
+type ButtonTrigger = HTMLButtonElement | HTMLAnchorElement;
 
 let nextButtonId = 0;
 
@@ -51,7 +59,7 @@ let nextButtonId = 0;
   styleUrls: ['./button.component.scss', './action-popover.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatProgressSpinnerModule, MatTooltipModule, SdIcon],
+  imports: [CommonModule, MatButtonModule, MatProgressSpinnerModule, MatTooltipModule, RouterLink, SdIcon],
   host: {
     '[class.sd-disabled]': 'disabled()',
     '[class.sd-loading]': 'loading()',
@@ -60,11 +68,11 @@ let nextButtonId = 0;
     '[attr.disabled]': 'disabled() ? "true" : null',
   },
 })
-export class SdButton implements OnInit, OnDestroy {
+export class SdButton implements OnInit, DoCheck, OnDestroy {
   readonly entries = contentChildren(SD_BUTTON_ENTRY);
   readonly hasActions = computed(() => this.entries().some(entry => entry.kind === 'item'));
   /** The main part: the whole button, or everything but the arrow when the two are split. */
-  readonly trigger = viewChild<ElementRef<HTMLButtonElement>, ElementRef<HTMLButtonElement>>('trigger', { read: ElementRef });
+  readonly trigger = viewChild<ElementRef<ButtonTrigger>, ElementRef<ButtonTrigger>>('trigger', { read: ElementRef });
   protected readonly arrow = viewChild<ElementRef<HTMLButtonElement>, ElementRef<HTMLButtonElement>>('arrow', { read: ElementRef });
   readonly definitions = viewChild.required<ElementRef<HTMLElement>>('definitions');
   readonly projectedLabel = viewChild<ElementRef<HTMLElement>>('projectedLabel');
@@ -89,15 +97,15 @@ export class SdButton implements OnInit, OnDestroy {
   readonly #menu = computed(() => this.#attached() ?? (this.hasActions() ? this.#items : undefined));
   readonly #listeners = signal(0);
   readonly #hover = inject(SdHoverCapability);
-  /** Có menu mà không gắn `(click)`: bấm cả nút là mở menu. */
-  protected readonly menuOnly = computed(() => !!this.#menu() && !this.#listeners());
-  /** Nút có cả `(click)` lẫn menu, và không mở được menu bằng rê chuột: menu có nút mũi tên riêng. */
+  /** Có menu mà không gắn `(click)` cũng không có `link`: bấm cả nút là mở menu. */
+  protected readonly menuOnly = computed(() => !!this.#menu() && !this.#listeners() && !this.isLink());
+  /** Nút có cả lệnh riêng (`(click)` hoặc `link`) lẫn menu, và không mở được menu bằng rê chuột: menu có nút mũi tên riêng. */
   readonly split = computed(() => !!this.#menu() && !this.menuOnly() && (!this.openOnHover() || this.#hover.none()));
   /** Phần chính là nơi mở menu, nên mang ARIA của menu. */
   protected readonly triggerHasMenu = computed(() => !!this.#menu() && !this.split());
   protected readonly menuOpened = computed(() => !!this.#menu()?.opened());
   protected readonly menuControls = computed(() => (this.menuOpened() ? this.#menu()!.id() : null));
-  #opener?: HTMLButtonElement;
+  #opener?: HTMLElement;
   /** Menu đang mở do rê chuột: tự đóng khi con trỏ rời đi. */
   #openedByHover = false;
   #openTimer?: ReturnType<typeof setTimeout>;
@@ -152,13 +160,13 @@ export class SdButton implements OnInit, OnDestroy {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       event.stopPropagation();
-      this.#open(menu, event.currentTarget as HTMLButtonElement, event.key === 'ArrowUp' ? 'last' : 'first');
+      this.#open(menu, event.currentTarget as HTMLElement, event.key === 'ArrowUp' ? 'last' : 'first');
     }
   }
 
   protected onArrowClick(event: Event): void {
     event.stopPropagation();
-    this.#toggle(event.currentTarget as HTMLButtonElement);
+    this.#toggle(event.currentTarget as HTMLElement);
   }
 
   #usableMenu(): ɵSdButtonMenu | undefined {
@@ -174,14 +182,14 @@ export class SdButton implements OnInit, OnDestroy {
     menu.open(trigger, 'none');
   }
 
-  #open(menu: ɵSdButtonMenu, trigger: HTMLButtonElement, focus: 'first' | 'last'): void {
+  #open(menu: ɵSdButtonMenu, trigger: HTMLElement, focus: 'first' | 'last'): void {
     this.onMenuFocus();
     if (menu.opened()) return menu.focus(focus);
     this.#opener = trigger;
     menu.open(trigger, focus);
   }
 
-  #toggle(trigger: HTMLButtonElement): void {
+  #toggle(trigger: HTMLElement): void {
     const menu = this.#usableMenu();
     if (!menu) return;
     // Lần bấm đầu lên menu đang mở do rê chuột là để giữ nó lại, không phải để đóng.
@@ -207,6 +215,8 @@ export class SdButton implements OnInit, OnDestroy {
   // ==========================================
   private el = inject(ElementRef);
   readonly #injector = inject(Injector);
+  /** `[routerLink]` đặt thẳng lên `<sd-button>`: cách cũ, thay bằng `link`. */
+  readonly #hostRouterLink = inject(RouterLink, { self: true, optional: true });
 
   // ==========================================
   // 2. SIGNAL INPUTS (Bảo mật 100% với Null/Undefined)
@@ -243,6 +253,19 @@ export class SdButton implements OnInit, OnDestroy {
   htmlType = input<SdButtonHtmlType, SdButtonHtmlType | undefined | null>('button', {
     transform: value => value || 'button',
   });
+
+  /**
+   * Đích đến: nút là một liên kết (`<a>`) cùng kiểu dáng, một điểm dừng Tab, mở được thẻ mới. `(click)` vẫn phát. Khi
+   * `disabled` hoặc `loading` thì không có đích.
+   */
+  readonly link = input<SdButtonLink | undefined | null>(undefined);
+  /** Đi cùng `link`. `UrlTree` đã tự mang query params và fragment nên không dùng chung với hai input này. */
+  readonly queryParams = input<Params | undefined | null>(undefined);
+  /** Phần sau dấu `#`, đi cùng `link`. */
+  readonly fragment = input<string | undefined | null>(undefined);
+  /** Nơi mở `link`, vd `_blank`. */
+  readonly target = input<string | undefined | null>(undefined);
+  protected readonly isLink = computed(() => (this.link() ?? null) !== null);
 
   /**
    * Chấm hoặc số ở góc trên phải (thiết kế đợt 2 · F). `true`: chấm; số > 0: số (làm tròn xuống);
@@ -321,6 +344,12 @@ export class SdButton implements OnInit, OnDestroy {
   #subscription = new Subscription();
 
   constructor() {
+    if (isDevMode() && this.#hostRouterLink) {
+      console.warn(
+        '[sd-button] [routerLink] on <sd-button> cannot open a new tab and is not a link for screen readers. Use [link] (with [queryParams], [fragment], target) instead.',
+        this.el.nativeElement
+      );
+    }
     this.#countListeners();
     // Projected text can change without changing our content queries or inputs.
     afterRenderEffect(onCleanup => {
@@ -402,6 +431,11 @@ export class SdButton implements OnInit, OnDestroy {
     );
   }
 
+  ngDoCheck(): void {
+    // why: RouterLink đặt tabindex="0" lên host mỗi khi đích đổi; host không làm gì khi nhận tiêu điểm, nút bên trong mới làm.
+    if (this.#hostRouterLink && this.el.nativeElement.getAttribute('tabindex') === '0') this.el.nativeElement.removeAttribute('tabindex');
+  }
+
   // Nhận click từ thẻ button con bên trong
   onInternalClick(event: Event) {
     event.stopPropagation();
@@ -412,7 +446,7 @@ export class SdButton implements OnInit, OnDestroy {
 
     if (this.menuOnly()) {
       event.preventDefault();
-      this.#toggle(event.currentTarget as HTMLButtonElement);
+      this.#toggle(event.currentTarget as HTMLElement);
       return;
     }
     this.#stopTimers();

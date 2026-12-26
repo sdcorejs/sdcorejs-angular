@@ -17,7 +17,7 @@ Signal-based scroll-spy navigation (OnPush) — pairs a side TOC with the actual
 - New screens
 
 ## When NOT to use
-- For app-level routing → use `routerLink` instead
+- For app-level routing → use `routerLink` on an `<a>`, or `link` of `<sd-button>` when it should look like a button
 - For tab-style content swapping (only one section visible at a time) → use `<sd-tab>`
 - For breadcrumbs → use a dedicated breadcrumb component
 

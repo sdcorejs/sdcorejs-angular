@@ -20,37 +20,82 @@
 @let _indicatorLabelId = indicatorDescribedBy();
 @let _menuHint = menuHint();
 @let _indicator = indicatorView();
+@let _isLink = isLink();
+@let _inert = _disabled || _loading;
+@let _routerLink = _inert ? null : link();
+@let _queryParams = queryParams();
+@let _fragment = fragment() ?? undefined;
+@let _target = target() ?? undefined;
 
+<!-- why: thẻ <a> có đích mới có vai trò link, mở được thẻ mới và chép được địa chỉ. Khi disabled hoặc loading thì bỏ đích
+     (href), giữ vai trò và báo aria-disabled; loading vẫn nhận tiêu điểm như nút thường. -->
 <!-- why: `light` và `fill` là cùng một thẻ: đổi qua lại lúc đang dùng (nút Tìm kiếm của sd-table) không mất tiêu điểm. -->
 @if (_type === 'fill' || _type === 'light') {
-  <button
-    #trigger
-    [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
-    [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
-    [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
-    [attr.aria-label]="_ariaLabel"
-    [attr.aria-describedby]="_describedBy"
-    (keydown)="onTriggerKeydown($event)"
-    (pointerenter)="onTriggerPointerEnter($event)"
-    (pointerleave)="onTriggerPointerLeave()"
-    mat-flat-button
-    class="c-button"
-    [class.c-fill]="_type === 'fill'"
-    [class.c-light]="_type === 'light'"
-    [type]="_htmlType"
-    [ngClass]="buttonClasses()"
-    [disabled]="_disabled"
-    [color]="_color"
-    [attr.data-autoId]="_autoId"
-    [attr.data-disabled]="_disabled ? 'true' : 'false'"
-    [attr.data-loading]="_loading ? 'true' : 'false'"
-    [style.width]="_width"
-    [matTooltip]="_tooltip || ''"
-    [matTooltipDisabled]="_opened"
-    matTooltipPosition="above"
-    (click)="onInternalClick($event)">
-    <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
-  </button>
+  @if (_isLink) {
+    <a
+      #trigger
+      [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
+      [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
+      [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
+      [attr.aria-label]="_ariaLabel"
+      [attr.aria-describedby]="_describedBy"
+      [routerLink]="_routerLink"
+      [queryParams]="_queryParams"
+      [fragment]="_fragment"
+      [target]="_target"
+      [attr.role]="_inert ? 'link' : null"
+      [aria-disabled]="_inert"
+      [tabIndex]="_loading ? 0 : undefined"
+      (keydown)="onTriggerKeydown($event)"
+      (pointerenter)="onTriggerPointerEnter($event)"
+      (pointerleave)="onTriggerPointerLeave()"
+      mat-flat-button
+      class="c-button"
+      [class.c-fill]="_type === 'fill'"
+      [class.c-light]="_type === 'light'"
+      [ngClass]="buttonClasses()"
+      [disabled]="_disabled"
+      [color]="_color"
+      [attr.data-autoId]="_autoId"
+      [attr.data-disabled]="_disabled ? 'true' : 'false'"
+      [attr.data-loading]="_loading ? 'true' : 'false'"
+      [style.width]="_width"
+      [matTooltip]="_tooltip || ''"
+      [matTooltipDisabled]="_opened"
+      matTooltipPosition="above"
+      (click)="onInternalClick($event)">
+      <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
+    </a>
+  } @else {
+    <button
+      #trigger
+      [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
+      [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
+      [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
+      [attr.aria-label]="_ariaLabel"
+      [attr.aria-describedby]="_describedBy"
+      (keydown)="onTriggerKeydown($event)"
+      (pointerenter)="onTriggerPointerEnter($event)"
+      (pointerleave)="onTriggerPointerLeave()"
+      mat-flat-button
+      class="c-button"
+      [class.c-fill]="_type === 'fill'"
+      [class.c-light]="_type === 'light'"
+      [type]="_htmlType"
+      [ngClass]="buttonClasses()"
+      [disabled]="_disabled"
+      [color]="_color"
+      [attr.data-autoId]="_autoId"
+      [attr.data-disabled]="_disabled ? 'true' : 'false'"
+      [attr.data-loading]="_loading ? 'true' : 'false'"
+      [style.width]="_width"
+      [matTooltip]="_tooltip || ''"
+      [matTooltipDisabled]="_opened"
+      matTooltipPosition="above"
+      (click)="onInternalClick($event)">
+      <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
+    </button>
+  }
   @if (_split) {
     <button
       #arrow
@@ -75,32 +120,67 @@
     </button>
   }
 } @else if (_type === 'outline') {
-  <button
-    #trigger
-    [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
-    [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
-    [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
-    [attr.aria-label]="_ariaLabel"
-    [attr.aria-describedby]="_describedBy"
-    (keydown)="onTriggerKeydown($event)"
-    (pointerenter)="onTriggerPointerEnter($event)"
-    (pointerleave)="onTriggerPointerLeave()"
-    mat-stroked-button
-    class="c-button c-outline"
-    [type]="_htmlType"
-    [ngClass]="buttonClasses()"
-    [disabled]="_disabled"
-    [color]="_color"
-    [attr.data-autoId]="_autoId"
-    [attr.data-disabled]="_disabled ? 'true' : 'false'"
-    [attr.data-loading]="_loading ? 'true' : 'false'"
-    [style.width]="_width"
-    [matTooltip]="_tooltip || ''"
-    [matTooltipDisabled]="_opened"
-    matTooltipPosition="above"
-    (click)="onInternalClick($event)">
-    <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
-  </button>
+  @if (_isLink) {
+    <a
+      #trigger
+      [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
+      [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
+      [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
+      [attr.aria-label]="_ariaLabel"
+      [attr.aria-describedby]="_describedBy"
+      [routerLink]="_routerLink"
+      [queryParams]="_queryParams"
+      [fragment]="_fragment"
+      [target]="_target"
+      [attr.role]="_inert ? 'link' : null"
+      [aria-disabled]="_inert"
+      [tabIndex]="_loading ? 0 : undefined"
+      (keydown)="onTriggerKeydown($event)"
+      (pointerenter)="onTriggerPointerEnter($event)"
+      (pointerleave)="onTriggerPointerLeave()"
+      mat-stroked-button
+      class="c-button c-outline"
+      [ngClass]="buttonClasses()"
+      [disabled]="_disabled"
+      [color]="_color"
+      [attr.data-autoId]="_autoId"
+      [attr.data-disabled]="_disabled ? 'true' : 'false'"
+      [attr.data-loading]="_loading ? 'true' : 'false'"
+      [style.width]="_width"
+      [matTooltip]="_tooltip || ''"
+      [matTooltipDisabled]="_opened"
+      matTooltipPosition="above"
+      (click)="onInternalClick($event)">
+      <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
+    </a>
+  } @else {
+    <button
+      #trigger
+      [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
+      [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
+      [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
+      [attr.aria-label]="_ariaLabel"
+      [attr.aria-describedby]="_describedBy"
+      (keydown)="onTriggerKeydown($event)"
+      (pointerenter)="onTriggerPointerEnter($event)"
+      (pointerleave)="onTriggerPointerLeave()"
+      mat-stroked-button
+      class="c-button c-outline"
+      [type]="_htmlType"
+      [ngClass]="buttonClasses()"
+      [disabled]="_disabled"
+      [color]="_color"
+      [attr.data-autoId]="_autoId"
+      [attr.data-disabled]="_disabled ? 'true' : 'false'"
+      [attr.data-loading]="_loading ? 'true' : 'false'"
+      [style.width]="_width"
+      [matTooltip]="_tooltip || ''"
+      [matTooltipDisabled]="_opened"
+      matTooltipPosition="above"
+      (click)="onInternalClick($event)">
+      <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
+    </button>
+  }
   @if (_split) {
     <button
       #arrow
@@ -123,32 +203,67 @@
     </button>
   }
 } @else if (_type === 'text') {
-  <button
-    #trigger
-    [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
-    [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
-    [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
-    [attr.aria-label]="_ariaLabel"
-    [attr.aria-describedby]="_describedBy"
-    (keydown)="onTriggerKeydown($event)"
-    (pointerenter)="onTriggerPointerEnter($event)"
-    (pointerleave)="onTriggerPointerLeave()"
-    mat-button
-    class="c-button c-text"
-    [type]="_htmlType"
-    [ngClass]="buttonClasses()"
-    [disabled]="_disabled"
-    [color]="_color"
-    [attr.data-autoId]="_autoId"
-    [attr.data-disabled]="_disabled ? 'true' : 'false'"
-    [attr.data-loading]="_loading ? 'true' : 'false'"
-    [style.width]="_width"
-    [matTooltip]="_tooltip || ''"
-    [matTooltipDisabled]="_opened"
-    matTooltipPosition="above"
-    (click)="onInternalClick($event)">
-    <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
-  </button>
+  @if (_isLink) {
+    <a
+      #trigger
+      [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
+      [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
+      [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
+      [attr.aria-label]="_ariaLabel"
+      [attr.aria-describedby]="_describedBy"
+      [routerLink]="_routerLink"
+      [queryParams]="_queryParams"
+      [fragment]="_fragment"
+      [target]="_target"
+      [attr.role]="_inert ? 'link' : null"
+      [aria-disabled]="_inert"
+      [tabIndex]="_loading ? 0 : undefined"
+      (keydown)="onTriggerKeydown($event)"
+      (pointerenter)="onTriggerPointerEnter($event)"
+      (pointerleave)="onTriggerPointerLeave()"
+      mat-button
+      class="c-button c-text"
+      [ngClass]="buttonClasses()"
+      [disabled]="_disabled"
+      [color]="_color"
+      [attr.data-autoId]="_autoId"
+      [attr.data-disabled]="_disabled ? 'true' : 'false'"
+      [attr.data-loading]="_loading ? 'true' : 'false'"
+      [style.width]="_width"
+      [matTooltip]="_tooltip || ''"
+      [matTooltipDisabled]="_opened"
+      matTooltipPosition="above"
+      (click)="onInternalClick($event)">
+      <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
+    </a>
+  } @else {
+    <button
+      #trigger
+      [attr.aria-haspopup]="_triggerHasMenu ? 'menu' : null"
+      [attr.aria-expanded]="_triggerHasMenu ? _opened : null"
+      [attr.aria-controls]="_triggerHasMenu ? _menuControls : null"
+      [attr.aria-label]="_ariaLabel"
+      [attr.aria-describedby]="_describedBy"
+      (keydown)="onTriggerKeydown($event)"
+      (pointerenter)="onTriggerPointerEnter($event)"
+      (pointerleave)="onTriggerPointerLeave()"
+      mat-button
+      class="c-button c-text"
+      [type]="_htmlType"
+      [ngClass]="buttonClasses()"
+      [disabled]="_disabled"
+      [color]="_color"
+      [attr.data-autoId]="_autoId"
+      [attr.data-disabled]="_disabled ? 'true' : 'false'"
+      [attr.data-loading]="_loading ? 'true' : 'false'"
+      [style.width]="_width"
+      [matTooltip]="_tooltip || ''"
+      [matTooltipDisabled]="_opened"
+      matTooltipPosition="above"
+      (click)="onInternalClick($event)">
+      <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
+    </button>
+  }
   @if (_split) {
     <button
       #arrow
@@ -218,6 +333,23 @@
 </ng-template>
 
 <div #definitions hidden></div>
+<ng-template #itemContent let-entry>
+  @let _prefix = entry.prefixIcon();
+  @let _suffix = entry.suffixIcon();
+  @let _entryFontSet = entry.fontSet();
+  @let _checked = entry.checked();
+
+  @if (_checked !== undefined) {
+    <sd-icon class="sd-action-check" [name]="_checked ? 'check_box' : 'check_box_outline_blank'" aria-hidden="true" />
+  }
+  @if (_prefix) {
+    <sd-icon [name]="_prefix" [fontSet]="_entryFontSet" />
+  }
+  <span class="sd-action-label"><ng-container [ngTemplateOutlet]="entry.template()" /></span>
+  @if (_suffix) {
+    <sd-icon [name]="_suffix" [fontSet]="_entryFontSet" />
+  }
+</ng-template>
 <ng-template #actionMenu>
   <div
     class="sd-action-popover"
@@ -236,35 +368,42 @@
           <div class="sd-action-heading">{{ entry.title() }}</div>
         }
       } @else {
-        @let _prefix = entry.prefixIcon();
-        @let _suffix = entry.suffixIcon();
         @let _entryColor = entry.color();
         @let _entryDisabled = entry.disabled();
-        @let _entryFontSet = entry.fontSet();
         @let _checked = entry.checked();
-        <button
-          type="button"
-          [attr.role]="_checked === undefined ? 'menuitem' : 'menuitemcheckbox'"
-          [attr.aria-checked]="_checked === undefined ? null : _checked"
-          class="sd-action-item"
-          [class.sd-action-item--checked]="_checked === true"
-          [disabled]="_entryDisabled"
-          [attr.aria-disabled]="_entryDisabled"
-          [attr.data-autoid]="entry.autoId()"
-          [style.--sd-action-accent]="_entryColor ? 'var(--sd-' + _entryColor + ')' : null"
-          [matTooltip]="entry.tooltip() || ''"
-          (click)="activateItem(entry, $event)">
-          @if (_checked !== undefined) {
-            <sd-icon class="sd-action-check" [name]="_checked ? 'check_box' : 'check_box_outline_blank'" aria-hidden="true" />
-          }
-          @if (_prefix) {
-            <sd-icon [name]="_prefix" [fontSet]="_entryFontSet" />
-          }
-          <span class="sd-action-label"><ng-container [ngTemplateOutlet]="entry.template()" /></span>
-          @if (_suffix) {
-            <sd-icon [name]="_suffix" [fontSet]="_entryFontSet" />
-          }
-        </button>
+        @let _entryLink = _checked === undefined ? entry.link() : null;
+        @if (_entryLink !== null && _entryLink !== undefined) {
+          <a
+            role="menuitem"
+            tabindex="-1"
+            class="sd-action-item"
+            [routerLink]="_entryDisabled ? null : _entryLink"
+            [queryParams]="entry.queryParams()"
+            [fragment]="entry.fragment() ?? undefined"
+            [target]="entry.target() ?? undefined"
+            [attr.aria-disabled]="_entryDisabled"
+            [attr.data-autoid]="entry.autoId()"
+            [style.--sd-action-accent]="_entryColor ? 'var(--sd-' + _entryColor + ')' : null"
+            [matTooltip]="entry.tooltip() || ''"
+            (click)="activateItem(entry, $event)">
+            <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: entry }" />
+          </a>
+        } @else {
+          <button
+            type="button"
+            [attr.role]="_checked === undefined ? 'menuitem' : 'menuitemcheckbox'"
+            [attr.aria-checked]="_checked === undefined ? null : _checked"
+            class="sd-action-item"
+            [class.sd-action-item--checked]="_checked === true"
+            [disabled]="_entryDisabled"
+            [attr.aria-disabled]="_entryDisabled"
+            [attr.data-autoid]="entry.autoId()"
+            [style.--sd-action-accent]="_entryColor ? 'var(--sd-' + _entryColor + ')' : null"
+            [matTooltip]="entry.tooltip() || ''"
+            (click)="activateItem(entry, $event)">
+            <ng-container [ngTemplateOutlet]="itemContent" [ngTemplateOutletContext]="{ $implicit: entry }" />
+          </button>
+        }
       }
     }
   </div>

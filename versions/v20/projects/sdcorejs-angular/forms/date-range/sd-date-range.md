@@ -143,6 +143,10 @@ Applied automatically on `<sd-date-range>` for styling hooks:
 
 Both range fields are `matStartDate` / `matEndDate`, so Angular Material re-parses them after every keystroke. They use `SdStrictDateFnsAdapter`, which refuses text the user has not finished typing — `11/12/2` no longer becomes year 0002 and a bare `11` no longer becomes year 1100 through the `parseISO` century fallback.
 
+## Calendar language
+
+The calendar follows the language of `I18nService`: weekdays, months, the names of the days for screen readers, the names of its buttons, and the first day of the week (Monday in `vi` and `zh`, Sunday in `en`, `ja` and `ko`). A language changed at runtime applies the next time the calendar opens. The text in the fields stays `dd/MM/yyyy`. To name the buttons yourself, provide a `MatDatepickerIntl` in the application: a label that differs from Material's default is kept.
+
 ## Public methods & getters
 
 | Member                 | Kind                         | Description                                                                                                                                                                              |

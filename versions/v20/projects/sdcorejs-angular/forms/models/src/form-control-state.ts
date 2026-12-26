@@ -3,6 +3,8 @@ import { AbstractControl } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { startWith } from 'rxjs/operators';
 
+import { trackValidators } from './validator-revision';
+
 export interface SdFormControlSnapshot<T> {
   value: T | undefined;
   disabled: boolean;
@@ -13,7 +15,8 @@ export interface SdFormControlSnapshot<T> {
 /**
  * Wrap an AbstractControl Signal into a reactive snapshot signal.
  *
- * Re-emits on every value, status, touched, or dirty change so
+ * Re-emits on every value, status, touched, or dirty change, and when
+ * the form connector adds or removes validators, so
  * downstream consumers can derive `data-disabled`, `data-value`,
  * `data-empty`, and `data-invalid` host-binding attributes from a
  * single, lazily evaluated signal.
@@ -69,6 +72,7 @@ export function sdFormControlState<T = unknown>(control: Signal<AbstractControl<
     if (!_control) {
       return { value: undefined, disabled: false, invalid: false, touched: false };
     }
+    trackValidators(_control);
 
     return {
       value: _control.value as T,

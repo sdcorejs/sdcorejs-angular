@@ -21,6 +21,8 @@ $column-gutter: max(24px, calc((100% - var(--sd-page-column-max)) / 2 + 24px));
 }
 
 .c-page-header {
+  // why: phần tử vẫn mang class `bg-white` (hợp đồng DOM của header), mà utility đó là màu trắng ở mọi mode kèm !important.
+  background: var(--sd-page-header-bg, #ffffff) !important;
   box-shadow: 0px 1px 2px 0px var(--sd-page-shadow, rgba(47, 49, 54, 0.1019607843));
   z-index: 1;
   position: relative;
@@ -77,6 +79,23 @@ $column-gutter: max(24px, calc((100% - var(--sd-page-column-max)) / 2 + 24px));
   &:focus-visible {
     outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, var(--sd-primary));
     outline-offset: 2px;
+  }
+}
+
+// Điện thoại: khi không đủ một hàng, headerRight xuống dưới tên trang và mô tả, bám mép cuối. Đủ chỗ thì vẫn một hàng.
+// why: ::ng-deep vì phần tử headerRight thuộc template của consumer, không mang attribute scope của sd-page.
+@media (max-width: 767.98px) {
+  .c-page-header > .justify-content-between {
+    flex-wrap: wrap;
+    gap: 12px;
+
+    > :first-child {
+      min-width: 0;
+    }
+
+    ::ng-deep > :is([headerRight], [sdHeaderRight]) {
+      margin-inline-start: auto;
+    }
   }
 }
 

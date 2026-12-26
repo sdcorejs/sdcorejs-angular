@@ -1,7 +1,7 @@
 import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import { SdBadge } from '@sdcorejs/angular/components/badge';
 import { SdButton } from '@sdcorejs/angular/components/button';
@@ -30,7 +30,6 @@ import { canUpdateOrder, orderApprovalBadge, orderStatusBadge, type OrderAction,
   imports: [
     AsyncPipe,
     NgTemplateOutlet,
-    RouterLink,
     SdPageComponent,
     SdSideDrawer,
     SdBadge,
@@ -89,7 +88,7 @@ import { canUpdateOrder, orderApprovalBadge, orderStatusBadge, type OrderAction,
           color="primary"
           autoId="order-update"
           [disabled]="pending()"
-          [routerLink]="['../update']" />
+          [link]="['../update']" />
       }
     </ng-template>
 

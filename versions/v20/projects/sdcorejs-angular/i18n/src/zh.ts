@@ -345,6 +345,8 @@ export const ZH_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.form.select.selectAllCount': '已选择 {selected}/{total}',
   'core.form.select.selected-count': '已选择 {count} 项',
   'core.form.select.clear': '清除',
+  'core.form.select.not-found': '未找到',
+  'core.form.select.label-unavailable': '名称加载失败',
 
   // ---- Forms: textarea ----
   'core.form.textarea.required': '请输入内容',
@@ -1104,6 +1106,16 @@ export const ZH_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.module.layout.menu.unpin': '取消固定 {title}',
 
   // ---- Per-control accessible names (replacing borrowed keys) ----
+  'core.form.calendar.prev-month': '上个月',
+  'core.form.calendar.next-month': '下个月',
+  'core.form.calendar.prev-year': '上一年',
+  'core.form.calendar.next-year': '下一年',
+  'core.form.calendar.prev-years': '前 24 年',
+  'core.form.calendar.next-years': '后 24 年',
+  'core.form.calendar.choose-date': '选择日期',
+  'core.form.calendar.choose-month': '选择年月',
+  'core.form.calendar.close': '关闭日历',
+  'core.form.calendar.comparison': '对比时间段',
   'core.form.date.open-picker': '打开日历',
   'core.form.datetime.open-picker': '打开日历',
   'core.form.date-range.open-picker': '打开日历',

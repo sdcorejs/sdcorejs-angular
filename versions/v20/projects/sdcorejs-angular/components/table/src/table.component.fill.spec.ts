@@ -84,6 +84,29 @@ describe('SdTable fill mode', () => {
     expect(row.getBoundingClientRect().height).toBe(36);
   }));
 
+  it('keeps 6px between the text of a multi-line cell and the row lines', fakeAsync(() => {
+    render({
+      items: () => [
+        { id: 1, name: 'Một dòng' },
+        { id: 2, name: 'Tên rất dài của một đơn hàng cần xuống dòng '.repeat(12) },
+      ],
+    });
+    const [oneLine, multiLine] = Array.from(table().querySelectorAll<HTMLElement>('tr.c-row'));
+    expect(oneLine.getBoundingClientRect().height).toBe(36);
+
+    const cell = multiLine.querySelector<HTMLElement>('desktop-cell')!;
+    const text = document.createRange();
+    text.selectNodeContents(cell);
+    const lines = Array.from(text.getClientRects());
+    const row = multiLine.getBoundingClientRect();
+    expect(row.height).toBeGreaterThan(36);
+    expect(Math.min(...lines.map(line => line.top)) - row.top).toBeGreaterThanOrEqual(6);
+    expect(row.bottom - Math.max(...lines.map(line => line.bottom))).toBeGreaterThanOrEqual(6);
+
+    table().style.setProperty('--sd-table-cell-padding-block', '2px');
+    expect(multiLine.getBoundingClientRect().height).toBe(row.height - 8);
+  }));
+
   it('keeps its own height without a layout target', fakeAsync(() => {
     render();
     expect(table().classList).not.toContain('sd-table--fill');

@@ -12,13 +12,13 @@ Standard action button — used everywhere a user triggers an action (save, canc
 
 ## When to use
 - Submit forms, trigger CRUD actions, confirm dialogs, toolbar actions
-- Navigate within app (combine with `[routerLink]` on the host)
+- Go to another screen: set [`link`](#link), and the button is a real link
 - Open a modal, drawer, or panel
 - Bulk action on selected list rows
 - Header `headerLeft` / `headerRight` slot of `<sd-page>`
 
 ## When NOT to use
-- For pure text links → use `<sd-anchor>` instead
+- For a link inside text → use a plain `<a routerLink>`
 - For icon-only "menu launchers" inside complex toolbars → use `<sd-quick-action>` instead (it adds a popover)
 - For tab switchers → use `<sd-tab>` instead
 - For status badges → use `<sd-badge>`
@@ -30,10 +30,14 @@ Standard action button — used everywhere a user triggers an action (save, canc
 | `type` | `'fill' \| 'light' \| 'outline' \| 'text'` | `'light'` | Visual variant. `fill`=primary action, `light`=default, `outline`=secondary, `text`=Material text button style. |
 | `color` | `SdButtonColor` = `Color \| 'black'` | `'secondary'` | `Color` (from `@sdcorejs/utils/models`) is exactly `'primary' \| 'secondary' \| 'info' \| 'success' \| 'warning' \| 'error'`. `'black'` is a button-only extra. There is no `accent` or `warn` — those are Angular Material's palette names, not SDCoreJS tokens. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` | Height: sm = 32px, md = 40px, lg = 48px. Typography follows the underlying Angular Material button. |
-| `htmlType` | `'button' \| 'submit' \| 'reset'` | `'button'` | Sets the underlying `<button type="...">`. Use `'submit'` only when the button is INSIDE a `<form>`. |
+| `htmlType` | `'button' \| 'submit' \| 'reset'` | `'button'` | Sets the underlying `<button type="...">`. Use `'submit'` only when the button is INSIDE a `<form>`. No effect with `link`. |
 | `title` | `string` | `undefined` | Visible label. Required unless icon-only. |
 | `width` | `string` | `undefined` | Optional CSS width override (e.g. `'160px'`, `'100%'`). |
 | `tooltip` | `string` | `undefined` | Hover tooltip (Material tooltip, position above). |
+| `link` | `SdButtonLink` = `string \| readonly unknown[] \| UrlTree`, or `null` | `undefined` | Where the button goes, in the forms `routerLink` accepts. The button renders an `<a>`. See [Link](#link). |
+| `queryParams` | `Params \| null` | `undefined` | Query params of `link`. Not with a `UrlTree`, which carries its own. |
+| `fragment` | `string \| null` | `undefined` | The part after `#`, with `link`. Not with a `UrlTree`. |
+| `target` | `string \| null` | `undefined` | Where `link` opens, such as `_blank`. |
 | `prefixIcon` | `string` | `undefined` | Icon name (Material font set). Renders left of title. |
 | `suffixIcon` | `string` | `undefined` | Icon name. Renders right of title. |
 | `fontSet` | `SdIconSet` | `undefined` | Optional icon set override passed to `<sd-icon>`. Leave unset to inherit `provideSdIcon({ defaultFontSet })`. |
@@ -75,6 +79,28 @@ Standard action button — used everywhere a user triggers an action (save, canc
 - Use `fill` + `primary` for the principal action, `outline` + `secondary` for secondary toolbar actions, and `text` for less prominent actions. Existing defaults stay unchanged.
 - Desktop `sm` stays 32px; mobile hosts should keep enough space between controls and allow toolbar wrapping. There is no new `xs` size.
 
+## Link
+
+With `link` the button is an `<a>` in the same look and size. Use it for every button that only opens another screen.
+
+```html
+<sd-button title="Tạo khách hàng" type="fill" color="primary" prefixIcon="add" link="/customer/create" />
+<sd-button title="Cập nhật" [link]="['/customer', customer().id, 'update']" [queryParams]="{ from: 'detail' }" />
+<sd-button type="text" prefixIcon="open_in_new" tooltip="Mở báo cáo" link="/report" target="_blank" />
+```
+
+- It is one Tab stop with the role `link`, named by `title` (or `tooltip` when it only has an icon). Enter opens it. Ctrl/Cmd + click, the middle button and the browser's own menu open a new tab with the full address, query params included.
+- `(click)` still fires on a plain or Ctrl/Cmd click, for example to log it. Do not navigate there again.
+- `disabled` and `loading` take the address away, so nothing opens it. The element keeps the role `link` and gets `aria-disabled="true"`. As with a normal button, a disabled one leaves the Tab order and a loading one keeps the focus.
+- With `sd-button-item` the link keeps its own click and the menu opens from the arrow, as with `(click)`. Menu items take `link`, `queryParams`, `fragment` and `target` too.
+- `link` is for routes of the app. For a file or another site, use a plain `<a href>`.
+- `[routerLink]` on `<sd-button>` keeps navigating on a click, but it is not a link: no new tab, and screen readers announce a button. The button removes the empty Tab stop that `routerLink` adds and warns in development mode.
+
+  ```diff
+  -<sd-button title="Tạo mới" routerLink="/customer/create" [queryParams]="params" />
+  +<sd-button title="Tạo mới" link="/customer/create" [queryParams]="params" />
+  ```
+
 ## Permission gating
 The button itself does NOT enforce permission — wrap with the `*sdPermission` directive:
 
@@ -103,8 +129,9 @@ A dot or a count on the top-end corner, for unread items, pending work or a stat
 - **Accessibility**: `indicatorLabel` renders as a visually hidden span whose id is added to the button's `aria-describedby`; the button keeps its accessible name (`title`, or `tooltip` when icon-only). Without a label the indicator is decorative. A changing count is not announced (no live region).
 
 ## Accessibility
-- Always set `title` OR `tooltip` for icon-only buttons: an icon-only button exposes its `tooltip` as `aria-label` on the inner `<button>` (the icon itself is `aria-hidden`). Buttons with a visible `title` keep that text as their accessible name.
+- Always set `title` OR `tooltip` for icon-only buttons: an icon-only button exposes its `tooltip` as `aria-label` on the inner `<button>` or `<a>` (the icon itself is `aria-hidden`). Buttons with a visible `title` keep that text as their accessible name.
 - `disabled` correctly sets `aria-disabled` via Material under the hood
+- A button that opens another screen uses `link`, so it is announced as a link and can open in a new tab
 - Throttling avoids accidental double-submit on rapid clicks
 - **Focus ring**: the component clears the default outline (`&:focus { outline: none }`) so mouse users see no border, but restores a visible ring on `:focus-visible` (`2px solid var(--sd-primary)`, `outline-offset: 2px`). Keyboard users always see where focus is. Do not add a blanket `outline: none` in consumer styles without a `:focus-visible` replacement.
 
@@ -187,7 +214,7 @@ or a suffix disappears; this existing layout behavior is separate from the stabl
 
 ## E2E test attributes
 
-Rendered on the inner `<button mat-*-button class="c-button">` element (same anchor as `data-autoid`, one per the 4 button-type branches):
+Rendered on the inner `<button mat-*-button class="c-button">` element, or the `<a>` in its place with `link` (same anchor as `data-autoid`, one per the 4 button-type branches):
 
 | Attribute | Value | Source |
 |---|---|---|
@@ -203,15 +230,17 @@ await expect(btn).toHaveAttribute('data-loading', 'false');
 ```
 
 ## Anti-patterns
-- ❌ `<sd-button (click)="navigate()">` for navigation — use `<sd-anchor>` so right-click "open in new tab" works
-- ❌ Adding `[routerLink]` directly on `<sd-button>` host — better is wrapping the button in an `<a [routerLink]>` OR using `<sd-anchor>`
+- ❌ `<sd-button (click)="navigate()">` for navigation — use `link` so "open in new tab" works
+- ❌ `[routerLink]` on the `<sd-button>` host — use `link`, `queryParams` and `fragment`
+- ❌ Wrapping `<sd-button>` in an `<a>` — a button inside a link is invalid HTML and has two Tab stops; use `link`
 - ❌ Manually toggling visibility based on permission inside the parent component — use `*sdPermission` directive instead
 - ❌ Using `disabled` to hide a button — use `*sdPermission` for permission gating, `*ngIf` for conditional rendering, `disabled` ONLY for transient states (form invalid, loading)
 - ❌ Stacking multiple `<sd-button type="fill">` next to each other — only ONE primary action per region; the rest should be `text`, `light`, or `outline`
 - ❌ `htmlType="submit"` outside of a `<form>` — clicks won't behave specially, but it confuses readers
 
 ## Related
-- `<sd-anchor>` — text/link variant (use for navigation)
+- `<sd-anchor>` — table of contents that jumps between the sections of one page (not for routes)
+- `<sd-card>` — takes `link`, `queryParams` and `target` in the same way
 - `<sd-quick-action>` — icon-only button with popover menu
 - `<sd-badge>` — status indicator (not clickable)
 - `<sd-tab>` — tab-bar selector
@@ -245,6 +274,7 @@ Có ít nhất một `sd-button-item` thì button có menu, mở bằng CDK Over
 | disabled | boolean, false | Không chạy và bỏ qua khi điều hướng bàn phím |
 | checked | boolean nullable, undefined | `true`/`false`: mục bật/tắt (`menuitemcheckbox`, `aria-checked`, ô chọn ở đầu mục), kích hoạt không đóng menu. `null`/`undefined`: mục lệnh thường |
 | tooltip | string nullable | Tooltip Material hiện có |
+| link / queryParams / fragment / target | như input cùng tên của `sd-button` | Mục là thẻ `<a>` nên mở được thẻ mới; Enter và Space đều đi tới. Không có tác dụng trên mục có `checked` |
 | autoId | string nullable | Giá trị data-autoid trên native menuitem, giữ nguyên chuỗi |
 | click | Event output | Phát một lần sau khi popover đóng; mục có `checked` phát khi menu vẫn mở |
 | projected content | nội dung trình bày | Label menuitem |
@@ -265,7 +295,7 @@ Divider có `title` tùy chọn để đặt heading cho nhóm; không focus/cli
 
 ### Nút vừa chạy lệnh vừa có menu
 
-Có gắn `(click)` hay không, cùng với `openOnHover`, quyết định menu mở bằng cách nào:
+Có gắn `(click)` hay không, cùng với `openOnHover`, quyết định menu mở bằng cách nào. Nút có `link` tính như có gắn `(click)`: bấm thì đi tới đích.
 
 | | Không gắn `(click)` | Có gắn `(click)` |
 |---|---|---|
@@ -298,7 +328,7 @@ Có gắn `(click)` hay không, cùng với `openOnHover`, quyết định menu 
 
 - Enter và Space chạy `(click)` nếu có, không thì mở menu. ↓ mở menu ở mục đầu, ↑ ở mục cuối, cả trên nút lẫn trên mũi tên.
 - Trong menu: ↑ ↓ Home End để đi, Enter hoặc Space để chọn, Esc đóng và trả tiêu điểm về phần đã mở menu, Tab đóng và đi tiếp.
-- Phần mở menu mang `aria-haspopup`, `aria-expanded`, `aria-controls`. Không có mũi tên thì nút có thêm mô tả ẩn cho biết ↓ mở menu (`core.component.button.menu-hint`). Mũi tên có tên "Mở menu: {label}" (`core.component.button.menu-of`), hoặc "Mở menu" khi nút không có tên.
+- Phần mở menu mang `aria-haspopup`, `aria-expanded`, `aria-controls`. Không có mũi tên thì nút có thêm mô tả ẩn cho biết ↓ mở menu (`core.component.button.menu-hint`). Mũi tên có tên "Mở menu của {label}" (`core.component.button.menu-of`), hoặc "Mở menu" khi nút không có tên.
 - Nút chỉ có icon nên có `tooltip` để làm tên. Tooltip không hiện khi menu đang mở.
 
 Bấm ra ngoài thì đóng menu và giữ tiêu điểm ở chỗ vừa bấm; menu không giữ tiêu điểm bên trong. Menu đặt lại vị trí khi cuộn hoặc đổi kích thước, lật lên khi thiếu chỗ, và bị huỷ cùng nút. `click` của mục chạy sau khi menu đóng, nên mở dialog từ đó không tranh tiêu điểm.

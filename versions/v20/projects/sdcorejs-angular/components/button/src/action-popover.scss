@@ -6,6 +6,15 @@
 
   .sd-action-item {
     @include panel.item;
+    text-decoration: none; // Mục có `link` là thẻ <a>.
+
+    // why: <a> không có :disabled.
+    &[aria-disabled='true'],
+    &[aria-disabled='true']:hover:not(:disabled) {
+      background: transparent;
+      opacity: 0.45;
+      cursor: default;
+    }
   }
   .sd-action-label {
     flex: 1;

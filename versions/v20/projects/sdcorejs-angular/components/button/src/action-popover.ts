@@ -25,7 +25,7 @@ export class SdActionPopover {
   readonly #overlay = inject(Overlay);
   readonly #views = inject(ViewContainerRef);
   #ref?: OverlayRef;
-  #trigger?: HTMLButtonElement;
+  #trigger?: HTMLElement;
   #subscriptions = new Subscription();
   #focused?: HTMLElement;
 
@@ -34,7 +34,7 @@ export class SdActionPopover {
   }
 
   /** Opens next to `trigger` and focuses the first (`last`: the last) enabled item; on an open menu only moves the focus. */
-  open(template: TemplateRef<unknown>, trigger: HTMLButtonElement, last = false, focus = true): void {
+  open(template: TemplateRef<unknown>, trigger: HTMLElement, last = false, focus = true): void {
     if (this.opened()) {
       if (focus) this.focus(last ? -1 : 0);
       return;
@@ -74,11 +74,11 @@ export class SdActionPopover {
     this.#ref = undefined;
     this.#focused = undefined;
     this.opened.set(false);
-    if (restore && trigger?.isConnected && !trigger.disabled) trigger.focus();
+    if (restore && trigger?.isConnected && !trigger.matches(':disabled')) trigger.focus();
   }
 
-  private items(): HTMLButtonElement[] {
-    return Array.from(this.#ref?.overlayElement.querySelectorAll<HTMLButtonElement>('button.sd-action-item:not(:disabled)') ?? []);
+  private items(): HTMLElement[] {
+    return Array.from(this.#ref?.overlayElement.querySelectorAll<HTMLElement>('.sd-action-item:not([aria-disabled="true"])') ?? []);
   }
 
   focus(index: number): void {
@@ -97,13 +97,13 @@ export class SdActionPopover {
       this.close();
       return;
     }
-    if (this.#focused && (!this.#focused.isConnected || this.#focused.matches(':disabled'))) this.focus(0);
+    if (this.#focused && (!this.#focused.isConnected || this.#focused.matches('[aria-disabled="true"]'))) this.focus(0);
     this.#ref?.updatePosition();
   }
 
   keydown(event: KeyboardEvent): void {
     const items = this.items();
-    const index = items.indexOf(event.target as HTMLButtonElement);
+    const index = items.indexOf(event.target as HTMLElement);
     switch (event.key) {
       case 'ArrowDown':
         this.focus(index + 1);
@@ -119,6 +119,11 @@ export class SdActionPopover {
         break;
       case 'Escape':
         this.close(true);
+        break;
+      case ' ':
+        // why: Space kích hoạt mọi menuitem; `<button>` tự làm, `<a>` thì trình duyệt chỉ cuộn trang.
+        if (!(event.target instanceof HTMLAnchorElement)) return;
+        event.target.click();
         break;
       case 'Tab':
         this.close(true);

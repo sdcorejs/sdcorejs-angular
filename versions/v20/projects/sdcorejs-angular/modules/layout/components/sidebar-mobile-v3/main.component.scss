@@ -12,6 +12,7 @@
 // why: The mobile shell uses a consistent app-bar height above projected content.
 .sd-sidebar-mobile-v3__topbar {
   min-height: 56px;
+  background: var(--sd-sidebar-bg, #ffffff);
 }
 
 // why: Custom drawer controls require compact touch-friendly targets.
@@ -55,6 +56,7 @@
 
 // why: The unified mobile drawer slides from the left and cannot exceed the viewport width.
 .sd-sidebar-mobile-v3__drawer {
+  background: var(--sd-sidebar-bg, #ffffff);
   position: fixed;
   z-index: var(--sd-z-drawer-mobile, 50);
   inset: 0 auto 0 0;
@@ -79,7 +81,7 @@
   top: -12px;
   margin: -12px;
   padding: 12px;
-  background: var(--sd-white, #fff);
+  background: var(--sd-sidebar-bg, #ffffff);
 }
 
 // why: Navigation motion must respect the user's reduced-motion preference.

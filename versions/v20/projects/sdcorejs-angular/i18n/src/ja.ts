@@ -346,6 +346,8 @@ export const JA_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.form.select.selectAllCount': '{total} 件中 {selected} 件を選択',
   'core.form.select.selected-count': '{count} 件選択',
   'core.form.select.clear': 'クリア',
+  'core.form.select.not-found': '見つかりません',
+  'core.form.select.label-unavailable': '名称を読み込めませんでした',
 
   // ---- Forms: textarea ----
   'core.form.textarea.required': '入力してください',
@@ -1111,6 +1113,16 @@ export const JA_MESSAGES: Record<keyof typeof EN_MESSAGES, string> = {
   'core.module.layout.menu.unpin': '{title} のピン留めを解除',
 
   // ---- Per-control accessible names (replacing borrowed keys) ----
+  'core.form.calendar.prev-month': '前の月',
+  'core.form.calendar.next-month': '次の月',
+  'core.form.calendar.prev-year': '前の年',
+  'core.form.calendar.next-year': '次の年',
+  'core.form.calendar.prev-years': '前の24年',
+  'core.form.calendar.next-years': '次の24年',
+  'core.form.calendar.choose-date': '日付を選択',
+  'core.form.calendar.choose-month': '年月を選択',
+  'core.form.calendar.close': 'カレンダーを閉じる',
+  'core.form.calendar.comparison': '比較期間',
   'core.form.date.open-picker': 'カレンダーを開く',
   'core.form.datetime.open-picker': 'カレンダーを開く',
   'core.form.date-range.open-picker': 'カレンダーを開く',

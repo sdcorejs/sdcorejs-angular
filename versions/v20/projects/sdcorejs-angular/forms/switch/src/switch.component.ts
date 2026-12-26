@@ -108,6 +108,8 @@ export class SdSwitch implements OnInit, OnDestroy {
   // ('Vui lòng nhập thông tin') vì catalog i18n chưa có key riêng cho switch.
   readonly errorMessage = computed<string | undefined>(() => {
     void this.#state();
+    // why: connector gắn validator không phát event nên #state không tick khi `[required]` đổi lúc runtime.
+    void this.required();
     return this.formControl.errors?.['required'] ? this.#i18n.t('core.form.input.required') : undefined;
   });
 
