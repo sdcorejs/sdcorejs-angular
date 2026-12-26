@@ -128,6 +128,58 @@ describe('SdUnsavedChangesService', () => {
     expect(confirm).toHaveBeenCalledTimes(1);
   });
 
+  // why: lưu xong tự sang trang chi tiết là cách viết quen; form chỉ hết bẩn khi save trả về, nên lần điều hướng trong save
+  // từng chờ chính lần hỏi đang chạy save đó. Hai bên chờ nhau: trang không rời được và mọi lần hỏi sau cũng treo.
+  it('does not deadlock when "save and leave" runs a save that navigates and waits for it', async () => {
+    const dirty = signal(true);
+    const nested: boolean[] = [];
+    service.register({
+      id: 'editor',
+      isDirty: dirty,
+      save: async () => {
+        nested.push(await service.confirmLeave({ reason: 'navigation' }));
+        dirty.set(false);
+      },
+    });
+    confirm.and.resolveTo('save');
+
+    const timeout = new Promise<'timeout'>(resolve => setTimeout(() => resolve('timeout'), 200));
+    expect(await Promise.race([service.confirmLeave({ reason: 'navigation' }), timeout])).toBe(true);
+    // The save can still fail at that point, so the inner navigation stays.
+    expect(nested).toEqual([false]);
+    expect(confirm).toHaveBeenCalledTimes(1);
+
+    // The scope is free again: a later change is asked about.
+    dirty.set(true);
+    confirm.and.resolveTo('cancel');
+    expect(await Promise.race([service.confirmLeave(), timeout])).toBe(false);
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays when another navigation arrives while a dirty form is still being saved', async () => {
+    const dirty = signal(true);
+    const started = deferred<void>();
+    const stored = deferred<void>();
+    service.register({
+      id: 'editor',
+      isDirty: dirty,
+      save: async () => {
+        started.resolve();
+        await stored.promise;
+        dirty.set(false);
+      },
+    });
+    confirm.and.resolveTo('save');
+
+    const leaving = service.confirmLeave({ reason: 'navigation' });
+    await started.promise;
+    expect(await service.confirmLeave({ reason: 'navigation' })).toBeFalse();
+    stored.resolve();
+
+    expect(await leaving).toBeTrue();
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
   it('asks the adapter passed to confirmLeave instead of the provided one', async () => {
     const dirty = signal(true);
     service.register({ id: 'editor', isDirty: dirty, message: 'Đơn hàng chưa lưu.', discard: () => dirty.set(false) });

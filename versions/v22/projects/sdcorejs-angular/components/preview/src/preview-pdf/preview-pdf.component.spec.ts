@@ -489,6 +489,125 @@ describe('SdPreviewPdf', () => {
       expect(stage.scrollWidth).toBe(stage.clientWidth);
     });
 
+    describe('hidden viewer (background tab, minimised window)', () => {
+      async function setHidden(hidden: boolean): Promise<void> {
+        fixture.nativeElement.style.display = hidden ? 'none' : 'block';
+        browser.resizeListener?.();
+        await settle();
+      }
+
+      async function openLongDocument(): Promise<HTMLElement> {
+        const stage = await open(768, 8);
+        // The real ResizeObserver reports the first box, and the scrollbar that comes with the pages.
+        browser.resizeListener?.();
+        await settle();
+        return stage;
+      }
+
+      async function scrollTo(stage: HTMLElement, top: number): Promise<void> {
+        stage.scrollTop = top;
+        stage.dispatchEvent(new Event('scroll'));
+        await settle();
+      }
+
+      it('comes back at the same reading position, however often it is hidden', async () => {
+        const stage = await openLongDocument();
+        await scrollTo(stage, Math.round(stage.scrollHeight * 0.55));
+        // Pages measured on the way settle the offset first.
+        await settle();
+        const page = comp.activePage();
+        const top = stage.scrollTop;
+        expect(page).toBeGreaterThan(3);
+        const pages: number[] = [];
+        comp.pageChange.subscribe(value => pages.push(value));
+
+        for (let round = 0; round < 3; round++) {
+          await setHidden(true);
+          expect(comp.activePage()).withContext(`hidden, round ${round}`).toBe(page);
+          await setHidden(false);
+          expect(comp.activePage()).withContext(`shown, round ${round}`).toBe(page);
+          expect(Math.abs(stage.scrollTop - top))
+            .withContext(`offset, round ${round}`)
+            .toBeLessThanOrEqual(1);
+          expect(stage.querySelector(`canvas[data-page="${page}"]`)).toBeTruthy();
+        }
+        expect(pages).toEqual([]);
+        expectWidthFit(stage);
+      });
+
+      it('restores the position even when the browser dropped it and reports a scroll to the top', async () => {
+        const stage = await openLongDocument();
+        await scrollTo(stage, Math.round(stage.scrollHeight * 0.55));
+        await settle();
+        const page = comp.activePage();
+        const top = stage.scrollTop;
+
+        await setHidden(true);
+        stage.dispatchEvent(new Event('scroll'));
+        fixture.nativeElement.style.display = 'block';
+        stage.scrollTop = 0;
+        stage.dispatchEvent(new Event('scroll'));
+        browser.resizeListener?.();
+        await settle();
+
+        expect(comp.activePage()).toBe(page);
+        expect(Math.abs(stage.scrollTop - top)).toBeLessThanOrEqual(1);
+      });
+
+      it('keeps the page when the viewer comes back with another width', async () => {
+        const stage = await open(768, 8);
+        comp.goToPage(5);
+        await settle();
+
+        await setHidden(true);
+        fixture.nativeElement.style.width = '620px';
+        await setHidden(false);
+
+        expect(comp.activePage()).toBe(5);
+        expect(stage.querySelector('canvas[data-page="5"]')).toBeTruthy();
+        expectWidthFit(stage);
+      });
+
+      it('opens the page chosen while it was hidden', async () => {
+        const stage = await open(768, 8);
+        await setHidden(true);
+        comp.goToPage(6);
+        await settle();
+        await setHidden(false);
+
+        expect(comp.activePage()).toBe(6);
+        const canvas = stage.querySelector('canvas[data-page="6"]')!;
+        expect(canvas).toBeTruthy();
+        expect(Math.abs(canvas.getBoundingClientRect().top - stage.getBoundingClientRect().top)).toBeLessThan(60);
+        expectWidthFit(stage);
+      });
+
+      it('opens the start page of a document that loaded while it was hidden', async () => {
+        fixture.componentRef.setInput('startPage', 4);
+        fixture.nativeElement.style.cssText = 'display:none;width:768px;height:650px';
+        fixture.componentRef.setInput('source', 'background.pdf');
+        await flush(fixture);
+        lib.resolveNext(makeFakeDoc(8));
+        await settle();
+        await setHidden(false);
+
+        const stage = fixture.nativeElement.querySelector('.sd-preview-pdf-stage') as HTMLElement;
+        expect(comp.activePage()).toBe(4);
+        expect(stage.scrollTop).toBeGreaterThan(stage.clientHeight);
+        expect(stage.querySelector('canvas[data-page="4"]')).toBeTruthy();
+      });
+
+      it('keeps the size of a single page while hidden', async () => {
+        fixture.componentRef.setInput('scrollMode', 'page');
+        const stage = await open(768, 3);
+        const width = stage.querySelector('canvas')!.style.width;
+        await setHidden(true);
+        expect(stage.querySelector('canvas')!.style.width).toBe(width);
+        await setHidden(false);
+        expectWidthFit(stage);
+      });
+    });
+
     it('honors single-page fit without phantom scrolling, even after a resize', async () => {
       fixture.componentRef.setInput('scrollMode', 'page');
       fixture.componentRef.setInput('initialZoom', 'page-fit');

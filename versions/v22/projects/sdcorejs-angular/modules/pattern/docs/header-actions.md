@@ -31,7 +31,7 @@ Một wrapper `headerRight`; nút chính `type="fill"` ngoài cùng bên phải;
       type="fill"
       color="primary"
       autoId="product-create"
-      [routerLink]="['create']" />
+      [link]="['create']" />
   </div>
 
   <sd-table autoId="product-list" [option]="tableOption">
@@ -52,7 +52,7 @@ Tác vụ theo quyền và trạng thái, xác nhận trước khi đổi trạn
 import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import { SdBadge } from '@sdcorejs/angular/components/badge';
 import { SdButton } from '@sdcorejs/angular/components/button';
@@ -81,7 +81,6 @@ import { canUpdateOrder, orderApprovalBadge, orderStatusBadge, type OrderAction,
   imports: [
     AsyncPipe,
     NgTemplateOutlet,
-    RouterLink,
     SdPageComponent,
     SdSideDrawer,
     SdBadge,
@@ -140,7 +139,7 @@ import { canUpdateOrder, orderApprovalBadge, orderStatusBadge, type OrderAction,
           color="primary"
           autoId="order-update"
           [disabled]="pending()"
-          [routerLink]="['../update']" />
+          [link]="['../update']" />
       }
     </ng-template>
 
@@ -332,6 +331,7 @@ export class BulkResultComponent {
 - MUST có một nút chính nổi bật; nút phụ dùng kiểu nhẹ hơn và thứ tự ổn định.
 - MUST tối đa ba tác vụ cấp ngoài trong mỗi vùng; từ bốn tác vụ, giữ hai tác vụ ưu tiên và gom từ tác vụ thứ ba vào "Thao tác khác".
 - MUST dùng "Cập nhật <entity>", không dùng "Chỉnh sửa" (E5); nút cập nhật có icon `edit`.
+- MUST dùng `link` của `sd-button` cho nút chỉ mở màn khác (Tạo mới, Cập nhật), để người dùng mở được thẻ mới. Không đặt `[routerLink]` lên `sd-button`, không gọi `router.navigate` trong `(click)`.
 - MUST gắn `*sdPermission` cho từng tác vụ và cho menu; điều kiện trạng thái tính trong TS. Không có nhóm rỗng khi mọi tác vụ con bị ẩn.
 - MUST hỏi xác nhận trước Xoá, Duyệt, Từ chối và mọi tác vụ đổi trạng thái, cả từng bản ghi lẫn hàng loạt; Từ chối và Huỷ bắt buộc lý do (E13).
 - MUST báo kết quả hàng loạt theo từng bản ghi: "Đã xác nhận 8/10. 2 đơn lỗi.", giữ dòng lỗi đang chọn, có "Thử lại phần lỗi".

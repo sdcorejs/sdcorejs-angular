@@ -74,7 +74,7 @@ describe('SdSelect virtual selected-label recovery', () => {
         comp.sdChange.subscribe(sdChange);
         comp.sdSelection.subscribe(sdSelection);
         try {
-          await until(fixture, () => comp.display().includes(first.id), 'unresolved UUID label');
+          await until(fixture, () => /Không tìm thấy|Chưa tải được tên/.test(comp.display()), 'unresolved label');
           comp.open();
           await until(fixture, () => loader.calls.allArgs().some(([req]) => req.type === 'SEARCH'), 'SEARCH request');
           const others = Array.from({ length: 120 }, (_, index) => ({ id: `other-${index}`, name: `Other ${index}` }));

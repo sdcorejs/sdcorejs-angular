@@ -861,6 +861,91 @@ describe('SdTable mobile cards', () => {
     expect(overlay.querySelector('[role=dialog]')).toBeNull();
   }));
 
+  // Trang là vùng cuộn: fixture đóng vai thân trang, có một khối nội dung phía trên bảng.
+  describe('paging inside a scrolling page', () => {
+    const page = (): HTMLElement => fixture.nativeElement;
+    /** Khoảng từ mép trên vùng cuộn xuống đầu bảng; âm là đầu bảng đang khuất. */
+    const offset = () => page().querySelector('.sd-table-surface')!.getBoundingClientRect().top - page().getBoundingClientRect().top;
+    const next = () => page().querySelector<HTMLButtonElement>('.mat-mdc-paginator-navigation-next')!;
+    const createLong = (configure?: (component: MobileHost) => void) => {
+      create(h => {
+        h.rows = Array.from({ length: 60 }, (_, id) => ({ id, name: `Row ${id}` }));
+        h.option.paginate = { pageSize: 20 };
+        configure?.(h);
+      });
+      Object.assign(page().style, { display: 'block', height: '320px', overflowY: 'auto', paddingTop: '120px' });
+      settle();
+    };
+    const toBottom = () => {
+      page().scrollTop = page().scrollHeight;
+      expect(offset()).withContext('the top of the table is out of view').toBeLessThan(-200);
+    };
+
+    it('shows the top of the table after a page change and keeps the focus on the paginator', fakeAsync(() => {
+      createLong();
+      toBottom();
+      next().focus();
+      next().click();
+      settle();
+      expect(cards()[0].textContent).toContain('Row 20');
+      expect(Math.abs(offset())).toBeLessThan(1);
+      expect(document.activeElement).toBe(next());
+    }));
+
+    it('shows the top of the table after a page-size change', fakeAsync(() => {
+      createLong();
+      toBottom();
+      table.paginator()!._changePageSize(30);
+      settle();
+      expect(cards().length).toBe(30);
+      expect(Math.abs(offset())).toBeLessThan(1);
+    }));
+
+    it('leaves room for a sticky header declared with scroll-padding-top', fakeAsync(() => {
+      createLong();
+      page().style.scrollPaddingTop = '48px';
+      toBottom();
+      next().click();
+      settle();
+      expect(Math.abs(offset() - 48)).toBeLessThan(1);
+    }));
+
+    it('does not scroll when the top of the table is already in view', fakeAsync(() => {
+      createLong();
+      page().scrollTop = 40;
+      next().click();
+      settle();
+      expect(cards()[0].textContent).toContain('Row 20');
+      expect(page().scrollTop).toBe(40);
+    }));
+
+    it('keeps the position on a reload', fakeAsync(() => {
+      createLong();
+      page().scrollTop = 900;
+      void table.reload(true, false);
+      settle();
+      expect(page().scrollTop).toBe(900);
+      void table.reload();
+      settle();
+      expect(page().scrollTop).toBe(900);
+    }));
+
+    it('never moves the page on a desktop', fakeAsync(() => {
+      mobile.set(false);
+      createLong();
+      // why: bảng desktop tự co theo chiều cao còn lại, nên trang chỉ cuộn khi có nội dung phía dưới.
+      const below = document.createElement('div');
+      below.style.height = '600px';
+      page().append(below);
+      page().scrollTop = 300;
+      expect(offset()).withContext('the top of the table is out of view').toBeLessThan(0);
+      next().click();
+      settle();
+      expect(table.pageOffset()).toBe(20);
+      expect(page().scrollTop).toBe(300);
+    }));
+  });
+
   it('refreshes eligibility and closes stale commands after a consumer edits a row in place', fakeAsync(() => {
     create();
     tap(0);

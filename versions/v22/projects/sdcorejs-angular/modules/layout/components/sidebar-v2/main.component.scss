@@ -10,6 +10,7 @@
   z-index: var(--sd-z-header, 30);
   inset: 0 auto 0 0;
   width: 72px;
+  background: var(--sd-sidebar-bg, #ffffff);
 }
 
 // why: Rail controls use a compact navigation-specific square hit area.
@@ -71,6 +72,7 @@
 
 // why: The contextual flyout overlays content at a stable width without changing layout geometry.
 .sd-sidebar-v2__flyout {
+  background: var(--sd-sidebar-bg, #ffffff);
   position: fixed;
   z-index: var(--sd-z-sidebar, 20);
   inset: 0 auto 0 72px;

@@ -12,7 +12,7 @@ export interface ɵSdButtonMenu {
   readonly id: Signal<string>;
   /** `false`: rê chuột không mở, chỉ bấm hoặc phím. Nút hỏi lúc con trỏ vào, không theo dõi. */
   hoverable(): boolean;
-  open(trigger: HTMLButtonElement, focus: 'first' | 'last' | 'none'): void;
+  open(trigger: HTMLElement, focus: 'first' | 'last' | 'none'): void;
   focus(target: 'first' | 'last'): void;
   close(restoreFocus?: boolean): void;
 }

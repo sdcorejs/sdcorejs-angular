@@ -75,7 +75,9 @@ describe('SdSelect async selected-label synchronization', () => {
             );
           const value = multiple ? [second.id, first.id] : first.id;
           const { fixture, comp, modelChange, sdChange, sdSelection } = setup(loader, value, inline);
-          expect(comp.display()).toBe(multiple ? `${second.id}, ${first.id}` : first.id);
+          // The id never becomes the label: it is internal, and the user cannot read it.
+          const unresolved = outcome === 'error' ? 'Chưa tải được tên' : 'Không tìm thấy';
+          expect(comp.display()).toBe(multiple ? `${unresolved}, ${unresolved}` : unresolved);
           comp.open();
           settle(fixture);
           search.resolve([first, second]);
@@ -157,8 +159,8 @@ describe('SdSelect async selected-label synchronization', () => {
     settle(fixture);
     search.resolve([first, { id: 'extra-1', name: 'Extra one' }, { id: 'extra-2', name: 'Extra two' }]);
     settle(fixture);
-    expectTrigger(fixture, `${second.name}, ${first.name}, ${first.name}, missing`);
-    expect(comp.selectedItems()).toEqual([second, first, first, { id: 'missing', name: 'missing' }]);
+    expectTrigger(fixture, `${second.name}, ${first.name}, ${first.name}, Không tìm thấy`);
+    expect(comp.selectedItems()).toEqual([second, first, first, { id: 'missing', name: 'Không tìm thấy' }]);
     expect(comp.filteredItems().map(item => comp.itemValue(item))).toEqual([second.id, first.id, 'missing', 'extra-1']);
     expect(comp.valueModel()).toBe(value);
     fixture.destroy();
@@ -204,8 +206,8 @@ describe('SdSelect async selected-label synchronization', () => {
       const { fixture, comp } = setup(loader, value);
       comp.open();
       settle(fixture);
-      expectTrigger(fixture, `${first.name}, ${second.id}`);
-      expect(comp.selectedItems()).toEqual([first, { id: second.id, name: second.id }]);
+      expectTrigger(fixture, `${first.name}, Không tìm thấy`);
+      expect(comp.selectedItems()).toEqual([first, { id: second.id, name: 'Không tìm thấy' }]);
       expect(comp.valueModel()).toBe(value);
       expect(comp.readState().channels.SEARCH.status).toBe(outcome === 'error' ? 'error' : outcome === 'empty' ? 'empty' : 'ready');
       fixture.destroy();
@@ -342,7 +344,7 @@ describe('SdSelect async selected-label synchronization', () => {
     comp.inputControl.setValue('new');
     old.resolve([{ ...first, name: 'Stale label' }]);
     flushMicrotasks();
-    expect(comp.display()).toBe(first.id);
+    expect(comp.display()).toBe('Không tìm thấy');
     settle(fixture);
     current.resolve([first]);
     settle(fixture);
@@ -483,7 +485,7 @@ describe('SdSelect dependent-filter clone and auto-fill bindings', () => {
           .filter(request => request.province === 'new-province' && request.type === 'VALUE')
           .forEach(request => request.response.resolve([]));
         settle(fixture);
-        expect(comp.display()).toBe(second.id);
+        expect(comp.display()).toBe('Không tìm thấy');
         host.requests
           .filter(request => request.province === 'new-province' && request.type === 'SEARCH')
           .forEach(request => request.response.resolve([second]));

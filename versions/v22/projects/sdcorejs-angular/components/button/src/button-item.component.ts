@@ -11,7 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 import type { SdIconSet } from '@sdcorejs/angular/modules/icon';
-import type { SdButtonColor } from './button.component';
+import type { Params } from '@angular/router';
+import type { SdButtonColor, SdButtonLink } from './button.component';
 import { SD_BUTTON_ENTRY } from './action-popover';
 
 /** Declarative action definition. Its label is instantiated only inside the owning button's overlay. */
@@ -37,6 +38,11 @@ export class SdButtonItem {
    * định): mục lệnh thường, đóng menu rồi mới phát `click`.
    */
   readonly checked = input<boolean | undefined, boolean | undefined | null>(undefined, { transform: value => value ?? undefined });
+  /** Đích đến, như `link` của `sd-button`: mục là một liên kết, mở được thẻ mới. Mục có `checked` không dùng `link`. */
+  readonly link = input<SdButtonLink | undefined | null>();
+  readonly queryParams = input<Params | undefined | null>();
+  readonly fragment = input<string | undefined | null>();
+  readonly target = input<string | undefined | null>();
   readonly tooltip = input<string | undefined | null>();
   readonly autoId = input<string | undefined | null>();
   readonly click = output<Event>();

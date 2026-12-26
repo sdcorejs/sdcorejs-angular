@@ -1,6 +1,6 @@
 // why: V3 is a viewport-height app shell whose unified drawer controls the content offset.
 .sd-sidebar-v3 {
-  --sidebar-surface: var(--sd-white, #fff);
+  --sidebar-surface: var(--sd-sidebar-bg, #ffffff);
   --sidebar-line: color-mix(in srgb, var(--sd-border, #c4c6d0) 45%, var(--sidebar-surface));
   --sidebar-ink: var(--sd-text, #252c38);
   --sidebar-muted: var(--sd-text-secondary, #6b7280);

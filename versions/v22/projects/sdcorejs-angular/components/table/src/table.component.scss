@@ -206,6 +206,13 @@
         &:first {
           padding-left: 10px;
         }
+
+        // why: 20px chữ + 12px đệm vẫn dưới 36px nên dòng một dòng chữ không đổi; ô từ hai dòng chữ không còn dính vào
+        // đường kẻ và vào chữ của hàng kế. Đặt trong .c-td để ô của thẻ mobile (cùng <desktop-cell>) không đổi.
+        desktop-cell {
+          display: block;
+          padding-block: var(--sd-table-cell-padding-block, 6px);
+        }
       }
 
       .c-no-data-row {

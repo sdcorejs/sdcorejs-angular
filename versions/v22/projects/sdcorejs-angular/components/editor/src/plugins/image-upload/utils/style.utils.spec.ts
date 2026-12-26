@@ -5,6 +5,9 @@ describe('editor image style utilities', () => {
     expect(countTextLength('')).toBe(0);
     expect(countTextLength('<p>Hello <strong>world</strong></p><img alt="ignored"><figure>caption</figure>')).toBe(11);
   });
+  it('counts text with two consecutive low surrogates (GHSA-wp8c-jm64-5g84)', () => {
+    expect(countTextLength('<p>a\uDC00\uDC00b</p>')).toBe(4);
+  });
   it('matches DOMParser UTF-16 text counts without a browser for entities, quoted attributes and nested figures (R3 RED)', () => {
     const corpus = [
       '<p title="a > b">One &copy; &NotEqualTilde; &acE; &#x1f600; &#65; &notin;</p>',

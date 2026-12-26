@@ -149,7 +149,7 @@ Applied automatically on `<sd-input-number>` for styling hooks:
 - **`[disabled]` reactive** — toggling `disabled` calls `inputControl.disable() / enable()` and `formControl.disable() / enable()` via an effect, with `emitEvent: false` (no spurious `statusChanges`).
 - **`[(model)]` two-way** — host-side writes propagate via an effect: when `model` changes, the component calls `formControl.setValue(val, { emitEvent: false })` and syncs `inputControl` with the formatted display string so the host won't re-trigger its own `(modelChange)` listener. The reverse direction (user typing → `inputControl.valueChanges` → parse → `valueModel.set()` → `(modelChange)` emit) runs through the normal Angular signal-model mechanism.
 - **Why the typing path mirrors to `formControl` WITH events** — when the user types, the parsed value is written back via `formControl.setValue(value)` **without** `{ emitEvent: false }`. This is deliberate: `formControl` carries the (async) `[validator]`, and the error message is derived through a `computed` that only recomputes when the control's reactive snapshot (`sdFormControlState`) ticks on a control event. Suppressing the event here would mean the async validator's `setErrors(...)` completion also runs silently → the snapshot never ticks → the error message never appears (the field would show a red outline yet no message). `formControl.valueChanges` has no subscriber, so emitting causes no loop. (Bug fixed 2026-06-05.) **`clear()` follows the same rule** — it also writes `formControl.setValue(null)` with events, otherwise clearing a `required` field left `errorMessage`, `data-empty` and `data-value` frozen on the pre-clear value (empty field, red outline, no message). The display control (`inputControl`) keeps `{ emitEvent: false }` because its subscriber would re-parse and emit a second `sdChange`. (Bug fixed 2026-08-09.)
-- **Locale formatting** is driven by `SD_CORE_CONFIGURATION.format.number`. When set to `'1.234.567,89'` (VN-style), thousands separator is `.` and decimal separator is `,`. Otherwise ISO-style: thousands `,` and decimal `.`. Keystrokes that would break the active regex are blocked; paste and IME composition are validated and rolled back if invalid.
+- **Locale formatting** is driven by `SD_CORE_CONFIGURATION.format.number`. When set to `'1.234.567,89'` (VN-style), thousands separator is `.` and decimal separator is `,`. Otherwise ISO-style: thousands `,` and decimal `.`. Both separators can be typed in either format, see [Typing separators](#typing-separators). Keystrokes that do not lead to a number are blocked; paste and IME composition are validated and rolled back if invalid.
 - **Blur clean-up** — on blur, a trailing decimal separator (e.g. `"123."`) is stripped; whitespace is trimmed; an empty or whitespace-only value resolves to `null`. **Every** blur branch emits `sdBlur` exactly once, including the trailing-separator one (it used to return early without emitting, so consumers listening on `(sdBlur)` silently missed that case).
 - **Default `appearance`** — when `[appearance]` is omitted, the component reads the `SD_FORM_CONFIGURATION` injection token (`{ appearance: MatFormFieldAppearance }`). Provide it once at application bootstrap to flip ALL form fields to `'fill'` (or any other appearance). Falls back to `'outline'` if the token is not provided.
 
@@ -233,11 +233,29 @@ When this control is rendered in dashboard cards, filter bars, external filter p
 <sd-input-number size="sm" hideInlineError type="positive" [(model)]="filter.amount"></sd-input-number>
 ```
 
+## Typing separators
+
+The text typed so far is read again after every key, by the same rule as [paste](#clipboard-paste): the configured format first, then the other one.
+
+| Typed                | Format `1.234.567,89` | Format `1,234,567.89` |
+| -------------------- | --------------------- | --------------------- |
+| `49.5` or `49,5`     | 49.5                  | 49.5                  |
+| `.5` or `,5`         | 0.5                   | 0.5                   |
+| `1.234`              | 1234                  | 1.234                 |
+| `1,234`              | 1.234                 | 1234                  |
+| `1.234.567`          | 1234567               | 1234567               |
+
+- The field always shows the configured format, so its text can change while a separator still has two readings: typing `1.234` in the VN format shows `1,`, `1,2`, `1,23` and then `1.234`.
+- The decimal key of the numeric keypad always types the decimal separator, whichever character the operating system sends for it.
+- Decimals beyond `precision` are dropped. With `precision` 0, `49.5` gives 49.
+- Leaving the field, deleting a character or typing in the middle ends the current reading. Typing then continues from the number shown.
+- A separator typed in the middle is blocked when `precision` would cut digits that are already shown.
+
 ## Clipboard paste
 
 - Paste accepts both `1.234.567,89` and `1,234,567.89`, with or without thousands separators. All whitespace is removed, including tabs, newlines, NBSP (`U+00A0`) and narrow NBSP (`U+202F`).
-- Ambiguous values use the configured format first: `1.234` means 1234 with the VN format and 1.234 with the ISO format. The other format is tried only when the configured format cannot parse the complete text. Grouped integers require exactly three digits per group; malformed values such as `1.2.3` are rejected.
-- Excess fractional digits are **truncated toward zero** to `precision`: `1.234.567,89` becomes 1234567 at precision 0; `12,349` becomes 12.34 at precision 2 with VN format. This normalization applies to paste; ordinary typing still enforces precision immediately.
+- Ambiguous values use the configured format first: `1.234` means 1234 with the VN format and 1.234 with the ISO format. The other format is tried only when the configured format cannot parse the complete text. A group of thousands never starts with 0, so `0.125` and `0,125` are 0.125 in both formats. Grouped integers require exactly three digits per group; malformed values such as `1.2.3` are rejected.
+- Excess fractional digits are **truncated toward zero** to `precision`: `1.234.567,89` becomes 1234567 at precision 0; `12,349` becomes 12.34 at precision 2 with VN format. Typing enforces precision the same way, key by key.
 - Paste replaces the selected text (or inserts at the caret), formats the result using the configured separators, and updates the numeric model and `sdChange` through the normal input pipeline. Invalid/non-finite numbers or values incompatible with `type` leave the control unchanged.
 - `min`/`max` remain validators, just as for typed input: out-of-range values are retained and reported as validation errors, without clamping. Ctrl+V and Cmd+V both reach the paste handler.
 

@@ -738,7 +738,7 @@ Root switching also reaches overlays attached under `body`. A local screen class
 
 ### 14.4 Material integration and accessibility
 
-These presets own **Core color tokens**, not the full Material palette. They do not rewrite global `--mat-sys-*`. Core styling that consumes `--sd-*` changes immediately; Material-only styles still follow the consumer's `mat.theme()` configuration. Keep that distinction when testing focus, ripples, calendars, dialogs and third-party controls. Font/density configuration remains separate.
+These presets own **Core color tokens**, not the full Material palette. They do not rewrite global `--mat-sys-*`. Core styling that consumes `--sd-*` changes immediately, and so do the Material parts Core maps to its tokens: form fields, options, checkboxes, radios, `mat-button`, bottom sheet text and the calendar (the *Material tokens* row in `THEME.md`). Other Material-only styles still follow the consumer's `mat.theme()` configuration. Keep that distinction when testing focus, ripples, calendars, dialogs and third-party controls. Font/density configuration remains separate.
 
 Table search bar, query bar and footer backgrounds follow the component token `--sd-table-bg` (white in every light palette, dark with `$mode: 'dark'`); a global `surface` override does not change those regions — override `--sd-table-bg` instead. Tab header/body classes and inline styles also take precedence where supplied.
 

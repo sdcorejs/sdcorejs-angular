@@ -60,6 +60,7 @@ import {
   sdViewedInline,
   sdViewedTransform,
   ɵsdFormControlConnector,
+  ɵsdReadNumberText,
   ɵsdTimerScope,
 } from '@sdcorejs/angular/forms/models';
 import { sdSerializeDataValue, sdIsEmpty } from '@sdcorejs/angular/utilities/data-state';
@@ -317,6 +318,12 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
   #subscription = new Subscription();
   matcher = new SdInputNumberErrotStateMatcher(this.formControl);
   #preCompositionValue?: string;
+  /**
+   * Chuỗi đang hiển thị và chính các ký tự người dùng đã gõ ra nó.
+   * why: một dấu phân cách chỉ rõ nghĩa khi đã gõ thêm chữ số sau nó (`1.23` là phần thập phân, `1.234` là nhóm nghìn), mà
+   * ô thì luôn hiện theo định dạng đang dùng. Giữ ký tự gốc để đọc lại cả chuỗi sau mỗi phím.
+   */
+  #typed = { shown: '', raw: '' };
   isFocused = false;
 
   // Dùng computed thay cho getter cũ để tận dụng cache
@@ -354,9 +361,9 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
           this.formControl.setValue(val, { emitEvent: false });
           if (val != null && val !== '') {
             const strVal = val.toString().replace(/\./g, this.decimalSeparator());
-            this.inputControl.setValue(this.#getValueWithFormat(strVal), { emitEvent: false });
+            this.#show(this.#getValueWithFormat(strVal));
           } else {
-            this.inputControl.setValue('', { emitEvent: false });
+            this.#show('');
           }
         }
       });
@@ -409,16 +416,29 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
   ngAfterViewInit() {
     this.#subscription.add(
       this.inputControl.valueChanges.subscribe(() => {
-        const val = this.inputControl.value;
+        const val = (this.inputControl.value ?? '').toString();
         if (!val) {
+          this.#show('');
           this.#onChange(undefined);
           return;
         }
-        const value = this.#toNumber(val);
-        if (!isNaN(value)) {
-          this.inputControl.setValue(this.#getValueWithFormat(val), { emitEvent: false });
-          this.#onChange(value);
+        const { before, added, after } = this.#changeTo(val);
+        const read = added ? this.#readTyped(before, added, after) : undefined;
+        // why: bàn phím Android không báo phím nào được gõ (keyCode 229) nên onKeydown không chặn được. Ký tự làm số không đọc
+        // được nữa thì bỏ tại đây, để ô không hiện một số còn model giữ số khác. Dấu trừ đứng một mình là đang gõ dở.
+        if (added && !read && val !== '-' && /^[-.,0-9]+$/.test(val)) {
+          this.#show(this.#typed.shown);
+          return;
         }
+        const text = read?.text ?? val;
+        const value = this.#toNumber(text);
+        if (isNaN(value)) {
+          this.#typed = { shown: val, raw: this.#ungroup(val) };
+          return;
+        }
+        this.#showKeepingCaret(val, this.#getValueWithFormat(text));
+        if (read) this.#typed.raw = read.raw;
+        this.#onChange(value);
       })
     );
 
@@ -432,9 +452,97 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
   #getValueWithFormat = (value: string) => {
     const arrayNext = value.split(this.decimalSeparator());
     if (arrayNext.length >= 2) {
-      return `${this.#formatNumber(arrayNext[0])}${this.decimalSeparator()}${arrayNext[1]}`;
+      // why: xoá hết phần nguyên thì còn `,5`; không điền 0 thì ô hiện `null,5`.
+      const integer = /[0-9]/.test(arrayNext[0]) ? arrayNext[0] : `${arrayNext[0]}0`;
+      return `${this.#formatNumber(integer)}${this.decimalSeparator()}${arrayNext[1]}`;
     }
-    return this.#formatNumber(value);
+    return this.#formatNumber(value) ?? '';
+  };
+
+  /** Hiện `text` mà không phát event. Từ đây ô tính theo những gì đang hiển thị, không theo ký tự đã gõ trước đó. */
+  #show = (text: string) => {
+    this.inputControl.setValue(text, { emitEvent: false });
+    this.#typed = { shown: text, raw: this.#ungroup(text) };
+  };
+
+  /** Như `#show`, nhưng giữ con trỏ ở sau ký tự vừa gõ: trình duyệt đưa con trỏ về cuối mỗi khi chuỗi bị viết lại. */
+  #showKeepingCaret = (from: string, to: string) => {
+    const field = this.#field;
+    const caret = from !== to && field?.value === from && field.matches(':focus') ? field.selectionStart : null;
+    this.#show(to);
+    if (!field || caret === null) return;
+
+    // why: đếm từ bên phải, vì dấu nhóm và số 0 được thêm vào đều nằm bên trái phần chưa sửa. Chữ số bị cắt theo precision
+    // nằm trong phần đó nên phải trừ ra.
+    const decimal = this.decimalSeparator();
+    const cut = (from.split(decimal)[1]?.length ?? 0) - (to.split(decimal)[1]?.length ?? 0);
+    let remaining = this.#ungroup(from.slice(caret)).length - (from.includes(decimal) ? Math.max(0, cut) : 0);
+    let position = to.length;
+    while (position > 0 && remaining > 0) {
+      position--;
+      if (to[position] !== this.thousandsSeparator()) remaining--;
+    }
+    field.setSelectionRange(position, position);
+  };
+
+  #ungroup = (text: string): string => text.split(this.thousandsSeparator()).join('');
+
+  /** Phần vừa thêm vào ô để từ `#typed.shown` thành `next`, và phần giữ nguyên hai bên. Chỉ xoá thì `added` rỗng. */
+  #changeTo = (next: string) => {
+    const { shown } = this.#typed;
+    const limit = Math.min(shown.length, next.length);
+    let start = 0;
+    while (start < limit && shown[start] === next[start]) start++;
+    let end = 0;
+    while (end < limit - start && shown[shown.length - 1 - end] === next[next.length - 1 - end]) end++;
+    return { before: next.slice(0, start), added: next.slice(start, next.length - end), after: next.slice(next.length - end) };
+  };
+
+  /**
+   * Đọc `added` gõ vào giữa `before` và `after` (đều là chuỗi đang hiển thị). Trả về số theo định dạng đang dùng, chưa có
+   * dấu nhóm và đã cắt theo precision (`text`), cùng các ký tự gốc để đọc tiếp phím sau (`raw`).
+   */
+  #readTyped = (before: string, added: string, after: string): { text: string; raw: string } | undefined => {
+    const { shown, raw } = this.#typed;
+    const decimals = shown.split(this.decimalSeparator())[1]?.length ?? 0;
+    if (!after && before === shown && decimals <= Math.max(0, this.precision())) {
+      const text = this.#readRaw(raw + added);
+      if (text !== undefined) return { text, raw: raw + added };
+    }
+
+    // Gõ vào giữa, hoặc ký tự gốc không đọc được nữa: đọc từ chuỗi đang hiện.
+    const next = this.#ungroup(before) + added + this.#ungroup(after);
+    const text = this.#readRaw(next);
+    // why: số lẻ vượt precision bị cắt, nhưng một phím không được cắt mất chữ số đang hiện trên ô.
+    const digits = (value: string) => value.replace(/[^0-9]/g, '').length;
+    return text === undefined || digits(text) < digits(before + after) ? undefined : { text, raw: next };
+  };
+
+  #readRaw = (raw: string): string | undefined => {
+    if (!/^-?[.,0-9]+$/.test(raw)) return undefined;
+    const typed = raw.replace(/^-?(?=[.,])/, sign => `${sign}0`);
+    let digits: string | undefined;
+    if (/[.,]$/.test(typed)) {
+      // Dấu thập phân vừa gõ, chưa có chữ số nào sau nó.
+      digits = ɵsdReadNumberText(`${typed}0`, this.decimalSeparator())?.slice(0, -1);
+    } else {
+      digits = ɵsdReadNumberText(typed, this.decimalSeparator());
+    }
+    // Từ dấu thứ hai cùng loại trở đi chỉ có thể là dấu nhóm, dù nhóm cuối chưa đủ ba chữ số (`1.234.`, `1.234.5`).
+    if (digits === undefined && /^-?[1-9][0-9]{0,2}([.,])[0-9]{3}(?:\1[0-9]{3})*\1[0-9]{0,2}$/.test(typed)) {
+      digits = typed.replace(/[.,]/g, '');
+    }
+    if (digits === undefined || !Number.isFinite(Number(digits))) return undefined;
+
+    const text = this.#cutToPrecision(digits.replace('.', this.decimalSeparator()));
+    return new RegExp(`^${this.regexPattern()}`).test(text) ? text : undefined;
+  };
+
+  /** why: cắt trên chuỗi để bỏ phần lẻ vượt precision, không phát sinh sai số làm tròn nhị phân. */
+  #cutToPrecision = (text: string): string => {
+    const [integer, fraction] = text.split(this.decimalSeparator());
+    const precision = Math.max(0, this.precision());
+    return fraction === undefined || !precision ? integer : integer + this.decimalSeparator() + fraction.slice(0, precision);
   };
 
   #formatNumber = (text: any) => {
@@ -511,7 +619,7 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
     // (sdFormControlState) không tick → errorMessage không recompute → xoá xong field rỗng
     // mà lỗi required không hiện. inputControl thì VẪN giữ emitEvent:false vì valueChanges
     // của nó có subscriber (parse + #onChange) sẽ chạy lại và emit sdChange lần hai.
-    this.inputControl.setValue('', { emitEvent: false });
+    this.#show('');
     this.formControl.setValue(null);
     this.valueModel.set(null);
     this.sdChange.emit(null);
@@ -542,7 +650,7 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
     const key = event.key;
     if (typeof key !== 'string' || [...key].length !== 1) return;
 
-    this.#checkValue(event, key);
+    this.#typeKey(event, key);
   };
 
   onPaste(event: ClipboardEvent) {
@@ -554,20 +662,19 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
     const target = event.target as HTMLInputElement;
     const start = target.selectionStart ?? target.value.length;
     const end = target.selectionEnd ?? start;
-    const ungroup = (text: string) => text.split(this.thousandsSeparator()).join('');
-    const prefix = ungroup(target.value.slice(0, start));
-    const candidate = prefix + next + ungroup(target.value.slice(end));
+    const prefix = this.#ungroup(target.value.slice(0, start));
+    const candidate = prefix + next + this.#ungroup(target.value.slice(end));
     const decimal = this.decimalSeparator();
     const escapedDecimal = decimal === '.' ? '\\.' : decimal;
     if (!new RegExp(`^-?[0-9]+(${escapedDecimal}[0-9]*)?$`).test(candidate)) return;
     if (!Number.isFinite(this.#toNumber(candidate))) return;
 
-    // why: cắt trên chuỗi để bỏ phần lẻ vượt precision, không phát sinh sai số làm tròn nhị phân.
-    const [integer, fraction = ''] = candidate.split(decimal);
-    const digits = fraction.slice(0, Math.max(0, this.precision()));
-    const value = integer + (digits ? decimal + digits : '');
+    const cut = this.#cutToPrecision(candidate);
+    const value = cut.endsWith(decimal) ? cut.slice(0, -1) : cut;
     if (!new RegExp(`^${this.regexPattern()}`).test(value)) return;
 
+    // why: `value` đã đọc xong theo định dạng đang dùng, không được ghép với các ký tự gõ trước đó để đọc lại.
+    this.#typed = { shown: '', raw: '' };
     this.inputControl.markAsDirty();
     // why: dùng cùng subscription với nhập tay để cập nhật model, sdChange và validator min/max.
     this.inputControl.setValue(value);
@@ -583,50 +690,61 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
   }
 
   #normalizeClipboard(text: string): string | undefined {
-    const compact = text.replace(/\s/g, '');
-    // why: số chỉ có một dấu phân cách có thể mơ hồ; ưu tiên format cấu hình rồi thử format còn lại.
-    for (const decimal of [this.decimalSeparator(), this.thousandsSeparator()]) {
-      const thousand = decimal === '.' ? ',' : '.';
-      const escDecimal = decimal === '.' ? '\\.' : decimal;
-      const escThousand = thousand === '.' ? '\\.' : thousand;
-      const pattern = new RegExp(`^-?(?:[0-9]+|[0-9]{1,3}(?:${escThousand}[0-9]{3})+)(?:${escDecimal}[0-9]+)?$`);
-      if (pattern.test(compact)) {
-        return compact.split(thousand).join('').replace(decimal, this.decimalSeparator());
-      }
-    }
-    return undefined;
+    return ɵsdReadNumberText(text, this.decimalSeparator())?.replace('.', this.decimalSeparator());
   }
 
   onCompositionEnd(event: CompositionEvent) {
     const compositionValue = event.data;
-    const regExp = new RegExp(`^${this.regexPattern()}`, 'g');
-    if (compositionValue && !String(compositionValue).match(regExp)) {
+    const regExp = new RegExp(`^${this.regexPattern()}`);
+    // why: một phần của số (`.`, `,5`) tự nó không phải số; khi đó xét cả ô, vốn đã được đọc lại lúc giá trị đổi.
+    const partOfNumber = /^[.,0-9]+$/.test(compositionValue) && regExp.test(String(this.inputControl.value ?? ''));
+    if (compositionValue && !regExp.test(compositionValue) && !partOfNumber) {
       this.inputControl.setValue(this.#preCompositionValue || '');
     }
     this.#preCompositionValue = undefined;
   }
 
   onCompositionStart(event: CompositionEvent) {
+    this.#field = event.target as HTMLInputElement;
     this.#preCompositionValue = this.inputControl.value;
   }
 
-  #checkValue = (event: any, nextKey?: string) => {
-    const current: string = event?.target?.value;
-    const curval_arr = current.split('');
-    curval_arr.splice(event.target.selectionStart, event.target.selectionEnd - event.target.selectionStart, nextKey || '');
-    let newval = curval_arr.join('');
+  /** Ô đang được gõ: input của Material hoặc của `sd-inline-text`. */
+  #field?: HTMLInputElement;
 
-    // why: dấu nhóm do control tự chèn phải được tính lại khi gõ thêm chữ số.
-    if (/^[0-9]$/.test(nextKey ?? '') && new RegExp(`^${this.regexPattern()}`).test(current)) {
-      newval = newval.split(this.thousandsSeparator()).join('');
-    }
+  #typeKey = (event: KeyboardEvent, key: string) => {
+    if (this.disabled() || this.readonly()) return;
+    const field = (this.#field = event.target as HTMLInputElement);
+    const current = field.value;
+    if (current !== this.#typed.shown) this.#typed = { shown: current, raw: this.#ungroup(current) };
 
-    if (this.type() !== 'positive' && newval === '-') return;
+    const start = field.selectionStart ?? current.length;
+    const end = field.selectionEnd ?? start;
+    const before = current.slice(0, start);
+    const after = current.slice(end);
+    const decimal = this.decimalSeparator();
+    // why: phím thập phân của bàn phím số gửi `.` hoặc `,` tuỳ layout của hệ điều hành, nhưng luôn có nghĩa là dấu thập phân.
+    const numpadDecimal = event.code === 'NumpadDecimal';
+    const added = numpadDecimal ? decimal : key;
 
-    const regExp = new RegExp(`^${this.regexPattern()}`, 'g');
-    if (newval && !String(newval).match(regExp)) {
+    if (this.type() !== 'positive' && before + added + after === '-') return;
+
+    const read = numpadDecimal && (before + after).includes(decimal) ? undefined : this.#readTyped(before, added, after);
+    if (!read) {
       event.preventDefault();
       return;
+    }
+    if (start === end && this.#getValueWithFormat(read.text) === current) {
+      // Phím không đổi gì trên ô (số lẻ vượt precision, dấu nhóm đã có sẵn): chỉ nhớ lại để đọc đúng phím sau.
+      event.preventDefault();
+      this.#typed.raw = read.raw;
+      return;
+    }
+    if (added !== key) {
+      event.preventDefault();
+      field.setRangeText(added, start, end, 'end');
+      this.inputControl.markAsDirty();
+      this.inputControl.setValue(field.value);
     }
   };
 
@@ -644,6 +762,8 @@ export class SdInputNumber implements OnDestroy, OnInit, AfterViewInit {
   onBlur = () => {
     this.isFocused = false;
     const val: string = (this.inputControl.value ?? '').toString();
+    // Rời ô là gõ xong: lần sau tính tiếp từ số đang hiện.
+    this.#typed = { shown: val, raw: this.#ungroup(val) };
 
     if (!val || val.trim() === '') {
       this.inputControl.setValue('', { emitEvent: false });

@@ -6,6 +6,7 @@
 @let _icon = icon();
 @let _iconColor = iconColor();
 @let _appearance = appearance();
+@let _headingLevel = headingLevel();
 <div
   class="sd-section"
   [class.c-shadow-section]="_appearance !== 'outlined' && _appearance !== 'flush'"
@@ -30,7 +31,12 @@
           }
           <div class="sd-section-title-block">
             @if (_title) {
-              <div class="sd-section-title T16M">{{ _title }}</div>
+              <div
+                class="sd-section-title T16M"
+                [attr.role]="_headingLevel === 'none' ? null : 'heading'"
+                [attr.aria-level]="_headingLevel === 'none' ? null : _headingLevel">
+                {{ _title }}
+              </div>
             }
             @if (_subTitle) {
               <div class="sd-section-subtitle T12R text-secondary">{{ _subTitle }}</div>

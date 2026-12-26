@@ -99,6 +99,14 @@ describe('SdDate (typing never commits an unfinished date)', () => {
     fire('deleteContentBackward');
   };
 
+  const deleteForward = () => {
+    const start = input.selectionStart ?? 0;
+    const end = input.selectionEnd ?? start;
+    input.value = input.value.slice(0, start) + input.value.slice(start === end ? end + 1 : end);
+    input.setSelectionRange(start, start);
+    fire('deleteContentForward');
+  };
+
   /** Trình duyệt chỉ bắn `change` khi chuỗi khác lần chốt trước. */
   const fireChangeIfEdited = () => {
     if (input.value === textAtLastChange) return;
@@ -133,6 +141,30 @@ describe('SdDate (typing never commits an unfinished date)', () => {
 
   it('starts from the bound date', () => {
     expect(input.value).toBe('19/11/2026');
+    expectNothingCommitted();
+  });
+
+  it('deletes the digit after the caret with Delete and steps over a separator', () => {
+    select(1);
+    deleteForward();
+    expect(input.value).toBe('11/12/026');
+    expect(input.selectionStart).toBe(1);
+
+    type('9');
+    expect(input.value).toBe('19/11/2026');
+    select(2);
+    deleteForward();
+    expect(input.value).withContext('the separator is put back').toBe('19/11/2026');
+    expect(input.selectionStart).withContext('the caret moves past it').toBe(3);
+    deleteForward();
+    expect(input.value).toBe('19/12/026');
+    expect(input.selectionStart).toBe(3);
+  });
+
+  it('deletes a selection with Delete', () => {
+    select(0, 10);
+    deleteForward();
+    expect(input.value).toBe('');
     expectNothingCommitted();
   });
 

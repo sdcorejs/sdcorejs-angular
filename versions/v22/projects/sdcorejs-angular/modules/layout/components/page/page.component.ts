@@ -17,7 +17,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, type UrlTree } from '@angular/router';
 import { SdBadge, type SdBadgeData } from '@sdcorejs/angular/components/badge';
 import { SD_SECTION_REGISTRY, type SdSection, type SdSectionRegistry } from '@sdcorejs/angular/components/section';
 import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
@@ -26,8 +26,11 @@ import { SdIcon } from '@sdcorejs/angular/modules/icon';
 /** Bề rộng cột nội dung: `full` không giới hạn · `wide` 1200px · `medium` 960px · `narrow` 720px. */
 export type SdPageWidth = 'full' | 'wide' | 'medium' | 'narrow';
 
-/** Đích của nút ←: URL hoặc router commands như `routerLink`. */
-export type SdPageBackLink = string | readonly unknown[];
+/**
+ * Đích của nút ←, như `routerLink`: đường dẫn, router commands, hoặc `UrlTree` khi cần giữ query params
+ * (dấu `?` trong chuỗi bị mã hoá thành một phần của đường dẫn).
+ */
+export type SdPageBackLink = string | readonly unknown[] | UrlTree;
 
 /** Vị trí cột phụ `[sdAside]` khi đủ chỗ đặt cạnh nội dung. */
 export type SdPageAside = 'end' | 'start';

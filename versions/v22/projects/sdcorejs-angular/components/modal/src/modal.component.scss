@@ -170,6 +170,9 @@
   box-shadow: var(--sd-modal-shadow);
   display: flex;
   flex-direction: column;
+  // why: Material đặt cỡ chữ body-large (16px, giãn 0,5px) cho bottom sheet; dialog thì kế thừa chữ của trang.
+  font: inherit;
+  letter-spacing: inherit;
 }
 
 .sd-modal-footer {

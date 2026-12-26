@@ -137,8 +137,9 @@ export class SdUnsavedChangesService {
       entries = this.#dirtyEntries(options.scope, include);
       // why: save / discard của câu trả lời trước còn chạy thì chưa biết kết quả (save có thể xoá cờ bẩn trước rồi mới thất
       // bại); rời trang lúc đó thì lỗi ấy mất. Không chờ nó: save tự điều hướng (lưu xong sang trang chi tiết) sẽ chờ chính
-      // lần hỏi này. Giữ trang lại.
-      if (!entries.length) return Promise.resolve(!existingPrompt?.acting.some(include));
+      // lần hỏi này. Giữ trang lại, dù form còn bẩn (cờ thường chỉ được xoá sau khi save xong) hay không.
+      if (existingPrompt?.acting.some(include)) return Promise.resolve(false);
+      if (!entries.length) return Promise.resolve(true);
       // why: registration.save() luôn chạy được, kể cả khi watcher không có save (chỉ đánh dấu đã lưu). Chỉ cho chọn
       // "Lưu và rời" khi mọi phần đang sửa có save thật, nếu không phần còn lại bị bỏ mà người dùng tưởng đã lưu.
       canSave = entries.every(entry => savesChanges(entry.watcher));

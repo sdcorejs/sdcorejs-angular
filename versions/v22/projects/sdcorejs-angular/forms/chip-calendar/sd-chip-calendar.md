@@ -92,7 +92,7 @@ Applied automatically on `<sd-chip-calendar>` for styling hooks:
 - **Display**: chips are shown by date, in `displayFormat` (stored `2026/05/09` → `09/05/2026`). The model keeps its order.
 - **The model array is replaced, never mutated** — the array you pass into `[model]` is never written to, and because the reference always changes, `modelChange` fires reliably.
 
-> **Date adapter**: the component uses `MatNativeDateModule` (no date-fns adapter). Do **not** provide `provideDateFnsAdapter()` — it is not required and will conflict.
+> **Date adapter**: the component brings its own native date adapter (no date-fns adapter). An adapter provided by the application, such as `provideDateFnsAdapter()`, is not used by its calendar.
 
 ## Form integration
 
@@ -107,6 +107,7 @@ Applied automatically on `<sd-chip-calendar>` for styling hooks:
 - The popup is a `role="dialog"` with the shared calendar header. Its buttons follow the order previous month, month label, next month. Press the month label to choose a year and month. A count line shows the selection and limit (“Đã chọn 3 ngày · Tối đa 5”). The footer offers “Xoá hết” (`clearable`) and “Xong”. A polite live region announces when the selection reaches `maxCount`.
 - Tab cycles inside the popup and does not close it. Esc and “Xong” close it and return focus to the chip input; a click outside closes it without moving focus.
 - On a chip, Backspace / Delete remove it when `removable` allows.
+- The calendar follows the language of `I18nService`: weekdays, months, the names of the days for screen readers, the names of its buttons, and the first day of the week (Monday in `vi` and `zh`, Sunday in `en`, `ja` and `ko`). A language changed at runtime applies the next time the calendar opens. To name the buttons yourself, provide a `MatDatepickerIntl` in the application: a label that differs from Material's default is kept.
 
 ## Visual cues (helps agent map screenshots → component)
 

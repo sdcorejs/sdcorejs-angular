@@ -625,7 +625,7 @@
                     }
                   }
                 </td>
-                <td mat-footer-cell *matFooterCellDef [class.d-none]="column.type === 'children'">
+                <td mat-footer-cell *matFooterCellDef class="px-8" [class.d-none]="column.type === 'children'">
                   <ng-container *ngIf="_footerDef[column.field]">
                     <ng-container *ngTemplateOutlet="_footerDef[column.field].templateRef; context: { items: _items, column: column }">
                     </ng-container>
@@ -678,7 +678,7 @@
                     <desktop-cell class="d-block px-8" [column]="column" [item]="item" [cellDef]="_cellDef"> </desktop-cell>
                   }
                 </td>
-                <td mat-footer-cell *matFooterCellDef>
+                <td mat-footer-cell *matFooterCellDef class="px-8">
                   <ng-container *ngIf="_footerDef[column.field]">
                     <ng-container *ngTemplateOutlet="_footerDef[column.field].templateRef; context: { items: _items, column: column }">
                     </ng-container>

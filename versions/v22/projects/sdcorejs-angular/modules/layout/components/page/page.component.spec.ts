@@ -3,12 +3,12 @@ import { HashLocationStrategy, LocationStrategy, PlatformLocation } from '@angul
 import { Component, inject, signal } from '@angular/core';
 import { ComponentFixture, DeferBlockState, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { SdBadge, type SdBadgeData } from '@sdcorejs/angular/components/badge';
 import { SdSection } from '@sdcorejs/angular/components/section';
 import { I18nService } from '@sdcorejs/angular/i18n';
 
-import { SdPageComponent, type SdPageAside, type SdPageWidth } from './page.component';
+import { SdPageComponent, type SdPageAside, type SdPageBackLink, type SdPageWidth } from './page.component';
 
 const page = (fixture: ComponentFixture<unknown>): HTMLElement => fixture.nativeElement.querySelector('sd-page');
 
@@ -34,7 +34,7 @@ class PlainHost {
   template: `<sd-page [backLink]="backLink()" [title]="'Đơn ĐH-2400'" description="Tạo lúc 08:30"></sd-page>`,
 })
 class BackLinkHost {
-  readonly backLink = signal<string | readonly unknown[] | null>('/orders');
+  readonly backLink = signal<SdPageBackLink | null>('/orders');
 }
 
 @Component({
@@ -334,6 +334,16 @@ describe('SdPageComponent', () => {
       fixture.componentInstance.backLink.set(['/orders', 5]);
       fixture.detectChanges();
       expect(link()!.getAttribute('href')).toBe('/orders/5');
+    });
+
+    it('keeps the query params of a UrlTree', () => {
+      const url = '/orders?table-orders=' + encodeURIComponent('{"c":{"year":2026}}') + '&tab-orders=open';
+      fixture.componentInstance.backLink.set(TestBed.inject(Router).parseUrl(url));
+      fixture.detectChanges();
+      const target = new URL(link()!.href);
+      expect(target.pathname).toBe('/orders');
+      expect(target.searchParams.get('table-orders')).toBe('{"c":{"year":2026}}');
+      expect(target.searchParams.get('tab-orders')).toBe('open');
     });
 
     it('does not warn about a backLink that is shown', async () => {

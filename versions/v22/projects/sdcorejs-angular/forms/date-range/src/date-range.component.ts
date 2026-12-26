@@ -24,7 +24,7 @@ import { MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerInputEvent, MatDatepickerModule, MatDateRangePicker } from '@angular/material/datepicker';
 import { FloatLabelType, MatFormFieldAppearance, MatFormFieldModule } from '@angular/material/form-field';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { SdLabelDefDirective, ɵSdCalendarHeader } from '@sdcorejs/angular/forms/directives';
+import { SdLabelDefDirective, ɵprovideSdCalendarIntl, ɵSdCalendarHeader } from '@sdcorejs/angular/forms/directives';
 import {
   provideSdStrictDateFnsAdapter,
   SD_FORM_CONFIGURATION,
@@ -113,8 +113,9 @@ function rangeIsComplete(value: unknown): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.sd-bare]': 'isInline()', '[class.sd-viewed]': 'isViewed() || isInline()', '[class.sd-has-label]': '!!label()' },
   providers: [
-    // DateFnsAdapter inject MAT_DATE_LOCALE; cấp default en-US để parse/format hoạt động.
+    // DateFnsAdapter inject MAT_DATE_LOCALE; cấp default en-US để parse/format hoạt động. Lịch theo I18nService.
     { provide: MAT_DATE_LOCALE, useValue: dfEnUS },
+    ɵprovideSdCalendarIntl(),
     provideSdStrictDateFnsAdapter({
       parse: { dateInput: 'dd/MM/yyyy' },
       display: {
@@ -273,6 +274,7 @@ export class SdDateRange {
     void this.#state();
     void this.#state1();
     void this.#state2();
+    void this.required();
     const outerErrors = this.formControl.errors;
     const c1Errors = this.control1.errors;
     const c2Errors = this.control2.errors;
