@@ -64,6 +64,8 @@ test('goes nowhere while disabled or loading, and keeps its menu next to it', as
   await expect(update).not.toHaveAttribute('href');
   await update.click({ force: true });
   await expect(page).toHaveURL(/\/button\/examples/);
+  // why: sd-button throttles clicks for 300ms.
+  await page.waitForTimeout(350);
   await example.getByRole('button', { name: 'Mở khoá nút Cập nhật' }).click();
   await example.getByRole('button', { name: 'Bật loading' }).click();
   await expect(update).toHaveAttribute('aria-disabled', 'true');
@@ -71,6 +73,7 @@ test('goes nowhere while disabled or loading, and keeps its menu next to it', as
   await update.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/button\/examples/);
+  await page.waitForTimeout(350);
   await example.getByRole('button', { name: 'Dừng loading' }).click();
 
   await example.getByRole('button', { name: 'Mở menu của Cập nhật' }).click();

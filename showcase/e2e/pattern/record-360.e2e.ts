@@ -178,6 +178,8 @@ test('holds print on an incomplete sheet and retries the failed section', async 
   await expect(page.locator('body')).not.toHaveAttribute('data-printed', 'yes');
   await expect(sheet(page).locator('#hoat-dong')).toContainText('Không tải được');
   await capture(page, 'print-incomplete');
+  // why: sd-button throttles clicks for 300ms.
+  await page.waitForTimeout(350);
   await print.click();
   await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes');
 });
