@@ -63,7 +63,11 @@ import {
   sdTableShownQueryFields,
   tableFilterToQuery,
 } from './services/table-filter/table-query-bar.util';
-import { type SdTableMobileFilterModel, sdTableMobileFilterModel } from './services/table-filter/table-mobile-filter.util';
+import {
+  sdTableMobileFilterLabel,
+  type SdTableMobileFilterModel,
+  sdTableMobileFilterModel,
+} from './services/table-filter/table-mobile-filter.util';
 import { SdTableMobileFilterChipsComponent } from './components/mobile-toolbar/mobile-filter-chips.component';
 import { SdTablePullRefreshComponent } from './components/mobile-toolbar/pull-refresh.component';
 import { SdTableMobileToolsSheetComponent } from './components/mobile-toolbar/mobile-tools-sheet.component';
@@ -986,6 +990,8 @@ export class SdTable<T = unknown> implements AfterViewInit, DoCheck, OnDestroy {
     const { values } = this.filterSession;
     this.filterSession.replace({ ...values, search: { ...values.search, term } }, { wait: this.queryBar()?.ɵsubmitting });
   }
+
+  protected readonly mobileFilterLabel = computed(() => sdTableMobileFilterLabel(this.#i18n));
 
   /**
    * Filters of the phone UI (filter sheet, and the chip row with cards): those that are not in the first row, in the fixed

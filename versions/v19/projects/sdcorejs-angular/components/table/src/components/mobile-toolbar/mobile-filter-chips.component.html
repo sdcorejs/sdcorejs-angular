@@ -1,6 +1,6 @@
 @let _autoId = table().autoId();
 @let _count = count();
-<div class="sd-mobile-chips" role="toolbar" [attr.aria-label]="'core.component.table.filter' | sdTranslate">
+<div class="sd-mobile-chips" role="toolbar" [attr.aria-label]="filterTitle()">
   <button
     mat-button
     type="button"
@@ -10,7 +10,7 @@
     [attr.data-autoid]="_autoId ? _autoId + '-mobile-filter' : null"
     (click)="openAll()">
     <sd-icon name="tune" size="18px"></sd-icon>
-    <span class="sd-mobile-chip-text">{{ 'core.component.table.filter' | sdTranslate }}</span>
+    <span class="sd-mobile-chip-text">{{ filterTitle() }}</span>
     @if (_count) {
       <span class="sd-mobile-chip-count" aria-hidden="true">{{ _count }}</span>
     }

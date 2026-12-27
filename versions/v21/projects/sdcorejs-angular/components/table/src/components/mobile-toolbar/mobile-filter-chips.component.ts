@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ɵSdQueryChipLabels } from '@sdcorejs/angular/components/query-bar';
-import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
+import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import type { SdTable } from '../../table.component';
 import type { SdTableFilterSession } from '../../services/table-filter/table-filter-session';
 import {
   sdTableMobileFilterActive,
+  sdTableMobileFilterLabel,
   type SdTableMobileFilterItem,
   type SdTableMobileFilterModel,
 } from '../../services/table-filter/table-mobile-filter.util';
@@ -28,7 +29,7 @@ interface FieldChip {
 @Component({
   selector: 'sd-table-mobile-filter-chips',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, SdIcon, SdTranslatePipe, SdTableMobileFieldSheetComponent],
+  imports: [MatButtonModule, SdIcon, SdTableMobileFieldSheetComponent],
   templateUrl: './mobile-filter-chips.component.html',
   styleUrl: './mobile-filter-chips.component.scss',
 })
@@ -49,7 +50,8 @@ export class SdTableMobileFilterChipsComponent<T = unknown> {
     const value = this.session().applied();
     return (this.model()?.items ?? []).filter(item => sdTableMobileFilterActive(item, value)).length;
   });
-  readonly filterLabel = computed(() => this.#i18n.t('core.component.table.mobile.filter-open', { count: this.count() }));
+  readonly filterTitle = computed(() => sdTableMobileFilterLabel(this.#i18n));
+  readonly filterLabel = computed(() => sdTableMobileFilterLabel(this.#i18n, this.count()));
   readonly chips = computed<FieldChip[]>(() => {
     const value = this.session().applied();
     return (this.model()?.items ?? [])

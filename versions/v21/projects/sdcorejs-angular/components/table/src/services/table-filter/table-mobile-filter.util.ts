@@ -1,4 +1,5 @@
 import type { SdQueryField } from '@sdcorejs/angular/components/query-bar';
+import type { I18nService } from '@sdcorejs/angular/i18n';
 import type { Operator } from '@sdcorejs/utils/models';
 import type { SdTableFilterDefDirective } from '../../directives/sd-table-filter-def.directive';
 import type { SdTableColumnAnyRow } from '../../models/table-column.model';
@@ -43,6 +44,18 @@ export interface SdTableMobileFilterItem {
 export interface SdTableMobileFilterModel {
   ctx: SdTableQueryContext;
   items: SdTableMobileFilterItem[];
+}
+
+/** Keep the opener named before the lazy catalog arrives, including the chip with zero active filters. */
+export function sdTableMobileFilterLabel(i18n: I18nService, count?: number): string {
+  if (count !== undefined) {
+    const key = 'core.component.table.mobile.filter-open';
+    const label = i18n.t(key, { count });
+    if (label.trim() && label !== key) return label;
+  }
+  const key = 'core.component.table.filter';
+  const title = i18n.t(key);
+  return title.trim() && title !== key ? title : 'Filter';
 }
 
 /**

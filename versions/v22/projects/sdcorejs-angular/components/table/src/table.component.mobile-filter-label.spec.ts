@@ -1,0 +1,100 @@
+import { signal } from '@angular/core';
+import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { I18N_STORAGE_KEY, I18nCatalog, I18nService, provideSdI18n, SD_I18N_PRELOADED } from '@sdcorejs/angular/i18n';
+import { EN_MESSAGES } from '@sdcorejs/angular/i18n/locales/en';
+import { VI_MESSAGES } from '@sdcorejs/angular/i18n/locales/vi';
+import { SdViewportService } from '@sdcorejs/angular/services/viewport';
+import { SdTableOption } from './models/table-option.model';
+import { SdTable } from './table.component';
+
+describe('SdTable mobile filter opener', () => {
+  const mobile = signal(true);
+  beforeEach(() => {
+    mobile.set(true);
+    localStorage.removeItem(I18N_STORAGE_KEY);
+    TestBed.configureTestingModule({
+      imports: [SdTable],
+      providers: [
+        provideNoopAnimations(),
+        { provide: SdViewportService, useValue: { isMobile: mobile } },
+        { provide: SD_I18N_PRELOADED, useValue: null },
+      ],
+    });
+  });
+  afterEach(() => localStorage.removeItem(I18N_STORAGE_KEY));
+
+  function open(cards: boolean, disabled = false) {
+    const fixture = TestBed.createComponent(SdTable<{ code: string }>);
+    fixture.componentRef.setInput('autoId', 'orders');
+    fixture.componentRef.setInput('option', {
+      type: 'local',
+      rowKey: 'code',
+      items: () => [{ code: 'A1' }],
+      columns: [{ field: 'code', title: 'Code', type: 'string' }],
+      filter: { disabled },
+      mobile: { template: cards ? { data: () => ({ title: 'code' }) } : false },
+    } satisfies SdTableOption<{ code: string }>);
+    fixture.detectChanges();
+    const opener = () =>
+      (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+        cards ? 'button[data-autoid$="-mobile-filter"]' : 'button[data-autoid$="-mobile-filter-open"]'
+      );
+    return { fixture, opener };
+  }
+
+  for (const cards of [false, true]) {
+    it(`keeps the ${cards ? 'card chip' : 'table icon'} named while loading and switching languages`, fakeAsync(() => {
+      let release!: (messages: I18nCatalog) => void;
+      const pending = new Promise<I18nCatalog>(resolve => (release = resolve));
+      TestBed.configureTestingModule({
+        providers: [provideSdI18n({ defaultLanguage: 'vi', loaders: { vi: () => pending, en: async () => EN_MESSAGES } })],
+      });
+      const { fixture, opener } = open(cards);
+      tick(200); // Advance the table's debounce while the catalog promise is still pending.
+      fixture.detectChanges();
+      const trigger = opener()!;
+      const i18n = TestBed.inject(I18nService);
+      const label = () => trigger.getAttribute('aria-label');
+      expect(label()).withContext('pending catalog').toBe('Filter');
+      trigger.focus();
+      release(VI_MESSAGES);
+      flushMicrotasks();
+      fixture.detectChanges();
+      for (const lang of ['vi', 'en'] as const) {
+        if (lang === 'en') {
+          void i18n.setLanguage('en', { reload: false });
+          flushMicrotasks();
+          fixture.detectChanges();
+        }
+        const title = i18n.t('core.component.table.filter');
+        expect(opener()).toBe(trigger);
+        expect(document.activeElement).toBe(trigger);
+        expect(label()).toBe(cards ? i18n.t('core.component.table.mobile.filter-open', { count: 0 }) : title);
+        if (cards) expect(trigger.textContent).toContain(title);
+        else expect(trigger.textContent).not.toContain(title);
+      }
+      fixture.destroy();
+    }));
+  }
+
+  it('names the table icon without a host initializer and hides it on desktop', async () => {
+    const { fixture, opener } = open(false);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(opener()!.getAttribute('aria-label')).toBe(VI_MESSAGES['core.component.table.filter']);
+    mobile.set(false);
+    fixture.detectChanges();
+    expect(opener()).toBeNull();
+  });
+
+  it('does not render either opener when filters are disabled', async () => {
+    for (const cards of [false, true]) {
+      const { fixture, opener } = open(cards, true);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(opener()).toBeNull();
+      fixture.destroy();
+    }
+  });
+});
