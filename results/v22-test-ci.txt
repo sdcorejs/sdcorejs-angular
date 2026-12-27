@@ -1,0 +1,11 @@
+v22-test-ci
+e64ab383842de6bbfae42feb2a23b169f0025cf9
+npm --prefix versions/v22 run test:ci -- --karma-config=../../../karma-v22.cjs
+exit 0 · Jasmine 607422
+
+Chrome Headless 159.0.0.0 (Windows 10): Executed 11784 of 11784 SUCCESS (11 mins 1.149 secs / 7 mins 34.139 secs)
+TOTAL: 11784 SUCCESS
+Statements   : 88.64% ( 50264/56702 )
+Branches     : 81.14% ( 24063/29655 )
+Functions    : 87.65% ( 10208/11645 )
+Lines        : 90.81% ( 42883/47218 )

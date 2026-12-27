@@ -1,0 +1,15 @@
+{
+  "baseline": "96610f36209b4e4d609a0b23d50884937e84b773",
+  "source": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+  "declarations": 118,
+  "changed": [
+    {
+      "name": "types/sdcorejs-angular-components-table.d.ts",
+      "before": "5211cc392e98b6ce99ee1b0e11f0fc67edf09f094be8bb7c49a843eed1805f8e",
+      "after": "809ad4a678220bebc7c034a0ea8b24c422811278cf1392f0d7cfac4fe89aa412"
+    }
+  ],
+  "packageJsonIdentical": true,
+  "addedLine": "protected readonly mobileFilterLabel: _angular_core.Signal<string>;",
+  "onlyDifference": true
+}

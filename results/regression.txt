@@ -1,0 +1,27 @@
+SdTable mobile filter opener
+versions/v19/projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts
+spec SHA-256 f5e1094e87e0b81be6ad23a48adc14aa1384b39e650a259d70e86cb3fdaecf93
+
+v19-red — base plus new regression spec only
+git HEAD 96610f36209b4e4d609a0b23d50884937e84b773
+exit 1 · Jasmine 387241
+npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v19.cjs
+
+Chrome Headless 159.0.0.0 (Windows 10) SdTable mobile filter opener keeps the card chip named while loading and switching languages FAILED
+pending catalog: Expected '' to be 'Filter'.
+Chrome Headless 159.0.0.0 (Windows 10) SdTable mobile filter opener names the table icon without a host initializer and hides it on desktop FAILED
+Expected null to be 'Bộ lọc'.
+Chrome Headless 159.0.0.0 (Windows 10) SdTable mobile filter opener keeps the table icon named while loading and switching languages FAILED
+pending catalog: Expected null to be 'Filter'.
+Expected null to be 'Bộ lọc'.
+Expected null to be 'Filter'.
+TOTAL: 3 FAILED, 1 SUCCESS
+Chrome Headless 159.0.0.0 (Windows 10): Executed 4 of 4 (3 FAILED) (1.727 secs / 1.713 secs)
+
+v19-green — working tree with fix, before commit
+git HEAD 96610f36209b4e4d609a0b23d50884937e84b773
+exit 0 · Jasmine 579082
+npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v19.cjs
+
+TOTAL: 4 SUCCESS
+Chrome Headless 159.0.0.0 (Windows 10): Executed 4 of 4 SUCCESS (1.667 secs / 1.649 secs)

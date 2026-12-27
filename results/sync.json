@@ -1,0 +1,54 @@
+{
+  "baseline": "96610f36209b4e4d609a0b23d50884937e84b773",
+  "source": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+  "files": {
+    "projects/sdcorejs-angular/components/table/sd-table.md": {
+      "v19": "08d9eeafd4003ab7d03659e818e8bf3b1df0aa807693b57b20c8a8743ff50101",
+      "v20": "08d9eeafd4003ab7d03659e818e8bf3b1df0aa807693b57b20c8a8743ff50101",
+      "v21": "08d9eeafd4003ab7d03659e818e8bf3b1df0aa807693b57b20c8a8743ff50101",
+      "v22": "08d9eeafd4003ab7d03659e818e8bf3b1df0aa807693b57b20c8a8743ff50101"
+    },
+    "projects/sdcorejs-angular/components/table/src/components/mobile-toolbar/mobile-filter-chips.component.html": {
+      "v19": "49fbb3e0b8497c8d6c8609f74c3be6c337965aa603b6b91d2ffc1195795f4530",
+      "v20": "49fbb3e0b8497c8d6c8609f74c3be6c337965aa603b6b91d2ffc1195795f4530",
+      "v21": "49fbb3e0b8497c8d6c8609f74c3be6c337965aa603b6b91d2ffc1195795f4530",
+      "v22": "49fbb3e0b8497c8d6c8609f74c3be6c337965aa603b6b91d2ffc1195795f4530"
+    },
+    "projects/sdcorejs-angular/components/table/src/components/mobile-toolbar/mobile-filter-chips.component.ts": {
+      "v19": "1593e5ecec515d93286c2bf6254fb8db87c01cda6f75deab94489ddb180d1535",
+      "v20": "1593e5ecec515d93286c2bf6254fb8db87c01cda6f75deab94489ddb180d1535",
+      "v21": "1593e5ecec515d93286c2bf6254fb8db87c01cda6f75deab94489ddb180d1535",
+      "v22": "1593e5ecec515d93286c2bf6254fb8db87c01cda6f75deab94489ddb180d1535"
+    },
+    "projects/sdcorejs-angular/components/table/src/services/table-filter/table-mobile-filter.util.ts": {
+      "v19": "ceac525306d71ebc429493c5d4a4260b4580448d82d3ba478373dbf596547c25",
+      "v20": "ceac525306d71ebc429493c5d4a4260b4580448d82d3ba478373dbf596547c25",
+      "v21": "ceac525306d71ebc429493c5d4a4260b4580448d82d3ba478373dbf596547c25",
+      "v22": "ceac525306d71ebc429493c5d4a4260b4580448d82d3ba478373dbf596547c25"
+    },
+    "projects/sdcorejs-angular/components/table/src/table.component.html": {
+      "v19": "cf4f8aa1224919742470095fb85ec2d9655fb0cd2d4eb4db38cdaa711257cdf6",
+      "v20": "cf4f8aa1224919742470095fb85ec2d9655fb0cd2d4eb4db38cdaa711257cdf6",
+      "v21": "cf4f8aa1224919742470095fb85ec2d9655fb0cd2d4eb4db38cdaa711257cdf6",
+      "v22": "cf4f8aa1224919742470095fb85ec2d9655fb0cd2d4eb4db38cdaa711257cdf6"
+    },
+    "projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts": {
+      "v19": "f5e1094e87e0b81be6ad23a48adc14aa1384b39e650a259d70e86cb3fdaecf93",
+      "v20": "f5e1094e87e0b81be6ad23a48adc14aa1384b39e650a259d70e86cb3fdaecf93",
+      "v21": "f5e1094e87e0b81be6ad23a48adc14aa1384b39e650a259d70e86cb3fdaecf93",
+      "v22": "f5e1094e87e0b81be6ad23a48adc14aa1384b39e650a259d70e86cb3fdaecf93"
+    },
+    "projects/sdcorejs-angular/components/table/src/table.component.ts": {
+      "v19": "75cf676463a2568888fa8953c0d7b66e1d634e6e40476ce15a8a13736a61499d",
+      "v20": "75cf676463a2568888fa8953c0d7b66e1d634e6e40476ce15a8a13736a61499d",
+      "v21": "75cf676463a2568888fa8953c0d7b66e1d634e6e40476ce15a8a13736a61499d",
+      "v22": "75cf676463a2568888fa8953c0d7b66e1d634e6e40476ce15a8a13736a61499d"
+    }
+  },
+  "md": [
+    "versions/v19/SYNC-STATUS.md",
+    "versions/v20/SYNC-STATUS.md",
+    "versions/v21/SYNC-STATUS.md",
+    "versions/v22/SYNC-STATUS.md"
+  ]
+}

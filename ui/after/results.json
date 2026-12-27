@@ -1,0 +1,112 @@
+[
+  {
+    "device": "pixel7",
+    "scenario": "slow",
+    "view": "table",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "browser": "159.0.8154.113",
+    "captures": 8
+  },
+  {
+    "device": "pixel7",
+    "scenario": "cold",
+    "view": "table",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "browser": "159.0.8154.113",
+    "captures": 7
+  },
+  {
+    "device": "pixel7",
+    "scenario": "disabled",
+    "view": "table",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "browser": "159.0.8154.113",
+    "captures": 1
+  },
+  {
+    "device": "pixel7",
+    "scenario": "slow",
+    "view": "cards",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "browser": "159.0.8154.113",
+    "captures": 8
+  },
+  {
+    "device": "pixel7",
+    "scenario": "cold",
+    "view": "cards",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "browser": "159.0.8154.113",
+    "captures": 13
+  },
+  {
+    "device": "pixel7",
+    "scenario": "disabled",
+    "view": "cards",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "browser": "159.0.8154.113",
+    "captures": 1
+  },
+  {
+    "device": "desktop",
+    "scenario": "cold",
+    "view": "table",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "browser": "159.0.8154.113",
+    "captures": 1
+  },
+  {
+    "device": "desktop",
+    "scenario": "disabled",
+    "view": "table",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "browser": "159.0.8154.113",
+    "captures": 1
+  },
+  {
+    "device": "desktop",
+    "scenario": "cold",
+    "view": "cards",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "browser": "159.0.8154.113",
+    "captures": 1
+  },
+  {
+    "device": "desktop",
+    "scenario": "disabled",
+    "view": "cards",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "browser": "159.0.8154.113",
+    "captures": 1
+  }
+]

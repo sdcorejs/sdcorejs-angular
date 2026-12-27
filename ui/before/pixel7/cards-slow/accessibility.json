@@ -1,0 +1,234 @@
+{
+  "device": "pixel7",
+  "scenario": "slow",
+  "view": "cards",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "browser": "159.0.8154.113",
+  "captures": [
+    {
+      "step": "01-pending",
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - toolbar:\n    - button\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "text": "tune",
+          "autoId": "components-table-products-mobile-filter",
+          "label": "",
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": true
+        },
+        {
+          "text": "Mã arrow_drop_down",
+          "autoId": "components-table-products-mobile-filter-code",
+          "label": "Mã",
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        },
+        {
+          "text": "Sản phẩm arrow_drop_down",
+          "autoId": "components-table-products-mobile-filter-name",
+          "label": "Sản phẩm",
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        },
+        {
+          "text": "",
+          "autoId": null,
+          "label": "",
+          "title": null,
+          "labelledby": null,
+          "disabled": true,
+          "focused": false
+        },
+        {
+          "text": "",
+          "autoId": null,
+          "label": "",
+          "title": null,
+          "labelledby": null,
+          "disabled": true,
+          "focused": false
+        },
+        {
+          "text": "English",
+          "autoId": null,
+          "label": null,
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        },
+        {
+          "text": "Tiếng Việt",
+          "autoId": null,
+          "label": null,
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "name": "",
+        "id": "components-table-products-mobile-filter"
+      }
+    },
+    {
+      "step": "02-ready",
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Bộ lọc\":\n    - button \"Bộ lọc, 0 đang lọc\": Bộ lọc\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "text": "tune Bộ lọc",
+          "autoId": "components-table-products-mobile-filter",
+          "label": "Bộ lọc, 0 đang lọc",
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": true
+        },
+        {
+          "text": "Mã arrow_drop_down",
+          "autoId": "components-table-products-mobile-filter-code",
+          "label": "Mã",
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        },
+        {
+          "text": "Sản phẩm arrow_drop_down",
+          "autoId": "components-table-products-mobile-filter-name",
+          "label": "Sản phẩm",
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        },
+        {
+          "text": "",
+          "autoId": null,
+          "label": "",
+          "title": null,
+          "labelledby": null,
+          "disabled": true,
+          "focused": false
+        },
+        {
+          "text": "",
+          "autoId": null,
+          "label": "",
+          "title": null,
+          "labelledby": null,
+          "disabled": true,
+          "focused": false
+        },
+        {
+          "text": "English",
+          "autoId": null,
+          "label": null,
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        },
+        {
+          "text": "Tiếng Việt",
+          "autoId": null,
+          "label": null,
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "name": "Bộ lọc, 0 đang lọc",
+        "id": "components-table-products-mobile-filter"
+      }
+    },
+    {
+      "step": "03-en",
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · en · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Filter\":\n    - button \"Filters, 0 active\": Filter\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "text": "tune Filter",
+          "autoId": "components-table-products-mobile-filter",
+          "label": "Filters, 0 active",
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        },
+        {
+          "text": "Mã arrow_drop_down",
+          "autoId": "components-table-products-mobile-filter-code",
+          "label": "Mã",
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        },
+        {
+          "text": "Sản phẩm arrow_drop_down",
+          "autoId": "components-table-products-mobile-filter-name",
+          "label": "Sản phẩm",
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        },
+        {
+          "text": "",
+          "autoId": null,
+          "label": "",
+          "title": null,
+          "labelledby": null,
+          "disabled": true,
+          "focused": false
+        },
+        {
+          "text": "",
+          "autoId": null,
+          "label": "",
+          "title": null,
+          "labelledby": null,
+          "disabled": true,
+          "focused": false
+        },
+        {
+          "text": "English",
+          "autoId": null,
+          "label": null,
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": true
+        },
+        {
+          "text": "Tiếng Việt",
+          "autoId": null,
+          "label": null,
+          "title": null,
+          "labelledby": null,
+          "disabled": false,
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "name": null,
+        "id": null
+      }
+    }
+  ]
+}

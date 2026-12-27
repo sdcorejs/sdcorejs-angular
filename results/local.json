@@ -1,0 +1,582 @@
+{
+  "source": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+  "baseline": "96610f36209b4e4d609a0b23d50884937e84b773",
+  "environment": {
+    "os": "Windows 11 Pro x64 10.0.26200",
+    "node": "v24.22.1",
+    "npm": "11.20.0",
+    "chrome": "159.0.8154.113",
+    "versions": {
+      "v19": {
+        "@angular/core": "19.2.21",
+        "@angular/cli": "19.2.25",
+        "@angular/material": "19.2.19",
+        "@angular/cdk": "19.2.19",
+        "@sdcorejs/utils": "1.3.1",
+        "typescript": "5.7.3",
+        "karma": "6.4.4",
+        "jasmine-core": "5.5.0"
+      },
+      "v20": {
+        "@angular/core": "20.3.25",
+        "@angular/cli": "20.3.30",
+        "@angular/material": "20.2.14",
+        "@angular/cdk": "20.2.14",
+        "@sdcorejs/utils": "1.3.1",
+        "typescript": "5.8.3",
+        "karma": "6.4.4",
+        "jasmine-core": "5.5.0"
+      },
+      "v21": {
+        "@angular/core": "21.2.17",
+        "@angular/cli": "21.2.17",
+        "@angular/material": "21.2.14",
+        "@angular/cdk": "21.2.14",
+        "@sdcorejs/utils": "1.3.1",
+        "typescript": "5.9.3",
+        "karma": "6.4.4",
+        "jasmine-core": "5.5.0"
+      },
+      "v22": {
+        "@angular/core": "22.1.5",
+        "@angular/cli": "22.1.7",
+        "@angular/material": "22.1.5",
+        "@angular/cdk": "22.1.5",
+        "@sdcorejs/utils": "1.3.1",
+        "typescript": "6.0.3",
+        "karma": "6.4.4",
+        "jasmine-core": "5.5.0"
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": "after-install",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm install --save-exact ./sdcorejs-angular-22.2.15.tgz",
+      "exit": 0,
+      "seconds": 71
+    },
+    {
+      "id": "after-pack",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm pack ./core/versions/v22/dist/sdcorejs-angular --pack-destination after --ignore-scripts --json",
+      "exit": 0,
+      "seconds": 13
+    },
+    {
+      "id": "after-production",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "node node_modules/@angular/cli/bin/ng.js build --configuration production --stats-json",
+      "exit": 0,
+      "seconds": 40,
+      "warnings": [
+        "chunk-JUCXLHU3.js (108:4325) [EVAL] Use of direct `eval` function is strongly discouraged as it poses security risks and may cause issues with minification.",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Module 'exceljs' used by 'node_modules/@sdcorejs/angular/fesm2022/sdcorejs-angular-services-excel.mjs' is not ESM"
+      ]
+    },
+    {
+      "id": "after-ui",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "node browser.mjs after verify",
+      "exit": 0,
+      "seconds": 25,
+      "result": [
+        "Chrome 159.0.8154.113",
+        "PASS after pixel7 table slow 8",
+        "PASS after pixel7 table cold 7",
+        "PASS after pixel7 table disabled 1",
+        "PASS after pixel7 cards slow 8",
+        "PASS after pixel7 cards cold 13",
+        "PASS after pixel7 cards disabled 1",
+        "PASS after desktop table cold 1",
+        "PASS after desktop table disabled 1",
+        "PASS after desktop cards cold 1",
+        "PASS after desktop cards disabled 1"
+      ]
+    },
+    {
+      "id": "base-build",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "baseline or unchanged lockfile",
+      "cmd": "npm --prefix versions/v22 run build",
+      "exit": 0,
+      "seconds": 224
+    },
+    {
+      "id": "base-i18n",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "baseline or unchanged lockfile",
+      "cmd": "npm --prefix versions/v22 run check:i18n",
+      "exit": 1,
+      "seconds": 21,
+      "i18n": {
+        "files": 110,
+        "found": 1152,
+        "allowed": 43,
+        "excess": 1109,
+        "tableFiles": 0,
+        "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343",
+        "identicalToBaseline": true
+      }
+    },
+    {
+      "id": "before-install",
+      "gitHead": null,
+      "snapshot": "isolated consumer of base-build, no Git worktree at pack/install",
+      "cmd": "npm install --save-exact ./sdcorejs-angular-22.2.15.tgz",
+      "exit": 0,
+      "seconds": 149
+    },
+    {
+      "id": "before-pack",
+      "gitHead": null,
+      "snapshot": "isolated consumer of base-build, no Git worktree at pack/install",
+      "cmd": "npm pack ./core/versions/v22/dist/sdcorejs-angular --pack-destination before --ignore-scripts --json",
+      "exit": 0,
+      "seconds": 68
+    },
+    {
+      "id": "before-production",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "baseline or unchanged lockfile",
+      "cmd": "node node_modules/@angular/cli/bin/ng.js build --configuration production --stats-json",
+      "exit": 0,
+      "seconds": 40,
+      "warnings": [
+        "chunk-JUCXLHU3.js (108:4325) [EVAL] Use of direct `eval` function is strongly discouraged as it poses security risks and may cause issues with minification.",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Module 'exceljs' used by 'node_modules/@sdcorejs/angular/fesm2022/sdcorejs-angular-services-excel.mjs' is not ESM"
+      ]
+    },
+    {
+      "id": "before-ui",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "baseline or unchanged lockfile",
+      "cmd": "node browser.mjs before verify",
+      "exit": 0,
+      "seconds": 7,
+      "result": [
+        "Chrome 159.0.8154.113",
+        "REPRODUCED before pixel7 table slow 3",
+        "REPRODUCED before pixel7 cards slow 3",
+        "PASS before desktop table slow 1",
+        "PASS before desktop cards slow 1"
+      ]
+    },
+    {
+      "id": "check-scss-hex",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm run check:scss-hex",
+      "exit": 0,
+      "seconds": 27,
+      "result": [
+        "0 finding(s): 0 hex, 0 focus, in 0 file(s)."
+      ]
+    },
+    {
+      "id": "check-sync",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm run check:sync",
+      "exit": 0,
+      "seconds": 4,
+      "result": [
+        "Version workspace sync check passed: v20, v21, v22 match v19."
+      ]
+    },
+    {
+      "id": "check-table-aggregate-consumer",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm run check:table-aggregate-consumer",
+      "exit": 0,
+      "seconds": 28,
+      "result": [
+        "PASS (v19): templateRef JSDoc example from built declarations",
+        "PASS (v19): documented typed consumer with existing footer",
+        "PASS (v19): components barrel",
+        "PASS (v19): public exports, property JSDoc and templateRef hover metadata preserved."
+      ]
+    },
+    {
+      "id": "check-table-mobile-consumer",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm run check:table-mobile-consumer",
+      "exit": 0,
+      "seconds": 50,
+      "result": [
+        "PASS (v19): documented typed consumer; public table/components barrels; bare attribute; missing Order property rejected by strictTemplates."
+      ]
+    },
+    {
+      "id": "lint-release",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm run lint:release",
+      "exit": 0,
+      "seconds": 469,
+      "warnings": [
+        "versions/v21/projects/sdcorejs-angular/components/file-explorer/src/file-explorer-column.directive.ts",
+        "  14:1  warning  Unused eslint-disable directive (no problems were reported from '@angular-eslint/directive-class-suffix')",
+        "versions/v22/projects/sdcorejs-angular/components/file-explorer/src/file-explorer-column.directive.ts",
+        "  14:1  warning  Unused eslint-disable directive (no problems were reported from '@angular-eslint/directive-class-suffix')"
+      ]
+    },
+    {
+      "id": "rollout",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "working tree with fix, before commit",
+      "cmd": "npm run sync",
+      "exit": 0,
+      "seconds": 36
+    },
+    {
+      "id": "root-install",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "baseline or unchanged lockfile",
+      "cmd": "npm ci",
+      "exit": 0,
+      "seconds": 3
+    },
+    {
+      "id": "test-scripts",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm run test:scripts",
+      "exit": 0,
+      "seconds": 146,
+      "scripts": {
+        "tests": 297,
+        "pass": 297,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      }
+    },
+    {
+      "id": "v19-build",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v19 run build",
+      "exit": 0,
+      "seconds": 128
+    },
+    {
+      "id": "v19-check-i18n-parity",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v19 run check:i18n-parity",
+      "exit": 0,
+      "seconds": 2,
+      "result": [
+        "i18n parity OK (1782 keys × 5 languages)"
+      ]
+    },
+    {
+      "id": "v19-check-i18n",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v19 run check:i18n",
+      "exit": 1,
+      "seconds": 3,
+      "i18n": {
+        "files": 110,
+        "found": 1152,
+        "allowed": 43,
+        "excess": 1109,
+        "tableFiles": 0,
+        "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343",
+        "identicalToBaseline": true
+      }
+    },
+    {
+      "id": "v19-files-lint",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "working tree with fix, before commit",
+      "cmd": "node ./node_modules/eslint/bin/eslint.js projects/sdcorejs-angular/components/table/src/table.component.html projects/sdcorejs-angular/components/table/src/table.component.ts projects/sdcorejs-angular/components/table/src/services/table-filter/table-mobile-filter.util.ts projects/sdcorejs-angular/components/table/src/components/mobile-toolbar/mobile-filter-chips.component.html projects/sdcorejs-angular/components/table/src/components/mobile-toolbar/mobile-filter-chips.component.ts projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts",
+      "exit": 0
+    },
+    {
+      "id": "v19-green",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "working tree with fix, before commit",
+      "cmd": "npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v19.cjs",
+      "exit": 0,
+      "seconds": 234,
+      "seed": "579082",
+      "total": "TOTAL: 4 SUCCESS",
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 4 of 4 SUCCESS (1.667 secs / 1.649 secs)",
+      "coverage": [],
+      "failed": []
+    },
+    {
+      "id": "v19-install",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "baseline or unchanged lockfile",
+      "cmd": "npm --prefix versions/v19 ci --legacy-peer-deps",
+      "exit": 0,
+      "seconds": 78
+    },
+    {
+      "id": "v19-parity",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "working tree with fix, before commit",
+      "cmd": "npm --prefix versions/v19 run check:i18n-parity",
+      "exit": 0,
+      "seconds": 4,
+      "result": [
+        "i18n parity OK (1782 keys × 5 languages)"
+      ]
+    },
+    {
+      "id": "v19-pre-build",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "working tree with fix, before commit",
+      "cmd": "npm --prefix versions/v19 run build",
+      "exit": 0,
+      "seconds": 190
+    },
+    {
+      "id": "v19-red",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "base plus new regression spec only",
+      "cmd": "npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v19.cjs",
+      "exit": 1,
+      "seconds": 365,
+      "seed": "387241",
+      "total": "TOTAL: 3 FAILED, 1 SUCCESS",
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 4 of 4 (3 FAILED) (1.727 secs / 1.713 secs)",
+      "coverage": [],
+      "failed": [
+        "Chrome Headless 159.0.0.0 (Windows 10) SdTable mobile filter opener keeps the card chip named while loading and switching languages FAILED",
+        "Chrome Headless 159.0.0.0 (Windows 10) SdTable mobile filter opener names the table icon without a host initializer and hides it on desktop FAILED",
+        "Chrome Headless 159.0.0.0 (Windows 10) SdTable mobile filter opener keeps the table icon named while loading and switching languages FAILED"
+      ]
+    },
+    {
+      "id": "v19-test-ci",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v19 run test:ci -- --karma-config=../../../karma-v19.cjs",
+      "exit": 0,
+      "seconds": 897,
+      "seed": "339853",
+      "total": "TOTAL: 11784 SUCCESS",
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11784 of 11784 SUCCESS (11 mins 27.172 secs / 7 mins 40.643 secs)",
+      "coverage": [
+        "Statements   : 88.64% ( 50266/56702 )",
+        "Branches     : 81.15% ( 24066/29655 )",
+        "Functions    : 87.65% ( 10208/11645 )",
+        "Lines        : 90.82% ( 42884/47218 )"
+      ],
+      "failed": []
+    },
+    {
+      "id": "v20-build",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v20 run build",
+      "exit": 0,
+      "seconds": 128
+    },
+    {
+      "id": "v20-check-i18n-parity",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v20 run check:i18n-parity",
+      "exit": 0,
+      "seconds": 1,
+      "result": [
+        "i18n parity OK (1782 keys × 5 languages)"
+      ]
+    },
+    {
+      "id": "v20-check-i18n",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v20 run check:i18n",
+      "exit": 1,
+      "seconds": 9,
+      "i18n": {
+        "files": 110,
+        "found": 1152,
+        "allowed": 43,
+        "excess": 1109,
+        "tableFiles": 0,
+        "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343",
+        "identicalToBaseline": true
+      }
+    },
+    {
+      "id": "v20-install",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "baseline or unchanged lockfile",
+      "cmd": "npm --prefix versions/v20 ci --legacy-peer-deps",
+      "exit": 0,
+      "seconds": 72
+    },
+    {
+      "id": "v20-test-ci",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v20 run test:ci -- --karma-config=../../../karma-v20.cjs",
+      "exit": 0,
+      "seconds": 1210,
+      "seed": "706836",
+      "total": "TOTAL: 11784 SUCCESS",
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11784 of 11784 SUCCESS (15 mins 30.576 secs / 9 mins 57.588 secs)",
+      "coverage": [
+        "Statements   : 88.65% ( 50268/56702 )",
+        "Branches     : 81.16% ( 24070/29655 )",
+        "Functions    : 87.65% ( 10207/11645 )",
+        "Lines        : 90.82% ( 42886/47218 )"
+      ],
+      "failed": []
+    },
+    {
+      "id": "v21-build",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v21 run build",
+      "exit": 0,
+      "seconds": 101
+    },
+    {
+      "id": "v21-check-i18n-parity",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v21 run check:i18n-parity",
+      "exit": 0,
+      "seconds": 1,
+      "result": [
+        "i18n parity OK (1782 keys × 5 languages)"
+      ]
+    },
+    {
+      "id": "v21-check-i18n",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v21 run check:i18n",
+      "exit": 1,
+      "seconds": 10,
+      "i18n": {
+        "files": 110,
+        "found": 1152,
+        "allowed": 43,
+        "excess": 1109,
+        "tableFiles": 0,
+        "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343",
+        "identicalToBaseline": true
+      }
+    },
+    {
+      "id": "v21-install",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "baseline or unchanged lockfile",
+      "cmd": "npm --prefix versions/v21 ci --legacy-peer-deps",
+      "exit": 0,
+      "seconds": 147
+    },
+    {
+      "id": "v21-test-ci",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v21 run test:ci -- --karma-config=../../../karma-v21.cjs",
+      "exit": 0,
+      "seconds": 961,
+      "seed": "870613",
+      "total": "TOTAL: 11784 SUCCESS",
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11784 of 11784 SUCCESS (13 mins 10.058 secs / 9 mins 3.617 secs)",
+      "coverage": [
+        "Statements   : 88.64% ( 50266/56702 )",
+        "Branches     : 81.14% ( 24064/29655 )",
+        "Functions    : 87.65% ( 10207/11645 )",
+        "Lines        : 90.82% ( 42885/47218 )"
+      ],
+      "failed": []
+    },
+    {
+      "id": "v22-build",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v22 run build",
+      "exit": 0,
+      "seconds": 162
+    },
+    {
+      "id": "v22-check-i18n-parity",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v22 run check:i18n-parity",
+      "exit": 0,
+      "seconds": 2,
+      "result": [
+        "i18n parity OK (1782 keys × 5 languages)"
+      ]
+    },
+    {
+      "id": "v22-check-i18n",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v22 run check:i18n",
+      "exit": 1,
+      "seconds": 1,
+      "i18n": {
+        "files": 110,
+        "found": 1152,
+        "allowed": 43,
+        "excess": 1109,
+        "tableFiles": 0,
+        "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343",
+        "identicalToBaseline": true
+      }
+    },
+    {
+      "id": "v22-install",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "baseline or unchanged lockfile",
+      "cmd": "npm --prefix versions/v22 ci",
+      "exit": 0,
+      "seconds": 157
+    },
+    {
+      "id": "v22-test-ci",
+      "gitHead": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "snapshot": "final",
+      "cmd": "npm --prefix versions/v22 run test:ci -- --karma-config=../../../karma-v22.cjs",
+      "exit": 0,
+      "seconds": 866,
+      "seed": "607422",
+      "total": "TOTAL: 11784 SUCCESS",
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11784 of 11784 SUCCESS (11 mins 1.149 secs / 7 mins 34.139 secs)",
+      "coverage": [
+        "Statements   : 88.64% ( 50264/56702 )",
+        "Branches     : 81.14% ( 24063/29655 )",
+        "Functions    : 87.65% ( 10208/11645 )",
+        "Lines        : 90.81% ( 42883/47218 )"
+      ],
+      "failed": []
+    },
+    {
+      "id": "verify-sync",
+      "gitHead": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "snapshot": "working tree with fix, before commit",
+      "cmd": "npm run check:sync",
+      "exit": 0,
+      "seconds": 56
+    }
+  ]
+}

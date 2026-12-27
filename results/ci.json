@@ -1,0 +1,467 @@
+{
+  "id": 52125065405,
+  "sha": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+  "branch": "fix/241-mobile-filter-accessible-name",
+  "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405",
+  "event": "pull_request",
+  "attempt": 1,
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 161178601046,
+      "name": "Repository script tests",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405/job/161178601046",
+      "conclusion": "success",
+      "started_at": "2026-12-27T14:46:46Z",
+      "completed_at": "2026-12-27T14:49:12Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install orchestrator dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install v19 exactly",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run repository contracts",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check library colours use tokens",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "totals": [],
+      "coverage": [],
+      "scripts": {
+        "tests": 297,
+        "pass": 297,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      }
+    },
+    {
+      "id": 161178601303,
+      "name": "Verify four-line workspace sync",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405/job/161178601303",
+      "conclusion": "success",
+      "started_at": "2026-12-27T14:46:47Z",
+      "completed_at": "2026-12-27T14:47:04Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify generated workspaces",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "totals": [],
+      "coverage": []
+    },
+    {
+      "id": 161178601347,
+      "name": "Angular compatibility (v22)",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405/job/161178601347",
+      "conclusion": "success",
+      "started_at": "2026-12-27T14:46:47Z",
+      "completed_at": "2026-12-27T15:08:56Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install historical workspace exactly",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install Angular 22 workspace exactly",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint package line",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build package line",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run new-major Angular 22 coverage suite",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test packed locale consumers in Chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "Test inline editor overlays with the real mouse in Chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload locale consumer measurements",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run changed-component regressions on historical majors",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "totals": [
+        "TOTAL: 11783 SUCCESS"
+      ],
+      "last": "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11783 of 11784 (skipped 1) SUCCESS (11 mins 20.907 secs / 7 mins 57.345 secs)",
+      "coverage": [
+        "Statements   : 88.65% ( 50269/56702 )",
+        "Branches     : 81.15% ( 24066/29655 )",
+        "Functions    : 87.65% ( 10208/11645 )",
+        "Lines        : 90.82% ( 42887/47218 )"
+      ]
+    },
+    {
+      "id": 161178601350,
+      "name": "Angular compatibility (v21)",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405/job/161178601350",
+      "conclusion": "success",
+      "started_at": "2026-12-27T14:46:47Z",
+      "completed_at": "2026-12-27T14:52:53Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install historical workspace exactly",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Angular 22 workspace exactly",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Lint package line",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build package line",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run new-major Angular 22 coverage suite",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test packed locale consumers in Chromium",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test inline editor overlays with the real mouse in Chromium",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Upload locale consumer measurements",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run changed-component regressions on historical majors",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "totals": [
+        "TOTAL: 1643 SUCCESS"
+      ],
+      "last": "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (53.663 secs / 50.512 secs)",
+      "coverage": [],
+      "scope": "Selected historical regressions only. This CI step excludes table specs."
+    },
+    {
+      "id": 161178601406,
+      "name": "Canonical v19 lint, build and coverage",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405/job/161178601406",
+      "conclusion": "success",
+      "started_at": "2026-12-27T14:46:48Z",
+      "completed_at": "2026-12-27T15:05:36Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install v19 exactly",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint v19",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build v19",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run v19 coverage suite",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "totals": [
+        "TOTAL: 11783 SUCCESS"
+      ],
+      "last": "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11783 of 11784 (skipped 1) SUCCESS (12 mins 52.556 secs / 9 mins 3.491 secs)",
+      "coverage": [
+        "Statements   : 88.65% ( 50270/56702 )",
+        "Branches     : 81.17% ( 24071/29655 )",
+        "Functions    : 87.65% ( 10208/11645 )",
+        "Lines        : 90.82% ( 42888/47218 )"
+      ]
+    },
+    {
+      "id": 161178601435,
+      "name": "Angular compatibility (v20)",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405/job/161178601435",
+      "conclusion": "success",
+      "started_at": "2026-12-27T14:46:46Z",
+      "completed_at": "2026-12-27T14:51:20Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install historical workspace exactly",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Angular 22 workspace exactly",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Lint package line",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build package line",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run new-major Angular 22 coverage suite",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test packed locale consumers in Chromium",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Test inline editor overlays with the real mouse in Chromium",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Upload locale consumer measurements",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run changed-component regressions on historical majors",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "totals": [
+        "TOTAL: 1643 SUCCESS"
+      ],
+      "last": "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (47.455 secs / 45.127 secs)",
+      "coverage": [],
+      "scope": "Selected historical regressions only. This CI step excludes table specs."
+    },
+    {
+      "id": 161178601534,
+      "name": "Showcase e2e (Playwright)",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405/job/161178601534",
+      "conclusion": "success",
+      "started_at": "2026-12-27T14:46:46Z",
+      "completed_at": "2026-12-27T15:25:34Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install v19 exactly",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build v19",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Showcase exactly",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Playwright Chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run e2e in the Asia/Bangkok and UTC browser zones",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload Playwright report",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "totals": [
+        "145 skipped",
+        "495 passed (36.9m)"
+      ],
+      "coverage": []
+    }
+  ]
+}
