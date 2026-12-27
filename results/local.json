@@ -1,0 +1,484 @@
+[
+  {
+    "id": "base19",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix ../baseline239/versions/v19 run check:i18n",
+    "exit": 1,
+    "seconds": 25,
+    "over": []
+  },
+  {
+    "id": "base20",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v20 run check:i18n",
+    "exit": 1,
+    "seconds": 22,
+    "over": []
+  },
+  {
+    "id": "base21",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v21 run check:i18n",
+    "exit": 1,
+    "seconds": 17,
+    "over": []
+  },
+  {
+    "id": "base22",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v22 run check:i18n",
+    "exit": 1,
+    "seconds": 19,
+    "over": []
+  },
+  {
+    "id": "canonical-build",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v19 run build",
+    "exit": 0,
+    "seconds": 263,
+    "over": []
+  },
+  {
+    "id": "check-scss-hex",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:scss-hex",
+    "exit": 0,
+    "seconds": 23,
+    "over": []
+  },
+  {
+    "id": "check-sync",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:sync",
+    "exit": 0,
+    "seconds": 139,
+    "over": []
+  },
+  {
+    "id": "check-table-aggregate-consumer",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:table-aggregate-consumer",
+    "exit": 0,
+    "seconds": 134,
+    "over": []
+  },
+  {
+    "id": "check-table-mobile-consumer",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:table-mobile-consumer",
+    "exit": 0,
+    "seconds": 201,
+    "over": []
+  },
+  {
+    "id": "dry-run",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy.ps1 -PatchVersion 3.16 -OutputPath ../pack -DryRun -SkipInstall",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "green24",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.paginator-i18n.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma239.cjs",
+    "exit": 0,
+    "seconds": 218,
+    "total": "TOTAL: 5 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 5 of 5 SUCCESS (2.003 secs / 1.987 secs)",
+    "over": [
+      "Statements   : Unknown% ( 0/0 )",
+      "Branches     : Unknown% ( 0/0 )",
+      "Functions    : Unknown% ( 0/0 )",
+      "Lines        : Unknown% ( 0/0 )"
+    ]
+  },
+  {
+    "id": "lint-changed",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "v19 eslint changed TS",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "lint-release",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run lint:release",
+    "exit": 0,
+    "seconds": 980,
+    "over": []
+  },
+  {
+    "id": "locked-node24-ci",
+    "revision": "locked",
+    "cmd": "npm --prefix locked ci",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "locked-prod",
+    "revision": "22.3.1",
+    "cmd": "ng build --configuration production --stats-json",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "locked-ui",
+    "revision": "locked",
+    "cmd": "node browser.mjs locked verify",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "node24-root-ci",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm ci",
+    "exit": 0,
+    "seconds": 19,
+    "over": []
+  },
+  {
+    "id": "node24-v19-ci",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v19 ci --legacy-peer-deps",
+    "exit": 0,
+    "seconds": 290,
+    "over": []
+  },
+  {
+    "id": "node24-v20-ci",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v20 ci --legacy-peer-deps",
+    "exit": 0,
+    "seconds": 245,
+    "over": []
+  },
+  {
+    "id": "node24-v21-ci",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v21 ci --legacy-peer-deps",
+    "exit": 0,
+    "seconds": 224,
+    "over": []
+  },
+  {
+    "id": "node24-v22-ci",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v22 ci",
+    "exit": 0,
+    "seconds": 258,
+    "over": []
+  },
+  {
+    "id": "published-node24-ci",
+    "revision": "published",
+    "cmd": "npm --prefix published ci",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "published-prod",
+    "revision": "22.3.14",
+    "cmd": "ng build --configuration production --stats-json",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "published-ui",
+    "revision": "published",
+    "cmd": "node browser.mjs published verify",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "red24",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.paginator-i18n.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma239.cjs",
+    "exit": 1,
+    "seconds": 301,
+    "total": "TOTAL: 5 FAILED, 0 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 5 of 5 (5 FAILED) (2.896 secs / 2.853 secs)",
+    "over": [
+      "Statements   : Unknown% ( 0/0 )",
+      "Branches     : Unknown% ( 0/0 )",
+      "Functions    : Unknown% ( 0/0 )",
+      "Lines        : Unknown% ( 0/0 )"
+    ]
+  },
+  {
+    "id": "replay",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "replay consumer of 826844e82aa5abc293628a296779f5a636a5b99b and GitHub tarball",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "rollout",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm run sync",
+    "exit": 0,
+    "seconds": 45,
+    "over": []
+  },
+  {
+    "id": "sync-before-commit",
+    "revision": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+    "cmd": "npm run check:sync",
+    "exit": 0,
+    "seconds": 36,
+    "over": []
+  },
+  {
+    "id": "tar-check",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "node verify-tar.mjs",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "test-scripts",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run test:scripts",
+    "exit": 0,
+    "seconds": 170,
+    "over": [],
+    "scripts": {
+      "tests": 297,
+      "pass": 297,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    }
+  },
+  {
+    "id": "trial-install",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix trial install --save-exact ../pack\\v22\\sdcorejs-angular-22.3.16.tgz",
+    "exit": 0,
+    "seconds": 86,
+    "over": []
+  },
+  {
+    "id": "trial-prod",
+    "revision": "22.3.16",
+    "cmd": "ng build --configuration production --stats-json",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "trial-ui",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "node browser.mjs trial verify",
+    "exit": 0,
+    "over": []
+  },
+  {
+    "id": "v19-build",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v19 run build",
+    "exit": 0,
+    "seconds": 194,
+    "over": []
+  },
+  {
+    "id": "v19-check-i18n",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v19 run check:i18n",
+    "exit": 1,
+    "seconds": 16,
+    "over": []
+  },
+  {
+    "id": "v19-test-ci",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v19 run test:ci -- --karma-config=../../../karma-v19.cjs",
+    "exit": 0,
+    "seconds": 1397,
+    "total": "TOTAL: 11785 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (17 mins 12.601 secs / 10 mins 48.126 secs)",
+    "over": [
+      "Statements   : 88.65% ( 50271/56705 )",
+      "Branches     : 81.15% ( 24065/29652 )",
+      "Functions    : 87.65% ( 10212/11650 )",
+      "Lines        : 90.82% ( 42888/47220 )"
+    ]
+  },
+  {
+    "id": "v20-build",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v20 run build",
+    "exit": 0,
+    "seconds": 191,
+    "over": []
+  },
+  {
+    "id": "v20-bundled-aggregate",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "node probe-aggregate.mjs v20 ./core",
+    "exit": 0,
+    "seconds": 68,
+    "over": []
+  },
+  {
+    "id": "v20-check-i18n",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v20 run check:i18n",
+    "exit": 1,
+    "seconds": 10,
+    "over": []
+  },
+  {
+    "id": "v20-check-table-aggregate-consumer",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:table-aggregate-consumer -- v20",
+    "exit": 1,
+    "over": []
+  },
+  {
+    "id": "v20-check-table-mobile-consumer",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:table-mobile-consumer -- v20",
+    "exit": 0,
+    "seconds": 53,
+    "over": []
+  },
+  {
+    "id": "v20-test-ci",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v20 run test:ci -- --karma-config=../../../karma-v20.cjs",
+    "exit": 0,
+    "seconds": 1599,
+    "total": "TOTAL: 11785 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (16 mins 14.474 secs / 10 mins 29.138 secs)",
+    "over": [
+      "Statements   : 88.65% ( 50271/56705 )",
+      "Branches     : 81.15% ( 24065/29652 )",
+      "Functions    : 87.64% ( 10211/11650 )",
+      "Lines        : 90.82% ( 42888/47220 )"
+    ]
+  },
+  {
+    "id": "v21-build",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v21 run build",
+    "exit": 0,
+    "seconds": 312,
+    "over": []
+  },
+  {
+    "id": "v21-bundled-aggregate",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "node probe-aggregate.mjs v21 ./core",
+    "exit": 0,
+    "seconds": 18,
+    "over": []
+  },
+  {
+    "id": "v21-check-i18n",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v21 run check:i18n",
+    "exit": 1,
+    "seconds": 14,
+    "over": []
+  },
+  {
+    "id": "v21-check-table-aggregate-consumer",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:table-aggregate-consumer -- v21",
+    "exit": 1,
+    "over": []
+  },
+  {
+    "id": "v21-check-table-mobile-consumer",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:table-mobile-consumer -- v21",
+    "exit": 0,
+    "seconds": 25,
+    "over": []
+  },
+  {
+    "id": "v21-test-ci-retry",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "JASMINE_SEED=302125 npm --prefix versions/v21 run test:ci -- --karma-config=../../../karma-v21.cjs",
+    "exit": 0,
+    "seconds": 740,
+    "total": "TOTAL: 11785 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (10 mins 42.933 secs / 7 mins 30.297 secs)",
+    "over": [
+      "Statements   : 88.65% ( 50271/56705 )",
+      "Branches     : 81.14% ( 24061/29652 )",
+      "Functions    : 87.66% ( 10213/11650 )",
+      "Lines        : 90.82% ( 42889/47220 )"
+    ]
+  },
+  {
+    "id": "v21-test-ci",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v21 run test:ci -- --karma-config=../../../karma-v21.cjs",
+    "exit": 1,
+    "seconds": 981,
+    "total": "TOTAL: 1 FAILED, 11784 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 (1 FAILED) (12 mins 19.483 secs / 8 mins 25.205 secs)",
+    "over": [
+      "Statements   : 88.65% ( 50269/56705 )",
+      "Branches     : 81.15% ( 24064/29652 )",
+      "Functions    : 87.65% ( 10212/11650 )",
+      "Lines        : 90.82% ( 42887/47220 )"
+    ]
+  },
+  {
+    "id": "v22-build",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v22 run build",
+    "exit": 0,
+    "seconds": 410,
+    "over": []
+  },
+  {
+    "id": "v22-bundled-aggregate",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "node probe-aggregate.mjs v22 ./core",
+    "exit": 0,
+    "seconds": 16,
+    "over": []
+  },
+  {
+    "id": "v22-check-i18n",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v22 run check:i18n",
+    "exit": 1,
+    "seconds": 38,
+    "over": []
+  },
+  {
+    "id": "v22-check-table-aggregate-consumer",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:table-aggregate-consumer -- v22",
+    "exit": 1,
+    "over": []
+  },
+  {
+    "id": "v22-check-table-mobile-consumer",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm run check:table-mobile-consumer -- v22",
+    "exit": 0,
+    "seconds": 30,
+    "over": []
+  },
+  {
+    "id": "v22-test-ci",
+    "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+    "cmd": "npm --prefix versions/v22 run test:ci -- --karma-config=../../../karma-v22.cjs",
+    "exit": 0,
+    "seconds": 808,
+    "total": "TOTAL: 11785 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (10 mins 6.036 secs / 7 mins 4.972 secs)",
+    "over": [
+      "Statements   : 88.65% ( 50270/56705 )",
+      "Branches     : 81.15% ( 24063/29652 )",
+      "Functions    : 87.65% ( 10212/11650 )",
+      "Lines        : 90.82% ( 42887/47220 )"
+    ]
+  }
+]

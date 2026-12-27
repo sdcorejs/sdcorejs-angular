@@ -1,0 +1,59 @@
+{
+  "source": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+  "base": "96610f36209b4e4d609a0b23d50884937e84b773",
+  "originalHead": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+  "review": "d29cbd9f6392fc0bafb20af285fbc878668b1b55",
+  "changesAfterReview": [],
+  "baseUpdates": [
+    "scripts/release-contracts/3.15.json",
+    "scripts/release-contracts/README.md"
+  ],
+  "diff": [
+    "versions/v19/SYNC-STATUS.md",
+    "versions/v19/projects/sdcorejs-angular/components/table/sd-table.md",
+    "versions/v19/projects/sdcorejs-angular/components/table/src/components/unknown-total-paginator/unknown-total-paginator.component.ts",
+    "versions/v19/projects/sdcorejs-angular/components/table/src/table.component.paginator-i18n.spec.ts",
+    "versions/v19/projects/sdcorejs-angular/components/table/src/table.component.ts",
+    "versions/v20/SYNC-STATUS.md",
+    "versions/v20/projects/sdcorejs-angular/components/table/sd-table.md",
+    "versions/v20/projects/sdcorejs-angular/components/table/src/components/unknown-total-paginator/unknown-total-paginator.component.ts",
+    "versions/v20/projects/sdcorejs-angular/components/table/src/table.component.paginator-i18n.spec.ts",
+    "versions/v20/projects/sdcorejs-angular/components/table/src/table.component.ts",
+    "versions/v21/SYNC-STATUS.md",
+    "versions/v21/projects/sdcorejs-angular/components/table/sd-table.md",
+    "versions/v21/projects/sdcorejs-angular/components/table/src/components/unknown-total-paginator/unknown-total-paginator.component.ts",
+    "versions/v21/projects/sdcorejs-angular/components/table/src/table.component.paginator-i18n.spec.ts",
+    "versions/v21/projects/sdcorejs-angular/components/table/src/table.component.ts",
+    "versions/v22/SYNC-STATUS.md",
+    "versions/v22/projects/sdcorejs-angular/components/table/sd-table.md",
+    "versions/v22/projects/sdcorejs-angular/components/table/src/components/unknown-total-paginator/unknown-total-paginator.component.ts",
+    "versions/v22/projects/sdcorejs-angular/components/table/src/table.component.paginator-i18n.spec.ts",
+    "versions/v22/projects/sdcorejs-angular/components/table/src/table.component.ts"
+  ],
+  "sha256": {
+    "19": {
+      "sd-table.md": "d584aace1130816c69df0693e4baecb663f087256043df6a028da348ce9a9b16",
+      "src/components/unknown-total-paginator/unknown-total-paginator.component.ts": "7eb96454f191cbc3afd825a15be0bfaea143a54f66f9a6e54e0f43bd117c2b37",
+      "src/table.component.paginator-i18n.spec.ts": "e4ef5fa7718e16db42e09a3d3d1a4cf2248a6da8f1213e61d553d6a389afdf76",
+      "src/table.component.ts": "fbc938dd06792697a079ed28afc2c7248e241504616c3a5643e6958637a6f4eb"
+    },
+    "20": {
+      "sd-table.md": "d584aace1130816c69df0693e4baecb663f087256043df6a028da348ce9a9b16",
+      "src/components/unknown-total-paginator/unknown-total-paginator.component.ts": "7eb96454f191cbc3afd825a15be0bfaea143a54f66f9a6e54e0f43bd117c2b37",
+      "src/table.component.paginator-i18n.spec.ts": "e4ef5fa7718e16db42e09a3d3d1a4cf2248a6da8f1213e61d553d6a389afdf76",
+      "src/table.component.ts": "fbc938dd06792697a079ed28afc2c7248e241504616c3a5643e6958637a6f4eb"
+    },
+    "21": {
+      "sd-table.md": "d584aace1130816c69df0693e4baecb663f087256043df6a028da348ce9a9b16",
+      "src/components/unknown-total-paginator/unknown-total-paginator.component.ts": "7eb96454f191cbc3afd825a15be0bfaea143a54f66f9a6e54e0f43bd117c2b37",
+      "src/table.component.paginator-i18n.spec.ts": "e4ef5fa7718e16db42e09a3d3d1a4cf2248a6da8f1213e61d553d6a389afdf76",
+      "src/table.component.ts": "fbc938dd06792697a079ed28afc2c7248e241504616c3a5643e6958637a6f4eb"
+    },
+    "22": {
+      "sd-table.md": "d584aace1130816c69df0693e4baecb663f087256043df6a028da348ce9a9b16",
+      "src/components/unknown-total-paginator/unknown-total-paginator.component.ts": "7eb96454f191cbc3afd825a15be0bfaea143a54f66f9a6e54e0f43bd117c2b37",
+      "src/table.component.paginator-i18n.spec.ts": "e4ef5fa7718e16db42e09a3d3d1a4cf2248a6da8f1213e61d553d6a389afdf76",
+      "src/table.component.ts": "fbc938dd06792697a079ed28afc2c7248e241504616c3a5643e6958637a6f4eb"
+    }
+  }
+}

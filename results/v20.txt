@@ -1,0 +1,127 @@
+added 1402 packages in 4m
+npm warn install-scripts 6 packages have install scripts not yet covered by allowScripts:
+Built Angular Package
+Build at: 2026-12-27T06:28:51.830Z - Time: 163611ms
+[window-deprecation] checked public aliases; annotated 1 declaration(s).
+
+npm --prefix versions/v20 run test:ci -- --karma-config=../../../karma-v20.cjs · exit 0
+[karma] Jasmine random seed = 237421  (re-run with JASMINE_SEED=237421; see caveat in karma.conf.js)
+Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (16 mins 14.474 secs / 10 mins 29.138 secs)
+TOTAL: 11785 SUCCESS
+
+Statements   : 88.65% ( 50271/56705 )
+Branches     : 81.15% ( 24065/29652 )
+Functions    : 87.64% ( 10211/11650 )
+Lines        : 90.82% ( 42888/47220 )
+
+check:i18n, same file counts as baseline
+  projects/sdcorejs-angular/components/ai-chat/src/ai-chat-ask.component.ts: 6 found, 0 allowed
+  projects/sdcorejs-angular/components/ai-chat/src/ai-chat.component.html: 103 found, 0 allowed
+  projects/sdcorejs-angular/components/ai-chat/src/ai-chat.component.ts: 24 found, 0 allowed
+  projects/sdcorejs-angular/components/ai-chat/src/ai-chat.directives.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/components/ai-chat/src/ai-chat.models.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/components/ai-chat/src/ai-chat.store.ts: 4 found, 0 allowed
+  projects/sdcorejs-angular/components/autoid-inspector/src/autoid-inspector.component.html: 41 found, 37 allowed
+  projects/sdcorejs-angular/components/autoid-inspector/src/autoid-inspector.component.ts: 8 found, 3 allowed
+  projects/sdcorejs-angular/components/autoid-inspector/src/services/autoid-export.service.ts: 22 found, 0 allowed
+  projects/sdcorejs-angular/components/autoid-inspector/src/services/autoid-scanner.service.ts: 2 found, 1 allowed
+  projects/sdcorejs-angular/components/autoid-inspector/src/services/autoid-scope.service.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/components/calendar/src/calendar.testing.ts: 9 found, 0 allowed
+  projects/sdcorejs-angular/components/scheduler/src/scheduler.testing.ts: 11 found, 0 allowed
+  projects/sdcorejs-angular/modules/layout/components/page/page.component.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/layout/components/page-list/page-list.component.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/mock-api.state.ts: 4 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/mock-backend.ts: 7 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/mock-query.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/approval.resource.ts: 14 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/category.resource.ts: 22 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/customer-profile.resource.ts: 8 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/customer-profile.seed.ts: 18 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/customer.resource.ts: 13 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/names.ts: 25 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/order.resource.ts: 33 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/partner.resource.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/product.resource.ts: 48 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/mock-api/resources/settings.resource.ts: 7 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/pattern-shell/catalog/pattern-catalog.ts: 36 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/pattern-shell/index/index.component.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/pattern-shell/settings/settings-button.component.ts: 29 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/pattern-shell/shell/shell.component.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/pattern-shell/source/pattern-source.generated.ts: 98 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/pattern-shell/source/source-drawer.component.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/pattern-shell/toolbar/toolbar.component.ts: 10 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/permission/pattern-permission.ts: 3 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/core/relation-card/relation-card.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/approval/pages/detail/detail.component.ts: 17 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/approval/pages/list/list.component.html: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/approval/pages/list/list.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/approval/routes.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/approval/services/approval.model.ts: 3 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/category/components/create-side-drawer/create-side-drawer.component.ts: 8 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/category/components/general-information-form/general-information-form.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/category/components/update-side-drawer/update-side-drawer.component.ts: 8 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/category/pages/list/list.component.html: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/category/pages/list/list.component.ts: 13 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/category/routes.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/category/services/category.model.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/activity-view/activity-view.component.ts: 4 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/create-side-drawer/create-side-drawer.component.ts: 8 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/customer-select/customer-select.component.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/customer-type-select/customer-type-select.component.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/debts-view/debts-view.component.ts: 8 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/detail-side-drawer/detail-side-drawer.component.ts: 11 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/documents-view/documents-view.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/general-information-form/general-information-form.component.ts: 12 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/general-information-view/general-information-view.component.ts: 12 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/orders-view/orders-view.component.ts: 4 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/overview/customer-relation.component.html: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/overview/customer-relation.component.ts: 7 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/overview/overview-aside.component.ts: 7 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/overview/overview.component.ts: 6 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/summary-cards/summary-cards.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/components/update-side-drawer/update-side-drawer.component.ts: 8 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/pages/list/list.component.html: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/pages/list/list.component.ts: 7 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/pages/profile/profile.component.html: 3 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/pages/profile/profile.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/pages/sheet/sheet.component.html: 14 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/pages/sheet/sheet.component.ts: 4 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/routes.ts: 3 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/customer/services/customer.model.ts: 4 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/import/components/mapping-form/mapping-form.component.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/import/components/preview-view/preview-view.component.ts: 8 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/import/pages/flow/flow.component.ts: 32 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/import/routes.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/import/services/import.model.ts: 11 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/components/approval-steps/approval-steps.component.ts: 7 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/components/bulk-result/bulk-result.component.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/components/general-information-form/general-information-form.component.ts: 4 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/components/lines-form/lines-form.component.ts: 12 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/components/lines-table-form/lines-table-form.component.ts: 13 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/components/lines-view/lines-view.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/components/summary-cards/summary-cards.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/entity.resolver.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/pages/create/create.component.ts: 7 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/pages/detail/detail.component.ts: 39 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/pages/list/list.component.html: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/pages/list/list.component.ts: 30 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/pages/update/update.component.ts: 7 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/routes.ts: 4 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/order/services/order.model.ts: 11 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/partner/pages/create/create.component.ts: 34 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/partner/routes.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/partner/services/partner.model.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/components/general-information-form/general-information-form.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/components/product-select/product-select.component.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/components/product-status-select/product-status-select.component.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/pages/create/create.component.ts: 6 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/pages/detail/detail.component.ts: 9 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/pages/list/list.component.html: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/pages/list/list.component.ts: 6 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/pages/update/update.component.ts: 5 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/routes.ts: 4 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/product/services/product.model.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/settings/pages/update/update.component.ts: 22 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/features/settings/routes.ts: 1 found, 0 allowed
+  projects/sdcorejs-angular/modules/pattern/utils/api-error.ts: 2 found, 0 allowed
+  projects/sdcorejs-angular/services/notify/src/components/toast-container.component.ts: 4 found, 2 allowed

@@ -1,0 +1,3 @@
+> sdcorejs-angular-orchestrator@0.0.0 check:scss-hex
+> node scripts/check-scss-hex.mjs
+0 finding(s): 0 hex, 0 focus, in 0 file(s).

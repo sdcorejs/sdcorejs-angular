@@ -1,0 +1,337 @@
+[
+  {
+    "line": 19,
+    "versions": {
+      "@angular/core": "19.2.21",
+      "@angular/cli": "19.2.25",
+      "@angular/material": "19.2.19",
+      "@angular/cdk": "19.2.19",
+      "@angular/compiler-cli": "19.2.21",
+      "@sdcorejs/utils": "1.3.1",
+      "typescript": "5.7.3"
+    },
+    "attempts": [
+      {
+        "id": "v19-test-ci",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v19 run test:ci -- --karma-config=../../../karma-v19.cjs",
+        "exit": 0,
+        "seconds": 1397,
+        "total": "TOTAL: 11785 SUCCESS",
+        "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (17 mins 12.601 secs / 10 mins 48.126 secs)",
+        "over": [
+          "Statements   : 88.65% ( 50271/56705 )",
+          "Branches     : 81.15% ( 24065/29652 )",
+          "Functions    : 87.65% ( 10212/11650 )",
+          "Lines        : 90.82% ( 42888/47220 )"
+        ]
+      }
+    ],
+    "seed": "[karma] Jasmine random seed = 802662  (re-run with JASMINE_SEED=802662; see caveat in karma.conf.js)",
+    "total": "TOTAL: 11785 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (17 mins 12.601 secs / 10 mins 48.126 secs)",
+    "coverage": [
+      "Statements   : 88.65% ( 50271/56705 )",
+      "Branches     : 81.15% ( 24065/29652 )",
+      "Functions    : 87.65% ( 10212/11650 )",
+      "Lines        : 90.82% ( 42888/47220 )"
+    ],
+    "commands": [
+      {
+        "id": "v19-build",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v19 run build",
+        "exit": 0,
+        "seconds": 194,
+        "over": []
+      },
+      {
+        "id": "v19-test-ci",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v19 run test:ci -- --karma-config=../../../karma-v19.cjs",
+        "exit": 0,
+        "seconds": 1397,
+        "total": "TOTAL: 11785 SUCCESS",
+        "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (17 mins 12.601 secs / 10 mins 48.126 secs)",
+        "over": [
+          "Statements   : 88.65% ( 50271/56705 )",
+          "Branches     : 81.15% ( 24065/29652 )",
+          "Functions    : 87.65% ( 10212/11650 )",
+          "Lines        : 90.82% ( 42888/47220 )"
+        ]
+      },
+      {
+        "id": "v19-check-i18n",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v19 run check:i18n",
+        "exit": 1,
+        "seconds": 16,
+        "over": []
+      }
+    ],
+    "i18n": {
+      "files": 110,
+      "allowed": 43,
+      "excess": 1109,
+      "findings": 1152,
+      "table": 0,
+      "before": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343",
+      "after": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343"
+    }
+  },
+  {
+    "line": 20,
+    "versions": {
+      "@angular/core": "20.3.25",
+      "@angular/cli": "20.3.30",
+      "@angular/material": "20.2.14",
+      "@angular/cdk": "20.2.14",
+      "@angular/compiler-cli": "20.3.25",
+      "@sdcorejs/utils": "1.3.1",
+      "typescript": "5.8.3"
+    },
+    "attempts": [
+      {
+        "id": "v20-test-ci",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v20 run test:ci -- --karma-config=../../../karma-v20.cjs",
+        "exit": 0,
+        "seconds": 1599,
+        "total": "TOTAL: 11785 SUCCESS",
+        "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (16 mins 14.474 secs / 10 mins 29.138 secs)",
+        "over": [
+          "Statements   : 88.65% ( 50271/56705 )",
+          "Branches     : 81.15% ( 24065/29652 )",
+          "Functions    : 87.64% ( 10211/11650 )",
+          "Lines        : 90.82% ( 42888/47220 )"
+        ]
+      }
+    ],
+    "seed": "[karma] Jasmine random seed = 237421  (re-run with JASMINE_SEED=237421; see caveat in karma.conf.js)",
+    "total": "TOTAL: 11785 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (16 mins 14.474 secs / 10 mins 29.138 secs)",
+    "coverage": [
+      "Statements   : 88.65% ( 50271/56705 )",
+      "Branches     : 81.15% ( 24065/29652 )",
+      "Functions    : 87.64% ( 10211/11650 )",
+      "Lines        : 90.82% ( 42888/47220 )"
+    ],
+    "commands": [
+      {
+        "id": "v20-build",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v20 run build",
+        "exit": 0,
+        "seconds": 191,
+        "over": []
+      },
+      {
+        "id": "v20-test-ci",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v20 run test:ci -- --karma-config=../../../karma-v20.cjs",
+        "exit": 0,
+        "seconds": 1599,
+        "total": "TOTAL: 11785 SUCCESS",
+        "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (16 mins 14.474 secs / 10 mins 29.138 secs)",
+        "over": [
+          "Statements   : 88.65% ( 50271/56705 )",
+          "Branches     : 81.15% ( 24065/29652 )",
+          "Functions    : 87.64% ( 10211/11650 )",
+          "Lines        : 90.82% ( 42888/47220 )"
+        ]
+      },
+      {
+        "id": "v20-check-i18n",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v20 run check:i18n",
+        "exit": 1,
+        "seconds": 10,
+        "over": []
+      }
+    ],
+    "i18n": {
+      "files": 110,
+      "allowed": 43,
+      "excess": 1109,
+      "findings": 1152,
+      "table": 0,
+      "before": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343",
+      "after": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343"
+    }
+  },
+  {
+    "line": 21,
+    "versions": {
+      "@angular/core": "21.2.17",
+      "@angular/cli": "21.2.17",
+      "@angular/material": "21.2.14",
+      "@angular/cdk": "21.2.14",
+      "@angular/compiler-cli": "21.2.17",
+      "@sdcorejs/utils": "1.3.1",
+      "typescript": "5.9.3"
+    },
+    "attempts": [
+      {
+        "id": "v21-test-ci",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v21 run test:ci -- --karma-config=../../../karma-v21.cjs",
+        "exit": 1,
+        "seconds": 981,
+        "total": "TOTAL: 1 FAILED, 11784 SUCCESS",
+        "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 (1 FAILED) (12 mins 19.483 secs / 8 mins 25.205 secs)",
+        "over": [
+          "Statements   : 88.65% ( 50269/56705 )",
+          "Branches     : 81.15% ( 24064/29652 )",
+          "Functions    : 87.65% ( 10212/11650 )",
+          "Lines        : 90.82% ( 42887/47220 )"
+        ]
+      },
+      {
+        "id": "v21-test-ci-retry",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "JASMINE_SEED=302125 npm --prefix versions/v21 run test:ci -- --karma-config=../../../karma-v21.cjs",
+        "exit": 0,
+        "seconds": 740,
+        "total": "TOTAL: 11785 SUCCESS",
+        "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (10 mins 42.933 secs / 7 mins 30.297 secs)",
+        "over": [
+          "Statements   : 88.65% ( 50271/56705 )",
+          "Branches     : 81.14% ( 24061/29652 )",
+          "Functions    : 87.66% ( 10213/11650 )",
+          "Lines        : 90.82% ( 42889/47220 )"
+        ]
+      }
+    ],
+    "seed": "[karma] Jasmine random seed = 302125  (re-run with JASMINE_SEED=302125; see caveat in karma.conf.js)",
+    "total": "TOTAL: 11785 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (10 mins 42.933 secs / 7 mins 30.297 secs)",
+    "coverage": [
+      "Statements   : 88.65% ( 50271/56705 )",
+      "Branches     : 81.14% ( 24061/29652 )",
+      "Functions    : 87.66% ( 10213/11650 )",
+      "Lines        : 90.82% ( 42889/47220 )"
+    ],
+    "commands": [
+      {
+        "id": "v21-build",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v21 run build",
+        "exit": 0,
+        "seconds": 312,
+        "over": []
+      },
+      {
+        "id": "v21-test-ci",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v21 run test:ci -- --karma-config=../../../karma-v21.cjs",
+        "exit": 1,
+        "seconds": 981,
+        "total": "TOTAL: 1 FAILED, 11784 SUCCESS",
+        "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 (1 FAILED) (12 mins 19.483 secs / 8 mins 25.205 secs)",
+        "over": [
+          "Statements   : 88.65% ( 50269/56705 )",
+          "Branches     : 81.15% ( 24064/29652 )",
+          "Functions    : 87.65% ( 10212/11650 )",
+          "Lines        : 90.82% ( 42887/47220 )"
+        ]
+      },
+      {
+        "id": "v21-check-i18n",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v21 run check:i18n",
+        "exit": 1,
+        "seconds": 14,
+        "over": []
+      }
+    ],
+    "i18n": {
+      "files": 110,
+      "allowed": 43,
+      "excess": 1109,
+      "findings": 1152,
+      "table": 0,
+      "before": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343",
+      "after": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343"
+    }
+  },
+  {
+    "line": 22,
+    "versions": {
+      "@angular/core": "22.1.5",
+      "@angular/cli": "22.1.7",
+      "@angular/material": "22.1.5",
+      "@angular/cdk": "22.1.5",
+      "@angular/compiler-cli": "22.1.5",
+      "@sdcorejs/utils": "1.3.1",
+      "typescript": "6.0.3"
+    },
+    "attempts": [
+      {
+        "id": "v22-test-ci",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v22 run test:ci -- --karma-config=../../../karma-v22.cjs",
+        "exit": 0,
+        "seconds": 808,
+        "total": "TOTAL: 11785 SUCCESS",
+        "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (10 mins 6.036 secs / 7 mins 4.972 secs)",
+        "over": [
+          "Statements   : 88.65% ( 50270/56705 )",
+          "Branches     : 81.15% ( 24063/29652 )",
+          "Functions    : 87.65% ( 10212/11650 )",
+          "Lines        : 90.82% ( 42887/47220 )"
+        ]
+      }
+    ],
+    "seed": "[karma] Jasmine random seed = 337150  (re-run with JASMINE_SEED=337150; see caveat in karma.conf.js)",
+    "total": "TOTAL: 11785 SUCCESS",
+    "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (10 mins 6.036 secs / 7 mins 4.972 secs)",
+    "coverage": [
+      "Statements   : 88.65% ( 50270/56705 )",
+      "Branches     : 81.15% ( 24063/29652 )",
+      "Functions    : 87.65% ( 10212/11650 )",
+      "Lines        : 90.82% ( 42887/47220 )"
+    ],
+    "commands": [
+      {
+        "id": "v22-build",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v22 run build",
+        "exit": 0,
+        "seconds": 410,
+        "over": []
+      },
+      {
+        "id": "v22-test-ci",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v22 run test:ci -- --karma-config=../../../karma-v22.cjs",
+        "exit": 0,
+        "seconds": 808,
+        "total": "TOTAL: 11785 SUCCESS",
+        "count": "Chrome Headless 159.0.0.0 (Windows 10): Executed 11785 of 11785 SUCCESS (10 mins 6.036 secs / 7 mins 4.972 secs)",
+        "over": [
+          "Statements   : 88.65% ( 50270/56705 )",
+          "Branches     : 81.15% ( 24063/29652 )",
+          "Functions    : 87.65% ( 10212/11650 )",
+          "Lines        : 90.82% ( 42887/47220 )"
+        ]
+      },
+      {
+        "id": "v22-check-i18n",
+        "revision": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+        "cmd": "npm --prefix versions/v22 run check:i18n",
+        "exit": 1,
+        "seconds": 38,
+        "over": []
+      }
+    ],
+    "i18n": {
+      "files": 110,
+      "allowed": 43,
+      "excess": 1109,
+      "findings": 1152,
+      "table": 0,
+      "before": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343",
+      "after": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343"
+    }
+  }
+]

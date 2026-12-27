@@ -1,0 +1,8 @@
+> sdcorejs-angular-orchestrator@0.0.0 check:table-mobile-consumer
+> node scripts/check-table-mobile-consumer.mjs
+Checking (v19): documented typed consumer
+Checking (v19): publication fixture
+Checking (v19): public components barrel
+Checking (v19): bare attribute
+Checking (v19): reject missing Order property
+PASS (v19): documented typed consumer; public table/components barrels; bare attribute; missing Order property rejected by strictTemplates.

@@ -1,0 +1,6 @@
+> sdcorejs-angular-orchestrator@0.0.0 check:table-aggregate-consumer
+> node scripts/check-table-aggregate-consumer.mjs
+PASS (v19): templateRef JSDoc example from built declarations
+PASS (v19): documented typed consumer with existing footer
+PASS (v19): components barrel
+PASS (v19): public exports, property JSDoc and templateRef hover metadata preserved.

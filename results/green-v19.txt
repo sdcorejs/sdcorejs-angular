@@ -1,0 +1,4 @@
+[karma] Jasmine random seed = 289832  (re-run with JASMINE_SEED=289832; see caveat in karma.conf.js)
+Chrome Headless 159.0.0.0 (Windows 10): Executed 5 of 5 SUCCESS (0 secs / 1.987 secs)
+Chrome Headless 159.0.0.0 (Windows 10): Executed 5 of 5 SUCCESS (2.003 secs / 1.987 secs)
+TOTAL: 5 SUCCESS

@@ -1,0 +1,71 @@
+[karma] Jasmine random seed = 987948  (re-run with JASMINE_SEED=987948; see caveat in karma.conf.js)
+Chrome Headless 159.0.0.0 (Windows 10) SdTable paginator i18n opens directly without a host initializer and refreshes the same Material paginator FAILED
+	Expected '' to be 'Next page'.
+	Expected $[0] = '' to equal 'Trang đầu'.
+	Expected $[1] = '' to equal 'Trang trước'.
+	Expected $[2] = '' to equal 'Trang sau'.
+	Expected $[3] = '' to equal 'Trang cuối'.
+	Expected '  2 1-2/1,234 ' to contain 'Đang hiển thị'.
+	Expected spy changes to have been called once. It was called 0 times.
+Chrome Headless 159.0.0.0 (Windows 10) SdTable paginator i18n stops before a late resolution and a later language switch, even across recreation FAILED
+	Expected spy changes to have been called 2 times. It was called 0 times.
+	Expected '' to be 'Items per page:'.
+	Expected '' to be 'Items per page:'.
+	Expected '' to be 'Items per page:'.
+Chrome Headless 159.0.0.0 (Windows 10) SdTable paginator i18n uses an initialized catalog immediately and follows later selections once per live table FAILED
+	Expected $[0] = 'Trang đầu' to equal 'First page'.
+	Expected $[1] = 'Trang trước' to equal 'Previous page'.
+	Expected $[2] = 'Trang sau' to equal 'Next page'.
+	Expected $[3] = 'Trang cuối' to equal 'Last page'.
+	Expected ' Đang hiển thị 2 1-2/1,234 ' to contain 'Showing'.
+	Expected spy changes to have been called once. It was called 0 times.
+	Expected $[0] = 'First page' to equal 'Trang đầu'.
+	Expected $[1] = 'Previous page' to equal 'Trang trước'.
+	Expected $[2] = 'Next page' to equal 'Trang sau'.
+	Expected $[3] = 'Last page' to equal 'Trang cuối'.
+	Expected ' Showing 2 1-2/1,234 ' to contain 'Đang hiển thị'.
+	Expected spy changes to have been called once. It was called 0 times.
+	Expected $[0] = 'Trang đầu' to equal 'First page'.
+	Expected $[1] = 'Trang trước' to equal 'Previous page'.
+	Expected $[2] = 'Trang sau' to equal 'Next page'.
+	Expected $[3] = 'Trang cuối' to equal 'Last page'.
+	Expected ' Đang hiển thị 2 1-2/1,234 ' to contain 'Showing'.
+	Expected spy changes to have been called once. It was called 0 times.
+	Expected spy changes to have been called once. It was called 0 times.
+	Expected spy changes to have been called once. It was called 0 times.
+	Expected spy changes to have been called once. It was called 0 times.
+Chrome Headless 159.0.0.0 (Windows 10) SdTable paginator i18n keeps the unknown total controls named while rows arrive before the catalog FAILED
+	Expected $[0] = '' to equal 'First page'.
+	Expected $[1] = '' to equal 'Previous page'.
+	Expected $[2] = '' to equal 'Next page'.
+	Expected '  21-2' to contain 'Items per page:'.
+	Expected $[0] = '' to equal 'Trang đầu'.
+	Expected $[1] = '' to equal 'Trang trước'.
+	Expected $[2] = '' to equal 'Trang sau'.
+	Expected '  21-2' to contain 'Đang hiển thị'.
+	Expected spy changes to have been called once. It was called 0 times.
+	Expected $[0] = '' to equal 'First page'.
+	Expected $[1] = '' to equal 'Previous page'.
+	Expected $[2] = '' to equal 'Next page'.
+	Expected '  21-2' to contain 'Showing'.
+	Expected spy changes to have been called 2 times. It was called 0 times.
+Chrome Headless 159.0.0.0 (Windows 10) SdTable paginator i18n keeps the known total controls named while rows arrive before the catalog FAILED
+	Expected $[0] = '' to equal 'First page'.
+	Expected $[1] = '' to equal 'Previous page'.
+	Expected $[2] = '' to equal 'Next page'.
+	Expected $[3] = '' to equal 'Last page'.
+	Expected '  2 1-2/1,234 ' to contain 'Items per page:'.
+	Expected $[0] = '' to equal 'Trang đầu'.
+	Expected $[1] = '' to equal 'Trang trước'.
+	Expected $[2] = '' to equal 'Trang sau'.
+	Expected $[3] = '' to equal 'Trang cuối'.
+	Expected '  2 1-2/1,234 ' to contain 'Đang hiển thị'.
+	Expected '  2 1-2/1,234 ' to contain '1-2/1.234'.
+	Expected spy changes to have been called once. It was called 0 times.
+	Expected $[0] = '' to equal 'First page'.
+	Expected $[1] = '' to equal 'Previous page'.
+	Expected $[2] = '' to equal 'Next page'.
+	Expected $[3] = '' to equal 'Last page'.
+	Expected '  2 1-2/1,234 ' to contain 'Showing'.
+	Expected spy changes to have been called 2 times. It was called 0 times.
+TOTAL: 5 FAILED, 0 SUCCESS

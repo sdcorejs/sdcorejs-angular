@@ -1,0 +1,24 @@
+> sdcorejs-angular@0.0.0 lint
+> ng lint
+Linting "sdcorejs-angular"...
+All files pass linting.
+> sdcorejs-angular-orchestrator@0.0.0 lint:v21
+> npm --prefix versions/v21 run lint
+> sdcorejs-angular@0.0.0 lint
+> ng lint
+Linting "sdcorejs-angular"...
+../core/versions/v21/projects/sdcorejs-angular/components/file-explorer/src/file-explorer-column.directive.ts
+  14:1  warning  Unused eslint-disable directive (no problems were reported from '@angular-eslint/directive-class-suffix')
+✖ 1 problem (0 errors, 1 warning)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+Lint warnings found in the listed files.
+> sdcorejs-angular-orchestrator@0.0.0 lint:v22
+> npm --prefix versions/v22 run lint
+> sdcorejs-angular@0.0.0 lint
+> ng lint
+Linting "sdcorejs-angular"...
+../core/versions/v22/projects/sdcorejs-angular/components/file-explorer/src/file-explorer-column.directive.ts
+  14:1  warning  Unused eslint-disable directive (no problems were reported from '@angular-eslint/directive-class-suffix')
+✖ 1 problem (0 errors, 1 warning)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+Lint warnings found in the listed files.

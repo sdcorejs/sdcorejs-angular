@@ -1,0 +1,70 @@
+npm run check:table-mobile-consumer · exit 0
+Checking (v19): documented typed consumer
+Checking (v19): publication fixture
+Checking (v19): public components barrel
+Checking (v19): bare attribute
+Checking (v19): reject missing Order property
+PASS (v19): documented typed consumer; public table/components barrels; bare attribute; missing Order property rejected by strictTemplates.
+
+npm run check:table-aggregate-consumer · exit 0
+PASS (v19): templateRef JSDoc example from built declarations
+PASS (v19): documented typed consumer with existing footer
+PASS (v19): components barrel
+PASS (v19): public exports, property JSDoc and templateRef hover metadata preserved.
+
+npm run check:table-mobile-consumer -- v20 · exit 0
+Checking (v20): documented typed consumer
+Checking (v20): publication fixture
+Checking (v20): public components barrel
+Checking (v20): bare attribute
+Checking (v20): reject missing Order property
+PASS (v20): documented typed consumer; public table/components barrels; bare attribute; missing Order property rejected by strictTemplates.
+
+npm run check:table-aggregate-consumer -- v20 · exit 1
+Error: ENOENT: no such file or directory, open '../core/versions/v20/dist/sdcorejs-angular/components/table/src/models/table-aggregate.model.d.ts'
+
+node probe-aggregate.mjs v20 ./core · exit 0
+Reading ./components/table/index.d.ts
+PASS (v20): bundled aggregate types and JSDoc
+PASS (v20): templateRef JSDoc example from built declarations
+PASS (v20): documented typed consumer with existing footer
+PASS (v20): components barrel
+PASS (v20): public exports, property JSDoc and templateRef hover metadata preserved.
+
+npm run check:table-mobile-consumer -- v21 · exit 0
+Checking (v21): documented typed consumer
+Checking (v21): publication fixture
+Checking (v21): public components barrel
+Checking (v21): bare attribute
+Checking (v21): reject missing Order property
+PASS (v21): documented typed consumer; public table/components barrels; bare attribute; missing Order property rejected by strictTemplates.
+
+npm run check:table-aggregate-consumer -- v21 · exit 1
+Error: ENOENT: no such file or directory, open '../core/versions/v21/dist/sdcorejs-angular/components/table/src/models/table-aggregate.model.d.ts'
+
+node probe-aggregate.mjs v21 ./core · exit 0
+Reading ./types/sdcorejs-angular-components-table.d.ts
+PASS (v21): bundled aggregate types and JSDoc
+PASS (v21): templateRef JSDoc example from built declarations
+PASS (v21): documented typed consumer with existing footer
+PASS (v21): components barrel
+PASS (v21): public exports, property JSDoc and templateRef hover metadata preserved.
+
+npm run check:table-mobile-consumer -- v22 · exit 0
+Checking (v22): documented typed consumer
+Checking (v22): publication fixture
+Checking (v22): public components barrel
+Checking (v22): bare attribute
+Checking (v22): reject missing Order property
+PASS (v22): documented typed consumer; public table/components barrels; bare attribute; missing Order property rejected by strictTemplates.
+
+npm run check:table-aggregate-consumer -- v22 · exit 1
+Error: ENOENT: no such file or directory, open '../core/versions/v22/dist/sdcorejs-angular/components/table/src/models/table-aggregate.model.d.ts'
+
+node probe-aggregate.mjs v22 ./core · exit 0
+Reading ./types/sdcorejs-angular-components-table.d.ts
+PASS (v22): bundled aggregate types and JSDoc
+PASS (v22): templateRef JSDoc example from built declarations
+PASS (v22): documented typed consumer with existing footer
+PASS (v22): components barrel
+PASS (v22): public exports, property JSDoc and templateRef hover metadata preserved.

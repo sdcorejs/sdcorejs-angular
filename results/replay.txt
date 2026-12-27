@@ -1,0 +1,31 @@
+node setup.mjs trial => 0
+npm --prefix trial ci => 0
+node node_modules/@angular/cli/bin/ng.js build --configuration production --stats-json => 0
+running node verify-trial.mjs
+{
+  sourceSha: '814a2337e3ddf4a030b4c97132e58be5e1b3234d',
+  artifact: 'sdcorejs-angular-22.3.16.tgz',
+  sha256: '1e83a74ed2e2611e75be5c7babc17653a24d1f6c8f8be3fdf75c30889e60888c',
+  lockResolved: 'file:../../sdcorejs-angular-22.3.16.tgz',
+  table: 'fesm2022/sdcorejs-angular-components-table.mjs',
+  tableSha256: 'bd3a63819659fa23fb460accd4059bdb59b1a3c85106afac21717ecd368f345c',
+  stats: 'browser-stats.json',
+  emitted: true,
+  symlink: false,
+  integrity: true,
+  match: true
+}
+PASS
+node verify-trial.mjs => 0
+running node browser.mjs trial verify
+{ catalogs: [ 'chunk-CIPFDx5v.js' ] }
+Chrome 159.0.8154.113
+PASS trial desktop cold 18 captures
+PASS trial desktop slow 19 captures
+PASS trial desktop warm 18 captures
+PASS trial desktop unknown 18 captures
+PASS trial pixel7 cold 14 captures
+PASS trial pixel7 slow 15 captures
+PASS trial pixel7 warm 14 captures
+PASS trial pixel7 unknown 16 captures
+node browser.mjs trial verify => 0
