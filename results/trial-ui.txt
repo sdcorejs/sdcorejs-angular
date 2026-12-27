@@ -1,0 +1,10 @@
+{ catalogs: [ 'chunk-CIPFDx5v.js' ] }
+Chrome 159.0.8154.113
+PASS trial desktop cold 18 captures
+PASS trial desktop slow 19 captures
+PASS trial desktop warm 18 captures
+PASS trial desktop unknown 18 captures
+PASS trial pixel7 cold 14 captures
+PASS trial pixel7 slow 15 captures
+PASS trial pixel7 warm 14 captures
+PASS trial pixel7 unknown 16 captures

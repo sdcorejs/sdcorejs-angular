@@ -1,0 +1,11 @@
+{
+  "name": "@sdcorejs/angular",
+  "version": "22.3.16",
+  "sourceSha": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+  "sha256": "1e83a74ed2e2611e75be5c7babc17653a24d1f6c8f8be3fdf75c30889e60888c",
+  "integrity": "sha512-++pHcNiRNV0P7wl9p1LPQ4dCB8iPvIVJxJEAKebfVQAbsenYsxgcGnrXv26yb0tylkR4W99sgyBRMLNngV0F3w==",
+  "filename": "sdcorejs-angular-22.3.16.tgz",
+  "dryRun": true,
+  "localBuild": true,
+  "published": false
+}

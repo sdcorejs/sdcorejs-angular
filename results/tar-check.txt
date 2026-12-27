@@ -1,0 +1,17 @@
+@sdcorejs/angular 19.3.16 43183950689d25a0a0ce5ced109798ad712ad3571ff4e39ad98d5de9470237d1 814a2337e3ddf4a030b4c97132e58be5e1b3234d checksum+integrity PASS
+@sdcorejs/angular 20.3.16 4b896153fdc24c3a630d155c4c7c45d3d4026be39dfeefe11c792ecc55dae169 814a2337e3ddf4a030b4c97132e58be5e1b3234d checksum+integrity PASS
+@sdcorejs/angular 21.3.16 f2fd30317cd67b9273cba5f4fcc00311b42ab07295940c3dc6f573ba8df734f7 814a2337e3ddf4a030b4c97132e58be5e1b3234d checksum+integrity PASS
+@sdcorejs/angular 22.3.16 1e83a74ed2e2611e75be5c7babc17653a24d1f6c8f8be3fdf75c30889e60888c 814a2337e3ddf4a030b4c97132e58be5e1b3234d checksum+integrity PASS
+{
+  entry: 'fesm2022/sdcorejs-angular-components-table.mjs',
+  sha256: 'bd3a63819659fa23fb460accd4059bdb59b1a3c85106afac21717ecd368f345c',
+  file: 'file:../pack/v22/sdcorejs-angular-22.3.16.tgz',
+  integrity: 'sha512-++pHcNiRNV0P7wl9p1LPQ4dCB8iPvIVJxJEAKebfVQAbsenYsxgcGnrXv26yb0tylkR4W99sgyBRMLNngV0F3w==',
+  stats: 'browser-stats.json',
+  entryMatch: true,
+  symlink: false
+}
+locked {"@angular/animations":"22.1.6","@angular/cdk":"22.1.6","@angular/common":"22.1.6","@angular/compiler":"22.1.6","@angular/core":"22.1.6","@angular/forms":"22.1.6","@angular/material":"22.1.6","@angular/material-date-fns-adapter":"22.1.6","@angular/platform-browser":"22.1.6","@angular/router":"22.1.6","@sdcorejs/angular":"22.3.1","@sdcorejs/utils":"1.2.5","rxjs":"7.8.2","tslib":"2.8.1","@angular/build":"22.1.7","@angular/cli":"22.1.7","@angular/compiler-cli":"22.1.6","@playwright/test":"1.63.0","@types/node":"24.19.2","@vitest/browser-playwright":"4.1.12","typescript":"6.0.3","vitest":"4.1.12"}
+published {"@angular/animations":"22.3.4","@angular/cdk":"22.3.5","@angular/common":"22.3.4","@angular/compiler":"22.3.4","@angular/core":"22.3.4","@angular/forms":"22.3.4","@angular/material":"22.3.5","@angular/material-date-fns-adapter":"22.3.5","@angular/platform-browser":"22.3.4","@angular/router":"22.3.4","@sdcorejs/angular":"22.3.14","@sdcorejs/utils":"1.3.2","rxjs":"7.8.2","tslib":"2.8.1","@angular/build":"22.3.2","@angular/cli":"22.3.2","@angular/compiler-cli":"22.3.4","@playwright/test":"1.63.0","@types/node":"24.19.5","@vitest/browser-playwright":"4.1.12","typescript":"6.0.3","vitest":"4.1.12"}
+trial {"@angular/animations":"22.3.4","@angular/cdk":"22.3.5","@angular/common":"22.3.4","@angular/compiler":"22.3.4","@angular/core":"22.3.4","@angular/forms":"22.3.4","@angular/material":"22.3.5","@angular/material-date-fns-adapter":"22.3.5","@angular/platform-browser":"22.3.4","@angular/router":"22.3.4","@sdcorejs/angular":"22.3.16","@sdcorejs/utils":"1.3.2","rxjs":"7.8.2","tslib":"2.8.1","@angular/build":"22.3.2","@angular/cli":"22.3.2","@angular/compiler-cli":"22.3.4","@playwright/test":"1.63.0","@types/node":"24.19.5","@vitest/browser-playwright":"4.1.12","typescript":"6.0.3","vitest":"4.1.12"}
+PASS

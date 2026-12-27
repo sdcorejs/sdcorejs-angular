@@ -1,0 +1,106 @@
+{
+  "dir": "published",
+  "scenario": "cold",
+  "device": "desktop",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "chrome": "159.0.8154.113",
+  "states": [
+    {
+      "state": "01-missing",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Tìm kiếm\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0001 Vở 1234\":\n        - cell \"SP-0001\"\n        - cell \"Vở 1234\"\n      - row:\n        - cell\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0003 Vở 1232\":\n        - cell \"SP-0003\"\n        - cell \"Vở 1232\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0005 Vở 1230\":\n        - cell \"SP-0005\"\n        - cell \"Vở 1230\"\n      - row:\n        - cell\n  - group:\n    - combobox: \"5\"\n    - status: 1-5/1,234\n    - button [disabled]\n    - button [disabled]\n    - button\n    - button\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    }
+  ]
+}

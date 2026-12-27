@@ -1,0 +1,50 @@
+[
+  {
+    "device": "desktop",
+    "scenario": "cold",
+    "status": "pass",
+    "captures": 18
+  },
+  {
+    "device": "desktop",
+    "scenario": "slow",
+    "status": "pass",
+    "captures": 19
+  },
+  {
+    "device": "desktop",
+    "scenario": "warm",
+    "status": "pass",
+    "captures": 18
+  },
+  {
+    "device": "desktop",
+    "scenario": "unknown",
+    "status": "pass",
+    "captures": 18
+  },
+  {
+    "device": "pixel7",
+    "scenario": "cold",
+    "status": "pass",
+    "captures": 14
+  },
+  {
+    "device": "pixel7",
+    "scenario": "slow",
+    "status": "pass",
+    "captures": 15
+  },
+  {
+    "device": "pixel7",
+    "scenario": "warm",
+    "status": "pass",
+    "captures": 14
+  },
+  {
+    "device": "pixel7",
+    "scenario": "unknown",
+    "status": "pass",
+    "captures": 16
+  }
+]

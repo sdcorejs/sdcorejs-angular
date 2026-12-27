@@ -1,0 +1,445 @@
+{
+  "sha": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+  "run": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52068351504",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "Showcase e2e (Playwright)",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52068351504/job/160997136190",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Checkout",
+          "success"
+        ],
+        [
+          "Setup Node.js",
+          "success"
+        ],
+        [
+          "Install v19 exactly",
+          "success"
+        ],
+        [
+          "Build v19",
+          "success"
+        ],
+        [
+          "Install Showcase exactly",
+          "success"
+        ],
+        [
+          "Install Playwright Chromium",
+          "success"
+        ],
+        [
+          "Run e2e in the Asia/Bangkok and UTC browser zones",
+          "success"
+        ],
+        [
+          "Upload Playwright report",
+          "skipped"
+        ],
+        [
+          "Post Setup Node.js",
+          "success"
+        ],
+        [
+          "Post Checkout",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ],
+      "summary": [
+        "1 flaky",
+        "145 skipped",
+        "494 passed (36.8m)"
+      ],
+      "flaky": "[asia-bangkok] e2e/components/map-panel.e2e.ts:116:9 MP-V-01 dark"
+    },
+    {
+      "name": "Angular compatibility (v21)",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52068351504/job/160997136393",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Checkout",
+          "success"
+        ],
+        [
+          "Setup Node.js",
+          "success"
+        ],
+        [
+          "Install historical workspace exactly",
+          "success"
+        ],
+        [
+          "Install Angular 22 workspace exactly",
+          "skipped"
+        ],
+        [
+          "Lint package line",
+          "success"
+        ],
+        [
+          "Build package line",
+          "success"
+        ],
+        [
+          "Run new-major Angular 22 coverage suite",
+          "skipped"
+        ],
+        [
+          "Test packed locale consumers in Chromium",
+          "skipped"
+        ],
+        [
+          "Test inline editor overlays with the real mouse in Chromium",
+          "skipped"
+        ],
+        [
+          "Upload locale consumer measurements",
+          "skipped"
+        ],
+        [
+          "Run changed-component regressions on historical majors",
+          "success"
+        ],
+        [
+          "Post Setup Node.js",
+          "success"
+        ],
+        [
+          "Post Checkout",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ],
+      "summary": [
+        "[karma] Jasmine random seed = 539144  (re-run with JASMINE_SEED=539144; see caveat in karma.conf.js)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (0 secs / 43.275 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (45.355 secs / 43.275 secs)",
+        "TOTAL: 1643 SUCCESS",
+        "Statements   : Unknown% ( 0/0 )",
+        "Branches     : Unknown% ( 0/0 )",
+        "Functions    : Unknown% ( 0/0 )",
+        "Lines        : Unknown% ( 0/0 )"
+      ]
+    },
+    {
+      "name": "Canonical v19 lint, build and coverage",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52068351504/job/160997136423",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Checkout",
+          "success"
+        ],
+        [
+          "Setup Node.js",
+          "success"
+        ],
+        [
+          "Install v19 exactly",
+          "success"
+        ],
+        [
+          "Lint v19",
+          "success"
+        ],
+        [
+          "Build v19",
+          "success"
+        ],
+        [
+          "Run v19 coverage suite",
+          "success"
+        ],
+        [
+          "Post Setup Node.js",
+          "success"
+        ],
+        [
+          "Post Checkout",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ],
+      "summary": [
+        "[karma] Jasmine random seed = 365848  (re-run with JASMINE_SEED=365848; see caveat in karma.conf.js)",
+        "TOTAL: 11784 SUCCESS",
+        "Statements   : 88.65% ( 50271/56705 )",
+        "Branches     : 81.16% ( 24068/29652 )",
+        "Functions    : 87.65% ( 10212/11650 )",
+        "Lines        : 90.82% ( 42888/47220 )"
+      ],
+      "karma": "2026-12-27T06:41:09.0274459Z Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11784 of 11785 (skipped 1) SUCCESS (12 mins 16.526 secs / 8 mins 36.74 secs)"
+    },
+    {
+      "name": "Angular compatibility (v22)",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52068351504/job/160997136462",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Checkout",
+          "success"
+        ],
+        [
+          "Setup Node.js",
+          "success"
+        ],
+        [
+          "Install historical workspace exactly",
+          "skipped"
+        ],
+        [
+          "Install Angular 22 workspace exactly",
+          "success"
+        ],
+        [
+          "Lint package line",
+          "success"
+        ],
+        [
+          "Build package line",
+          "success"
+        ],
+        [
+          "Run new-major Angular 22 coverage suite",
+          "success"
+        ],
+        [
+          "Test packed locale consumers in Chromium",
+          "success"
+        ],
+        [
+          "Test inline editor overlays with the real mouse in Chromium",
+          "success"
+        ],
+        [
+          "Upload locale consumer measurements",
+          "success"
+        ],
+        [
+          "Run changed-component regressions on historical majors",
+          "skipped"
+        ],
+        [
+          "Post Setup Node.js",
+          "success"
+        ],
+        [
+          "Post Checkout",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ],
+      "summary": [
+        "[karma] Jasmine random seed = 64717  (re-run with JASMINE_SEED=64717; see caveat in karma.conf.js)",
+        "TOTAL: 11784 SUCCESS",
+        "Statements   : 88.65% ( 50270/56705 )",
+        "Branches     : 81.15% ( 24063/29652 )",
+        "Functions    : 87.65% ( 10212/11650 )",
+        "Lines        : 90.82% ( 42887/47220 )"
+      ],
+      "karma": "2026-12-27T06:38:50.2384437Z Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11784 of 11785 (skipped 1) SUCCESS (10 mins 52.958 secs / 7 mins 44.857 secs)"
+    },
+    {
+      "name": "Verify four-line workspace sync",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52068351504/job/160997136500",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Checkout",
+          "success"
+        ],
+        [
+          "Setup Node.js",
+          "success"
+        ],
+        [
+          "Verify generated workspaces",
+          "success"
+        ],
+        [
+          "Post Setup Node.js",
+          "success"
+        ],
+        [
+          "Post Checkout",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    },
+    {
+      "name": "Repository script tests",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52068351504/job/160997136507",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Checkout",
+          "success"
+        ],
+        [
+          "Setup Node.js",
+          "success"
+        ],
+        [
+          "Install orchestrator dependencies",
+          "success"
+        ],
+        [
+          "Install v19 exactly",
+          "success"
+        ],
+        [
+          "Run repository contracts",
+          "success"
+        ],
+        [
+          "Check library colours use tokens",
+          "success"
+        ],
+        [
+          "Post Setup Node.js",
+          "success"
+        ],
+        [
+          "Post Checkout",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ],
+      "summary": [],
+      "scripts": {
+        "tests": 297,
+        "pass": 297,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "Angular compatibility (v20)",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52068351504/job/160997136587",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Checkout",
+          "success"
+        ],
+        [
+          "Setup Node.js",
+          "success"
+        ],
+        [
+          "Install historical workspace exactly",
+          "success"
+        ],
+        [
+          "Install Angular 22 workspace exactly",
+          "skipped"
+        ],
+        [
+          "Lint package line",
+          "success"
+        ],
+        [
+          "Build package line",
+          "success"
+        ],
+        [
+          "Run new-major Angular 22 coverage suite",
+          "skipped"
+        ],
+        [
+          "Test packed locale consumers in Chromium",
+          "skipped"
+        ],
+        [
+          "Test inline editor overlays with the real mouse in Chromium",
+          "skipped"
+        ],
+        [
+          "Upload locale consumer measurements",
+          "skipped"
+        ],
+        [
+          "Run changed-component regressions on historical majors",
+          "success"
+        ],
+        [
+          "Post Setup Node.js",
+          "success"
+        ],
+        [
+          "Post Checkout",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ],
+      "summary": [
+        "[karma] Jasmine random seed = 470648  (re-run with JASMINE_SEED=470648; see caveat in karma.conf.js)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (0 secs / 47.391 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (50.132 secs / 47.391 secs)",
+        "TOTAL: 1643 SUCCESS",
+        "Statements   : Unknown% ( 0/0 )",
+        "Branches     : Unknown% ( 0/0 )",
+        "Functions    : Unknown% ( 0/0 )",
+        "Lines        : Unknown% ( 0/0 )"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{ catalogs: [ 'main-5VV3PAYO.js' ] }
+Chrome 159.0.8154.113
+PASS locked desktop cold vi + page 2
+PASS locked pixel7 cold vi + page 2

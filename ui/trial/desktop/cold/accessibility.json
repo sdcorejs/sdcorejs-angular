@@ -1,0 +1,1769 @@
+{
+  "dir": "trial",
+  "scenario": "cold",
+  "device": "desktop",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "chrome": "159.0.8154.113",
+  "states": [
+    {
+      "state": "02-ready",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0001 Vở 1234\":\n        - cell \"SP-0001\"\n        - cell \"Vở 1234\"\n      - row:\n        - cell\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0003 Vở 1232\":\n        - cell \"SP-0003\"\n        - cell \"Vở 1232\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0005 Vở 1230\":\n        - cell \"SP-0005\"\n        - cell \"Vở 1230\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1-5/1.234\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "03-focus-next",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0001 Vở 1234\":\n        - cell \"SP-0001\"\n        - cell \"Vở 1234\"\n      - row:\n        - cell\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0003 Vở 1232\":\n        - cell \"SP-0003\"\n        - cell \"Vở 1232\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0005 Vở 1230\":\n        - cell \"SP-0005\"\n        - cell \"Vở 1230\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1-5/1.234\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "04-page2",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0006 Bút 1229\":\n        - cell \"SP-0006\"\n        - cell \"Bút 1229\"\n      - row:\n        - cell\n      - row \"SP-0007 Vở 1228\":\n        - cell \"SP-0007\"\n        - cell \"Vở 1228\"\n      - row:\n        - cell\n      - row \"SP-0008 Bút 1227\":\n        - cell \"SP-0008\"\n        - cell \"Bút 1227\"\n      - row:\n        - cell\n      - row \"SP-0009 Vở 1226\":\n        - cell \"SP-0009\"\n        - cell \"Vở 1226\"\n      - row:\n        - cell\n      - row \"SP-0010 Bút 1225\":\n        - cell \"SP-0010\"\n        - cell \"Bút 1225\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 6-10/1.234\n    - button \"Trang đầu\"\n    - button \"Trang trước\"\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "05-back-first",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0001 Vở 1234\":\n        - cell \"SP-0001\"\n        - cell \"Vở 1234\"\n      - row:\n        - cell\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0003 Vở 1232\":\n        - cell \"SP-0003\"\n        - cell \"Vở 1232\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0005 Vở 1230\":\n        - cell \"SP-0005\"\n        - cell \"Vở 1230\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1-5/1.234\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "06-last",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-1231 Vở 0004\":\n        - cell \"SP-1231\"\n        - cell \"Vở 0004\"\n      - row:\n        - cell\n      - row \"SP-1232 Bút 0003\":\n        - cell \"SP-1232\"\n        - cell \"Bút 0003\"\n      - row:\n        - cell\n      - row \"SP-1233 Vở 0002\":\n        - cell \"SP-1233\"\n        - cell \"Vở 0002\"\n      - row:\n        - cell\n      - row \"SP-1234 Bút 0001\":\n        - cell \"SP-1234\"\n        - cell \"Bút 0001\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1231-1234/1.234\n    - button \"Trang đầu\"\n    - button \"Trang trước\"\n    - button \"Trang sau\" [disabled]\n    - button \"Trang cuối\" [disabled]\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "07-first",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0001 Vở 1234\":\n        - cell \"SP-0001\"\n        - cell \"Vở 1234\"\n      - row:\n        - cell\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0003 Vở 1232\":\n        - cell \"SP-0003\"\n        - cell \"Vở 1232\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0005 Vở 1230\":\n        - cell \"SP-0005\"\n        - cell \"Vở 1230\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1-5/1.234\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "08-sizes",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0001 Vở 1234\":\n        - cell \"SP-0001\"\n        - cell \"Vở 1234\"\n      - row:\n        - cell\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0003 Vở 1232\":\n        - cell \"SP-0003\"\n        - cell \"Vở 1232\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0005 Vở 1230\":\n        - cell \"SP-0005\"\n        - cell \"Vở 1230\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\" [expanded]:\n      - text: \"5\"\n      - listbox \"Đang hiển thị\":\n        - option \"5\" [selected]\n        - option \"10\"\n    - status: 1-5/1.234\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5 5 10",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "09-size10",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0001 Vở 1234\":\n        - cell \"SP-0001\"\n        - cell \"Vở 1234\"\n      - row:\n        - cell\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0003 Vở 1232\":\n        - cell \"SP-0003\"\n        - cell \"Vở 1232\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0005 Vở 1230\":\n        - cell \"SP-0005\"\n        - cell \"Vở 1230\"\n      - row:\n        - cell\n      - row \"SP-0006 Bút 1229\":\n        - cell \"SP-0006\"\n        - cell \"Bút 1229\"\n      - row:\n        - cell\n      - row \"SP-0007 Vở 1228\":\n        - cell \"SP-0007\"\n        - cell \"Vở 1228\"\n      - row:\n        - cell\n      - row \"SP-0008 Bút 1227\":\n        - cell \"SP-0008\"\n        - cell \"Bút 1227\"\n      - row:\n        - cell\n      - row \"SP-0009 Vở 1226\":\n        - cell \"SP-0009\"\n        - cell \"Vở 1226\"\n      - row:\n        - cell\n      - row \"SP-0010 Bút 1225\":\n        - cell \"SP-0010\"\n        - cell \"Bút 1225\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"10\"\n    - status: 1-10/1.234\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "10",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "10-en",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · en\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0001 Vở 1234\":\n        - cell \"SP-0001\"\n        - cell \"Vở 1234\"\n      - row:\n        - cell\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0003 Vở 1232\":\n        - cell \"SP-0003\"\n        - cell \"Vở 1232\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0005 Vở 1230\":\n        - cell \"SP-0005\"\n        - cell \"Vở 1230\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Showing\": \"5\"\n    - status: 1-5/1,234\n    - button \"First page\" [disabled]\n    - button \"Previous page\" [disabled]\n    - button \"Next page\"\n    - button \"Last page\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "First page",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Previous page",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Next page",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Last page",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "11-vi",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0001 Vở 1234\":\n        - cell \"SP-0001\"\n        - cell \"Vở 1234\"\n      - row:\n        - cell\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0003 Vở 1232\":\n        - cell \"SP-0003\"\n        - cell \"Vở 1232\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0005 Vở 1230\":\n        - cell \"SP-0005\"\n        - cell \"Vở 1230\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1-5/1.234\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": true
+        }
+      ]
+    },
+    {
+      "state": "12-filter",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n      - text: Bút\n    - button \"Xóa từ khóa tìm kiếm\"\n    - button \"Bỏ lọc\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0006 Bút 1229\":\n        - cell \"SP-0006\"\n        - cell \"Bút 1229\"\n      - row:\n        - cell\n      - row \"SP-0008 Bút 1227\":\n        - cell \"SP-0008\"\n        - cell \"Bút 1227\"\n      - row:\n        - cell\n      - row \"SP-0010 Bút 1225\":\n        - cell \"SP-0010\"\n        - cell \"Bút 1225\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1-5/617\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "close",
+          "label": "Xóa từ khóa tìm kiếm",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "cleaning_services",
+          "label": "Bỏ lọc",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "13-filter-page2",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n      - text: Bút\n    - button \"Xóa từ khóa tìm kiếm\"\n    - button \"Bỏ lọc\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0012 Bút 1223\":\n        - cell \"SP-0012\"\n        - cell \"Bút 1223\"\n      - row:\n        - cell\n      - row \"SP-0014 Bút 1221\":\n        - cell \"SP-0014\"\n        - cell \"Bút 1221\"\n      - row:\n        - cell\n      - row \"SP-0016 Bút 1219\":\n        - cell \"SP-0016\"\n        - cell \"Bút 1219\"\n      - row:\n        - cell\n      - row \"SP-0018 Bút 1217\":\n        - cell \"SP-0018\"\n        - cell \"Bút 1217\"\n      - row:\n        - cell\n      - row \"SP-0020 Bút 1215\":\n        - cell \"SP-0020\"\n        - cell \"Bút 1215\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 6-10/617\n    - button \"Trang đầu\"\n    - button \"Trang trước\"\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "close",
+          "label": "Xóa từ khóa tìm kiếm",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "cleaning_services",
+          "label": "Bỏ lọc",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "13b-filter-previous",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n      - text: Bút\n    - button \"Xóa từ khóa tìm kiếm\"\n    - button \"Bỏ lọc\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-0002 Bút 1233\":\n        - cell \"SP-0002\"\n        - cell \"Bút 1233\"\n      - row:\n        - cell\n      - row \"SP-0004 Bút 1231\":\n        - cell \"SP-0004\"\n        - cell \"Bút 1231\"\n      - row:\n        - cell\n      - row \"SP-0006 Bút 1229\":\n        - cell \"SP-0006\"\n        - cell \"Bút 1229\"\n      - row:\n        - cell\n      - row \"SP-0008 Bút 1227\":\n        - cell \"SP-0008\"\n        - cell \"Bút 1227\"\n      - row:\n        - cell\n      - row \"SP-0010 Bút 1225\":\n        - cell \"SP-0010\"\n        - cell \"Bút 1225\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1-5/617\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "close",
+          "label": "Xóa từ khóa tìm kiếm",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "cleaning_services",
+          "label": "Bỏ lọc",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "14-sort",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n      - text: Bút\n    - button \"Xóa từ khóa tìm kiếm\"\n    - button \"Bỏ lọc\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-1234 Bút 0001\":\n        - cell \"SP-1234\"\n        - cell \"Bút 0001\"\n      - row:\n        - cell\n      - row \"SP-1232 Bút 0003\":\n        - cell \"SP-1232\"\n        - cell \"Bút 0003\"\n      - row:\n        - cell\n      - row \"SP-1230 Bút 0005\":\n        - cell \"SP-1230\"\n        - cell \"Bút 0005\"\n      - row:\n        - cell\n      - row \"SP-1228 Bút 0007\":\n        - cell \"SP-1228\"\n        - cell \"Bút 0007\"\n      - row:\n        - cell\n      - row \"SP-1226 Bút 0009\":\n        - cell \"SP-1226\"\n        - cell \"Bút 0009\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1-5/617\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "close",
+          "label": "Xóa từ khóa tìm kiếm",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "cleaning_services",
+          "label": "Bỏ lọc",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": true
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "15-sorted-page2",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n      - text: Bút\n    - button \"Xóa từ khóa tìm kiếm\"\n    - button \"Bỏ lọc\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-1224 Bút 0011\":\n        - cell \"SP-1224\"\n        - cell \"Bút 0011\"\n      - row:\n        - cell\n      - row \"SP-1222 Bút 0013\":\n        - cell \"SP-1222\"\n        - cell \"Bút 0013\"\n      - row:\n        - cell\n      - row \"SP-1220 Bút 0015\":\n        - cell \"SP-1220\"\n        - cell \"Bút 0015\"\n      - row:\n        - cell\n      - row \"SP-1218 Bút 0017\":\n        - cell \"SP-1218\"\n        - cell \"Bút 0017\"\n      - row:\n        - cell\n      - row \"SP-1216 Bút 0019\":\n        - cell \"SP-1216\"\n        - cell \"Bút 0019\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 6-10/617\n    - button \"Trang đầu\"\n    - button \"Trang trước\"\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "close",
+          "label": "Xóa từ khóa tìm kiếm",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "cleaning_services",
+          "label": "Bỏ lọc",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-0",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "16-detail",
+      "aria": "- main:\n  - heading \"Chi tiết sản phẩm\" [level=1]\n  - paragraph: Danh mục thử nghiệm\n- status\n- alert",
+      "controls": []
+    },
+    {
+      "state": "17-history-back",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n      - text: Bút\n    - button \"Xóa từ khóa tìm kiếm\"\n    - button \"Bỏ lọc\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-1224 Bút 0011\":\n        - cell \"SP-1224\"\n        - cell \"Bút 0011\"\n      - row:\n        - cell\n      - row \"SP-1222 Bút 0013\":\n        - cell \"SP-1222\"\n        - cell \"Bút 0013\"\n      - row:\n        - cell\n      - row \"SP-1220 Bút 0015\":\n        - cell \"SP-1220\"\n        - cell \"Bút 0015\"\n      - row:\n        - cell\n      - row \"SP-1218 Bút 0017\":\n        - cell \"SP-1218\"\n        - cell \"Bút 0017\"\n      - row:\n        - cell\n      - row \"SP-1216 Bút 0019\":\n        - cell \"SP-1216\"\n        - cell \"Bút 0019\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 6-10/617\n    - button \"Trang đầu\"\n    - button \"Trang trước\"\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "close",
+          "label": "Xóa từ khóa tìm kiếm",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "cleaning_services",
+          "label": "Bỏ lọc",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-1",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    },
+    {
+      "state": "18-previous",
+      "aria": "- main:\n  - text: \"CORE UI · #239 cold · vi\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Lọc sản phẩm\n      - text: Bút\n    - button \"Xóa từ khóa tìm kiếm\"\n    - button \"Bỏ lọc\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - button \"Sản phẩm\"\n          - textbox\n    - rowgroup:\n      - row \"SP-1234 Bút 0001\":\n        - cell \"SP-1234\"\n        - cell \"Bút 0001\"\n      - row:\n        - cell\n      - row \"SP-1232 Bút 0003\":\n        - cell \"SP-1232\"\n        - cell \"Bút 0003\"\n      - row:\n        - cell\n      - row \"SP-1230 Bút 0005\":\n        - cell \"SP-1230\"\n        - cell \"Bút 0005\"\n      - row:\n        - cell\n      - row \"SP-1228 Bút 0007\":\n        - cell \"SP-1228\"\n        - cell \"Bút 0007\"\n      - row:\n        - cell\n      - row \"SP-1226 Bút 0009\":\n        - cell \"SP-1226\"\n        - cell \"Bút 0009\"\n      - row:\n        - cell\n  - group:\n    - combobox \"Đang hiển thị\": \"5\"\n    - status: 1-5/617\n    - button \"Trang đầu\" [disabled]\n    - button \"Trang trước\" [disabled]\n    - button \"Trang sau\"\n    - button \"Trang cuối\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n  - link \"Xem chi tiết\":\n    - /url: /detail\n- status\n- alert",
+      "controls": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "close",
+          "label": "Xóa từ khóa tìm kiếm",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "cleaning_services",
+          "label": "Bỏ lọc",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "DIV",
+          "role": "button",
+          "text": "Sản phẩm",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "MAT-SELECT",
+          "role": "combobox",
+          "text": "5",
+          "label": null,
+          "labelledby": " mat-paginator-page-size-label-1",
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang đầu",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang trước",
+          "labelledby": null,
+          "title": null,
+          "disabled": true,
+          "tabIndex": -1,
+          "focus": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang sau",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "",
+          "label": "Trang cuối",
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "English",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "text": "Tiếng Việt",
+          "label": null,
+          "labelledby": null,
+          "title": null,
+          "disabled": false,
+          "tabIndex": 0,
+          "focus": false
+        }
+      ]
+    }
+  ]
+}
