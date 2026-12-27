@@ -1,0 +1,12 @@
+{ catalogs: [ 'chunk-CIPFDx5v.js' ] }
+Chrome 159.0.8154.113
+PASS desktop vi -> en 4 states
+PASS desktop en -> vi 4 states
+PASS desktop ja -> vi 4 states
+PASS desktop ko -> vi 4 states
+PASS desktop zh -> vi 4 states
+PASS pixel7 vi -> en 4 states
+PASS pixel7 en -> vi 4 states
+PASS pixel7 ja -> vi 4 states
+PASS pixel7 ko -> vi 4 states
+PASS pixel7 zh -> vi 4 states

@@ -1,0 +1,1416 @@
+{
+  "sourceSha": "814a2337e3ddf4a030b4c97132e58be5e1b3234d",
+  "chrome": "159.0.8154.113",
+  "results": [
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "total": "known",
+      "initial": "vi",
+      "target": "en",
+      "held": [
+        "chunk-CIPFDx5v.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - combobox \"Items per page:\": \"5\"\n  - status: 1-5/1.234\n  - button \"First page\" [disabled]\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"\n  - button \"Last page\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "First page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Last page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "vi",
+          "aria": "- group:\n  - combobox \"Đang hiển thị\": \"5\"\n  - status: 1-5/1.234\n  - button \"Trang đầu\" [disabled]\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"\n  - button \"Trang cuối\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang đầu",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Trang cuối",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "en",
+          "aria": "- group:\n  - combobox \"Showing\": \"5\"\n  - status: 1-5/1,234\n  - button \"First page\" [disabled]\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"\n  - button \"Last page\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "First page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Last page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "en",
+          "aria": "- group:\n  - combobox \"Showing\": \"5\"\n  - status: 6-10/1,234\n  - button \"First page\"\n  - button \"Previous page\"\n  - button \"Next page\"\n  - button \"Last page\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "First page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Last page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "total": "known",
+      "initial": "en",
+      "target": "vi",
+      "held": [
+        "chunk-DCYTW61n.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - combobox \"Items per page:\": \"5\"\n  - status: 1-5/1,234\n  - button \"First page\" [disabled]\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"\n  - button \"Last page\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "First page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Last page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "en",
+          "aria": "- group:\n  - combobox \"Showing\": \"5\"\n  - status: 1-5/1,234\n  - button \"First page\" [disabled]\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"\n  - button \"Last page\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "First page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Last page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "vi",
+          "aria": "- group:\n  - combobox \"Đang hiển thị\": \"5\"\n  - status: 1-5/1.234\n  - button \"Trang đầu\" [disabled]\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"\n  - button \"Trang cuối\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang đầu",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang cuối",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "vi",
+          "aria": "- group:\n  - combobox \"Đang hiển thị\": \"5\"\n  - status: 6-10/1.234\n  - button \"Trang đầu\"\n  - button \"Trang trước\"\n  - button \"Trang sau\"\n  - button \"Trang cuối\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang đầu",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Trang cuối",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "total": "known",
+      "initial": "ja",
+      "target": "vi",
+      "held": [
+        "chunk-CBjniMV-.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - combobox \"Items per page:\": \"5\"\n  - status: 1-5/1,234\n  - button \"First page\" [disabled]\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"\n  - button \"Last page\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "First page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Last page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "ja",
+          "aria": "- group:\n  - combobox \"表示中\": \"5\"\n  - status: 1-5/1,234\n  - button \"最初のページ\" [disabled]\n  - button \"前のページ\" [disabled]\n  - button \"次のページ\"\n  - button \"最後のページ\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "最初のページ",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "前のページ",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "次のページ",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "最後のページ",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "vi",
+          "aria": "- group:\n  - combobox \"Đang hiển thị\": \"5\"\n  - status: 1-5/1.234\n  - button \"Trang đầu\" [disabled]\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"\n  - button \"Trang cuối\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang đầu",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang cuối",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "vi",
+          "aria": "- group:\n  - combobox \"Đang hiển thị\": \"5\"\n  - status: 6-10/1.234\n  - button \"Trang đầu\"\n  - button \"Trang trước\"\n  - button \"Trang sau\"\n  - button \"Trang cuối\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang đầu",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Trang cuối",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "total": "known",
+      "initial": "ko",
+      "target": "vi",
+      "held": [
+        "chunk-CczFN2DX.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - combobox \"Items per page:\": \"5\"\n  - status: 1-5/1,234\n  - button \"First page\" [disabled]\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"\n  - button \"Last page\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "First page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Last page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "ko",
+          "aria": "- group:\n  - combobox \"표시 중\": \"5\"\n  - status: 1-5/1,234\n  - button \"첫 페이지\" [disabled]\n  - button \"이전 페이지\" [disabled]\n  - button \"다음 페이지\"\n  - button \"마지막 페이지\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "첫 페이지",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "이전 페이지",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "다음 페이지",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "마지막 페이지",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "vi",
+          "aria": "- group:\n  - combobox \"Đang hiển thị\": \"5\"\n  - status: 1-5/1.234\n  - button \"Trang đầu\" [disabled]\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"\n  - button \"Trang cuối\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang đầu",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang cuối",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "vi",
+          "aria": "- group:\n  - combobox \"Đang hiển thị\": \"5\"\n  - status: 6-10/1.234\n  - button \"Trang đầu\"\n  - button \"Trang trước\"\n  - button \"Trang sau\"\n  - button \"Trang cuối\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang đầu",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Trang cuối",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "total": "known",
+      "initial": "zh",
+      "target": "vi",
+      "held": [
+        "chunk-trP_bIt-.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - combobox \"Items per page:\": \"5\"\n  - status: 1-5/1,234\n  - button \"First page\" [disabled]\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"\n  - button \"Last page\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "First page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Last page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "zh",
+          "aria": "- group:\n  - combobox \"显示\": \"5\"\n  - status: 1-5/1,234\n  - button \"首页\" [disabled]\n  - button \"上一页\" [disabled]\n  - button \"下一页\"\n  - button \"末页\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "首页",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "上一页",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "下一页",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "末页",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "vi",
+          "aria": "- group:\n  - combobox \"Đang hiển thị\": \"5\"\n  - status: 1-5/1.234\n  - button \"Trang đầu\" [disabled]\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"\n  - button \"Trang cuối\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang đầu",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang cuối",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "vi",
+          "aria": "- group:\n  - combobox \"Đang hiển thị\": \"5\"\n  - status: 6-10/1.234\n  - button \"Trang đầu\"\n  - button \"Trang trước\"\n  - button \"Trang sau\"\n  - button \"Trang cuối\"",
+          "controls": [
+            {
+              "label": null,
+              "labelledby": " mat-paginator-page-size-label-0",
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang đầu",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            },
+            {
+              "label": "Trang cuối",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "pixel7",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "total": "unknown",
+      "initial": "vi",
+      "target": "en",
+      "held": [
+        "chunk-CIPFDx5v.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"",
+          "controls": [
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "vi",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"",
+          "controls": [
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "en",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"",
+          "controls": [
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "en",
+          "aria": "- group:\n  - text: 6-10\n  - button \"Previous page\"\n  - button \"Next page\"",
+          "controls": [
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "pixel7",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "total": "unknown",
+      "initial": "en",
+      "target": "vi",
+      "held": [
+        "chunk-DCYTW61n.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"",
+          "controls": [
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "en",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"",
+          "controls": [
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "vi",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"",
+          "controls": [
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "vi",
+          "aria": "- group:\n  - text: 6-10\n  - button \"Trang trước\"\n  - button \"Trang sau\"",
+          "controls": [
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "pixel7",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "total": "unknown",
+      "initial": "ja",
+      "target": "vi",
+      "held": [
+        "chunk-CBjniMV-.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"",
+          "controls": [
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "ja",
+          "aria": "- group:\n  - text: 1-5\n  - button \"前のページ\" [disabled]\n  - button \"次のページ\"",
+          "controls": [
+            {
+              "label": "前のページ",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "次のページ",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "vi",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"",
+          "controls": [
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "vi",
+          "aria": "- group:\n  - text: 6-10\n  - button \"Trang trước\"\n  - button \"Trang sau\"",
+          "controls": [
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "pixel7",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "total": "unknown",
+      "initial": "ko",
+      "target": "vi",
+      "held": [
+        "chunk-CczFN2DX.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"",
+          "controls": [
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "ko",
+          "aria": "- group:\n  - text: 1-5\n  - button \"이전 페이지\" [disabled]\n  - button \"다음 페이지\"",
+          "controls": [
+            {
+              "label": "이전 페이지",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "다음 페이지",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "vi",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"",
+          "controls": [
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "vi",
+          "aria": "- group:\n  - text: 6-10\n  - button \"Trang trước\"\n  - button \"Trang sau\"",
+          "controls": [
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "device": "pixel7",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "total": "unknown",
+      "initial": "zh",
+      "target": "vi",
+      "held": [
+        "chunk-trP_bIt-.js"
+      ],
+      "states": [
+        {
+          "state": "01-pending",
+          "locale": "pending",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Previous page\" [disabled]\n  - button \"Next page\"",
+          "controls": [
+            {
+              "label": "Previous page",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Next page",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "02-ready",
+          "locale": "zh",
+          "aria": "- group:\n  - text: 1-5\n  - button \"上一页\" [disabled]\n  - button \"下一页\"",
+          "controls": [
+            {
+              "label": "上一页",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "下一页",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        },
+        {
+          "state": "03-switch",
+          "locale": "vi",
+          "aria": "- group:\n  - text: 1-5\n  - button \"Trang trước\" [disabled]\n  - button \"Trang sau\"",
+          "controls": [
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": true,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            }
+          ]
+        },
+        {
+          "state": "04-page2",
+          "locale": "vi",
+          "aria": "- group:\n  - text: 6-10\n  - button \"Trang trước\"\n  - button \"Trang sau\"",
+          "controls": [
+            {
+              "label": "Trang trước",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": false
+            },
+            {
+              "label": "Trang sau",
+              "labelledby": null,
+              "title": null,
+              "disabled": false,
+              "focused": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
