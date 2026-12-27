@@ -130,7 +130,7 @@ import { SdAggregateLayoutDirective, SdTableFooterRowDefDirective } from './dire
 
 import { Filter, Operator } from '@sdcorejs/utils/models';
 import { Utilities } from '@sdcorejs/utils/fns';
-import { ArrayUtilities, NumberUtilities } from '@sdcorejs/utils/fns';
+import { ArrayUtilities } from '@sdcorejs/utils/fns';
 
 import { ColumnFilterComponent, ColumnTitleComponent, MobileFilterComponent } from './components';
 import { ConfigComponent, ConfigFilterSetup } from './components/config/config.component';
@@ -193,7 +193,7 @@ import {
   resolveHasChildren,
   saveTreeExpandState,
 } from './services/tree/tree.util';
-import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
+import { type I18nKey, I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 
 /** Internal title-only sort control. The semantic header cell owns aria-sort. */
@@ -266,13 +266,34 @@ interface ScheduledTableRead {
 
 @Injectable()
 export class SdTablePaginatorIntl extends MatPaginatorIntl {
-  // i18n labels resolved at construction. Reads VI/EN from I18nService.
   readonly #i18n = inject(I18nService);
-  override firstPageLabel = this.#i18n.t('core.component.table.paginator.first-page');
-  override lastPageLabel = this.#i18n.t('core.component.table.paginator.last-page');
-  override itemsPerPageLabel = this.#i18n.t('core.component.table.paginator.items-per-page');
-  override nextPageLabel = this.#i18n.t('core.component.table.paginator.next-page');
-  override previousPageLabel = this.#i18n.t('core.component.table.paginator.previous-page');
+  readonly #totalFormat = computed(() => new Intl.NumberFormat(this.#i18n.locale()));
+
+  constructor() {
+    super();
+    // Keep Material's names until the lazy catalog is available. An initialized host
+    // must also be able to read the translated names synchronously, before the first effect.
+    const label = (key: I18nKey, fallback: string) => {
+      const text = this.#i18n.t(key);
+      return text.trim() && text !== key ? text : fallback;
+    };
+    const labels = computed(() => ({
+      firstPageLabel: label('core.component.table.paginator.first-page', this.firstPageLabel),
+      lastPageLabel: label('core.component.table.paginator.last-page', this.lastPageLabel),
+      itemsPerPageLabel: label('core.component.table.paginator.items-per-page', this.itemsPerPageLabel),
+      nextPageLabel: label('core.component.table.paginator.next-page', this.nextPageLabel),
+      previousPageLabel: label('core.component.table.paginator.previous-page', this.previousPageLabel),
+    }));
+    let current = labels();
+    Object.assign(this, current);
+    effect(() => {
+      const next = labels();
+      if (next === current) return;
+      current = next;
+      Object.assign(this, next);
+      untracked(() => this.changes.next());
+    });
+  }
 
   override getRangeLabel = (page: number, pageSize: number, length: number) => {
     if (length === 0 || pageSize === 0) {
@@ -280,7 +301,7 @@ export class SdTablePaginatorIntl extends MatPaginatorIntl {
     }
     const from = page * pageSize + 1;
     const to = from + (length - page * pageSize > pageSize ? pageSize : length - page * pageSize) - 1;
-    return `${from}-${to}/${NumberUtilities.toISO(length)}`;
+    return `${from}-${to}/${this.#totalFormat().format(length)}`;
   };
 }
 
