@@ -1,5 +1,30 @@
 # Reviewed release snapshots
 
+## Release 3.15
+
+The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52042420495) came from `fa385166d3cb3829b2b6101e40d66ffbaca71d23` using Node `24.22.1` and npm `11.5.1`. The first tag run stopped at the package comparison before publication. SHA-256, SHA-1, npm integrity and packed file inventories match the retained metadata. The same-major `*.3.14` baselines were packed from the npm registry. All 16 baseline fingerprints equal the candidate fingerprints of `3.14.json`, because the published 3.14 packages are that snapshot's candidates.
+
+| Version | SHA-256 of first Linux tarball | Files added / removed | Declarations added / removed / changed | Authored sources added / removed / changed |
+| --- | --- | --- | --- | --- |
+| 19.3.15 | `a2c3bc67c28c1b02492f3f76d44c09c0903a60e1aef14065d3b8e0dd1463e5c1` | 121 / 100 | 32 / 12 / 96 | 34 / 16 / 144 |
+| 20.3.15 | `62a028d4285fc0f93c4b8bc91d5799ec0956ac023ccd75737e7db8a8e17058d8` | 90 / 89 | 1 / 1 / 33 | 34 / 16 / 144 |
+| 21.3.15 | `184d5fe5d4d12dddce369accb3f2a4743ffe269168012376a3dec54a241a1871` | 90 / 89 | 1 / 1 / 33 | 34 / 16 / 144 |
+| 22.3.15 | `b85cd4c58074f60d9538d242b79ae27e1c210107dd0ae75bf9fae609ce25635c` | 90 / 89 | 1 / 1 / 33 | 34 / 16 / 144 |
+
+The export map changes in one place: `./forms/scan-input` is removed and `./forms/input-scan` is added. Every other key stays the same.
+
+One dependency changes, on every line: `parse5` goes from `7.3.0` to `8.1.1` ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)). The other dependencies, the peer ranges, the engines and the ExcelJS alias `npm:exceljs-lts@4.5.6` match each published baseline.
+
+Files added and removed:
+- 86 files on each side are hashed FESM chunks of `./modules/generic` and `./modules/pattern`, with their source maps, under new content hashes. No chunk is dropped.
+- The FESM bundle, source map and declarations of `forms/scan-input` are replaced by those of `forms/input-scan`.
+- `assets/scss/core/_joined-buttons.scss` is new.
+- The other added and removed files are v19 declarations, which v19 emits per source file. They follow the new and removed sources of Button, Query Bar, Table, Tab Router, Preview, the form models and directives, Notify and Unsaved Changes. The removed ones belong to the external filter panel, the quick search and the old query bar menus.
+
+The same 34 added, 16 removed and 144 changed authored sources appear on all four lines. The [3.15 changelog](../../CHANGELOG.md#315---2026-12-27) documents the breaking changes and their migration, including the rename to Input Scan and the move of the table filters to `filter.search`.
+
+The strict consumer compile passed for all four tarballs on Windows at the reviewed source SHA with Node `24.22.1` and npm `11.5.1`. The release workflow repeats it on Linux.
+
 ## Release 3.14
 
 The four [Linux artifacts](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/48328353729) came from `2c222017d1aa6f18f0de8a55ac58ed16731cf5ff` using Node `24.22.1` and npm `11.5.1`. This was the second tag run. The tag first pointed at `0c829ce3b`, and a snapshot was reviewed for that commit. Then #199 (operations component fixes and `live` on `sd-inform`) reached `main`, and the tag moved to include it. This snapshot replaces the first one. Both tag runs stopped at the package comparison before publication. SHA-256, SHA-1, npm integrity and packed file inventories match the retained metadata. The same-major `*.3.13` baselines were packed from the npm registry. All 16 baseline fingerprints equal the candidate fingerprints of `3.13.json`, because the published 3.13 packages are that snapshot's candidates.

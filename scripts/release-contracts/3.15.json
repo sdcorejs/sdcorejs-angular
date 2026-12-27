@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "suffix": "3.15",
+  "baselineSuffix": "3.14",
+  "reviewedSourceSha": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
+  "artifactSource": "Linux tarballs from the first 3.15 tag run, built from a clean dependency install on Node 24.22.1 with npm 11.5.1. Candidate SHA-256, SHA-1 and npm integrity match retained metadata. Same-major 3.14 baselines are packed from the npm registry. The release workflow compares its independently packed candidates with these normalized fingerprints.",
+  "targets": {
+    "19.3.15": {
+      "version": "19.3.15",
+      "baselineVersion": "19.3.14",
+      "dependencies": {
+        "baseline": "67232ffd064e3647dceed35467bf396c690052f5d528999901dad011a7a46b99",
+        "candidate": "549dcde010194eb37e746f073f3a5bd04b3d698f280040ee6a6a4fa37f8bc51d"
+      },
+      "exports": {
+        "baseline": "2cb57850dbc7f94f193e32232407fbabebd7794a487a06ba98b7866979920072",
+        "candidate": "056b254d8951d22ee150fb90ca601c28f4a6223461c3404524d7882c5c6138bb"
+      },
+      "files": {
+        "baseline": "c310236ccffb9032dbf6ecb88ecaec9759e0f2519d247d6b626ef91131356687",
+        "candidate": "d610cc1e1916144b89fa504beb67db45c7c251eb2fe2ce07721b59d5c72ea6a1"
+      },
+      "publicSurface": {
+        "baseline": "67de064cabd416e9ac5860297a7e29a7020194f3e9f4a0bf6fa2446bcc1e6962",
+        "candidate": "3855ae61077db34a681d16894b1e4ec86a3f9daaa0d7f4d2a6e56baccb2cf8d3"
+      }
+    },
+    "20.3.15": {
+      "version": "20.3.15",
+      "baselineVersion": "20.3.14",
+      "dependencies": {
+        "baseline": "67232ffd064e3647dceed35467bf396c690052f5d528999901dad011a7a46b99",
+        "candidate": "549dcde010194eb37e746f073f3a5bd04b3d698f280040ee6a6a4fa37f8bc51d"
+      },
+      "exports": {
+        "baseline": "2cb57850dbc7f94f193e32232407fbabebd7794a487a06ba98b7866979920072",
+        "candidate": "056b254d8951d22ee150fb90ca601c28f4a6223461c3404524d7882c5c6138bb"
+      },
+      "files": {
+        "baseline": "82cd4a0606d5caa0dd6230823bce5848ff35e35f5a636882e69429b641e485cf",
+        "candidate": "84422ba06b8eb89312741370081f7319b020e918ee9e5a43f4fe881f48419c7c"
+      },
+      "publicSurface": {
+        "baseline": "e405f7ebef551476e056115b99f9102f2df0ef4513e5bd9db62fcc732ae7d675",
+        "candidate": "7dcaf3e95246a1d7a268dacff78c61809645f399c35cc94e18b310c78d8e1cb9"
+      }
+    },
+    "21.3.15": {
+      "version": "21.3.15",
+      "baselineVersion": "21.3.14",
+      "dependencies": {
+        "baseline": "67232ffd064e3647dceed35467bf396c690052f5d528999901dad011a7a46b99",
+        "candidate": "549dcde010194eb37e746f073f3a5bd04b3d698f280040ee6a6a4fa37f8bc51d"
+      },
+      "exports": {
+        "baseline": "5a00dbee1ff898e1bb28aa57ea7121935514c27dc4eb965a9cd1a1fe8e53ae1f",
+        "candidate": "102467a8f5dfb0b83015a376d553fcaf58bd37917df467172bd93ae12cb88abf"
+      },
+      "files": {
+        "baseline": "1ab3620273b30f0222fba7b7b93c147df701f27e29763af772a47e7496389173",
+        "candidate": "6efd605d4177b6daa179ae202405024c2d68758b2788cb7a1778afe68ade536b"
+      },
+      "publicSurface": {
+        "baseline": "dc74cc4aaa5edb07e56beefd775ed1479b03d1b0e42702dd666c7355cc620e8d",
+        "candidate": "ebd46287b7bda3248105483b86dd36c5d993ba09b5527bd814a4555cc506bb52"
+      }
+    },
+    "22.3.15": {
+      "version": "22.3.15",
+      "baselineVersion": "22.3.14",
+      "dependencies": {
+        "baseline": "67232ffd064e3647dceed35467bf396c690052f5d528999901dad011a7a46b99",
+        "candidate": "549dcde010194eb37e746f073f3a5bd04b3d698f280040ee6a6a4fa37f8bc51d"
+      },
+      "exports": {
+        "baseline": "5a00dbee1ff898e1bb28aa57ea7121935514c27dc4eb965a9cd1a1fe8e53ae1f",
+        "candidate": "102467a8f5dfb0b83015a376d553fcaf58bd37917df467172bd93ae12cb88abf"
+      },
+      "files": {
+        "baseline": "c0212901d1db4bdd24d5d808df6a110163a12af712ea7eb1a0003e322b3e812d",
+        "candidate": "a6ff374a69d1755781449b013b58b9441230afd9d51d9892dd3ffc8878d1fdb9"
+      },
+      "publicSurface": {
+        "baseline": "a979174786fa893f1a55826d683f3418471e3bfa98ae29897754393e4509ef6a",
+        "candidate": "0b7bdffee816b7ac5fb409a3452f8aa6b6e9e7b9c324b1dcee9041ba51574dd6"
+      }
+    }
+  }
+}
