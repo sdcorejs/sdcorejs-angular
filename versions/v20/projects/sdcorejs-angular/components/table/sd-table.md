@@ -127,6 +127,14 @@ Negative numbers and values of the wrong type count as not set. Colours:
 `--sd-table-loading-dim` (default `0.55`). Animations stop with `prefers-reduced-motion`; with
 `forced-colors: active` the bars use `GrayText` and the progress bar `Canvas`/`CanvasText`/`Highlight`.
 
+## Ngôn ngữ của bộ phân trang
+
+Không cần chờ `I18nService.initialize()` để mở bảng. Trong lúc nạp bản dịch, các nút
+chuyển trang và bộ chọn số dòng dùng nhãn mặc định của Angular Material. Khi nạp
+xong hoặc đổi ngôn ngữ bằng `setLanguage(lang, { reload: false })`, cả hai kiểu
+phân trang cập nhật nhãn ngay trên bảng đang mở. Tổng số dùng định dạng của
+ngôn ngữ hiện tại (ví dụ `1-25/1.234` trong tiếng Việt và `1-25/1,234` trong tiếng Anh).
+
 ## Phân trang không biết tổng (`paginate.total: 'unknown'`)
 
 Dùng cho API phân trang theo offset/limit nhưng không trả tổng số bản ghi (ví dụ
@@ -1438,7 +1446,7 @@ The desktop table uses subtle 6px outer corners: the existing scroll area rounds
 - **Group rows**: spanning row with HTML rendered from `group.htmlTemplate`, separating sub-sections.
 - **Empty state**: one of three illustrated messages, for local and server tables alike — filter/search returned nothing (`images.filterEmpty`), a required filter is still empty (`images.filterRequired`), or there is no data yet (`images.dataEmpty`). A projected `sdDataStateTemplate` replaces it for server reads. It only renders when the table has no rows. A failed read, local or server, shows the `sd-data-state` error block with a retry button.
 - **Loading**: no overlay. Without rows: grey skeleton bars under the real header (mobile: skeleton cards). With rows, after 300 ms: the table body fades to 55% and a 2px bar runs under the last header row. A tree chevron or expand button that is loading shows a small spinner in place of its icon. See **Loading**.
-- **Pagination bar** (bottom): "Đang hiển thị 1-50/1.234" + page-size selector + first/prev/next/last buttons. Vietnamese labels via `SdTablePaginatorIntl`. With `paginate.total: 'unknown'`: page-size selector + loaded range only (`26-32`, no total) + prev/next (first when `showFirstLastButtons`), never a last button; automation ids `<autoId>-paginator`, `-paginator-previous`, `-paginator-next`, `-paginator-first`, `-paginator-page-size`.
+- **Pagination bar** (bottom) shows the range, page-size selector and first/prev/next/last buttons. `SdTablePaginatorIntl` follows the active catalog. With `paginate.total: 'unknown'`, the bar shows the page-size selector, loaded range only (`26-32`, no total), prev/next and first when `showFirstLastButtons` is enabled. It never shows a last button. Automation ids are `<autoId>-paginator`, `-paginator-previous`, `-paginator-next`, `-paginator-first` and `-paginator-page-size`.
 - **Drag handle** (when `rowReorder.enabled`): leftmost icon column `sdReorder` with the configured icon (default `drag_indicator`); rows can be reordered within the same group.
 - **Row-number (STT) column** (when `index.enabled`): sticky `sdIndex` column rendering the global row number (`pageIndex * pageSize + i + 1`). Sits after selector/tree/command(left)/group, before data columns. Title defaults to `'#'`, width `'50px'`. Hidden on group spanning rows.
 - **Column resize handle** (when `config.resizable`): a 6px transparent strip at the right edge of each data-column header. Cursor changes to `col-resize` on hover; a subtle dark overlay appears on hover for affordance. The handle does not show on `sdSelection`/`sdCommand`/`sdGroup`/`sdSubInformation`/`sdReorder`/`sdIndex` columns or on `type: 'children'` parent headers.

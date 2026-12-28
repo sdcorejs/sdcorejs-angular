@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatPaginatorIntl } from '@angular/material/paginator';
@@ -74,6 +75,12 @@ export class SdTableUnknownTotalPaginator {
 
   readonly previousDisabled = computed(() => !this.state().hasPrevious);
   readonly nextDisabled = computed(() => !this.state().hasNext);
+
+  constructor() {
+    // Like MatPaginator, refresh this OnPush view even when the page itself hasn't changed.
+    const ref = inject(ChangeDetectorRef);
+    this.intl.changes.pipe(takeUntilDestroyed()).subscribe(() => ref.markForCheck());
+  }
 
   first(): void {
     if (this.previousDisabled()) return;
