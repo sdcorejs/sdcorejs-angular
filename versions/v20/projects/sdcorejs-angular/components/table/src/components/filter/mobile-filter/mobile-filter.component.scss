@@ -24,8 +24,9 @@
     max-height: none;
   }
 }
-.sd-mobile-filter-head {
-  padding-inline-start: 4px;
+// The header has a line under it here, so the first control keeps clear of it.
+.sd-mobile-filter-body .sd-mobile-sheet-body {
+  padding-top: 16px;
 }
 .sd-mobile-filter-heading {
   display: flex;
@@ -64,7 +65,7 @@
   min-width: 0;
 }
 .sd-mobile-filter-row-label {
-  font-size: var(--sd-font-size-14, 14px);
+  font-size: var(--sd-font-size-15, 15px);
   line-height: var(--sd-line-height-20, 20px);
   color: var(--sd-text);
 }

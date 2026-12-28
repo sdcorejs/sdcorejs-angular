@@ -67,6 +67,32 @@ describe('SdTableSheetHistory', () => {
     expect(closeSheet).toHaveBeenCalledTimes(1);
   });
 
+  it('runs a task at once while no release is pending, else after its popstate', () => {
+    const { window, popstate, listeners } = fakeWindow();
+    const sheet = new SdTableSheetHistory(window);
+    const task = jasmine.createSpy('task');
+    sheet.whenSettled(task);
+    expect(task).toHaveBeenCalledTimes(1);
+
+    sheet.push(() => fail('released level must not run'));
+    sheet.release();
+    sheet.whenSettled(task);
+    expect(task).withContext('the popstate is still to come').toHaveBeenCalledTimes(1);
+    popstate();
+    expect(task).toHaveBeenCalledTimes(2);
+    expect(listeners.size).toBe(0);
+  });
+
+  it('drops a waiting task on dispose', () => {
+    const { window, popstate } = fakeWindow();
+    const sheet = new SdTableSheetHistory(window);
+    sheet.push(() => undefined);
+    sheet.release();
+    sheet.whenSettled(() => fail('the table is gone'));
+    sheet.dispose();
+    popstate();
+  });
+
   it('only forgets the levels when the URL changed since they opened', () => {
     const { window, history, location, popstate, listeners } = fakeWindow();
     const sheet = new SdTableSheetHistory(window);

@@ -1,8 +1,8 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 
 // E2E of the sd-table filter menus: the buttons of the search bar on a desktop table (Search, its menu with Clear, Save and
-// the saved filters, the bookmark button of applyOn 'commit', the arrow of a touch screen), and the operator menu of the
-// phone filter sheet (handoff design-tree-selection, tree-selection.md §15), with the callbacks that run once on Áp dụng.
+// the saved filters, the bookmark button of applyOn 'commit', the arrow of a touch screen), and the operator chips of
+// the phone filter sheet, with the callbacks that run once on Áp dụng. Last, the table settings on a phone.
 
 const PAGE = '/v/latest/components/table/examples';
 
@@ -231,36 +231,51 @@ test.describe('sd-table phone filter sheet (MM-02)', () => {
     await page.locator(`[data-autoid="${T}-mobile-filter-row-${field}"]`).click();
   };
   const button = (page: Page, name: string) => page.locator(`[data-autoid="components-button-${T}-mobile-filter-${name}"]`);
-  /** Xong on the page of one filter, back to the list, then Áp dụng or Huỷ of the sheet. */
+  /** Quay lại on the page of one filter, to the list, then Áp dụng or Huỷ of the sheet. */
   const close = async (page: Page, action: 'apply' | 'cancel') => {
-    await button(page, 'done').click();
+    await button(page, 'back').click();
     await button(page, action).click();
   };
 
-  test('the operator menu is an Action Popover with a check on the current operator; Áp dụng runs operatorChange once', async ({
-    page,
-  }) => {
+  test('the operators are chips with the current one checked; Áp dụng runs operatorChange once', async ({ page }) => {
     const root = await open(page, 'example-loc-va-sap-xep-tren-dien-thoai');
     const status = root.locator('app-table-mobile-data-demo > p[role="status"]');
     await openSheet(page, root, 'code');
 
     const operator = page.locator(`[data-autoid="${T}-mobile-filter-code-operator"]`);
-    const before = (await operator.innerText()).trim();
-    await operator.locator('button').click();
-    const items = popover(page).locator('.sd-action-item');
-    await expect(items).toHaveCount(2);
-    // The current operator carries a check; the other does not.
-    await expect(items.nth(0).locator('.sd-action-label ~ sd-icon')).toHaveText('check');
-    await expect(items.nth(1).locator('.sd-action-label ~ sd-icon')).toHaveCount(0);
+    const choices = operator.getByRole('radio');
+    await expect(choices).toHaveCount(2);
+    await expect(choices.nth(0)).toBeChecked();
 
-    await items.nth(1).click();
-    await expect(popover(page)).toBeHidden();
-    await expect(operator).not.toHaveText(before);
+    await choices.nth(1).click();
+    await expect(choices.nth(1)).toBeChecked();
+    await expect(choices.nth(0)).not.toBeChecked();
     // The sheet edits a draft: nothing has run yet.
     await expect(status).toHaveText('');
 
     await close(page, 'apply');
     await expect(status).toHaveText('Toán tử của Mã đơn: EQUAL');
+  });
+
+  test('Quay lại and Áp dụng of a page take the places of Huỷ and Áp dụng of the list', async ({ page }) => {
+    const root = await open(page, 'example-loc-va-sap-xep-tren-dien-thoai');
+    await root.locator(`[data-autoid="${T}-mobile-filter"]`).click();
+    const box = async (name: string) => {
+      const { x, y, width, height } = (await button(page, name).boundingBox())!;
+      return [x, y, width, height].map(Math.round);
+    };
+    await expect(button(page, 'cancel')).toBeVisible();
+    // The sheet slides in: measure once it rests.
+    const moved = async () => {
+      const before = (await box('cancel'))[1];
+      await page.waitForTimeout(100);
+      return (await box('cancel'))[1] - before;
+    };
+    await expect.poll(moved).toBe(0);
+    const [cancel, apply] = [await box('cancel'), await box('apply')];
+    await page.locator(`[data-autoid="${T}-mobile-filter-row-code"]`).click();
+    expect(await box('back')).toEqual(cancel);
+    expect(await box('apply')).toEqual(apply);
   });
 
   test('onChange of a search filter runs on Áp dụng, not while the draft is edited, and not after Huỷ', async ({ page }) => {
@@ -278,5 +293,62 @@ test.describe('sd-table phone filter sheet (MM-02)', () => {
     await online.click();
     await close(page, 'cancel');
     await expect(status).toHaveText('Kênh bán: online');
+  });
+});
+
+test.describe('sd-table settings on a phone', () => {
+  // A phone user agent: sd-modal opens as a bottom sheet, as on a phone.
+  test.use({ userAgent: devices['Pixel 7'].userAgent, isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  const T = 'components-table-mobile-orders';
+
+  test('the count and the hint share the text edge, the list runs edge to edge, and small footer buttons keep a 44px touch area', async ({
+    page,
+  }) => {
+    const root = await open(page, 'example-loc-va-sap-xep-tren-dien-thoai');
+    await root.locator(`[data-autoid="${T}-mobile-tools"]`).click();
+    await page.locator(`[data-autoid="${T}-mobile-tool-config"]`).click();
+    const modal = page.locator('.sd-modal-root', { has: page.locator('.sd-table-config') });
+    await expect(modal).toBeVisible();
+    // Closing Tools takes its entry back off the history; that popstate must not close the settings.
+    await page.waitForTimeout(300);
+    await expect(modal).toBeVisible();
+    const box = async (selector: string) => (await modal.locator(selector).first().boundingBox())!;
+    await expect.poll(async () => (await modal.boundingBox())!.width).toBeGreaterThan(300);
+    const frame = (await modal.boundingBox())!;
+    const [title, count, hint, list] = [
+      await box('.sd-modal-title'),
+      await box('.c-shown-count'),
+      await box('.c-hint'),
+      await box('.c-list'),
+    ];
+    expect(count.x).toBeCloseTo(title.x, 0);
+    expect(hint.x).toBeCloseTo(title.x, 0);
+    expect(hint.y).toBeCloseTo(count.y + count.height, 0);
+    expect(list.x).toBeCloseTo(frame.x, 0);
+    expect(list.width).toBeCloseTo(frame.width, 0);
+
+    // One scroller: the list ends at the footer, the body around it does not scroll.
+    const footer = await box('.sd-modal-footer');
+    expect(list.y + list.height).toBeCloseTo(footer.y, 0);
+    expect(await modal.locator('.sd-modal-body').evaluate(node => node.scrollHeight - node.clientHeight)).toBe(0);
+
+    // One column starts hidden. Once every column shows there is nothing left to show, and the button leaves.
+    const showAll = modal.locator('.c-show-all');
+    await expect(showAll).toBeVisible();
+    await showAll.click();
+    await expect(showAll).toBeHidden();
+    await modal.locator('.c-show input').first().click();
+    await expect(showAll).toBeVisible();
+
+    for (const name of ['skip', 'apply']) {
+      const button = modal.locator(`[data-autoid="components-button-${T}-config-${name}"]`);
+      const { x, y, width, height } = (await button.boundingBox())!;
+      expect(height).toBe(32);
+      // A finger 5px above or below the button still hits it.
+      for (const py of [y - 5, y + height + 5]) {
+        const hit = await button.evaluate((node, [px, top]) => node.contains(document.elementFromPoint(px, top)), [x + width / 2, py]);
+        expect(hit, `${name} at ${py}`).toBe(true);
+      }
+    }
   });
 });

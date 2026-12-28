@@ -612,3 +612,112 @@ sd-checkbox {
     transition: none;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Điện thoại (cùng ngưỡng với sd-modal): danh sách tràn ra hai mép hộp, số cột và gợi ý đứng thẳng hàng bên trái.
+// ---------------------------------------------------------------------------
+
+@media (max-width: 600px) {
+  // why: danh sách cột lấy đúng phần cao còn lại và là chỗ cuộn duy nhất — trừ một số cố định thì tấm trượt từ dưới lên
+  // (thấp hơn dialog) cuộn hai lớp. Tab Bộ lọc không có danh sách cuộn riêng nên thân hộp cuộn như thường.
+  ::ng-deep .sd-modal-body:has(> .sd-table-config) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .c-container {
+    flex: none;
+    // Tiêu đề đã có 12px đệm dưới của nó, không cộng thêm đệm trên của thân hộp.
+    margin-top: -12px;
+  }
+
+  .c-container:has(> .c-panel > .c-toolbar) {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .c-panel:has(> .c-toolbar) {
+    display: grid;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 0;
+    align-items: center;
+    gap: 0;
+  }
+
+  // why: số cột, gợi ý và nút Hiện tất cả xếp vào lưới của panel — gợi ý nằm ngay dưới số cột, nút đứng giữa hai dòng.
+  // DOM giữ nguyên nên thứ tự Tab không đổi.
+  .c-toolbar,
+  .c-toolbar-end {
+    display: contents;
+  }
+
+  .c-find {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .c-shown-count {
+    grid-row: 2;
+    grid-column: 1;
+    color: var(--sd-text);
+    font-size: var(--sd-font-size-14);
+    font-weight: var(--sd-font-weight-medium);
+    line-height: var(--sd-line-height-20);
+  }
+
+  .c-toolbar + .c-hint {
+    grid-row: 3;
+    grid-column: 1;
+  }
+
+  // Chữ của nút, không phải lề trong của nó, dừng ở lề của hộp.
+  .c-show-all {
+    grid-row: 2 / span 2;
+    grid-column: 2;
+    margin-inline: 8px -12px;
+  }
+
+  // why: đã hiện đủ cột thì nút không còn việc gì — chỗ hẹp không giữ một nút mờ.
+  .c-show-all--done {
+    display: none;
+  }
+
+  // why: hai lề âm bù đúng padding của .sd-modal-body. Thanh cuộn nằm sát mép hộp, không đè lên viền danh sách.
+  .c-list {
+    grid-row: 4;
+    grid-column: 1 / -1;
+    align-self: stretch;
+    min-height: 160px;
+    max-height: none;
+    margin: 10px -16px -12px;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .c-row,
+  .c-toggle {
+    height: 48px;
+  }
+
+  .c-row {
+    padding-inline: 16px 12px;
+  }
+
+  .c-details {
+    padding-left: 66px;
+  }
+
+  // why: icon 20px quá nhỏ để đặt ngón tay — vùng kéo rộng ra tới mép hộp và cao bằng dòng.
+  .c-handle::before {
+    content: '';
+    position: absolute;
+    inset: -14px -5px -14px -16px;
+  }
+
+  .c-reset {
+    margin-inline-start: -12px;
+  }
+}

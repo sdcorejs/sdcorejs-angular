@@ -149,6 +149,6 @@ export class SdTableMobileToolsSheetComponent<T = unknown> {
     this.#history.release();
     const pending = this.#pending;
     this.#pending = undefined;
-    pending?.run?.();
+    if (pending) this.#history.whenSettled(() => pending.run?.());
   }
 }

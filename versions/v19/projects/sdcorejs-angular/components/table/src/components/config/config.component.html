@@ -57,6 +57,8 @@
                 {{ 'core.component.table.config.shown-count' | sdTranslate: { shown: shownCount(), total: totalCount() } }}
               </span>
               <sd-button
+                class="c-show-all"
+                [class.c-show-all--done]="allShown()"
                 [autoId]="_autoId ? _autoId + '-config-show-all' : null"
                 type="text"
                 color="primary"
@@ -71,7 +73,14 @@
           <!-- why: handle ⠿ là cách duy nhất để đổi thứ tự cột và tự nó không nói ra điều đó — dòng gợi ý tránh việc người
            dùng không bao giờ phát hiện tính năng. Ký hiệu ⠿ nằm sẵn trong chuỗi i18n nên không kèm icon riêng. -->
           <p class="c-hint" [id]="hintId">
-            {{ (_searching ? 'core.component.table.config.drag-disabled-search' : 'core.component.table.config.drag-hint') | sdTranslate }}
+            {{
+              (_searching
+                ? 'core.component.table.config.drag-disabled-search'
+                : isMobile()
+                  ? 'core.component.table.config.drag-hint-touch'
+                  : 'core.component.table.config.drag-hint'
+              ) | sdTranslate
+            }}
           </p>
 
           <!-- why: vùng live nằm TRONG modal — vùng nằm ngoài một hộp thoại aria-modal có thể bị trình đọc màn hình bỏ qua. -->
@@ -209,7 +218,10 @@
                           [disabled]="_hidden"
                           (modelChange)="setTruncate(_field, !!$event)">
                         </sd-switch>
-                        <span class="c-option-hint">{{ 'core.component.table.config.truncate-hint' | sdTranslate }}</span>
+                        <span class="c-option-hint">{{
+                          (isMobile() ? 'core.component.table.config.truncate-hint-touch' : 'core.component.table.config.truncate-hint')
+                            | sdTranslate
+                        }}</span>
                       </div>
                     </div>
                   </div>
@@ -296,6 +308,7 @@
   }
   <ng-container sdFooterLeft>
     <sd-button
+      class="c-reset"
       [autoId]="_autoId ? _autoId + '-config-reset' : null"
       type="text"
       color="primary"

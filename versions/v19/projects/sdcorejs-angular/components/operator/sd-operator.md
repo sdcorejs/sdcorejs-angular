@@ -23,6 +23,7 @@ Compact operator picker for filter UIs. The trigger is a small chip (or a bare g
 
 - For choosing business values such as status, category, user, or department → use `<sd-select>` / `<sd-autocomplete>`.
 - Next to a form control that supports `[operators]` (`sd-input`, `sd-input-number`, `sd-select`, `sd-date`, `sd-date-range`) → use the control's `[operators]` / `[(operator)]`, which draws the same chip inside the field.
+- Where there is room for every operator and a finger picks it, such as a phone sheet → use [`<sd-operator-group>`](#sd-operator-group).
 - For simple screens where the operator is fixed and should not be visible.
 - For non-filter actions or menu commands → use `<sd-button>` / `<sd-quick-action>` / `mat-menu`.
 - For custom operator vocabularies not present in the canonical `OPERATORS` table.
@@ -112,8 +113,41 @@ startChoosingOperator(): void {
 }
 ```
 
+## sd-operator-group
+
+**Selector**: `sd-operator-group` · **Class**: `SdOperatorGroup` · same import path, standalone, `OnPush`
+
+Shows every allowed operator at once as chips with an icon and a label, picked with one tap. The phone filter of `<sd-table>` uses it. Icons, labels and translations are those of `<sd-operator>`.
+
+```html
+<sd-operator-group label="Điều kiện" [operators]="['CONTAIN', 'EQUAL', 'START_WITH']" [(model)]="operator"></sd-operator-group>
+<sd-input label="Giá trị" labelPlacement="top" [(model)]="value"></sd-input>
+```
+
+It draws what the filter has, so the host needs no `@if` around it:
+
+| Operators                                                      | Renders                                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| two or more                                                    | a radio group of 32px chips; the current one is tinted primary with a primary border       |
+| one, or `readonly`, or a `model` with an empty `operators` list | one chip tinted primary, without a border: it is information, not a control                |
+| none                                                           | nothing, and the host is `display: none`, so a `gap` of the layout around it leaves no space |
+
+| Name        | Type                            | Default     | Notes                                                                                                             |
+| ----------- | ------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| `model`     | `Operator \| undefined` (model)  | `undefined` | Two-way bound current operator via `[(model)]`.                                                                   |
+| `operators` | `readonly Operator[]`           | `[]`        | Allowed operators, in display order. Unknown operators are skipped and not counted.                               |
+| `label`     | `string \| null \| undefined`   | `undefined` | Visible label over the chips, in the style of `labelPlacement="top"`. It names the group; without it the name is hidden ("Chọn điều kiện"). |
+| `disabled`  | `boolean`                       | `false`     | Locks every choice. Bare attribute = true.                                                                        |
+| `readonly`  | `boolean`                       | `false`     | Shows only the current operator. Bare attribute = true.                                                           |
+| `autoId`    | `string \| undefined`           | `undefined` | `data-autoid` of the group or the single chip; each radio input has `<autoId>-<OPERATOR>`, e.g. `code-CONTAIN`.   |
+
+- Real radio inputs lie over the chips: Tab reaches the current one, arrows move and pick, and a screen reader says "2 of 6".
+- On a touch screen each choice has a 44px touch area; rows are 12px apart, so the areas do not overlap.
+- Every chip has the same font weight, so picking another one never reflows the rows.
+
 ## Anti-patterns
 
+- ❌ Using `<sd-operator-group>` in dense rows, table headers or chips — it needs the width of a form; use `<sd-operator>` there.
 - ❌ Passing operators that do not exist in `OPERATORS` — they render no row.
 - ❌ Using `<sd-operator>` as a general dropdown; it is only for filter operators.
 - ❌ Using `disabled` to show a finished condition — use `readonly`, which keeps the tooltip and the accessible name.

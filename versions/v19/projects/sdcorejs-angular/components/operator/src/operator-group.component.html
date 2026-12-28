@@ -1,0 +1,38 @@
+@let _autoId = autoId();
+@let _label = label();
+@let _items = items();
+@let _single = single();
+@if (_label && (_items.length || _single)) {
+  <span class="sd-operator-group__label" [id]="labelId">{{ _label }}</span>
+}
+@if (_items.length) {
+  <!-- why: radio thật phủ kín từng chip — mũi tên đổi lựa chọn, trình đọc màn hình đọc "1 trên 6", và vùng bấm chính là ô
+       radio nên cao hơn chip được trên màn cảm ứng. -->
+  <div
+    class="sd-operator-group__list"
+    role="radiogroup"
+    [attr.aria-labelledby]="_label ? labelId : null"
+    [attr.aria-label]="_label ? null : ('core.component.operator.choose' | sdTranslate)"
+    [attr.data-autoId]="_autoId ?? null">
+    @for (item of _items; track item.value) {
+      <label class="sd-operator-group__chip" [class.sd-operator-group__chip--selected]="item.value === model()">
+        <input
+          type="radio"
+          class="sd-operator-group__radio"
+          [name]="radioName"
+          [value]="item.value"
+          [checked]="item.value === model()"
+          [disabled]="disabled()"
+          [attr.data-autoId]="_autoId ? _autoId + '-' + item.value : null"
+          (change)="select(item.value)" />
+        <span class="sd-operator-group__icon" aria-hidden="true" [innerHTML]="item.icon"></span>
+        <span class="sd-operator-group__text">{{ item.display }}</span>
+      </label>
+    }
+  </div>
+} @else if (_single) {
+  <span class="sd-operator-group__chip sd-operator-group__chip--single" [attr.data-autoId]="_autoId ?? null">
+    <span class="sd-operator-group__icon" aria-hidden="true" [innerHTML]="_single.icon"></span>
+    <span class="sd-operator-group__text">{{ _single.display }}</span>
+  </span>
+}

@@ -13,9 +13,8 @@ import {
   untracked,
 } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { SdButton, SdButtonItem } from '@sdcorejs/angular/components/button';
 import { ɵSdQueryChipLabels, type SdQueryField } from '@sdcorejs/angular/components/query-bar';
-import { ɵsdOperatorResolver } from '@sdcorejs/angular/components/operator';
+import { SdOperatorGroup } from '@sdcorejs/angular/components/operator';
 import { SdCheckbox } from '@sdcorejs/angular/forms/checkbox';
 import { SdDate } from '@sdcorejs/angular/forms/date';
 import { SdDatetime } from '@sdcorejs/angular/forms/datetime';
@@ -44,7 +43,7 @@ interface Option {
 }
 
 /**
- * Controls of one filter on the phone (handoff table-mobile 4–5): the operator line, then a checkbox or radio list,
+ * Controls of one filter on the phone (handoff table-mobile 4–5): the operator chips (`sd-operator-group`), then a checkbox or radio list,
  * two date or number boxes, or one box. Edits the working copy in place (`value`) and emits `changed`; a filter only
  * its own control can edit (a template, a time column) renders that control.
  */
@@ -53,13 +52,12 @@ interface Option {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
-    SdButton,
-    SdButtonItem,
     SdCheckbox,
     SdDate,
     SdDatetime,
     SdInput,
     SdInputNumber,
+    SdOperatorGroup,
     SdRadio,
     SdIcon,
     SdTranslatePipe,
@@ -82,7 +80,6 @@ export class SdTableMobileFilterFieldComponent {
   /** Template của ứng dụng đăng ký control của nó vào đây, như trên Search bar. */
   protected readonly form = new FormGroup({});
 
-  readonly #operators = ɵsdOperatorResolver();
   readonly #i18n = inject(I18nService);
   readonly #local = signal(0);
   readonly search = signal('');
@@ -99,11 +96,11 @@ export class SdTableMobileFilterFieldComponent {
     return source ? sdTableQueryChipOf(source, this.value()) : undefined;
   });
   readonly operator = computed(() => this.chip()?.filter.operator as Operator | undefined);
-  readonly operatorItems = computed(() => {
+  /** Operators to pick from; empty when the filter offers no choice. */
+  readonly operators = computed<readonly Operator[]>(() => {
     const operators = this.field()?.operators;
-    return this.#operators.items(Array.isArray(operators) ? operators : []);
+    return Array.isArray(operators) ? operators : [];
   });
-  readonly operatorLabel = computed(() => this.#operators.label(this.operator()));
   readonly noData = computed(() => NO_DATA.includes(this.operator()!));
   readonly kind = computed<FieldKind>(() => {
     const { field, filter, source } = this.item();
@@ -223,7 +220,7 @@ export class SdTableMobileFilterFieldComponent {
     this.#changed();
   }
 
-  /** Operator menu. `NULL` / `NOT_NULL` clear the value; leaving them restores the column default. */
+  /** Operator picked. `NULL` / `NOT_NULL` clear the value; leaving them restores the column default. */
   setOperator(operator: Operator): void {
     const source = this.item().source;
     if (source?.filter.kind !== 'column' || source.operatorMode === 'none') return;

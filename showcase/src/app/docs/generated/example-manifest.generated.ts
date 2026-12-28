@@ -186,6 +186,7 @@ export type ShowcaseExampleSourceKey =
   | "components/operator/example-chi-xem"
   | "components/operator/example-hien-ma-va-du-17-toan-tu"
   | "components/operator/example-kich-thuoc"
+  | "components/operator/example-nhom-chip"
   | "components/operator/example-toan-tu-chuoi"
   | "components/operator/example-toan-tu-ngay"
   | "components/operator/example-toan-tu-so"
@@ -1897,6 +1898,13 @@ export const SHOWCASE_EXAMPLE_MANIFEST = [
     sectionId: "example-trong-control",
     title: "Trong control",
     description: "sd-input, sd-input-number, sd-select, sd-date, sd-date-range nhận [operators] / [(operator)] và vẽ operator thành chip tiền tố trong ô. Tab vào chip trước ô nhập; Enter, Space hoặc Alt+↓ mở menu; chọn xong focus về ô nhập.",
+  },
+  {
+    sourceKey: "components/operator/example-nhom-chip",
+    pageKey: "components/operator",
+    sectionId: "example-nhom-chip",
+    title: "Nhóm chip",
+    description: "Bày sẵn mọi toán tử thành chip có icon, chọn bằng một lần chạm — dùng cho bộ lọc trên điện thoại. Chỉ có một toán tử thì hiện một chip để đọc; không có toán tử nào thì không chiếm chỗ.",
   },
   {
     sourceKey: "components/org-chart/example-card-mac-dinh",

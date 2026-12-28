@@ -54,7 +54,6 @@ const SD_TABLE_MOBILE_FILTER_TEXTS = {
   'core.component.table.apply': 'Apply',
   'core.component.table.filter': 'Filter',
   'core.component.table.mobile.clear-field': 'Clear',
-  'core.component.table.mobile.done': 'Done',
 } satisfies Partial<Record<I18nKey, string>>;
 
 /**

@@ -1,24 +1,11 @@
-// Controls of one phone filter (handoff table-mobile 4–5): 44px controls, rows of 48px, operator as a text button.
+// Controls of one phone filter (handoff table-mobile 4–5): the operator chips, then 44px controls or rows of 48px.
 :host {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   min-width: 0;
   // why: field controls take the coarse height (44px) inside the phone sheets.
   --sd-control-height-md: var(--sd-control-height-coarse, 44px);
-}
-// Nút toán tử là sd-button type text; kích thước và màu do sd-button lo, ở đây chỉ còn vị trí.
-.sd-mobile-field-operator {
-  align-self: flex-start;
-}
-.sd-mobile-field-operator-text {
-  font-size: var(--sd-font-size-12, 12px);
-  line-height: var(--sd-line-height-16, 16px);
-  color: var(--sd-text-secondary);
-}
-.sd-mobile-field-operator-icon {
-  display: inline-flex;
-  margin-inline-end: 12px;
 }
 .sd-mobile-field-list {
   display: flex;

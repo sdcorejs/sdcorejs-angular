@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { SdViewportService } from '@sdcorejs/angular/services/viewport';
 import { ConfigComponent } from './config.component';
 import { SdTableOption } from '../../models/table-option.model';
 import { LayoutTestTheme } from '../../../../../testing/layout-theme.spec';
@@ -81,11 +83,16 @@ describe('ConfigComponent (table setup dialog)', () => {
     fixture.detectChanges();
   }
 
+  // why: the Karma frame is narrower than a tablet, so the real service would report a phone.
+  const mobile = signal(false);
+
   beforeEach(async () => {
     localStorage.clear();
     localStorage.setItem('sd-core.language', 'vi');
+    mobile.set(false);
     await TestBed.configureTestingModule({
       imports: [ConfigComponent, LayoutTestTheme, NoopAnimationsModule],
+      providers: [{ provide: SdViewportService, useValue: { isMobile: mobile } }],
     }).compileComponents();
 
     TestBed.createComponent(LayoutTestTheme).detectChanges();
@@ -230,6 +237,18 @@ describe('ConfigComponent (table setup dialog)', () => {
       const hint = panel().querySelector<HTMLElement>('.c-hint');
       expect(hint?.textContent).toContain('Kéo ⠿');
       expect(hint?.textContent).toContain('↑ ↓');
+    }));
+
+    it('speaks of dragging only on a phone, without the keyboard or the mouse', fakeAsync(() => {
+      mobile.set(true);
+      open();
+      toggle('name');
+      const hint = panel().querySelector<HTMLElement>('.c-toolbar + .c-hint')!.textContent!;
+      expect(hint).toContain('Kéo ⠿');
+      expect(hint).not.toContain('↑ ↓');
+      const truncate = item('name').querySelectorAll<HTMLElement>('.c-option-hint')[1].textContent!;
+      expect(truncate).toContain('…');
+      expect(truncate).not.toContain('rê chuột');
     }));
   });
 
@@ -633,6 +652,14 @@ describe('ConfigComponent (table setup dialog)', () => {
       expect(count()).toBe('Hiện 3/3 cột');
       expect(component.configuration()!.columns!.every(column => !column.invisible)).toBe(true);
       expect(showAll().disabled).toBe(true);
+    }));
+
+    it('marks Show all as done while every column shows, so a phone can leave it out', fakeAsync(() => {
+      open();
+      const host = () => panel().querySelector('.c-show-all')!;
+      expect(host().classList).toContain('c-show-all--done');
+      clickCheckbox(item('name').querySelector('.c-show')!);
+      expect(host().classList).not.toContain('c-show-all--done');
     }));
   });
 

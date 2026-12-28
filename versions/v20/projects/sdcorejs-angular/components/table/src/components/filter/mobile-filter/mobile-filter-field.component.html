@@ -2,31 +2,20 @@
 @let _item = item();
 @let _value = value();
 @let _autoId = autoId();
-@let _operatorItems = operatorItems();
+@let _operators = operators();
+@let _valueLabel = _operators.length > 1 ? 'top' : 'float';
 @let _raw = raw();
 @let _operator = operator();
 @let _limits = limits();
 @let _filter = _item.filter;
 @if (_item.source) {
-  <!-- Operator line: a text button with the operator menu when the field offers a choice. -->
-  @if (_operatorItems.length > 1) {
-    <sd-button
-      class="sd-mobile-field-operator"
-      type="text"
-      color="primary"
-      suffixIcon="arrow_drop_down"
-      [title]="operatorLabel()"
-      [attr.data-autoid]="_autoId ? _autoId + '-operator' : null">
-      @for (entry of _operatorItems; track entry.value) {
-        <sd-button-item [suffixIcon]="entry.value === _operator ? 'check' : null" (click)="setOperator(entry.value)">
-          <span class="sd-mobile-field-operator-icon" [innerHTML]="entry.icon"></span>
-          <span>{{ entry.display }}</span>
-        </sd-button-item>
-      }
-    </sd-button>
-  } @else if (operatorLabel()) {
-    <div class="sd-mobile-field-operator-text">{{ operatorLabel() }}</div>
-  }
+  <!-- Operator: chips to pick from, one read-only chip, or nothing when the filter has none. -->
+  <sd-operator-group
+    [label]="_operators.length > 1 ? ('core.component.table.mobile.condition' | sdTranslate) : null"
+    [operators]="_operators"
+    [model]="_operator"
+    (modelChange)="setOperator($event!)"
+    [autoId]="_autoId ? _autoId + '-operator' : undefined"></sd-operator-group>
 }
 @if (!noData()) {
   @switch (_kind) {
@@ -112,6 +101,8 @@
     }
     @case ('date') {
       <sd-date
+        [label]="'core.component.table.mobile.value' | sdTranslate"
+        [labelPlacement]="_valueLabel"
         [autoId]="_autoId ? _autoId + '-value' : null"
         [min]="_limits.min"
         [max]="_limits.max"
@@ -121,6 +112,8 @@
     }
     @case ('datetime') {
       <sd-datetime
+        [label]="'core.component.table.mobile.value' | sdTranslate"
+        [labelPlacement]="_valueLabel"
         [autoId]="_autoId ? _autoId + '-value' : null"
         [min]="_limits.min"
         [max]="_limits.max"
@@ -130,13 +123,21 @@
     }
     @case ('number') {
       <sd-input-number
+        [label]="'core.component.table.mobile.value' | sdTranslate"
+        [labelPlacement]="_valueLabel"
         [autoId]="_autoId ? _autoId + '-value' : null"
         [model]="_raw"
         (modelChange)="setRaw($event)"
         hideInlineError></sd-input-number>
     }
     @case ('text') {
-      <sd-input [autoId]="_autoId ? _autoId + '-value' : null" [model]="_raw" (modelChange)="setRaw($event)" hideInlineError></sd-input>
+      <sd-input
+        [label]="'core.component.table.mobile.value' | sdTranslate"
+        [labelPlacement]="_valueLabel"
+        [autoId]="_autoId ? _autoId + '-value' : null"
+        [model]="_raw"
+        (modelChange)="setRaw($event)"
+        hideInlineError></sd-input>
     }
     @case ('custom') {
       <div class="sd-mobile-field-custom" (input)="onCustomChange()" (change)="onCustomChange()">

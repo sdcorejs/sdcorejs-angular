@@ -24,6 +24,7 @@ import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { SdStorageWithDefault } from '@sdcorejs/angular/services';
 import { SdConfirmService } from '@sdcorejs/angular/services/confirm';
+import { SdViewportService } from '@sdcorejs/angular/services/viewport';
 import { sdNormalizeSearchText } from '@sdcorejs/angular/utilities/extensions';
 import { ConfiguredColumn, ConfiguredTable, ConfiguredTableResult } from '../../models/table-option-config.model';
 import { SdTableOption } from '../../models/table-option.model';
@@ -108,6 +109,8 @@ export class ConfigComponent {
   readonly #configService = inject(ConfigService);
   readonly #i18n = inject(I18nService);
   readonly #injector = inject(Injector);
+  /** Màn điện thoại: gợi ý không nhắc tới chuột và bàn phím. */
+  readonly isMobile = inject(SdViewportService).isMobile;
 
   // ==========================================
   // 4. STATE

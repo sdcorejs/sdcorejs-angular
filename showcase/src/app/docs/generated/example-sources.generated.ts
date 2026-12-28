@@ -12250,7 +12250,7 @@ export class ModalDemoComponent {
   "components/operator": {
     typescript: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { DemoPageComponent, DemoSectionComponent } from '../../../shared/demo-page.component';
-import { SdOperator } from '@sdcorejs/angular/components/operator';
+import { SdOperator, SdOperatorGroup } from '@sdcorejs/angular/components/operator';
 import { SdDate } from '@sdcorejs/angular/forms/date';
 import { SdDateRange } from '@sdcorejs/angular/forms/date-range';
 import { SdInput } from '@sdcorejs/angular/forms/input';
@@ -12261,7 +12261,7 @@ import type { Operator } from '@sdcorejs/utils/models';
 @Component({
   selector: 'app-operator-demo',
   standalone: true,
-  imports: [DemoPageComponent, DemoSectionComponent, SdOperator, SdInput, SdInputNumber, SdSelect, SdDate, SdDateRange],
+  imports: [DemoPageComponent, DemoSectionComponent, SdOperator, SdOperatorGroup, SdInput, SdInputNumber, SdSelect, SdDate, SdDateRange],
   template: \`
     <demo-page #demoPage
       title="Operator"
@@ -12370,6 +12370,34 @@ import type { Operator } from '@sdcorejs/utils/models';
         <span class="row-value">{{ nameOp() }} · {{ salaryOp() }} · {{ statusOp() }} · {{ createdOp() }} · {{ rangeOp() }}</span>
       </demo-section>
       }
+
+      @if (!demoPage.focusedSectionId || demoPage.focusedSectionId === 'example-nhom-chip') {
+      <demo-section
+        heading="Nhóm chip"
+        [props]="[
+          { name: 'sd-operator-group', value: 'operators, [(model)]' },
+          { name: 'label', value: 'string' },
+        ]"
+        note="Bày sẵn mọi toán tử thành chip có icon, chọn bằng một lần chạm — dùng cho bộ lọc trên điện thoại. Chỉ có một toán tử thì hiện một chip để đọc; không có toán tử nào thì không chiếm chỗ.">
+        <div class="group-grid">
+          <div class="group-item">
+            <span class="row-label">Nhiều toán tử</span>
+            <sd-operator-group label="Điều kiện" [operators]="stringOps" [(model)]="groupOp" />
+            <sd-input label="Giá trị" labelPlacement="top" [(model)]="name" />
+          </div>
+          <div class="group-item">
+            <span class="row-label">Một toán tử</span>
+            <sd-operator-group [operators]="['CONTAIN']" />
+            <sd-input label="Giá trị" [(model)]="name" />
+          </div>
+          <div class="group-item">
+            <span class="row-label">Không có toán tử</span>
+            <sd-operator-group [operators]="[]" />
+            <sd-input label="Giá trị" [(model)]="name" />
+          </div>
+        </div>
+      </demo-section>
+      }
     </demo-page>
   \`,
   styles: [\`
@@ -12394,6 +12422,18 @@ import type { Operator } from '@sdcorejs/utils/models';
       background: var(--sd-primary-light);
       color: var(--sd-primary-dark);
       font-size: 13px;
+    }
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 32px;
+      width: 100%;
+    }
+    .group-item {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
     }
     .control-grid {
       display: grid;
@@ -12432,6 +12472,7 @@ export class OperatorDemoComponent {
     { value: 'open', label: 'Đang mở' },
     { value: 'done', label: 'Hoàn tất' },
   ];
+  readonly groupOp = signal<Operator | undefined>('CONTAIN');
   readonly nameOp = signal<Operator | undefined>('CONTAIN');
   readonly salaryOp = signal<Operator | undefined>('GREATER_OR_EQUAL');
   readonly statusOp = signal<Operator | undefined>('IN');
@@ -12464,6 +12505,18 @@ export class OperatorDemoComponent {
   background: var(--sd-primary-light);
   color: var(--sd-primary-dark);
   font-size: 13px;
+}
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 32px;
+  width: 100%;
+}
+.group-item {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 .control-grid {
   display: grid;
@@ -36754,6 +36807,34 @@ Bởi Nguyễn Văn A"></sd-badge>
       <sd-operator size="xs" [(model)]="numberOp" [operators]="numberOps" />
       <sd-operator size="xs" [(model)]="numberOp" [operators]="numberOps" active />
       <sd-operator size="xs" [operators]="numberOps" />
+    </div>
+  </demo-section>`,
+  },
+  "components/operator/example-nhom-chip": {
+    ...SHOWCASE_PAGE_SOURCES["components/operator"],
+    html: `<demo-section
+    heading="Nhóm chip"
+    [props]="[
+      { name: 'sd-operator-group', value: 'operators, [(model)]' },
+      { name: 'label', value: 'string' },
+    ]"
+    note="Bày sẵn mọi toán tử thành chip có icon, chọn bằng một lần chạm — dùng cho bộ lọc trên điện thoại. Chỉ có một toán tử thì hiện một chip để đọc; không có toán tử nào thì không chiếm chỗ.">
+    <div class="group-grid">
+      <div class="group-item">
+        <span class="row-label">Nhiều toán tử</span>
+        <sd-operator-group label="Điều kiện" [operators]="stringOps" [(model)]="groupOp" />
+        <sd-input label="Giá trị" labelPlacement="top" [(model)]="name" />
+      </div>
+      <div class="group-item">
+        <span class="row-label">Một toán tử</span>
+        <sd-operator-group [operators]="['CONTAIN']" />
+        <sd-input label="Giá trị" [(model)]="name" />
+      </div>
+      <div class="group-item">
+        <span class="row-label">Không có toán tử</span>
+        <sd-operator-group [operators]="[]" />
+        <sd-input label="Giá trị" [(model)]="name" />
+      </div>
     </div>
   </demo-section>`,
   },

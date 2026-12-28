@@ -17,13 +17,16 @@
     <div class="sd-mobile-sheet-title-row">
       <!-- why: Material focuses the first tabbable element on open; the title keeps Clear from showing its focus fill. -->
       <h2 class="sd-mobile-sheet-title" tabindex="-1" cdkFocusInitial>{{ _item?.label }}</h2>
-      <sd-button
-        [autoId]="_autoId ? _autoId + '-clear' : null"
-        type="text"
-        color="primary"
-        size="md"
-        [title]="text('core.component.table.mobile.clear-field')"
-        (click)="clear()"></sd-button>
+      @if (canClear()) {
+        <sd-button
+          class="sd-mobile-sheet-action"
+          [autoId]="_autoId ? _autoId + '-clear' : null"
+          type="text"
+          color="primary"
+          size="sm"
+          [title]="text('core.component.table.mobile.clear-field')"
+          (click)="clear()"></sd-button>
+      }
     </div>
   </div>
   @if (_item && _working && _ctx) {

@@ -17,6 +17,7 @@ import { SdModal } from '@sdcorejs/angular/components/modal';
 import { ɵSdQueryChipLabels } from '@sdcorejs/angular/components/query-bar';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import {
+  sdTableMobileFilterActive,
   sdTableMobileFilterClear,
   sdTableMobileFilterText,
   type SdTableMobileFilterItem,
@@ -59,6 +60,13 @@ export class SdTableMobileFieldSheetComponent {
     const field = this.item()?.name;
     return base && field ? `${base}-mobile-filter-${field}` : undefined;
   });
+  /** The filter has something to clear. */
+  readonly canClear = computed(() => {
+    this.revision();
+    const item = this.item();
+    const working = this.working();
+    return !!item && !!working && sdTableMobileFilterActive(item, working);
+  });
   constructor() {
     effect(onCleanup => {
       const head = this.head()?.nativeElement;
@@ -90,6 +98,8 @@ export class SdTableMobileFieldSheetComponent {
     if (!item || !working || !ctx) return;
     this.working.set(sdTableMobileFilterClear(item, working, ctx));
     this.revision.update(value => value + 1);
+    // why: the Clear button leaves with the value it cleared; the title takes its focus.
+    this.head()?.nativeElement.querySelector<HTMLElement>('.sd-mobile-sheet-title')?.focus();
   }
 
   apply(): void {

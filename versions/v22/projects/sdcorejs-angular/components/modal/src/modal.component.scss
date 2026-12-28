@@ -244,12 +244,15 @@
   .sd-modal-footer-right {
     flex-wrap: wrap;
   }
-  .sd-modal-footer button,
+  // why: a Material button (every sd-button) keeps its own size and brings a 48px touch area; only other buttons grow.
+  .sd-modal-footer button:not(.mat-mdc-button-base),
   .sd-modal-close-btn {
     min-height: 44px;
   }
   .sd-modal-close-btn {
     width: 44px;
+    // The ✕, not its 44px button, ends at the 16px inset of the header.
+    margin-right: -12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

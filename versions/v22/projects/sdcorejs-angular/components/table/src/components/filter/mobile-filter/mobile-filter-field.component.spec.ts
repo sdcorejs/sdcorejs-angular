@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy as SdAngular22ChangeDetectionStrategy } from '@angular/core';
-import { OverlayContainer } from '@angular/cdk/overlay';
 import { Component, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -67,6 +66,8 @@ describe('SdTableMobileFilterFieldComponent', () => {
 
   const count = (type: Parameters<typeof By.directive>[0]): number => fixture.debugElement.queryAll(By.directive(type)).length;
   const query = (selector: string): HTMLElement | null => fixture.nativeElement.querySelector(selector);
+  /** The operator group takes room on the page. */
+  const operatorShown = (): boolean => !!query('sd-operator-group') && getComputedStyle(query('sd-operator-group')!).display !== 'none';
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [SdTableMobileFilterFieldComponent], providers: [provideNoopAnimations()] });
@@ -154,7 +155,7 @@ describe('SdTableMobileFilterFieldComponent', () => {
       expect(component.kind()).toBe('date');
       const box = fixture.debugElement.query(By.directive(SdDate));
       expect([box.componentInstance.minInput(), box.componentInstance.maxInput()]).toEqual(['2026/01/01', '2026/12/31']);
-      expect(query('.sd-mobile-field-operator, .sd-mobile-field-operator-text')).toBeNull();
+      expect(operatorShown()).toBeFalse();
 
       box.triggerEventHandler('modelChange', '2026/10/01');
       expect(value.search.filters['day']).toBe('2026/10/01');
@@ -199,7 +200,7 @@ describe('SdTableMobileFilterFieldComponent', () => {
 
       expect(component.kind()).toBe('custom');
       expect(count(ColumnFilterComponent)).toBe(1);
-      expect(query('.sd-mobile-field-operator, .sd-mobile-field-operator-text')).toBeNull();
+      expect(operatorShown()).toBeFalse();
 
       query('.sd-mobile-field-custom')!.dispatchEvent(new Event('change'));
       expect(changed).toHaveBeenCalledTimes(1);
@@ -221,42 +222,37 @@ describe('SdTableMobileFilterFieldComponent', () => {
       filter: { operator: { enable: true, list: ['NULL', 'NOT_NULL'], ...(operatorDefault ? { default: operatorDefault } : {}) } },
     });
 
-    it('shows the operator as text when the filter offers one', () => {
+    it('shows the operator as a read-only chip when the filter offers one', () => {
       mount({ columns: [{ field: 'code', type: 'string', title: 'Code' }] });
 
-      expect(query('sd-button.sd-mobile-field-operator')).toBeNull();
-      expect(query('.sd-mobile-field-operator-text')?.textContent?.trim()).toBe(component.operatorLabel());
-      expect(component.operatorLabel()).toBeTruthy();
+      const chip = query('[data-autoid="f-operator"]')!;
+      expect(chip.textContent?.trim()).toBeTruthy();
+      expect(chip.querySelector('svg')).not.toBeNull();
+      expect(query('sd-operator-group input, sd-operator-group button')).toBeNull();
+      // One operator needs no headings: the box carries its own label.
+      expect(query('.sd-operator-group__label')).toBeNull();
+      expect(fixture.debugElement.query(By.directive(SdInput)).componentInstance.labelPlacement()).toBe('float');
     });
 
-    it('MM-02 opens an Action Popover of the operators, ticks the current one and stores the one picked', () => {
+    it('MM-02 shows the operators of the filter as chips, checks the current one and stores the one picked', () => {
       const value = mount({ columns: [code] });
-      const host = query('sd-button[data-autoid="f-operator"]') as HTMLElement;
-      expect(host).not.toBeNull();
-      const trigger = host.querySelector('button') as HTMLButtonElement;
-      // A text sd-button that carries the current operator as its label.
-      expect(trigger.classList).toContain('c-text');
-      expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
-      expect(trigger.querySelector('.c-title')?.textContent?.trim()).toBe(component.operatorLabel());
+      const group = query('[data-autoid="f-operator"]')!;
+      expect(group.getAttribute('role')).toBe('radiogroup');
+      const radio = (operator: string) => query(`[data-autoid="f-operator-${operator}"]`) as HTMLInputElement;
+      expect(group.querySelectorAll('input').length).toBe(2);
+      expect(radio('CONTAIN').checked).toBeTrue();
+      expect(radio('EQUAL').checked).toBeFalse();
 
-      trigger.click();
+      radio('EQUAL').click();
       fixture.detectChanges();
-      const overlay = TestBed.inject(OverlayContainer).getContainerElement();
-      expect(overlay.querySelector('.sd-action-popover')).not.toBeNull();
-      const entries = overlay.querySelectorAll<HTMLButtonElement>('.sd-action-item');
-      expect(entries.length).toBe(2);
-      const ticked = (entry: HTMLElement) =>
-        Array.from(entry.querySelectorAll('sd-icon')).some(icon => icon.textContent?.trim() === 'check');
-      expect(ticked(entries[0])).toBeTrue();
-      expect(ticked(entries[1])).toBeFalse();
-      entries[1].click();
-      fixture.detectChanges();
-      expect(overlay.querySelector('.sd-action-popover')).toBeNull();
-      expect(trigger.querySelector('.c-title')?.textContent?.trim()).toBe(component.operatorLabel());
 
       expect(value.columnOperator['code']).toBe('EQUAL');
       expect(component.operator()).toBe('EQUAL');
+      expect(radio('EQUAL').checked).toBeTrue();
       expect(changed).toHaveBeenCalledTimes(1);
+      // A choice of operators puts a heading over the chips and one over the box.
+      expect(query('.sd-operator-group__label')?.textContent?.trim()).toBeTruthy();
+      expect(fixture.debugElement.query(By.directive(SdInput)).componentInstance.labelPlacement()).toBe('top');
     });
 
     it('hides the controls and empties the value for NULL / NOT_NULL', () => {

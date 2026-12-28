@@ -140,6 +140,18 @@ describe('SdTableMobileToolsSheetComponent', () => {
     expect(sheet()).toBeNull();
   }));
 
+  it('opens the settings only after the popstate of the closing sheet, which closes open dialogs', fakeAsync(() => {
+    (history.go as jasmine.Spy).and.stub();
+    open();
+    tool('tool-config').click();
+    settle();
+    expect(sheet()).toBeNull();
+    expect(history.go).toHaveBeenCalledOnceWith(-1);
+    expect(host.config).not.toHaveBeenCalled();
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(host.config).toHaveBeenCalledTimes(1);
+  }));
+
   it('gives one export the full width', fakeAsync(() => {
     host.actions.set([{ key: 'tool-export', title: 'Xuất dữ liệu', icon: 'download', run: host.excel }]);
     open();

@@ -1,0 +1,136 @@
+// Nhóm operator dạng chip: chip 32px (cỡ sm của control), icon 18px. Trên màn cảm ứng ô radio cao 44px, hàng cách nhau
+// 12px nên vùng bấm của hai hàng không chồng nhau.
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+// why: không có operator thì host không được chiếm một khe `gap` của layout chứa nó.
+:host(.sd-operator-group--empty) {
+  display: none;
+}
+
+// Cùng kiểu với nhãn `labelPlacement="top"` của các ô nhập đứng ngay dưới nhóm.
+.sd-operator-group__label {
+  font-size: var(--sd-font-size-14, 14px);
+  line-height: var(--sd-line-height-20, 20px);
+  font-weight: var(--sd-font-weight-medium, 500);
+  color: var(--sd-text);
+}
+
+.sd-operator-group__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+// why: mọi chip cùng độ đậm chữ — đổi lựa chọn không làm chip đổi bề ngang rồi nhảy hàng.
+.sd-operator-group__chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--sd-control-height-sm, 32px);
+  margin: 0;
+  padding: 0 11px 0 7px;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius-999, 999px);
+  background: transparent;
+  color: var(--sd-text);
+  font-size: var(--sd-font-size-14, 14px);
+  line-height: var(--sd-line-height-20, 20px);
+  font-weight: var(--sd-font-weight-medium, 500);
+  white-space: nowrap;
+
+  &:hover:not(:has(:disabled), .sd-operator-group__chip--selected, .sd-operator-group__chip--single) {
+    background: color-mix(in srgb, var(--sd-text) 6%, transparent);
+  }
+
+  &:has(:focus-visible) {
+    outline: var(--sd-focus-ring-width, 2px) solid var(--sd-focus-ring-color, var(--sd-primary));
+    outline-offset: 2px;
+  }
+}
+
+.sd-operator-group__chip--selected {
+  border-color: var(--sd-primary);
+  background: var(--sd-primary-light);
+  color: var(--sd-primary-dark);
+}
+
+// Chỉ để đọc: cùng tông primary cho nổi, nhưng không có viền nên không giống một nút.
+.sd-operator-group__chip--single {
+  border-color: transparent;
+  background: var(--sd-primary-light);
+  color: var(--sd-primary-dark);
+}
+
+.sd-operator-group__chip:has(:disabled) {
+  border-color: var(--sd-border);
+  color: var(--sd-disabled-text);
+
+  &.sd-operator-group__chip--selected {
+    background: var(--sd-disabled-bg);
+  }
+}
+
+.sd-operator-group__radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.sd-operator-group__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+
+  ::ng-deep svg {
+    display: block;
+  }
+}
+
+.sd-operator-group__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (pointer: coarse) {
+  .sd-operator-group__list {
+    row-gap: 12px;
+  }
+
+  .sd-operator-group__radio {
+    inset-block: -7px;
+    height: calc(100% + 14px);
+  }
+}
+
+// why: forced-colors bỏ nền nên chip đang chọn trông như các chip khác.
+@media (forced-colors: active) {
+  .sd-operator-group__chip--selected {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .sd-operator-group__chip--single {
+    border-color: CanvasText;
+  }
+}

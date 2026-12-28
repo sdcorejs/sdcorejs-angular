@@ -16,10 +16,11 @@
       <!-- why: Material focuses the first tabbable element on open; the title keeps Clear sort from showing its focus fill. -->
       <h2 class="sd-mobile-sheet-title" tabindex="-1" cdkFocusInitial>{{ 'core.component.table.mobile.sort' | sdTranslate }}</h2>
       <sd-button
+        class="sd-mobile-sheet-action"
         [autoId]="_autoId ? _autoId + '-mobile-sort-clear' : null"
         type="text"
         color="primary"
-        size="md"
+        size="sm"
         [disabled]="!_active"
         [title]="'core.component.table.mobile.sort-clear' | sdTranslate"
         (click)="clear()"></sd-button>

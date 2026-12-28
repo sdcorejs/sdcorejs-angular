@@ -208,6 +208,10 @@ Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.
   | `-query-bar-add-condition`, `-query-bar-search-clear` | see **Query Bar** |
   | `-query-bar-saved-filters` | `-query-bar-options`; with `applyOn: 'search'` the menu is on `-query-bar-submit` |
   | `data-filter-mode="default"` | `data-filter-mode="search-bar"` |
+  | `-mobile-filter-back` on the arrow at the title, `components-button-<B>-mobile-filter-done` | `components-button-<B>-mobile-filter-back` in the footer |
+  | `-mobile-filter-<field>-operator` on an `sd-button` with a menu | the same on the group of operators; each choice is a radio input with `-mobile-filter-<field>-operator-<OPERATOR>` |
+
+- The i18n key `core.component.table.mobile.done` is removed from the five locales. Custom catalogs typed as `I18nCatalog` must drop it.
 
 - Members of `SdTable` that its templates used are removed: `externalFilter`, `quickSearchOption`, `quickSearchValue`, `quickSearchValid`, `externalFilterCollapsedByDefault`, `sdQuickSearchRightDef`, `onQuickSearchChange`, `onFilterChange`, `onFilterCommit`, `onOperatorChange` and `onQueryBarApply`. `columnFilter` and `columnOperator` are read-only references. Read the applied values from `filterReq` or `filterRegister.value.get()` and write them with `setFilter()`.
 
@@ -270,6 +274,11 @@ Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.
 - `SD_NOTIFY_CONFIGURATION` sets where toasts appear, once for the whole app: `position` (`top-right`, `top-left`, `top-center`, `bottom-right`, `bottom-left`, `bottom-center`) and `offset: { block, inline }`. Without it they stay 20px from the top right corner.
   - `offset.block` alone moves the toasts under the header, so they no longer cover the button that was just pressed. It replaces the global CSS override.
   - `mobile: { position, offset }` sets another place for phones. Values it leaves out come from the common ones.
+
+#### Operator
+
+- `sd-operator-group` (`SdOperatorGroup`, same entry point) shows the operators of a filter as chips with an icon and a label, picked with one tap. A single operator, or `readonly`, is one tinted chip; without an operator it takes no space. For phone sheets and forms with room; dense rows keep `sd-operator`.
+  - Details: `[(model)]`, `operators`, `label`, `disabled`, `readonly`, `autoId`; native radio inputs with a 44px touch area.
 
 #### Page
 
@@ -334,13 +343,17 @@ Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.
 
 #### General
 
-- New i18n keys in the five locales: `core.component.button.menu`, `.menu-of` and `.menu-hint`; `core.component.modal.label`; `core.component.query-bar.active`, `.chip-selected`, `.edit-term`, `.pending`, `.placeholder.add`, `.placeholder.search-or-add`, `.saved-filters.count`, `.saved-filters.full` and `.search-for`; `core.component.table.filters-dropped`, `.select-group` and `.toggle-group`; `core.component.table.config.mode-search-bar` and `.mode-search-bar-hint`; `core.module.pattern.order.status`, `core.service.unsaved-changes.title`, `.stay`, `.discard` and `.save`; `core.component.preview-pdf.more`, `.open-new-tab`, `.renewal.title`, `.renewal.body` and `.retrying`.
+- New i18n keys in the five locales: `core.component.button.menu`, `.menu-of` and `.menu-hint`; `core.component.modal.label`; `core.component.query-bar.active`, `.chip-selected`, `.edit-term`, `.pending`, `.placeholder.add`, `.placeholder.search-or-add`, `.saved-filters.count`, `.saved-filters.full` and `.search-for`; `core.component.table.filters-dropped`, `.select-group` and `.toggle-group`; `core.component.table.config.mode-search-bar`, `.mode-search-bar-hint`, `.drag-hint-touch` and `.truncate-hint-touch`; `core.component.table.mobile.condition` and `.value`; `core.module.pattern.order.status`, `core.service.unsaved-changes.title`, `.stay`, `.discard` and `.save`; `core.component.preview-pdf.more`, `.open-new-tab`, `.renewal.title`, `.renewal.body` and `.retrying`.
 
 ### Changed
 
 #### Entity picker
 
 - `label` now renders a visible `sd-label` above the picker (the view label in viewed mode); it used to only name the trigger. Remove a label the page draws itself above the picker.
+
+#### Modal
+
+- On a phone, an `sd-button` in the footer keeps its own size (`sm` is 32px) with a 48px touch area. It was stretched to 44px. Other buttons there stay 44px high. The ✕ lines up with the text inset.
 
 #### Pattern
 
@@ -368,7 +381,10 @@ Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.
 - The dot on the footer settings button is red instead of primary.
 - Desktop cells have 6px of vertical padding, so the text of a multi-line row keeps away from the row lines and from the next row. One-line rows stay 36px high. A row whose cell holds something taller than 24px, such as a 32px button, grows by the padding.
 - The total in the pagination range is written in the format of the active language: `1-25/1.234` in Vietnamese, `1-25/1,234` in English. It used a comma in every language, so update tests that compare this text.
-
+- The phone filter shows the operators of a filter as chips with an icon instead of a text button with a menu, under **Điều kiện**. A single operator is a tinted chip with its icon; it was small grey text.
+- In the phone filter sheet, **Quay lại** is in the footer, in the place and size of **Hủy**, instead of an arrow at the title. **Áp dụng** next to it applies every filter without going back to the list first; it replaces **Xong**.
+- The title, the controls and the footer of every phone sheet of the table share one 20px edge. **Xóa** and **Xóa tất cả** show only while there is something to clear. The button of one filter reads **Xóa** instead of **Bỏ chọn**.
+- On a phone, the table settings put the column count and a hint for touch at the left, show **Hiện tất cả** only while a column is hidden, and run the list to both edges with 48px rows. The list takes the height that is left, so only it scrolls.
 
 ### Deprecated
 
@@ -518,6 +534,7 @@ Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.
 
 #### Table
 
+- On a phone, **Thiết lập bảng** in the Tools sheet opens the settings again. They closed at once, because closing the sheet steps the browser history back and Material closes an open dialog on that step.
 - On a phone, changing the page shows the top of the table when it is out of view. The new page used to open at its end. `reload()` and pull to refresh keep the position.
 - The page buttons and the page-size selector have a name while the translations load, and an open table takes new labels when they arrive or the language changes. A table opened before the catalog was ready kept buttons without an accessible name.
 - On a phone, the icon-only filter button of a table without cards has an accessible name and a tooltip. Both this button and the **Filters** chip of a table with cards read `Filter` until the translations load.

@@ -2,6 +2,9 @@
 // a text action, and Cancel / Apply in the footer. `chrome` styles the markup a sheet projects (its own view);
 // `panel` reaches the sd-modal frame through the panel class.
 
+// why: title, controls and footer buttons of a sheet share one edge, 20px from the side.
+$inset: 20px;
+
 @mixin chrome {
   .sd-mobile-sheet-head {
     display: flex;
@@ -24,16 +27,21 @@
     align-items: center;
     gap: 4px;
     min-height: 48px;
-    padding: 0 8px 0 20px;
+    padding: 0 $inset;
+  }
+  // The text of the action, not its padding (12px, sd-button sm), ends at the edge.
+  .sd-mobile-sheet-action {
+    flex: 0 0 auto;
+    margin-inline-end: -12px;
   }
   .sd-mobile-sheet-title {
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
     overflow: hidden;
-    font-size: var(--sd-font-size-20, 20px);
-    line-height: var(--sd-line-height-28, 28px);
-    font-weight: var(--sd-font-weight-medium, 500);
+    font-size: var(--sd-font-size-18, 18px);
+    line-height: var(--sd-line-height-24, 24px);
+    font-weight: var(--sd-font-weight-semibold, 600);
     color: var(--sd-text);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -44,20 +52,11 @@
     line-height: var(--sd-line-height-18, 18px);
     color: var(--sd-text-secondary);
   }
-  .sd-mobile-sheet-icon {
-    flex: 0 0 44px;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    color: var(--sd-text-secondary);
-    --mat-icon-button-state-layer-size: 44px;
-    --mdc-icon-button-state-layer-size: 44px;
-  }
   .sd-mobile-sheet-body {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 4px 20px 16px;
+    padding: 4px $inset 16px;
   }
   .sd-mobile-sheet-footer {
     display: flex;
@@ -105,8 +104,8 @@
     }
     .sd-modal-footer {
       min-height: 0;
-      padding: 12px max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px))
-        max(16px, env(safe-area-inset-left, 0px));
+      padding: 12px max(#{$inset}, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px))
+        max(#{$inset}, env(safe-area-inset-left, 0px));
     }
     .sd-modal-footer-left {
       display: none;

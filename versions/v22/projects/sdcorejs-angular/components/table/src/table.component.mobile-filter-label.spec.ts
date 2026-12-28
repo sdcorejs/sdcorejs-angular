@@ -25,14 +25,14 @@ describe('SdTable mobile filter opener', () => {
   });
   afterEach(() => localStorage.removeItem(I18N_STORAGE_KEY));
 
-  function open(cards: boolean, disabled = false) {
+  function open(cards: boolean, disabled = false, value?: string) {
     const fixture = TestBed.createComponent(SdTable<{ code: string }>);
     fixture.componentRef.setInput('autoId', 'orders');
     fixture.componentRef.setInput('option', {
       type: 'local',
       rowKey: 'code',
       items: () => [{ code: 'A1' }],
-      columns: [{ field: 'code', title: 'Code', type: 'string' }],
+      columns: [{ field: 'code', title: 'Code', type: 'string', filter: { default: value } }],
       filter: { disabled },
       mobile: { template: cards ? { data: () => ({ title: 'code' }) } : false },
     } satisfies SdTableOption<{ code: string }>);
@@ -87,7 +87,8 @@ describe('SdTable mobile filter opener', () => {
     let resolve!: (messages: I18nCatalog) => void;
     const pending = new Promise<I18nCatalog>(done => (resolve = done));
     TestBed.configureTestingModule({ providers: [provideSdI18n({ defaultLanguage: 'vi', loaders: { vi: () => pending } })] });
-    const { fixture } = open(cards);
+    // why: a sheet has its Clear buttons only while something filters.
+    const { fixture } = open(cards, false, 'A1');
     tick(200);
     fixture.detectChanges();
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(`button[data-autoid$="${trigger}"]`)!.click();
@@ -135,12 +136,12 @@ describe('SdTable mobile filter opener', () => {
     const { fixture, overlay, release } = openSheet(false, '-mobile-filter-open');
     overlay.querySelector<HTMLButtonElement>('.sd-mobile-filter-row')!.click();
     settle(fixture);
-    expect(names(overlay)).toEqual(['Back', 'Clear', 'Done']);
+    expect(names(overlay)).toEqual(['Clear', 'Back', 'Apply']);
     release();
     expect(names(overlay)).toEqual([
-      VI_MESSAGES['core.common.back'],
       VI_MESSAGES['core.component.table.mobile.clear-field'],
-      VI_MESSAGES['core.component.table.mobile.done'],
+      VI_MESSAGES['core.common.back'],
+      VI_MESSAGES['core.component.table.apply'],
     ]);
     fixture.destroy();
   }));

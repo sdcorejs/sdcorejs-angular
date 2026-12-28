@@ -267,11 +267,9 @@ describe('SdTable mobile filter chips', () => {
       apply({ columnFilter: { status: ['s2'] }, search: { term: '', filters: { customer: 'An' } } });
       chip('code').click();
       settle();
-      overlay().querySelector<HTMLButtonElement>('[data-autoid$="-mobile-filter-code-operator"] button')!.click();
+      overlay().querySelector<HTMLInputElement>('[data-autoid$="-mobile-filter-code-operator-EQUAL"]')!.click();
       settle();
-      overlay().querySelectorAll<HTMLButtonElement>('.sd-action-popover .sd-action-item')[1].click();
-      settle();
-      const input = overlay().querySelector<HTMLInputElement>('.sd-mobile-sheet-body input')!;
+      const input = overlay().querySelector<HTMLInputElement>('.sd-mobile-sheet-body sd-input input')!;
       input.value = 'DH';
       input.dispatchEvent(new Event('input'));
       settle();
@@ -357,14 +355,14 @@ describe('SdTable mobile filter chips', () => {
       expect(row('status').textContent).toContain('Tất cả');
     }));
 
-    it('keeps the page edits in the copy after Done; the applied value does not change yet', fakeAsync(() => {
+    it('keeps the page edits in the copy after Back; the applied value does not change yet', fakeAsync(() => {
       create();
       openAll();
       row('status').click();
       settle();
       expect(overlay().querySelector('.sd-mobile-sheet-title')?.textContent).toContain('Trạng thái');
       tickOption(2);
-      button('done').click();
+      button('back').click();
       settle();
       expect(row('status').textContent).toContain('Status 2');
       expect(row('status').querySelector('.sd-mobile-filter-row-summary--active')).not.toBeNull();
@@ -379,7 +377,7 @@ describe('SdTable mobile filter chips', () => {
         settle();
         overlay().querySelector<HTMLInputElement>('sd-checkbox input, sd-radio input')!.click();
         settle();
-        button('done').click();
+        button('back').click();
         settle();
       }
       button('cancel').click();
@@ -389,16 +387,17 @@ describe('SdTable mobile filter chips', () => {
       expect(table.filterRegister!.value.get().columnFilter?.['warehouse'] ?? null).toBeNull();
     }));
 
-    it('shows "{n} đang lọc", enables Clear all only with a filter, and Clear all + Apply empties everything in one read', fakeAsync(() => {
+    it('shows "{n} đang lọc", offers Clear all only with a filter, and Clear all + Apply empties everything in one read', fakeAsync(() => {
       create();
       apply({ columnFilter: { status: ['s1'], warehouse: 'HN' }, search: { term: '', filters: { customer: 'An' } } });
       openAll();
       expect(overlay().querySelector('.sd-mobile-sheet-subtitle')?.textContent).toContain('3');
-      expect(button('clear-all').disabled).toBeFalse();
       button('clear-all').click();
       settle();
       expect(overlay().querySelector('.sd-mobile-sheet-subtitle')).toBeNull();
-      expect(button('clear-all').disabled).toBeTrue();
+      // why: the button leaves with the last filter it cleared, so the title takes its focus.
+      expect(button('clear-all')).toBeNull();
+      expect(document.activeElement?.classList).toContain('sd-mobile-sheet-title');
       const emitted = emissions();
       button('apply').click();
       settle();
@@ -432,6 +431,57 @@ describe('SdTable mobile filter chips', () => {
       expect(sheet()).toBeNull();
     }));
 
+    it('has Back and Apply of a page in the footer, in the places of Cancel and Apply of the list', fakeAsync(() => {
+      create();
+      openAll();
+      const box = (suffix: string) => {
+        const { left, width, height } = button(suffix).getBoundingClientRect();
+        return [left, width, height].map(Math.round);
+      };
+      const cancel = box('cancel');
+      const applyBox = box('apply');
+      row('status').click();
+      settle();
+      expect(overlay().querySelector('.sd-mobile-sheet-head button')).toBeNull();
+      expect(button('back').closest('.sd-modal-footer')).not.toBeNull();
+      expect(box('back')).toEqual(cancel);
+      expect(box('apply')).toEqual(applyBox);
+    }));
+
+    it('applies every filter from a page in one read and closes the sheet', fakeAsync(() => {
+      create();
+      openAll();
+      row('warehouse').click();
+      settle();
+      overlay().querySelector<HTMLInputElement>('sd-radio input')!.click();
+      settle();
+      button('back').click();
+      settle();
+      row('status').click();
+      settle();
+      tickOption(1);
+      const emitted = emissions();
+      button('apply').click();
+      settle();
+      emitted.stop();
+      expect(sheet()).toBeNull();
+      expect(emitted.count()).toBe(1);
+      expect(table.filterRegister!.value.get().columnFilter?.['status']).toEqual(['s1']);
+      expect(table.filterRegister!.value.get().columnFilter?.['warehouse']).toBe('HN');
+      expect(history.go).toHaveBeenCalledWith(-2);
+    }));
+
+    it('goes back to the list on Escape with focus on a footer button of a page', fakeAsync(() => {
+      create();
+      openAll();
+      row('status').click();
+      settle();
+      button('back').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+      settle();
+      expect(sheet()).not.toBeNull();
+      expect(row('status')).not.toBeNull();
+    }));
+
     it('moves focus to the page title when a page opens', fakeAsync(() => {
       create();
       openAll();
@@ -440,7 +490,7 @@ describe('SdTable mobile filter chips', () => {
       expect(document.activeElement?.classList).toContain('sd-mobile-sheet-title');
     }));
 
-    it('clears one filter from its page; ← keeps the others and Apply writes both', fakeAsync(() => {
+    it('clears one filter from its page; Back keeps the others and Apply writes both', fakeAsync(() => {
       create();
       apply({ columnFilter: { status: ['s1'], warehouse: 'HN' } });
       openAll();
@@ -450,7 +500,9 @@ describe('SdTable mobile filter chips', () => {
       button('clear').click();
       settle();
       expect(overlay().querySelectorAll('sd-checkbox input:checked').length).toBe(0);
-      overlay().querySelector<HTMLButtonElement>('[data-autoid$="-mobile-filter-back"]')!.click();
+      expect(button('clear')).toBeNull();
+      expect(document.activeElement?.classList).toContain('sd-mobile-sheet-title');
+      button('back').click();
       settle();
       expect(row('status').textContent).toContain('Tất cả');
       expect(row('warehouse').textContent).toContain('Hà Nội');
@@ -496,7 +548,7 @@ describe('SdTable mobile filter chips', () => {
       row('status').click();
       settle();
       tickOption(1);
-      button('done').click();
+      button('back').click();
       settle();
       button('apply').click();
       settle();
@@ -600,9 +652,7 @@ describe('SdTable mobile filter chips', () => {
 
       chip('code').click();
       settle();
-      overlay().querySelector<HTMLButtonElement>('[data-autoid$="-mobile-filter-code-operator"] button')!.click();
-      settle();
-      overlay().querySelectorAll<HTMLButtonElement>('.sd-action-popover .sd-action-item')[1].click();
+      overlay().querySelector<HTMLInputElement>('[data-autoid$="-mobile-filter-code-operator-EQUAL"]')!.click();
       settle();
       sheetButton('apply').click();
       settle();
@@ -635,13 +685,13 @@ describe('SdTable mobile filter chips', () => {
         fullButton('row-customer').click();
         settle();
         type('Bình');
-        fullButton('done').click();
+        fullButton('back').click();
         settle();
         fullButton('row-status').click();
         settle();
         overlay().querySelectorAll<HTMLInputElement>('sd-checkbox input[type=checkbox]')[2].click();
         settle();
-        fullButton('done').click();
+        fullButton('back').click();
         settle();
       };
       openAll();
@@ -759,7 +809,7 @@ describe('SdTable mobile filter sheet with custom filters', () => {
     input.value = 'urgent';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     settle();
-    button('done')!.click();
+    button('back')!.click();
     settle();
     // why: a template writes keys the table cannot know, so it never counts as an active filter.
     expect(overlay().querySelector('.sd-mobile-sheet-subtitle')).toBeNull();
@@ -779,7 +829,7 @@ describe('SdTable mobile filter sheet with custom filters', () => {
     expect(overlay().querySelector('.sd-mobile-sheet-body sd-date')).not.toBeNull();
     button('clear')!.click();
     settle();
-    button('done')!.click();
+    button('back')!.click();
     settle();
     expect(overlay().querySelector('.sd-mobile-sheet-subtitle')).toBeNull();
     button('apply')!.click();
@@ -798,7 +848,7 @@ describe('SdTable mobile filter sheet with custom filters', () => {
     expect(overlay().querySelector('column-filter')).not.toBeNull();
     button('clear')!.click();
     settle();
-    button('done')!.click();
+    button('back')!.click();
     settle();
     expect(overlay().querySelector('.sd-mobile-sheet-subtitle')).toBeNull();
     button('apply')!.click();

@@ -15,29 +15,21 @@
   (sdClosed)="onClosed()">
   <div sdHeaderLeft #head class="sd-mobile-sheet-head">
     <span class="sd-mobile-sheet-handle" aria-hidden="true"></span>
-    <div class="sd-mobile-sheet-title-row" [class.sd-mobile-filter-head]="!!_page">
+    <div class="sd-mobile-sheet-title-row">
       @if (_page) {
-        <button
-          mat-icon-button
-          type="button"
-          class="sd-mobile-sheet-icon"
-          [attr.aria-label]="text('core.common.back')"
-          [attr.data-autoid]="_autoId ? _autoId + 'back' : null"
-          (click)="back()">
-          <sd-icon name="arrow_back" size="22px"></sd-icon>
-        </button>
         <h2 class="sd-mobile-sheet-title" tabindex="-1">{{ _page.label }}</h2>
-        @if (_page.filter) {
+        @if (_page.filter && canClearPage()) {
           <sd-button
+            class="sd-mobile-sheet-action"
             [autoId]="_autoId ? _autoId + 'clear' : null"
             type="text"
             color="primary"
-            size="md"
+            size="sm"
             [title]="text('core.component.table.mobile.clear-field')"
             (click)="clearPage()"></sd-button>
         }
       } @else {
-        <!-- No ✕ here: Hủy in the footer closes the sheet. -->
+        <!-- No ✕ here: Hủy in the footer closes the sheet, as Quay lại in the footer leaves a page. -->
         <div class="sd-mobile-filter-heading">
           <!-- why: Material focuses the first tabbable element on open; the title keeps Clear all from showing its focus fill. -->
           <h2 class="sd-mobile-sheet-title" tabindex="-1" cdkFocusInitial>{{ text('core.component.table.filter') }}</h2>
@@ -45,14 +37,16 @@
             <span class="sd-mobile-sheet-subtitle">{{ 'core.component.table.mobile.filter-count' | sdTranslate: { count: _count } }}</span>
           }
         </div>
-        <sd-button
-          [autoId]="_autoId ? _autoId + 'clear-all' : null"
-          type="text"
-          color="primary"
-          size="md"
-          [disabled]="!canClearAll()"
-          [title]="text('core.component.query-bar.clear')"
-          (click)="clearAll()"></sd-button>
+        @if (canClearAll()) {
+          <sd-button
+            class="sd-mobile-sheet-action"
+            [autoId]="_autoId ? _autoId + 'clear-all' : null"
+            type="text"
+            color="primary"
+            size="sm"
+            [title]="text('core.component.query-bar.clear')"
+            (click)="clearAll()"></sd-button>
+        }
       }
     </div>
   </div>
@@ -97,15 +91,15 @@
       </ul>
     }
   </div>
-  <div sdFooterRight class="sd-mobile-sheet-footer">
+  <!-- Same two places on both levels: Hủy or Quay lại, then Áp dụng, within reach of the thumb. -->
+  <div sdFooterRight #foot class="sd-mobile-sheet-footer">
     @if (_page) {
       <sd-button
-        class="sd-mobile-sheet-apply"
-        [autoId]="_autoId ? _autoId + 'done' : null"
-        type="fill"
-        color="primary"
+        class="sd-mobile-sheet-cancel"
+        [autoId]="_autoId ? _autoId + 'back' : null"
+        type="outline"
         size="md"
-        [title]="text('core.component.table.mobile.done')"
+        [title]="text('core.common.back')"
         (click)="back()"></sd-button>
     } @else {
       <sd-button
@@ -115,14 +109,14 @@
         size="md"
         [title]="text('core.common.cancel')"
         (click)="onCancel()"></sd-button>
-      <sd-button
-        class="sd-mobile-sheet-apply"
-        [autoId]="_autoId ? _autoId + 'apply' : null"
-        type="fill"
-        color="primary"
-        size="md"
-        [title]="text('core.component.table.apply')"
-        (click)="onApply()"></sd-button>
     }
+    <sd-button
+      class="sd-mobile-sheet-apply"
+      [autoId]="_autoId ? _autoId + 'apply' : null"
+      type="fill"
+      color="primary"
+      size="md"
+      [title]="text('core.component.table.apply')"
+      (click)="onApply()"></sd-button>
   </div>
 </sd-modal>

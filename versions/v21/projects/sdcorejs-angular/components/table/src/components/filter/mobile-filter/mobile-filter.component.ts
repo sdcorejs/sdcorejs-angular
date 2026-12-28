@@ -13,7 +13,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { SdButton } from '@sdcorejs/angular/components/button';
 import { SdModal } from '@sdcorejs/angular/components/modal';
 import { ɵSdQueryChipLabels } from '@sdcorejs/angular/components/query-bar';
@@ -36,8 +35,9 @@ import { sdTableMobileFilterSummary } from './mobile-filter-summary';
 
 /**
  * Filter sheet of the phone (handoff table-mobile 5): one `sd-modal` bottom sheet with two levels — the list of
- * filters with their summary, and the page of one filter. Works on a copy of the filter values: Done keeps the page's
- * edits in the copy, Apply writes every filter and reads once, Cancel / close / a swipe down / the scrim drop the copy.
+ * filters with their summary, and the page of one filter. Works on a copy of the filter values: Back keeps the page's
+ * edits in the copy, Apply writes every filter and reads once, from the list or from a page. Cancel, a swipe down and the
+ * scrim drop the copy.
  */
 @Component({
   selector: 'mobile-filter',
@@ -45,7 +45,7 @@ import { sdTableMobileFilterSummary } from './mobile-filter-summary';
   styleUrl: './mobile-filter.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [MatButtonModule, SdModal, SdButton, SdIcon, SdTranslatePipe, SdTableMobileFilterFieldComponent],
+  imports: [SdModal, SdButton, SdIcon, SdTranslatePipe, SdTableMobileFilterFieldComponent],
 })
 export class MobileFilterComponent {
   // ==========================================
@@ -63,6 +63,7 @@ export class MobileFilterComponent {
   readonly sheet = viewChild.required<SdModal>('sheet');
   protected readonly head = viewChild<ElementRef<HTMLElement>>('head');
   protected readonly body = viewChild<ElementRef<HTMLElement>>('body');
+  protected readonly foot = viewChild<ElementRef<HTMLElement>>('foot');
 
   // ==========================================
   // 3. STATE — bản sao đang sửa; chỉ ghi khi Áp dụng.
@@ -104,16 +105,21 @@ export class MobileFilterComponent {
   });
   readonly activeCount = computed(() => this.#active().length);
   readonly canClearAll = computed(() => this.#active().some(sdTableMobileFilterClearable));
+  /** The open page has something to clear. */
+  readonly canClearPage = computed(() => {
+    const page = this.page();
+    return !!page && this.#active().some(item => item.key === page.key);
+  });
 
   constructor() {
     effect(onCleanup => {
       const head = this.head()?.nativeElement;
       if (head) onCleanup(sdTableSheetSwipe(head, () => this.close()));
     });
-    // Escape on a page goes back to the list. Focus is on the page title, ← or Clear in the header, or a control in the
-    // body, so both listen (neither is focusable itself; a template listener fails the a11y lint).
+    // Escape on a page goes back to the list. Focus is on the page title or Clear in the header, a control in the body, or
+    // a button in the footer, so all three listen (none is focusable itself; a template listener fails the a11y lint).
     effect(onCleanup => {
-      const parts = [this.head()?.nativeElement, this.body()?.nativeElement].filter((part): part is HTMLElement => !!part);
+      const parts = [this.head(), this.body(), this.foot()].map(part => part?.nativeElement).filter((part): part is HTMLElement => !!part);
       const listener = (event: KeyboardEvent) => this.onKeydown(event);
       for (const part of parts) part.addEventListener('keydown', listener);
       onCleanup(() => parts.forEach(part => part.removeEventListener('keydown', listener)));
@@ -146,7 +152,7 @@ export class MobileFilterComponent {
     this.#focus('.sd-mobile-sheet-title');
   }
 
-  /** Done / ← / Escape on a page: back to the list, the edits stay in the copy. */
+  /** Back / Escape on a page: back to the list, the edits stay in the copy. */
   back(): void {
     const item = this.page();
     if (!item) return;
@@ -167,12 +173,14 @@ export class MobileFilterComponent {
   /** "Clear all": empties every filter of the copy that is not required; Apply still writes it. */
   clearAll(): void {
     this.#clear((this.model()?.items ?? []).filter(sdTableMobileFilterClearable));
+    this.#focusTitle();
   }
 
   /** "Clear" on a page: that filter only. */
   clearPage(): void {
     const item = this.page();
     if (item) this.#clear([item]);
+    this.#focusTitle();
   }
 
   onChanged(): void {
@@ -203,6 +211,11 @@ export class MobileFilterComponent {
   #leave(item: SdTableMobileFilterItem): void {
     this.page.set(undefined);
     this.#focus(`[data-filter-key="${CSS.escape(item.key)}"]`);
+  }
+
+  /** The Clear button leaves with the last value it cleared; the title takes its focus. */
+  #focusTitle(): void {
+    this.#focus('.sd-mobile-sheet-title');
   }
 
   #focus(selector: string): void {

@@ -19,11 +19,14 @@ export class SdTableSheetHistory {
   #href?: string;
   /** `popstate` events caused by `release` (history.go), not by the user. */
   #ignore = 0;
+  /** Tasks that wait for those events. */
+  readonly #tasks: (() => void)[] = [];
   #listening = false;
   readonly #onPopState = (): void => {
     if (this.#ignore > 0) {
       this.#ignore--;
       this.#sync();
+      if (!this.#ignore) this.#tasks.splice(0).forEach(task => task());
       return;
     }
     const back = this.#levels.pop();
@@ -71,9 +74,19 @@ export class SdTableSheetHistory {
     window.history.go(-levels);
   }
 
+  /**
+   * Runs `task` at once, or after the popstate of a pending `release`. For a task that opens a dialog: Material closes
+   * every open dialog on that popstate, so one opened right after `release` would vanish.
+   */
+  whenSettled(task: () => void): void {
+    if (this.#ignore) this.#tasks.push(task);
+    else task();
+  }
+
   /** Destroy: stop listening. A sheet that was open has already released its levels when its modal closed. */
   dispose(): void {
     this.#levels.length = 0;
+    this.#tasks.length = 0;
     this.#ignore = 0;
     this.#sync();
   }
