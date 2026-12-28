@@ -46,7 +46,7 @@ export interface SdTableMobileFilterModel {
   items: SdTableMobileFilterItem[];
 }
 
-/** Title and button names of the filter openers and sheets until the lazy catalog arrives. */
+/** Accessible labels for the filter openers and sheets until the lazy catalog arrives. */
 const SD_TABLE_MOBILE_FILTER_TEXTS = {
   'core.common.back': 'Back',
   'core.common.cancel': 'Cancel',
@@ -54,6 +54,7 @@ const SD_TABLE_MOBILE_FILTER_TEXTS = {
   'core.component.table.apply': 'Apply',
   'core.component.table.filter': 'Filter',
   'core.component.table.mobile.clear-field': 'Clear',
+  'core.component.table.mobile.value': 'Value',
 } satisfies Partial<Record<I18nKey, string>>;
 
 /**
