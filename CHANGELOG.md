@@ -367,6 +367,7 @@ Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.
 - Callbacks of a column get the column object of the option instead of the copy with the user's settings.
 - The dot on the footer settings button is red instead of primary.
 - Desktop cells have 6px of vertical padding, so the text of a multi-line row keeps away from the row lines and from the next row. One-line rows stay 36px high. A row whose cell holds something taller than 24px, such as a 32px button, grows by the padding.
+- The total in the pagination range is written in the format of the active language: `1-25/1.234` in Vietnamese, `1-25/1,234` in English. It used a comma in every language, so update tests that compare this text.
 
 
 ### Deprecated
@@ -518,6 +519,8 @@ Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.
 #### Table
 
 - On a phone, changing the page shows the top of the table when it is out of view. The new page used to open at its end. `reload()` and pull to refresh keep the position.
+- The page buttons and the page-size selector have a name while the translations load, and an open table takes new labels when they arrive or the language changes. A table opened before the catalog was ready kept buttons without an accessible name.
+- On a phone, the icon-only filter button of a table without cards has an accessible name and a tooltip. Both this button and the **Filters** chip of a table with cards read `Filter` until the translations load.
 - A `sdTableFooterDef` cell lines up with its header and data cells. Its side padding was 16px instead of 8px.
 - The commands in the row action sheet are readable in dark mode and with every palette. They took Material's own text colour.
 - On a phone, the filter chips and the "more fields" button take their text, hover and ripple colours from `--sd-*` tokens and keep their own padding. They could show Material's default blue and 16px of padding, depending on which stylesheet loaded last; the sort icon then sat against the edge of its chip.
