@@ -1,0 +1,42 @@
+[
+  {
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "view": "operators",
+    "heading": "Mã",
+    "captures": 3
+  },
+  {
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "view": "number",
+    "heading": "Số lượng",
+    "captures": 3
+  },
+  {
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "view": "date",
+    "heading": "Ngày",
+    "captures": 3
+  },
+  {
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "view": "datetime",
+    "heading": "Thời điểm",
+    "captures": 3
+  }
+]

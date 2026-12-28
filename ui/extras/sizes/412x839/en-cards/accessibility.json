@@ -1,0 +1,32 @@
+{
+  "browser": "159.0.8154.113",
+  "view": "cards",
+  "lang": "en",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "requested": "chunk-CBEJiobU.js",
+  "captures": [
+    {
+      "step": "01-wait",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Value\n  - textbox \"Value\"\n  - button \"Cancel\"\n  - button \"Apply\"",
+      "chromeAX": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "expected": "Value"
+      }
+    },
+    {
+      "step": "02-ready",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Contains Value\n  - textbox \"Value\"\n  - button \"Cancel\"\n  - button \"Apply\"",
+      "chromeAX": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "expected": "Value"
+      }
+    }
+  ]
+}

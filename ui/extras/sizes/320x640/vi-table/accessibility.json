@@ -1,0 +1,32 @@
+{
+  "browser": "159.0.8154.113",
+  "view": "table",
+  "lang": "vi",
+  "viewport": {
+    "width": 320,
+    "height": 640
+  },
+  "requested": "chunk-D-IUMK27.js",
+  "captures": [
+    {
+      "step": "01-wait",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Value\n  - textbox \"Value\"\n  - button \"Back\"\n  - button \"Apply\"",
+      "chromeAX": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "expected": "Value"
+      }
+    },
+    {
+      "step": "02-ready",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Chứa Giá trị\n  - textbox \"Giá trị\"\n  - button \"Quay lại\"\n  - button \"Áp dụng\"",
+      "chromeAX": {
+        "role": "textbox",
+        "name": "Giá trị",
+        "focused": true,
+        "expected": "Giá trị"
+      }
+    }
+  ]
+}

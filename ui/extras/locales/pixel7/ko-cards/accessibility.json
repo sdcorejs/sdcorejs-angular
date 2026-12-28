@@ -1,0 +1,93 @@
+{
+  "device": "pixel7",
+  "lang": "ko",
+  "view": "cards",
+  "requested": "chunk-52kAFH2c.js",
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "captures": [
+    {
+      "step": "01-wait",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nFilter",
+          "label": "Filter",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · ko · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - toolbar \"Filter\":\n    - button \"Filter\"\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    },
+    {
+      "step": "02-ready",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\n필터",
+          "label": "필터, 0개 적용됨",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · ko · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"필터\":\n    - textbox \"검색\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"필터\":\n    - button \"필터, 0개 적용됨\": 필터\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    },
+    {
+      "step": "03-space",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\n필터",
+          "label": "필터, 0개 적용됨",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "H2",
+        "autoId": null
+      },
+      "aria": "- dialog \"필터\":\n  - heading \"필터\" [level=2]\n  - list:\n    - listitem:\n      - button \"Mã 전체\"\n    - listitem:\n      - button \"Sản phẩm 전체\"\n  - button \"취소\"\n  - button \"적용\""
+    },
+    {
+      "step": "04-escape",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\n필터",
+          "label": "필터, 0개 적용됨",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · ko · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"필터\":\n    - textbox \"검색\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"필터\":\n    - button \"필터, 0개 적용됨\": 필터\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    },
+    {
+      "step": "05-switch",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nFilter",
+          "label": "Filters, 0 active",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · en · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Filter\":\n    - button \"Filters, 0 active\": Filter\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    }
+  ]
+}

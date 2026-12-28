@@ -1,0 +1,32 @@
+{
+  "browser": "159.0.8154.113",
+  "view": "cards",
+  "lang": "ko",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "requested": "chunk-52kAFH2c.js",
+  "captures": [
+    {
+      "step": "01-wait",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Value\n  - textbox \"Value\"\n  - button \"Cancel\"\n  - button \"Apply\"",
+      "chromeAX": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "expected": "Value"
+      }
+    },
+    {
+      "step": "02-ready",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: 포함 값\n  - textbox \"값\"\n  - button \"취소\"\n  - button \"적용\"",
+      "chromeAX": {
+        "role": "textbox",
+        "name": "값",
+        "focused": true,
+        "expected": "값"
+      }
+    }
+  ]
+}

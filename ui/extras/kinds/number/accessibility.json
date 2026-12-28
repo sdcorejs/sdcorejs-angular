@@ -1,0 +1,41 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "view": "number",
+  "heading": "Số lượng",
+  "captures": [
+    {
+      "step": "01-pending",
+      "aria": "- dialog \"Số lượng\":\n  - heading \"Số lượng\" [level=2]\n  - text: Value\n  - textbox \"Value\"\n  - button \"Back\"\n  - button \"Apply\"",
+      "focusedControl": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "sameElement": true
+      }
+    },
+    {
+      "step": "02-loaded",
+      "aria": "- dialog \"Số lượng\":\n  - heading \"Số lượng\" [level=2]\n  - text: Bằng Giá trị\n  - textbox \"Giá trị\"\n  - button \"Quay lại\"\n  - button \"Áp dụng\"",
+      "focusedControl": {
+        "role": "textbox",
+        "name": "Giá trị",
+        "focused": true,
+        "sameElement": true
+      }
+    },
+    {
+      "step": "03-english",
+      "aria": "- dialog \"Số lượng\":\n  - heading \"Số lượng\" [level=2]\n  - text: Equal Value\n  - textbox \"Value\"\n  - button \"Back\"\n  - button \"Apply\"",
+      "focusedControl": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "sameElement": true
+      }
+    }
+  ]
+}

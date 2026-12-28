@@ -1,0 +1,291 @@
+{
+  "dir": "after",
+  "view": "cards",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "browser": "159.0.8154.113",
+  "captures": [
+    {
+      "step": "01-opener",
+      "focus": {
+        "tag": "BUTTON",
+        "id": "components-table-products-mobile-filter",
+        "label": "Filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - toolbar \"Filter\":\n    - button \"Filter\"\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "details": [],
+      "emptyButtons": 0,
+      "headings": 0,
+      "chromeAX": [
+        {
+          "role": "heading",
+          "name": "Danh mục sản phẩm",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "English",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Tiếng Việt",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Filter",
+          "focused": true,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Mã",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Sản phẩm",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Tìm sản phẩm",
+          "focused": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "step": "02-wait",
+      "focus": {
+        "tag": "H2",
+        "id": null,
+        "label": null
+      },
+      "aria": "- dialog \"Filter\":\n  - heading \"Filter\" [level=2]\n  - list:\n    - listitem:\n      - button \"Mã\"\n    - listitem:\n      - button \"Sản phẩm\"\n  - button \"Cancel\"\n  - button \"Apply\"",
+      "details": [
+        {
+          "focusWithin": true,
+          "label": null,
+          "labelledby": "sd-modal-title-1",
+          "headings": [
+            {
+              "text": "Filter",
+              "focused": true
+            }
+          ],
+          "buttons": [
+            {
+              "text": "Mã\nchevron_right",
+              "label": null,
+              "id": "components-table-products-mobile-filter-row-code"
+            },
+            {
+              "text": "Sản phẩm\nchevron_right",
+              "label": null,
+              "id": "components-table-products-mobile-filter-row-name"
+            },
+            {
+              "text": "Cancel",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-cancel"
+            },
+            {
+              "text": "Apply",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-apply"
+            }
+          ]
+        }
+      ],
+      "emptyButtons": 0,
+      "headings": 1,
+      "chromeAX": [
+        {
+          "role": "dialog",
+          "name": "Filter",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "heading",
+          "name": "Filter",
+          "focused": true,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Cancel",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Apply",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Mã",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Sản phẩm",
+          "focused": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "step": "03-loaded",
+      "focus": {
+        "tag": "H2",
+        "id": null,
+        "label": null
+      },
+      "aria": "- dialog \"Bộ lọc\":\n  - heading \"Bộ lọc\" [level=2]\n  - list:\n    - listitem:\n      - button \"Mã Tất cả\"\n    - listitem:\n      - button \"Sản phẩm Tất cả\"\n  - button \"Hủy\"\n  - button \"Áp dụng\"",
+      "details": [
+        {
+          "focusWithin": true,
+          "label": null,
+          "labelledby": "sd-modal-title-1",
+          "headings": [
+            {
+              "text": "Bộ lọc",
+              "focused": true
+            }
+          ],
+          "buttons": [
+            {
+              "text": "Mã\nTất cả\nchevron_right",
+              "label": null,
+              "id": "components-table-products-mobile-filter-row-code"
+            },
+            {
+              "text": "Sản phẩm\nTất cả\nchevron_right",
+              "label": null,
+              "id": "components-table-products-mobile-filter-row-name"
+            },
+            {
+              "text": "Hủy",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-cancel"
+            },
+            {
+              "text": "Áp dụng",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-apply"
+            }
+          ]
+        }
+      ],
+      "emptyButtons": 0,
+      "headings": 1,
+      "chromeAX": [
+        {
+          "role": "dialog",
+          "name": "Bộ lọc",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "heading",
+          "name": "Bộ lọc",
+          "focused": true,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Hủy",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Áp dụng",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Mã Tất cả",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Sản phẩm Tất cả",
+          "focused": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "step": "04-escape",
+      "focus": {
+        "tag": "BUTTON",
+        "id": "components-table-products-mobile-filter",
+        "label": "Bộ lọc, 0 đang lọc"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Bộ lọc\":\n    - button \"Bộ lọc, 0 đang lọc\": Bộ lọc\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "details": [],
+      "emptyButtons": 0,
+      "headings": 0,
+      "chromeAX": [
+        {
+          "role": "heading",
+          "name": "Danh mục sản phẩm",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "English",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Tiếng Việt",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Bộ lọc, 0 đang lọc",
+          "focused": true,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Mã",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "button",
+          "name": "Sản phẩm",
+          "focused": false,
+          "disabled": false
+        },
+        {
+          "role": "textbox",
+          "name": "Tìm kiếm",
+          "focused": false,
+          "disabled": false
+        }
+      ]
+    }
+  ]
+}

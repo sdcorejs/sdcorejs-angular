@@ -1,0 +1,41 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "view": "operators",
+  "heading": "Mã",
+  "captures": [
+    {
+      "step": "01-pending",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - radiogroup:\n    - radio [checked]\n    - radio\n  - text: Value\n  - textbox \"Value\"\n  - button \"Back\"\n  - button \"Apply\"",
+      "focusedControl": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "sameElement": true
+      }
+    },
+    {
+      "step": "02-loaded",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Điều kiện\n  - radiogroup \"Điều kiện\":\n    - radio \"Chứa\" [checked]\n    - text: Chứa\n    - radio \"Bằng\"\n    - text: Bằng\n  - text: Giá trị\n  - textbox \"Giá trị\"\n  - button \"Quay lại\"\n  - button \"Áp dụng\"",
+      "focusedControl": {
+        "role": "textbox",
+        "name": "Giá trị",
+        "focused": true,
+        "sameElement": true
+      }
+    },
+    {
+      "step": "03-english",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Condition\n  - radiogroup \"Condition\":\n    - radio \"Contains\" [checked]\n    - text: Contains\n    - radio \"Equal\"\n    - text: Equal\n  - text: Value\n  - textbox \"Value\"\n  - button \"Back\"\n  - button \"Apply\"",
+      "focusedControl": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "sameElement": true
+      }
+    }
+  ]
+}

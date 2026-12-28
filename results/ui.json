@@ -1,0 +1,1436 @@
+{
+  "summary": [
+    {
+      "v": "before",
+      "comparisons": 18,
+      "match": 4,
+      "firstReadAX": 20
+    },
+    {
+      "v": "v19",
+      "comparisons": 18,
+      "match": 18,
+      "firstReadAX": 28
+    },
+    {
+      "v": "v20",
+      "comparisons": 18,
+      "match": 18,
+      "firstReadAX": 28
+    },
+    {
+      "v": "v21",
+      "comparisons": 18,
+      "match": 18,
+      "firstReadAX": 28
+    },
+    {
+      "v": "v22",
+      "comparisons": 18,
+      "match": 18,
+      "firstReadAX": 28
+    }
+  ],
+  "groups": [
+    {
+      "path": "before/field-early",
+      "heading": "npm 22.3.15 · nhập trước khi dịch",
+      "runs": 2,
+      "images": 13
+    },
+    {
+      "path": "before/field-empty",
+      "heading": "npm 22.3.15 · chờ dịch rồi nhập",
+      "runs": 2,
+      "images": 9
+    },
+    {
+      "path": "before/field-reference",
+      "heading": "npm 22.3.15 · mở sau khi dịch",
+      "runs": 2,
+      "images": 7
+    },
+    {
+      "path": "v19/field-early",
+      "heading": "v19 · PR #246 · nhập trước khi dịch",
+      "runs": 2,
+      "images": 17
+    },
+    {
+      "path": "v19/field-empty",
+      "heading": "v19 · PR #246 · chờ dịch rồi nhập",
+      "runs": 2,
+      "images": 13
+    },
+    {
+      "path": "v19/field-reference",
+      "heading": "v19 · PR #246 · mở sau khi dịch",
+      "runs": 2,
+      "images": 7
+    },
+    {
+      "path": "v20/field-early",
+      "heading": "v20 · PR #246 · nhập trước khi dịch",
+      "runs": 2,
+      "images": 17
+    },
+    {
+      "path": "v20/field-empty",
+      "heading": "v20 · PR #246 · chờ dịch rồi nhập",
+      "runs": 2,
+      "images": 13
+    },
+    {
+      "path": "v20/field-reference",
+      "heading": "v20 · PR #246 · mở sau khi dịch",
+      "runs": 2,
+      "images": 7
+    },
+    {
+      "path": "v21/field-early",
+      "heading": "v21 · PR #246 · nhập trước khi dịch",
+      "runs": 2,
+      "images": 17
+    },
+    {
+      "path": "v21/field-empty",
+      "heading": "v21 · PR #246 · chờ dịch rồi nhập",
+      "runs": 2,
+      "images": 13
+    },
+    {
+      "path": "v21/field-reference",
+      "heading": "v21 · PR #246 · mở sau khi dịch",
+      "runs": 2,
+      "images": 7
+    },
+    {
+      "path": "v22/field-early",
+      "heading": "v22 · PR #246 · nhập trước khi dịch",
+      "runs": 2,
+      "images": 17
+    },
+    {
+      "path": "v22/field-empty",
+      "heading": "v22 · PR #246 · chờ dịch rồi nhập",
+      "runs": 2,
+      "images": 13
+    },
+    {
+      "path": "v22/field-reference",
+      "heading": "v22 · PR #246 · mở sau khi dịch",
+      "runs": 2,
+      "images": 7
+    },
+    {
+      "path": "extras/sizes",
+      "heading": "v22 · Nhãn ô nhập theo ngôn ngữ và ngưỡng hiển thị mobile",
+      "runs": 18,
+      "images": 36
+    },
+    {
+      "path": "extras/kinds",
+      "heading": "v22 · Nhãn trên trường số, ngày, ngày giờ và văn bản có chọn toán tử",
+      "runs": 4,
+      "images": 12
+    },
+    {
+      "path": "extras/edits",
+      "heading": "v22 · Nhập, quay lại, áp dụng và xác nhận kết quả lọc",
+      "runs": 3,
+      "images": 16
+    },
+    {
+      "path": "extras/sheet",
+      "heading": "v22 · Tên của nút mở, hộp thoại và tiêu điểm",
+      "runs": 2,
+      "images": 8
+    },
+    {
+      "path": "extras/filter",
+      "heading": "v22 · Mở, hủy, lọc, xóa, desktop và tắt lọc",
+      "runs": 10,
+      "images": 42
+    },
+    {
+      "path": "extras/locales",
+      "heading": "v22 · Mở và đổi ngôn ngữ, bảng và thẻ trên hai kích thước",
+      "runs": 20,
+      "images": 70
+    }
+  ],
+  "observations": [
+    {
+      "path": "before/field-early",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "",
+      "playwright": "",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "before/field-early",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "",
+      "playwright": "",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-early",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-early",
+      "folder": "cards-field",
+      "step": "06-refocus",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-early",
+      "folder": "cards-field",
+      "step": "07-refresh-ax",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-early",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "",
+      "playwright": "",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "before/field-early",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "",
+      "playwright": "",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-early",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-early",
+      "folder": "table-field",
+      "step": "06-refocus",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-early",
+      "folder": "table-field",
+      "step": "07-refresh-ax",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-empty",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "",
+      "playwright": "",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "before/field-empty",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "before/field-empty",
+      "folder": "cards-field",
+      "step": "06-typed-late",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-empty",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "",
+      "playwright": "",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "before/field-empty",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "before/field-empty",
+      "folder": "table-field",
+      "step": "06-typed-late",
+      "name": "",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-reference",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "before/field-reference",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "before/field-reference",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "before/field-reference",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "cards-field",
+      "step": "06-refocus",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "cards-field",
+      "step": "07-refresh-ax",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "cards-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "cards-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "table-field",
+      "step": "06-refocus",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "table-field",
+      "step": "07-refresh-ax",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "table-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-early",
+      "folder": "table-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "cards-field",
+      "step": "06-typed-late",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "cards-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "cards-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "table-field",
+      "step": "06-typed-late",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "table-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-empty",
+      "folder": "table-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-reference",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v19/field-reference",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v19/field-reference",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v19/field-reference",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "cards-field",
+      "step": "06-refocus",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "cards-field",
+      "step": "07-refresh-ax",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "cards-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "cards-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "table-field",
+      "step": "06-refocus",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "table-field",
+      "step": "07-refresh-ax",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "table-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-early",
+      "folder": "table-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "cards-field",
+      "step": "06-typed-late",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "cards-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "cards-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "table-field",
+      "step": "06-typed-late",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "table-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-empty",
+      "folder": "table-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-reference",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v20/field-reference",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v20/field-reference",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v20/field-reference",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "cards-field",
+      "step": "06-refocus",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "cards-field",
+      "step": "07-refresh-ax",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "cards-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "cards-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "table-field",
+      "step": "06-refocus",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "table-field",
+      "step": "07-refresh-ax",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "table-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-early",
+      "folder": "table-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "cards-field",
+      "step": "06-typed-late",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "cards-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "cards-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "table-field",
+      "step": "06-typed-late",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "table-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-empty",
+      "folder": "table-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-reference",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v21/field-reference",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v21/field-reference",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v21/field-reference",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "cards-field",
+      "step": "06-refocus",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "cards-field",
+      "step": "07-refresh-ax",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "cards-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "cards-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "table-field",
+      "step": "06-refocus",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "table-field",
+      "step": "07-refresh-ax",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "table-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-early",
+      "folder": "table-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "cards-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "cards-field",
+      "step": "06-typed-late",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "cards-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "cards-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "table-field",
+      "step": "05-translated",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "table-field",
+      "step": "06-typed-late",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "table-field",
+      "step": "08-en",
+      "name": "Value",
+      "playwright": "Value",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-empty",
+      "folder": "table-field",
+      "step": "09-vi",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-reference",
+      "folder": "cards-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v22/field-reference",
+      "folder": "cards-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "v22/field-reference",
+      "folder": "table-field",
+      "step": "03-empty",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": ""
+    },
+    {
+      "path": "v22/field-reference",
+      "folder": "table-field",
+      "step": "04-typed",
+      "name": "Giá trị",
+      "playwright": "Giá trị",
+      "focused": true,
+      "value": "SP-002"
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "date",
+      "step": "01-pending",
+      "name": "Value",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "date",
+      "step": "02-loaded",
+      "name": "Giá trị",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "date",
+      "step": "03-english",
+      "name": "Value",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "datetime",
+      "step": "01-pending",
+      "name": "Value",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "datetime",
+      "step": "02-loaded",
+      "name": "Giá trị",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "datetime",
+      "step": "03-english",
+      "name": "Value",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "number",
+      "step": "01-pending",
+      "name": "Value",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "number",
+      "step": "02-loaded",
+      "name": "Giá trị",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "number",
+      "step": "03-english",
+      "name": "Value",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "operators",
+      "step": "01-pending",
+      "name": "Value",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "operators",
+      "step": "02-loaded",
+      "name": "Giá trị",
+      "focused": true
+    },
+    {
+      "path": "extras/kinds",
+      "folder": "operators",
+      "step": "03-english",
+      "name": "Value",
+      "focused": true
+    }
+  ]
+}

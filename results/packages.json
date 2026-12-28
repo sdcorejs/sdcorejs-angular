@@ -1,0 +1,129 @@
+{
+  "sha": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+  "base": "657c06000dffe839072198df5417b369e0d741f9",
+  "release": "814bae709528b6b48b680c12ccd61ec4f23e794a",
+  "node": "v24.22.1",
+  "before": {
+    "feature": "filter",
+    "dir": "after",
+    "version": "22.3.15",
+    "resolved": "https://registry.npmjs.org/@sdcorejs/angular/-/angular-22.3.15.tgz",
+    "integrity": "sha512-SERWUSqVe9/tTJ9yTf5PBbQC5G9DcktCfWvwC1y4So3J21vU6AfRVDKveJdY/+J/xeX1O6r6mcXm0zAUMXsXvw==",
+    "tableEntry": "fesm2022/sdcorejs-angular-components-table.mjs",
+    "tableSha256": "0c0e683e854801b561ffe7b4bc068386b07e7cd5df9dd728e672e7cbba550514",
+    "tableBytesEmitted": 531149,
+    "mainTsSha256": "4845206ed0987e8260aa7cbd04f6cd701ce67a02f4cc2e679be9872e82dd1e76",
+    "installFromRegistry": true,
+    "symlink": false,
+    "node": "v24.22.1",
+    "versions": {
+      "@angular/core": "22.3.4",
+      "@angular/cli": "22.3.2",
+      "@angular/build": "22.3.2",
+      "@angular/cdk": "22.3.5",
+      "@angular/material": "22.3.5",
+      "@sdcorejs/utils": "1.3.2",
+      "typescript": "6.0.3",
+      "playwright": "1.66.1",
+      "@playwright/test": "1.63.0"
+    }
+  },
+  "lines": [
+    {
+      "line": 19,
+      "version": "19.2.15",
+      "tarball": "sdcorejs-angular-19.2.15.tgz",
+      "integrity": "sha512-adL4kaCgfluoK87mx+yck1WXb6WScLJWwrUg72P7CJLptRWZG8e/jcN+SlAEdnJ/ihH26XZGdoraGbb0il5LrQ==",
+      "bytes": 7876631,
+      "sha256": "a9aeb0f42490304dccdc9ecd70d1f2875ff81b41e19201eda3a6db7c4bb8b05f",
+      "entry": "fesm2022/sdcorejs-angular-components-table.mjs",
+      "tableSha256": "3002f442187aca377e8352c559c45e3e661dd25af3aa694e899fdec0581b1317",
+      "sourceMatchesArchiveAndInstall": true,
+      "bundleTableBytes": 426122,
+      "mainTsSha256": "4845206ed0987e8260aa7cbd04f6cd701ce67a02f4cc2e679be9872e82dd1e76",
+      "versions": {
+        "@angular/core": "19.2.21",
+        "@angular/compiler": "19.2.21",
+        "@angular/material": "19.2.19",
+        "@angular/cdk": "19.2.19",
+        "@angular/cli": "19.2.25",
+        "@angular/build": "19.2.25",
+        "typescript": "5.7.3",
+        "zone.js": "0.15.1",
+        "@sdcorejs/utils": "1.3.1"
+      }
+    },
+    {
+      "line": 20,
+      "version": "20.2.15",
+      "tarball": "sdcorejs-angular-20.2.15.tgz",
+      "integrity": "sha512-nAKXgxYgD/v3IdPvJWSYU+bUqX3qiHccyFBG4FgodW3H1lONHklp6bv8Rqwj0+nHGY2A4hZFcIsNUGuIOv5GrQ==",
+      "bytes": 7378684,
+      "sha256": "71c67f460d56e9f52d2417c79d803be5fd7f9ff83019786720350494ced60aa7",
+      "entry": "fesm2022/sdcorejs-angular-components-table.mjs",
+      "tableSha256": "ae2d3c7ab64fba27eefec952af11dc3aa9f1116aff1b6460e7edd84871e35bc0",
+      "sourceMatchesArchiveAndInstall": true,
+      "bundleTableBytes": 426786,
+      "mainTsSha256": "4845206ed0987e8260aa7cbd04f6cd701ce67a02f4cc2e679be9872e82dd1e76",
+      "versions": {
+        "@angular/core": "20.3.25",
+        "@angular/compiler": "20.3.25",
+        "@angular/material": "20.2.14",
+        "@angular/cdk": "20.2.14",
+        "@angular/cli": "20.3.30",
+        "@angular/build": "20.3.30",
+        "typescript": "5.8.3",
+        "zone.js": "0.15.1",
+        "@sdcorejs/utils": "1.3.1"
+      }
+    },
+    {
+      "line": 21,
+      "version": "21.2.15",
+      "tarball": "sdcorejs-angular-21.2.15.tgz",
+      "integrity": "sha512-13YfvdLfjcf21NWGJuKTUiH3LN54AXBRb7tyuUoiW5DCdO1PHLlPdN1Zo6E95KFn4aPodp0E4koK8dbmbwLz4w==",
+      "bytes": 7378878,
+      "sha256": "dbfcde2d15a8ecf1c2a67a46ebf1d74f0be2c80bd31b7f6234b3ef49a6f60b40",
+      "entry": "fesm2022/sdcorejs-angular-components-table.mjs",
+      "tableSha256": "80e79e9da51841bf1242f5c7112739ebc4b03b8edf42dedb19b762434df91a94",
+      "sourceMatchesArchiveAndInstall": true,
+      "bundleTableBytes": 426670,
+      "mainTsSha256": "4845206ed0987e8260aa7cbd04f6cd701ce67a02f4cc2e679be9872e82dd1e76",
+      "versions": {
+        "@angular/core": "21.2.17",
+        "@angular/compiler": "21.2.17",
+        "@angular/material": "21.2.14",
+        "@angular/cdk": "21.2.14",
+        "@angular/cli": "21.2.17",
+        "@angular/build": "21.2.17",
+        "typescript": "5.9.3",
+        "zone.js": "0.15.1",
+        "@sdcorejs/utils": "1.3.1"
+      }
+    },
+    {
+      "line": 22,
+      "version": "22.2.15",
+      "tarball": "sdcorejs-angular-22.2.15.tgz",
+      "integrity": "sha512-ze3YA/CeD7yAR1uDl3mf8XV0A8x9Y04jtVhHSz9bYtFLuUEVbIhed+axwLHvwVz420HpniDn+gpI9pnGF2D8Ag==",
+      "bytes": 7382693,
+      "sha256": "bdcf053e3609d0e10e52a013be4920cadf81c88de7d6db5c84501d9bb91e12a7",
+      "entry": "fesm2022/sdcorejs-angular-components-table.mjs",
+      "tableSha256": "3ffcc9c287f34291371c31b582d3b4821988f9ff416b5ef1fdc5ef87b4e374c0",
+      "sourceMatchesArchiveAndInstall": true,
+      "bundleTableBytes": 531054,
+      "mainTsSha256": "4845206ed0987e8260aa7cbd04f6cd701ce67a02f4cc2e679be9872e82dd1e76",
+      "versions": {
+        "@angular/core": "22.3.4",
+        "@angular/compiler": "22.3.4",
+        "@angular/material": "22.3.5",
+        "@angular/cdk": "22.3.5",
+        "@angular/cli": "22.3.2",
+        "@angular/build": "22.3.2",
+        "typescript": "6.0.3",
+        "zone.js": null,
+        "@sdcorejs/utils": "1.3.2"
+      }
+    }
+  ]
+}

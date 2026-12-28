@@ -1,0 +1,200 @@
+[
+  {
+    "browser": "159.0.8154.113",
+    "view": "table",
+    "lang": "vi",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "cards",
+    "lang": "vi",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "table",
+    "lang": "en",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-CBEJiobU.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "cards",
+    "lang": "en",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-CBEJiobU.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "table",
+    "lang": "ja",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-Bgo6l3qS.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "cards",
+    "lang": "ja",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-Bgo6l3qS.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "table",
+    "lang": "ko",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-52kAFH2c.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "cards",
+    "lang": "ko",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-52kAFH2c.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "table",
+    "lang": "zh",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-DPSQc_HD.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "cards",
+    "lang": "zh",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "requested": "chunk-DPSQc_HD.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "table",
+    "lang": "vi",
+    "viewport": {
+      "width": 320,
+      "height": 640
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "cards",
+    "lang": "vi",
+    "viewport": {
+      "width": 320,
+      "height": 640
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "table",
+    "lang": "vi",
+    "viewport": {
+      "width": 767,
+      "height": 1024
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "cards",
+    "lang": "vi",
+    "viewport": {
+      "width": 767,
+      "height": 1024
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "table",
+    "lang": "vi",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "cards",
+    "lang": "vi",
+    "viewport": {
+      "width": 768,
+      "height": 1024
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "table",
+    "lang": "vi",
+    "viewport": {
+      "width": 1024,
+      "height": 768
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  },
+  {
+    "browser": "159.0.8154.113",
+    "view": "cards",
+    "lang": "vi",
+    "viewport": {
+      "width": 1024,
+      "height": 768
+    },
+    "requested": "chunk-D-IUMK27.js",
+    "captures": 2
+  }
+]

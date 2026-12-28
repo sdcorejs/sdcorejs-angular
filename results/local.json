@@ -1,0 +1,712 @@
+{
+  "sha": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+  "base": "657c06000dffe839072198df5417b369e0d741f9",
+  "environment": "Windows, Node v24.22.1, npm 11.20.0, Chrome 159.0.8154.113",
+  "commands": [
+    {
+      "name": "after-field-early",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-early.mjs after field-early",
+      "exitCode": 0,
+      "seconds": 5
+    },
+    {
+      "name": "after-field-empty",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-empty.mjs after field-empty",
+      "exitCode": 0,
+      "seconds": 4
+    },
+    {
+      "name": "after-field-reference",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-reference.mjs after field-reference",
+      "exitCode": 0,
+      "seconds": 4
+    },
+    {
+      "name": "after-fields",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node fields.mjs after fields",
+      "exitCode": 0,
+      "seconds": 9
+    },
+    {
+      "name": "after-filter",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node filter.mjs after verify",
+      "exitCode": 0,
+      "seconds": 31
+    },
+    {
+      "name": "after-install",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm install --save-exact ./sdcorejs-angular-22.2.15.tgz --prefer-offline",
+      "exitCode": 0,
+      "seconds": 123
+    },
+    {
+      "name": "after-locales",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node locale-check.mjs locales",
+      "exitCode": 0,
+      "seconds": 43
+    },
+    {
+      "name": "after-pack",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm pack ../core/versions/v22/dist/sdcorejs-angular --pack-destination after --ignore-scripts --json",
+      "exitCode": 0,
+      "seconds": 3
+    },
+    {
+      "name": "after-production",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node node_modules/@angular/cli/bin/ng.js build --configuration production --stats-json",
+      "exitCode": 0,
+      "seconds": 23,
+      "warnings": [
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Module 'exceljs' used by 'node_modules/@sdcorejs/angular/fesm2022/sdcorejs-angular-services-excel.mjs' is not ESM"
+      ]
+    },
+    {
+      "name": "after-sheet",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node sheet-ax.mjs after sheet-ax",
+      "exitCode": 0,
+      "seconds": 9
+    },
+    {
+      "name": "after-sizes",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node sizes.mjs sizes",
+      "exitCode": 0,
+      "seconds": 50
+    },
+    {
+      "name": "after-validation",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node check-field.mjs",
+      "exitCode": 0,
+      "seconds": 0,
+      "summary": [
+        "field-reference 4/4 Chrome AX names match the requirement",
+        "field-early 8/8 Chrome AX names match the requirement",
+        "field-empty 6/6 Chrome AX names match the requirement"
+      ]
+    },
+    {
+      "name": "app19-field-early",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-early.mjs after field-early",
+      "exitCode": 0,
+      "seconds": 5
+    },
+    {
+      "name": "app19-field-empty",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-empty.mjs after field-empty",
+      "exitCode": 0,
+      "seconds": 5
+    },
+    {
+      "name": "app19-field-reference",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-reference.mjs after field-reference",
+      "exitCode": 0,
+      "seconds": 4
+    },
+    {
+      "name": "app19-install",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm install --save-exact ./sdcorejs-angular-19.2.15.tgz --legacy-peer-deps --prefer-offline",
+      "exitCode": 0,
+      "seconds": 130
+    },
+    {
+      "name": "app19-pack",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm pack ../core/versions/v19/dist/sdcorejs-angular --pack-destination after --ignore-scripts --json",
+      "exitCode": 0,
+      "seconds": 12
+    },
+    {
+      "name": "app19-production",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node node_modules/@angular/cli/bin/ng.js build --configuration production --stats-json",
+      "exitCode": 0,
+      "seconds": 81,
+      "warnings": [
+        "▲ [WARNING] Module 'exceljs' used by 'node_modules/@sdcorejs/angular/fesm2022/sdcorejs-angular-services-excel.mjs' is not ESM"
+      ]
+    },
+    {
+      "name": "app19-validation",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node ../after/check-field.mjs",
+      "exitCode": 0,
+      "seconds": 0,
+      "summary": [
+        "field-reference 4/4 Chrome AX names match the requirement",
+        "field-early 8/8 Chrome AX names match the requirement",
+        "field-empty 6/6 Chrome AX names match the requirement"
+      ]
+    },
+    {
+      "name": "app20-field-early",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-early.mjs after field-early",
+      "exitCode": 0,
+      "seconds": 12
+    },
+    {
+      "name": "app20-field-empty",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-empty.mjs after field-empty",
+      "exitCode": 0,
+      "seconds": 64
+    },
+    {
+      "name": "app20-field-reference",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-reference.mjs after field-reference",
+      "exitCode": 0,
+      "seconds": 19
+    },
+    {
+      "name": "app20-install",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm install --save-exact ./sdcorejs-angular-20.2.15.tgz --legacy-peer-deps --prefer-offline",
+      "exitCode": 0,
+      "seconds": 92
+    },
+    {
+      "name": "app20-pack",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm pack ../core/versions/v20/dist/sdcorejs-angular --pack-destination after --ignore-scripts --json",
+      "exitCode": 0,
+      "seconds": 10
+    },
+    {
+      "name": "app20-production",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node node_modules/@angular/cli/bin/ng.js build --configuration production --stats-json",
+      "exitCode": 0,
+      "seconds": 32,
+      "warnings": [
+        "▲ [WARNING] Module 'exceljs' used by 'node_modules/@sdcorejs/angular/fesm2022/sdcorejs-angular-services-excel.mjs' is not ESM"
+      ]
+    },
+    {
+      "name": "app20-validation",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node ../after/check-field.mjs",
+      "exitCode": 0,
+      "seconds": 0,
+      "summary": [
+        "field-reference 4/4 Chrome AX names match the requirement",
+        "field-early 8/8 Chrome AX names match the requirement",
+        "field-empty 6/6 Chrome AX names match the requirement"
+      ]
+    },
+    {
+      "name": "app21-field-early",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-early.mjs after field-early",
+      "exitCode": 0,
+      "seconds": 5
+    },
+    {
+      "name": "app21-field-empty",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-empty.mjs after field-empty",
+      "exitCode": 0,
+      "seconds": 5
+    },
+    {
+      "name": "app21-field-reference",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node field-reference.mjs after field-reference",
+      "exitCode": 0,
+      "seconds": 4
+    },
+    {
+      "name": "app21-install",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm install --save-exact ./sdcorejs-angular-21.2.15.tgz --legacy-peer-deps --prefer-offline",
+      "exitCode": 0,
+      "seconds": 108
+    },
+    {
+      "name": "app21-pack",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm pack ../core/versions/v21/dist/sdcorejs-angular --pack-destination after --ignore-scripts --json",
+      "exitCode": 0,
+      "seconds": 3
+    },
+    {
+      "name": "app21-production",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node node_modules/@angular/cli/bin/ng.js build --configuration production --stats-json",
+      "exitCode": 0,
+      "seconds": 19,
+      "warnings": [
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Module 'exceljs' used by 'node_modules/@sdcorejs/angular/fesm2022/sdcorejs-angular-services-excel.mjs' is not ESM"
+      ]
+    },
+    {
+      "name": "app21-validation",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node ../after/check-field.mjs",
+      "exitCode": 0,
+      "seconds": 0,
+      "summary": [
+        "field-reference 4/4 Chrome AX names match the requirement",
+        "field-early 8/8 Chrome AX names match the requirement",
+        "field-empty 6/6 Chrome AX names match the requirement"
+      ]
+    },
+    {
+      "name": "base-v19-check-i18n",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "base",
+      "command": "npm --prefix versions/v19 run check:i18n -- --all",
+      "exitCode": 1,
+      "seconds": 9
+    },
+    {
+      "name": "base-v20-check-i18n",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "base",
+      "command": "npm --prefix versions/v20 run check:i18n -- --all",
+      "exitCode": 1,
+      "seconds": 6
+    },
+    {
+      "name": "base-v21-check-i18n",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "base",
+      "command": "npm --prefix versions/v21 run check:i18n -- --all",
+      "exitCode": 1,
+      "seconds": 5
+    },
+    {
+      "name": "base-v22-check-i18n",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "base",
+      "command": "npm --prefix versions/v22 run check:i18n -- --all",
+      "exitCode": 1,
+      "seconds": 6
+    },
+    {
+      "name": "check-scss-hex",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm run check:scss-hex",
+      "exitCode": 0,
+      "seconds": 3
+    },
+    {
+      "name": "check-sync",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm run check:sync",
+      "exitCode": 0,
+      "seconds": 50,
+      "summary": [
+        "Version workspace sync check passed: v20, v21, v22 match v19."
+      ]
+    },
+    {
+      "name": "check-table-aggregate-consumer",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm run check:table-aggregate-consumer",
+      "exitCode": 0,
+      "seconds": 34
+    },
+    {
+      "name": "check-table-mobile-consumer",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm run check:table-mobile-consumer",
+      "exitCode": 0,
+      "seconds": 125
+    },
+    {
+      "name": "extra-build",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node node_modules/@angular/cli/bin/ng.js build --configuration production --stats-json",
+      "exitCode": 0,
+      "warnings": [
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Deprecation [plugin angular-sass]",
+        "▲ [WARNING] Module 'exceljs' used by '../../after/after/node_modules/@sdcorejs/angular/fesm2022/sdcorejs-angular-services-excel.mjs' is not ESM"
+      ]
+    },
+    {
+      "name": "extra-ui",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "node kinds.mjs after ui",
+      "exitCode": 0
+    },
+    {
+      "name": "rollout",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "worktree before commit",
+      "command": "npm run sync",
+      "exitCode": 0,
+      "seconds": 20
+    },
+    {
+      "name": "root-install",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "install from base locks",
+      "command": "npm ci",
+      "exitCode": 0,
+      "seconds": 9
+    },
+    {
+      "name": "test-scripts",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm run test:scripts",
+      "exitCode": 0,
+      "seconds": 162,
+      "scriptTests": {
+        "pass": 297,
+        "fail": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "v19-build",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v19 run build",
+      "exitCode": 0,
+      "seconds": 54,
+      "warnings": [
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] 4 repetitive deprecation warnings omitted.",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]"
+      ]
+    },
+    {
+      "name": "v19-check-i18n-parity",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v19 run check:i18n-parity",
+      "exitCode": 0,
+      "summary": [
+        "i18n parity OK (1785 keys × 5 languages)"
+      ]
+    },
+    {
+      "name": "v19-check-i18n",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v19 run check:i18n -- --all",
+      "exitCode": 1,
+      "seconds": 3
+    },
+    {
+      "name": "v19-green",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "worktree before commit",
+      "command": "npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v19.cjs",
+      "exitCode": 0,
+      "seconds": 48,
+      "summary": [
+        "[karma] Jasmine random seed = 629968  (re-run with JASMINE_SEED=629968; see caveat in karma.conf.js)",
+        "TOTAL: 9 SUCCESS"
+      ]
+    },
+    {
+      "name": "v19-install",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "install from base locks",
+      "command": "npm --prefix versions/v19 ci --legacy-peer-deps",
+      "exitCode": 0
+    },
+    {
+      "name": "v19-mobile",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v19.cjs --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter.spec.ts",
+      "exitCode": 0,
+      "seconds": 135,
+      "summary": [
+        "[karma] Jasmine random seed = 449757  (re-run with JASMINE_SEED=449757; see caveat in karma.conf.js)",
+        "TOTAL: 50 SUCCESS"
+      ]
+    },
+    {
+      "name": "v19-pre-build",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "worktree before commit",
+      "command": "npm --prefix versions/v19 run build",
+      "exitCode": 0,
+      "seconds": 51,
+      "warnings": [
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] 4 repetitive deprecation warnings omitted.",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]"
+      ]
+    },
+    {
+      "name": "v19-red",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "base + new tests",
+      "command": "npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v19.cjs",
+      "exitCode": 1,
+      "seconds": 156,
+      "summary": [
+        "[karma] Jasmine random seed = 732007  (re-run with JASMINE_SEED=732007; see caveat in karma.conf.js)",
+        "Chrome Headless 159.0.0.0 (Windows 10) SdTable mobile filter opener keeps the value input labelled in the card sheet as the catalog changes FAILED",
+        "pending catalog: Expected undefined to be 'Value'.",
+        "Chrome Headless 159.0.0.0 (Windows 10) SdTable mobile filter opener keeps the value input labelled in the filter page as the catalog changes FAILED",
+        "pending catalog: Expected undefined to be 'Value'.",
+        "TOTAL: 2 FAILED, 7 SUCCESS"
+      ]
+    },
+    {
+      "name": "v20-build",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v20 run build",
+      "exitCode": 0,
+      "seconds": 183,
+      "warnings": [
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] 4 repetitive deprecation warnings omitted.",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]",
+        "WARNING: ▲ [WARNING] Deprecation [plugin angular-sass]"
+      ]
+    },
+    {
+      "name": "v20-check-i18n-parity",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v20 run check:i18n-parity",
+      "exitCode": 0,
+      "summary": [
+        "i18n parity OK (1785 keys × 5 languages)"
+      ]
+    },
+    {
+      "name": "v20-check-i18n",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v20 run check:i18n -- --all",
+      "exitCode": 1,
+      "seconds": 2
+    },
+    {
+      "name": "v20-install",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "install from base locks",
+      "command": "npm --prefix versions/v20 ci --legacy-peer-deps",
+      "exitCode": 0,
+      "seconds": 80
+    },
+    {
+      "name": "v20-mobile",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v20 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v20.cjs --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter.spec.ts",
+      "exitCode": 0,
+      "seconds": 189,
+      "summary": [
+        "[karma] Jasmine random seed = 35734  (re-run with JASMINE_SEED=35734; see caveat in karma.conf.js)",
+        "TOTAL: 50 SUCCESS"
+      ]
+    },
+    {
+      "name": "v20-table",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v20 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/**/*.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v20.cjs",
+      "exitCode": 0,
+      "seconds": 219,
+      "summary": [
+        "[karma] Jasmine random seed = 827820  (re-run with JASMINE_SEED=827820; see caveat in karma.conf.js)",
+        "TOTAL: 1949 SUCCESS"
+      ]
+    },
+    {
+      "name": "v21-build",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v21 run build",
+      "exitCode": 0,
+      "seconds": 166
+    },
+    {
+      "name": "v21-check-i18n-parity",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v21 run check:i18n-parity",
+      "exitCode": 0,
+      "summary": [
+        "i18n parity OK (1785 keys × 5 languages)"
+      ]
+    },
+    {
+      "name": "v21-check-i18n",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v21 run check:i18n -- --all",
+      "exitCode": 1,
+      "seconds": 3
+    },
+    {
+      "name": "v21-install",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "install from base locks",
+      "command": "npm --prefix versions/v21 ci --legacy-peer-deps",
+      "exitCode": 0,
+      "seconds": 83
+    },
+    {
+      "name": "v21-mobile",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v21 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v21.cjs --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter.spec.ts",
+      "exitCode": 0,
+      "seconds": 181,
+      "summary": [
+        "[karma] Jasmine random seed = 342706  (re-run with JASMINE_SEED=342706; see caveat in karma.conf.js)",
+        "TOTAL: 50 SUCCESS"
+      ]
+    },
+    {
+      "name": "v21-table",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v21 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/**/*.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v21.cjs",
+      "exitCode": 0,
+      "seconds": 231,
+      "summary": [
+        "[karma] Jasmine random seed = 235791  (re-run with JASMINE_SEED=235791; see caveat in karma.conf.js)",
+        "TOTAL: 1949 SUCCESS"
+      ]
+    },
+    {
+      "name": "v22-build",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v22 run build",
+      "exitCode": 0,
+      "seconds": 87
+    },
+    {
+      "name": "v22-check-i18n-parity",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v22 run check:i18n-parity",
+      "exitCode": 0,
+      "summary": [
+        "i18n parity OK (1785 keys × 5 languages)"
+      ]
+    },
+    {
+      "name": "v22-check-i18n",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v22 run check:i18n -- --all",
+      "exitCode": 1,
+      "seconds": 3
+    },
+    {
+      "name": "v22-install",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "install from base locks",
+      "command": "npm --prefix versions/v22 ci",
+      "exitCode": 0,
+      "seconds": 86
+    },
+    {
+      "name": "v22-mobile",
+      "checkout": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+      "phase": "PR head",
+      "command": "npm --prefix versions/v22 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../karma-v22.cjs --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter.spec.ts",
+      "exitCode": 0,
+      "seconds": 247,
+      "summary": [
+        "[karma] Jasmine random seed = 911909  (re-run with JASMINE_SEED=911909; see caveat in karma.conf.js)",
+        "TOTAL: 50 SUCCESS"
+      ]
+    },
+    {
+      "name": "verify-sync",
+      "checkout": "657c06000dffe839072198df5417b369e0d741f9",
+      "phase": "worktree before commit",
+      "command": "npm run check:sync",
+      "exitCode": 0,
+      "seconds": 22,
+      "summary": [
+        "Version workspace sync check passed: v20, v21, v22 match v19."
+      ]
+    }
+  ]
+}

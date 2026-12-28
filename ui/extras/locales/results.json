@@ -1,0 +1,242 @@
+[
+  {
+    "device": "pixel7",
+    "lang": "vi",
+    "view": "table",
+    "requested": "chunk-D-IUMK27.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "pixel7",
+    "lang": "vi",
+    "view": "cards",
+    "requested": "chunk-D-IUMK27.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "desktop",
+    "lang": "vi",
+    "view": "table",
+    "requested": "chunk-D-IUMK27.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  },
+  {
+    "device": "desktop",
+    "lang": "vi",
+    "view": "cards",
+    "requested": "chunk-D-IUMK27.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  },
+  {
+    "device": "pixel7",
+    "lang": "en",
+    "view": "table",
+    "requested": "chunk-CBEJiobU.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "pixel7",
+    "lang": "en",
+    "view": "cards",
+    "requested": "chunk-CBEJiobU.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "desktop",
+    "lang": "en",
+    "view": "table",
+    "requested": "chunk-CBEJiobU.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  },
+  {
+    "device": "desktop",
+    "lang": "en",
+    "view": "cards",
+    "requested": "chunk-CBEJiobU.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  },
+  {
+    "device": "pixel7",
+    "lang": "ja",
+    "view": "table",
+    "requested": "chunk-Bgo6l3qS.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "pixel7",
+    "lang": "ja",
+    "view": "cards",
+    "requested": "chunk-Bgo6l3qS.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "desktop",
+    "lang": "ja",
+    "view": "table",
+    "requested": "chunk-Bgo6l3qS.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  },
+  {
+    "device": "desktop",
+    "lang": "ja",
+    "view": "cards",
+    "requested": "chunk-Bgo6l3qS.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  },
+  {
+    "device": "pixel7",
+    "lang": "ko",
+    "view": "table",
+    "requested": "chunk-52kAFH2c.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "pixel7",
+    "lang": "ko",
+    "view": "cards",
+    "requested": "chunk-52kAFH2c.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "desktop",
+    "lang": "ko",
+    "view": "table",
+    "requested": "chunk-52kAFH2c.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  },
+  {
+    "device": "desktop",
+    "lang": "ko",
+    "view": "cards",
+    "requested": "chunk-52kAFH2c.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  },
+  {
+    "device": "pixel7",
+    "lang": "zh",
+    "view": "table",
+    "requested": "chunk-DPSQc_HD.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "pixel7",
+    "lang": "zh",
+    "view": "cards",
+    "requested": "chunk-DPSQc_HD.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "captures": 5
+  },
+  {
+    "device": "desktop",
+    "lang": "zh",
+    "view": "table",
+    "requested": "chunk-DPSQc_HD.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  },
+  {
+    "device": "desktop",
+    "lang": "zh",
+    "view": "cards",
+    "requested": "chunk-DPSQc_HD.js",
+    "browser": "159.0.8154.113",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "captures": 2
+  }
+]

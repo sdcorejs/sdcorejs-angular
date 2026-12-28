@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "fixture": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": ".",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "main.ts",
+            "tsConfig": "tsconfig.json",
+            "index": "index.html",
+            "styles": [
+              "node_modules/@sdcorejs/angular/assets/scss/sd-core.scss",
+              "host.css"
+            ],
+            "outputPath": "dist",
+            "outputHashing": "all"
+          },
+          "configurations": {
+            "production": {
+              "optimization": true,
+              "sourceMap": false,
+              "aot": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

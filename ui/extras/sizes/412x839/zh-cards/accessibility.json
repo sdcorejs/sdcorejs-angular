@@ -1,0 +1,32 @@
+{
+  "browser": "159.0.8154.113",
+  "view": "cards",
+  "lang": "zh",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "requested": "chunk-DPSQc_HD.js",
+  "captures": [
+    {
+      "step": "01-wait",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Value\n  - textbox \"Value\"\n  - button \"Cancel\"\n  - button \"Apply\"",
+      "chromeAX": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "expected": "Value"
+      }
+    },
+    {
+      "step": "02-ready",
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: 包含 值\n  - textbox \"值\"\n  - button \"取消\"\n  - button \"应用\"",
+      "chromeAX": {
+        "role": "textbox",
+        "name": "值",
+        "focused": true,
+        "expected": "值"
+      }
+    }
+  ]
+}
