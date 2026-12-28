@@ -1,4 +1,9 @@
-import { SD_TABLE_SHEET_DISMISS_DISTANCE, SdTableSheetHistory, sdTableSheetSwipe } from './mobile-sheet';
+import { ChangeDetectionStrategy as SdAngular22ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Event, NavigationEnd, NavigationSkipped, NavigationStart, provideRouter, Router, Scroll } from '@angular/router';
+import { Subject } from 'rxjs';
+import { injectSdTableSheetHistory, SD_TABLE_SHEET_DISMISS_DISTANCE, SdTableSheetHistory, sdTableSheetSwipe } from './mobile-sheet';
 
 /** A window double: records history calls and lets the spec fire popstate. */
 const fakeWindow = () => {
@@ -8,11 +13,15 @@ const fakeWindow = () => {
   const window = {
     history,
     location,
+    scrollX: 0,
+    scrollY: 1200,
+    scrollTo: jasmine.createSpy('scrollTo'),
     addEventListener: (_: string, listener: () => void) => listeners.add(listener),
     removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
   };
   return {
     window: window as unknown as Window,
+    page: window,
     history,
     location,
     popstate: () => [...listeners].forEach(listener => listener()),
@@ -150,6 +159,98 @@ describe('SdTableSheetHistory', () => {
     sheet.push(() => undefined);
     sheet.dispose();
     expect(listeners.size).toBe(0);
+  });
+});
+
+describe('SdTableSheetHistory with a router that restores the scroll position', () => {
+  const URL = '/orders';
+  const skipped = () => new Scroll(new NavigationSkipped(1, URL, ''), null, null);
+  const setup = () => {
+    const events = new Subject<Event>();
+    const fake = fakeWindow();
+    const sheet = new SdTableSheetHistory(fake.window, null, { events });
+    /** The router tells about the scroll, then scrolls to the top. */
+    const scroll = async (event: Scroll) => {
+      events.next(event);
+      fake.page.scrollY = 0;
+      await Promise.resolve();
+    };
+    return { ...fake, events, sheet, scroll };
+  };
+
+  it('puts the page back after the UI closed the sheet', async () => {
+    const { sheet, popstate, page, scroll } = setup();
+    sheet.push(() => undefined);
+    sheet.release();
+    popstate();
+    expect(page.scrollTo).not.toHaveBeenCalled();
+    await scroll(skipped());
+    expect(page.scrollTo).toHaveBeenCalledOnceWith({ left: 0, top: 1200, behavior: 'instant' });
+  });
+
+  it('puts the page back after Back closed the sheet', async () => {
+    const { sheet, popstate, page, scroll } = setup();
+    sheet.push(() => undefined);
+    popstate();
+    await scroll(skipped());
+    expect(page.scrollTo).toHaveBeenCalledOnceWith({ left: 0, top: 1200, behavior: 'instant' });
+  });
+
+  it('leaves the scroll of a real navigation alone', async () => {
+    const { sheet, popstate, page, events, scroll } = setup();
+    sheet.push(() => undefined);
+    sheet.release();
+    popstate();
+    events.next(new NavigationStart(2, '/other'));
+    await scroll(new Scroll(new NavigationEnd(2, '/other', '/other'), null, null));
+    await scroll(skipped());
+    expect(page.scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('answers one scroll per popstate, and none after dispose', async () => {
+    const { sheet, popstate, page, events, scroll } = setup();
+    await scroll(skipped());
+    expect(page.scrollTo).withContext('no sheet was open').not.toHaveBeenCalled();
+    sheet.push(() => undefined);
+    sheet.release();
+    popstate();
+    await scroll(skipped());
+    await scroll(skipped());
+    expect(page.scrollTo).toHaveBeenCalledTimes(1);
+    sheet.push(() => undefined);
+    sheet.release();
+    popstate();
+    expect(events.observed).toBe(true);
+    sheet.dispose();
+    expect(events.observed).toBe(false);
+  });
+});
+
+describe('injectSdTableSheetHistory', () => {
+  @Component({
+    changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
+    template: '',
+  })
+  class Host {
+    readonly history = injectSdTableSheetHistory();
+  }
+
+  it('works in an app without routes, and does not create a router there', () => {
+    const create = jasmine.createSpy('Router').and.returnValue({ events: new Subject<Event>() });
+    TestBed.configureTestingModule({ imports: [Host], providers: [{ provide: Router, useFactory: create }] });
+    expect(TestBed.createComponent(Host).componentInstance.history.depth).toBe(0);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('listens to the router of an app with routes', () => {
+    const events = new Subject<Event>();
+    TestBed.configureTestingModule({ imports: [Host], providers: [provideRouter([]), { provide: Router, useValue: { events } }] });
+    const { history } = TestBed.createComponent(Host).componentInstance;
+    spyOn(window.history, 'pushState');
+    history.push(() => undefined);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(events.observed).toBe(true);
+    history.dispose();
   });
 });
 

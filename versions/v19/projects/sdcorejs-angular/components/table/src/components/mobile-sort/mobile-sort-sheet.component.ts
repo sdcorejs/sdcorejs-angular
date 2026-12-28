@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,7 +17,7 @@ import { SdRadio } from '@sdcorejs/angular/forms/radio';
 import { SdSegmentedComponent, type SdSegmentedItem } from '@sdcorejs/angular/forms/segmented';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import type { SdTable } from '../../table.component';
-import { SdTableSheetHistory, sdTableSheetSwipe } from '../mobile-sheet/mobile-sheet';
+import { injectSdTableSheetHistory, sdTableSheetSwipe } from '../mobile-sheet/mobile-sheet';
 
 /**
  * Sort sheet of the phone (handoff table-mobile 6): direction (Ascending | Descending) and one sortable column, hidden
@@ -37,7 +36,7 @@ export class SdTableMobileSortSheetComponent<T = unknown> {
   readonly sheet = viewChild.required<SdModal>('sheet');
   protected readonly head = viewChild<ElementRef<HTMLElement>>('head');
   readonly #i18n = inject(I18nService);
-  readonly #history = new SdTableSheetHistory(inject(DOCUMENT).defaultView, inject(ElementRef).nativeElement);
+  readonly #history = injectSdTableSheetHistory();
   /** Direction for the next column pick while no column is sorted. */
   readonly #direction = signal<'asc' | 'desc'>('asc');
 

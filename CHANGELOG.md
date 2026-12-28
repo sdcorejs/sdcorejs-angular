@@ -535,6 +535,7 @@ Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.
 #### Table
 
 - On a phone, **Thiết lập bảng** in the Tools sheet opens the settings again. They closed at once, because closing the sheet steps the browser history back and Material closes an open dialog on that step.
+- On a phone, closing a sheet of the table (filters, one filter, sort, tools) keeps the page where it is. In an app with `scrollPositionRestoration` the router scrolled it to the top.
 - On a phone, changing the page shows the top of the table when it is out of view. The new page used to open at its end. `reload()` and pull to refresh keep the position.
 - The page buttons and the page-size selector have a name while the translations load, and an open table takes new labels when they arrive or the language changes. A table opened before the catalog was ready kept buttons without an accessible name.
 - On a phone, the icon-only filter button of a table without cards has an accessible name and a tooltip. Both this button and the **Filters** chip of a table with cards read `Filter` until the translations load.

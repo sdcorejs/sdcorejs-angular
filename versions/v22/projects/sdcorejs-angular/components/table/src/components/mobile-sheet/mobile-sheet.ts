@@ -1,3 +1,8 @@
+import { DOCUMENT } from '@angular/common';
+import { ElementRef, inject } from '@angular/core';
+import { NavigationSkipped, NavigationStart, Router, ROUTES, Scroll } from '@angular/router';
+import { filter, Subscription, take } from 'rxjs';
+
 /** Drag distance after which a released handle closes the sheet. */
 export const SD_TABLE_SHEET_DISMISS_DISTANCE = 80;
 
@@ -14,6 +19,8 @@ export const SD_TABLE_SHEET_DISMISS_DISTANCE = 80;
 export class SdTableSheetHistory {
   readonly #window: Window | null;
   readonly #owner: Element | null;
+  readonly #router: Pick<Router, 'events'> | null;
+  #scrollEvent?: Subscription;
   readonly #levels: (() => void)[] = [];
   /** URL when the first level opened; `release` leaves the history alone once the page moved on. */
   #href?: string;
@@ -23,6 +30,7 @@ export class SdTableSheetHistory {
   readonly #tasks: (() => void)[] = [];
   #listening = false;
   readonly #onPopState = (): void => {
+    this.#keepScroll();
     if (this.#ignore > 0) {
       this.#ignore--;
       this.#sync();
@@ -34,10 +42,11 @@ export class SdTableSheetHistory {
     back?.();
   };
 
-  /** `owner`: an element of the table, to tell whether it sits in an overlay. */
-  constructor(window: Window | null, owner?: Element | null) {
+  /** `owner`: an element of the table, to tell whether it sits in an overlay. `router`: the router of the app, if any. */
+  constructor(window: Window | null, owner?: Element | null, router?: Pick<Router, 'events'> | null) {
     this.#window = window;
     this.#owner = owner ?? null;
+    this.#router = router ?? null;
   }
 
   get depth(): number {
@@ -88,7 +97,30 @@ export class SdTableSheetHistory {
     this.#levels.length = 0;
     this.#tasks.length = 0;
     this.#ignore = 0;
+    this.#scrollEvent?.unsubscribe();
     this.#sync();
+  }
+
+  /**
+   * The router skips the navigation of our popstate (same URL), but with `scrollPositionRestoration` it still scrolls the
+   * page to the top, or to the anchor of the URL. Puts the page back in the same task, before anything is painted.
+   */
+  #keepScroll(): void {
+    const window = this.#window;
+    if (!window || !this.#router) return;
+    this.#scrollEvent?.unsubscribe();
+    this.#scrollEvent = this.#router.events
+      .pipe(
+        filter(event => event instanceof Scroll || event instanceof NavigationStart),
+        take(1)
+      )
+      .subscribe(event => {
+        // A real navigation came first: its scrolling is wanted.
+        if (!(event instanceof Scroll) || !(event.routerEvent instanceof NavigationSkipped)) return;
+        const { scrollX: left, scrollY: top } = window;
+        // why: the router scrolls right after this event. 'instant' also stops the animation of `scroll-behavior: smooth`.
+        queueMicrotask(() => window.scrollTo({ left, top, behavior: 'instant' }));
+      });
   }
 
   /** One listener while a level is open or a release is pending. */
@@ -99,6 +131,13 @@ export class SdTableSheetHistory {
     if (needed) this.#window.addEventListener('popstate', this.#onPopState);
     else this.#window.removeEventListener('popstate', this.#onPopState);
   }
+}
+
+/** History of one phone sheet of a table, for the component that owns the sheet. Call it in an injection context. */
+export function injectSdTableSheetHistory(): SdTableSheetHistory {
+  // why: Router is provided in root; asking for it in an app without routes would create one.
+  const router = inject(ROUTES, { optional: true }) ? inject(Router) : null;
+  return new SdTableSheetHistory(inject(DOCUMENT).defaultView, inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, router);
 }
 
 /**

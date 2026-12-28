@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,7 +18,7 @@ import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { TableExportService } from '../../services/table-export/table-export.service';
 import type { SdTable } from '../../table.component';
 import type { SdTableMobileAction } from '../mobile-cards/mobile-action.model';
-import { SdTableSheetHistory, sdTableSheetSwipe } from '../mobile-sheet/mobile-sheet';
+import { injectSdTableSheetHistory, sdTableSheetSwipe } from '../mobile-sheet/mobile-sheet';
 
 type ToolTone = 'success' | 'info' | 'primary' | 'secondary';
 
@@ -56,7 +55,7 @@ export class SdTableMobileToolsSheetComponent<T = unknown> {
   protected readonly ids = { export: `sd-table-tools-export-${nextToolsId}`, table: `sd-table-tools-table-${nextToolsId++}` };
   readonly #i18n = inject(I18nService);
   readonly #export = inject(TableExportService);
-  readonly #history = new SdTableSheetHistory(inject(DOCUMENT).defaultView, inject(ElementRef).nativeElement);
+  readonly #history = injectSdTableSheetHistory();
   /** Key of the export started from this sheet, until it is done. */
   readonly running = signal<string | undefined>(undefined);
   readonly exporting = this.#export.exporting;

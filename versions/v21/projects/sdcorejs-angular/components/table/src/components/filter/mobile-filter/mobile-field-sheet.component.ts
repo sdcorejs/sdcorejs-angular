@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -26,7 +25,7 @@ import { copyTableFilterField, copyTableFilterState, type TableFilterState } fro
 import type { SdTableFilterSession } from '../../../services/table-filter/table-filter-session';
 import type { SdTableQueryContext } from '../../../services/table-filter/table-query-bar.util';
 import { cloneTableFilterValue } from '../../../services/table-filter/table-filter-value.util';
-import { SdTableSheetHistory, sdTableSheetSwipe } from '../../mobile-sheet/mobile-sheet';
+import { injectSdTableSheetHistory, sdTableSheetSwipe } from '../../mobile-sheet/mobile-sheet';
 import { SdTableMobileFilterFieldComponent } from './mobile-filter-field.component';
 
 /**
@@ -53,7 +52,7 @@ export class SdTableMobileFieldSheetComponent {
   readonly #i18n = inject(I18nService);
   protected readonly text = (key: Parameters<typeof sdTableMobileFilterText>[1]) => sdTableMobileFilterText(this.#i18n, key);
   readonly #changes = inject(ChangeDetectorRef);
-  readonly #history = new SdTableSheetHistory(inject(DOCUMENT).defaultView, inject(ElementRef).nativeElement);
+  readonly #history = injectSdTableSheetHistory();
   readonly ctx = input<SdTableQueryContext>();
   readonly autoId = computed(() => {
     const base = this.autoIdInput();

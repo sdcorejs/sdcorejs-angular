@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -29,7 +28,7 @@ import {
   type SdTableMobileFilterItem,
   type SdTableMobileFilterModel,
 } from '../../../services/table-filter/table-mobile-filter.util';
-import { SdTableSheetHistory, sdTableSheetSwipe } from '../../mobile-sheet/mobile-sheet';
+import { injectSdTableSheetHistory, sdTableSheetSwipe } from '../../mobile-sheet/mobile-sheet';
 import { SdTableMobileFilterFieldComponent } from './mobile-filter-field.component';
 import { sdTableMobileFilterSummary } from './mobile-filter-summary';
 
@@ -79,7 +78,7 @@ export class MobileFilterComponent {
   readonly #i18n = inject(I18nService);
   protected readonly text = (key: Parameters<typeof sdTableMobileFilterText>[1]) => sdTableMobileFilterText(this.#i18n, key);
   readonly #injector = inject(Injector);
-  readonly #history = new SdTableSheetHistory(inject(DOCUMENT).defaultView, inject(ElementRef).nativeElement);
+  readonly #history = injectSdTableSheetHistory();
 
   // ==========================================
   // 4. COMPUTED

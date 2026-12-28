@@ -278,6 +278,40 @@ test.describe('sd-table phone filter sheet (MM-02)', () => {
     expect(await box('apply')).toEqual(apply);
   });
 
+  // The docs restore the scroll position with the router, which scrolls to the top on the history step of a closing sheet.
+  test('closing a sheet keeps the page where it is', async ({ page }) => {
+    const root = await open(page, 'example-loc-va-sap-xep-tren-dien-thoai');
+    const opener = root.locator(`[data-autoid="${T}-mobile-filter"]`);
+    await opener.scrollIntoViewIfNeeded();
+    const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+    // The page scrolls smoothly: measure once it rests.
+    const moved = async () => {
+      const before = await scrollY();
+      await page.waitForTimeout(200);
+      return (await scrollY()) - before;
+    };
+    await expect.poll(moved).toBe(0);
+    const before = await scrollY();
+    expect(before).toBeGreaterThan(500);
+    const closed = async () => {
+      await expect(page.locator('.sd-modal-root')).toHaveCount(0);
+      await page.waitForTimeout(300);
+      await expect.poll(moved).toBe(0);
+      expect(await scrollY()).toBe(before);
+    };
+
+    await opener.click();
+    await button(page, 'cancel').click();
+    await closed();
+    await openSheet(page, root, 'code');
+    await button(page, 'apply').click();
+    await closed();
+    await opener.click();
+    await expect(button(page, 'cancel')).toBeVisible();
+    await page.evaluate(() => history.back());
+    await closed();
+  });
+
   test('onChange of a search filter runs on Áp dụng, not while the draft is edited, and not after Huỷ', async ({ page }) => {
     const root = await open(page, 'example-loc-va-sap-xep-tren-dien-thoai');
     const status = root.locator('app-table-mobile-data-demo > p[role="status"]');
