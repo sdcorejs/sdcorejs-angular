@@ -983,7 +983,7 @@
                   [autoId]="_autoId ? _autoId + '-mobile-filter-open' : null"
                   class="mr-8"
                   prefixIcon="filter_alt"
-                  [title]="_mobileCards ? ('core.component.table.filter' | sdTranslate) : undefined"
+                  [tooltip]="mobileFilterLabel()"
                   (click)="_mobileFilter.open()"
                   type="text">
                 </sd-button>
