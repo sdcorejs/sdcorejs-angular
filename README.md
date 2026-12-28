@@ -29,7 +29,7 @@ Mẫu bộ lọc cũ truyền kết quả dịch rỗng vào [SdInput](https://g
 | 2 · Tên trong Chrome | Đạt | Tên đổi tại chỗ ở [bảng đã nhập](ui/v22/field-early/table-field/accessibility.json) và [thẻ để trống](ui/v22/field-empty/cards-field/accessibility.json). Đã đảo thứ tự thao tác trên cả hai giao diện. |
 | 3 · Tương tác | Đạt | [Đổi VI → EN → VI](ui/v22/field-early/cards-field/accessibility.json), [mở sau khi tải](ui/v22/field-reference/cards-field/accessibility.json), [quay lại và áp dụng](ui/extras/edits/table-field/accessibility.json), [hủy, lọc và xóa](ui/extras/filter/pixel7/cards-cold/accessibility.json), [tiêu đề và nút](ui/extras/sheet/table/accessibility.json). |
 | 4 · Tương thích | Đạt | [Bảng và thẻ ở 5 ngôn ngữ, các chiều rộng biên](ui/extras/sizes/results.json), [desktop và tắt lọc](ui/extras/filter/results.json), [các kiểu dùng chung nhãn](ui/extras/kinds/results.json). `check:sync` đạt. |
-| 5 · Kiểm chứng và bàn giao | Đạt tại máy cục bộ | [Gói và bundle](results/packages.json), [test cục bộ](results/local.json), [CI](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966) và [hồ sơ từng job](results/ci.json). |
+| 5 · Kiểm chứng và bàn giao | Đạt | [Gói và bundle](results/packages.json), [test cục bộ](results/local.json), [CI](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966) và [hồ sơ từng job](results/ci.json). |
 
 ## Kiểm tra các gói cục bộ
 
@@ -44,7 +44,14 @@ Các số `*.2.15` là phiên bản trong manifest của workspace. Bốn tarbal
 
 Hai dòng v20 và v21 còn chạy toàn bộ nhóm `components/table`, mỗi dòng đạt 1.949/1.949 ca. Cả 297 test script ở root, kiểm tra màu SCSS và hai kiểm tra TypeScript cho ứng dụng dùng bảng đều đạt. Các bộ có ca trùng nhau nên không cộng thành tổng.
 
-[GitHub Actions](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966) lưu trạng thái, các bước và kết quả cuối cùng trên commit này. Xem [chỉ mục 7 job](results/ci.json) và kết luận trên [PR #246](https://github.com/sdcorejs/sdcorejs-angular/pull/246). CI chạy bộ test đầy đủ có đo độ bao phủ trên v19 và v22. Trên v20 và v21, danh sách test chọn sẵn của CI chưa bao gồm bảng nên có thêm phép kiểm tra toàn bộ nhóm bảng ở máy cục bộ.
+[GitHub Actions đạt 7/7 job](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966) tại `7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62`. [Kết quả từng job](results/ci.json) và [PR #246](https://github.com/sdcorejs/sdcorejs-angular/pull/246).
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| [v19](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494325) và [v22](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494601) | Mỗi dòng 11.820 ca đạt, 1 ca bỏ qua. Độ bao phủ dòng 90,84%. |
+| [v20](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494300) và [v21](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494281) | Mỗi dòng 1.643 ca đạt. Danh sách chọn sẵn của CI chưa bao gồm bảng nên có thêm phép kiểm tra toàn bộ nhóm bảng ở máy cục bộ. |
+| [Showcase E2E](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858493786) | 500 ca đạt, 145 bỏ qua, 1 ca đạt sau khi chạy lại ở múi giờ Bangkok. [Ca kiểm thử Record 360](https://github.com/sdcorejs/sdcorejs-angular/blob/7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62/showcase/e2e/pattern/record-360.e2e.ts#L50) kiểm tra tải lại một thẻ và ẩn liên kết khi không có quan hệ. |
+| [Đồng bộ](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494519) và [script của repo](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494494) | Cả hai job đều đạt. |
 
 ## Phạm vi và giới hạn
 
