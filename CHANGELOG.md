@@ -521,6 +521,7 @@ Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.
 - On a phone, changing the page shows the top of the table when it is out of view. The new page used to open at its end. `reload()` and pull to refresh keep the position.
 - The page buttons and the page-size selector have a name while the translations load, and an open table takes new labels when they arrive or the language changes. A table opened before the catalog was ready kept buttons without an accessible name.
 - On a phone, the icon-only filter button of a table without cards has an accessible name and a tooltip. Both this button and the **Filters** chip of a table with cards read `Filter` until the translations load.
+- On a phone, a filter sheet opened while the translations load has its title, with the focus on it, and named buttons. It had no header, and its buttons were empty until the translations arrived.
 - A `sdTableFooterDef` cell lines up with its header and data cells. Its side padding was 16px instead of 8px.
 - The commands in the row action sheet are readable in dark mode and with every palette. They took Material's own text colour.
 - On a phone, the filter chips and the "more fields" button take their text, hover and ripple colours from `--sd-*` tokens and keep their own padding. They could show Material's default blue and 16px of padding, depending on which stylesheet loaded last; the sort icon then sat against the edge of its chip.

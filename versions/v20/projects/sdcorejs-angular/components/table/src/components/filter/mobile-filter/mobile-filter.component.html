@@ -6,7 +6,7 @@
 <sd-modal
   #sheet
   view="bottom-sheet"
-  [title]="'core.component.table.filter' | sdTranslate"
+  [title]="text('core.component.table.filter')"
   [autoId]="_autoId ? _autoId + 'sheet' : undefined"
   hideClose
   [disableBackdropClose]="false"
@@ -21,7 +21,7 @@
           mat-icon-button
           type="button"
           class="sd-mobile-sheet-icon"
-          [attr.aria-label]="'core.common.back' | sdTranslate"
+          [attr.aria-label]="text('core.common.back')"
           [attr.data-autoid]="_autoId ? _autoId + 'back' : null"
           (click)="back()">
           <sd-icon name="arrow_back" size="22px"></sd-icon>
@@ -33,14 +33,14 @@
             type="text"
             color="primary"
             size="md"
-            [title]="'core.component.table.mobile.clear-field' | sdTranslate"
+            [title]="text('core.component.table.mobile.clear-field')"
             (click)="clearPage()"></sd-button>
         }
       } @else {
         <!-- No ✕ here: Hủy in the footer closes the sheet. -->
         <div class="sd-mobile-filter-heading">
           <!-- why: Material focuses the first tabbable element on open; the title keeps Clear all from showing its focus fill. -->
-          <h2 class="sd-mobile-sheet-title" tabindex="-1" cdkFocusInitial>{{ 'core.component.table.filter' | sdTranslate }}</h2>
+          <h2 class="sd-mobile-sheet-title" tabindex="-1" cdkFocusInitial>{{ text('core.component.table.filter') }}</h2>
           @if (_count) {
             <span class="sd-mobile-sheet-subtitle">{{ 'core.component.table.mobile.filter-count' | sdTranslate: { count: _count } }}</span>
           }
@@ -51,7 +51,7 @@
           color="primary"
           size="md"
           [disabled]="!canClearAll()"
-          [title]="'core.component.query-bar.clear' | sdTranslate"
+          [title]="text('core.component.query-bar.clear')"
           (click)="clearAll()"></sd-button>
       }
     </div>
@@ -105,7 +105,7 @@
         type="fill"
         color="primary"
         size="md"
-        [title]="'core.component.table.mobile.done' | sdTranslate"
+        [title]="text('core.component.table.mobile.done')"
         (click)="back()"></sd-button>
     } @else {
       <sd-button
@@ -113,7 +113,7 @@
         [autoId]="_autoId ? _autoId + 'cancel' : null"
         type="outline"
         size="md"
-        [title]="'core.common.cancel' | sdTranslate"
+        [title]="text('core.common.cancel')"
         (click)="onCancel()"></sd-button>
       <sd-button
         class="sd-mobile-sheet-apply"
@@ -121,7 +121,7 @@
         type="fill"
         color="primary"
         size="md"
-        [title]="'core.component.table.apply' | sdTranslate"
+        [title]="text('core.component.table.apply')"
         (click)="onApply()"></sd-button>
     }
   </div>

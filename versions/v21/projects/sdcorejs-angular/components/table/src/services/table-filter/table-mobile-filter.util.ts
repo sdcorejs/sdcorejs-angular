@@ -1,5 +1,5 @@
 import type { SdQueryField } from '@sdcorejs/angular/components/query-bar';
-import type { I18nService } from '@sdcorejs/angular/i18n';
+import type { I18nKey, I18nService } from '@sdcorejs/angular/i18n';
 import type { Operator } from '@sdcorejs/utils/models';
 import type { SdTableFilterDefDirective } from '../../directives/sd-table-filter-def.directive';
 import type { SdTableColumnAnyRow } from '../../models/table-column.model';
@@ -46,6 +46,26 @@ export interface SdTableMobileFilterModel {
   items: SdTableMobileFilterItem[];
 }
 
+/** Title and button names of the filter openers and sheets until the lazy catalog arrives. */
+const SD_TABLE_MOBILE_FILTER_TEXTS = {
+  'core.common.back': 'Back',
+  'core.common.cancel': 'Cancel',
+  'core.component.query-bar.clear': 'Clear all',
+  'core.component.table.apply': 'Apply',
+  'core.component.table.filter': 'Filter',
+  'core.component.table.mobile.clear-field': 'Clear',
+  'core.component.table.mobile.done': 'Done',
+} satisfies Partial<Record<I18nKey, string>>;
+
+/**
+ * Translated text, or its English name while the catalog is pending. An empty title would also drop the header of the
+ * sheet, with its Clear button and the title that takes the focus.
+ */
+export function sdTableMobileFilterText(i18n: I18nService, key: keyof typeof SD_TABLE_MOBILE_FILTER_TEXTS): string {
+  const text = i18n.t(key);
+  return text.trim() && text !== key ? text : SD_TABLE_MOBILE_FILTER_TEXTS[key];
+}
+
 /** Keep the opener named before the lazy catalog arrives, including the chip with zero active filters. */
 export function sdTableMobileFilterLabel(i18n: I18nService, count?: number): string {
   if (count !== undefined) {
@@ -53,9 +73,7 @@ export function sdTableMobileFilterLabel(i18n: I18nService, count?: number): str
     const label = i18n.t(key, { count });
     if (label.trim() && label !== key) return label;
   }
-  const key = 'core.component.table.filter';
-  const title = i18n.t(key);
-  return title.trim() && title !== key ? title : 'Filter';
+  return sdTableMobileFilterText(i18n, 'core.component.table.filter');
 }
 
 /**

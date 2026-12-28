@@ -26,6 +26,7 @@ import {
   sdTableMobileFilterActive,
   sdTableMobileFilterClear,
   sdTableMobileFilterClearable,
+  sdTableMobileFilterText,
   type SdTableMobileFilterItem,
   type SdTableMobileFilterModel,
 } from '../../../services/table-filter/table-mobile-filter.util';
@@ -75,6 +76,7 @@ export class MobileFilterComponent {
   readonly labels = new ɵSdQueryChipLabels();
   readonly #summary = sdTableMobileFilterSummary();
   readonly #i18n = inject(I18nService);
+  protected readonly text = (key: Parameters<typeof sdTableMobileFilterText>[1]) => sdTableMobileFilterText(this.#i18n, key);
   readonly #injector = inject(Injector);
   readonly #history = new SdTableSheetHistory(inject(DOCUMENT).defaultView, inject(ElementRef).nativeElement);
 

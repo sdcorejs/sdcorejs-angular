@@ -15,8 +15,12 @@ import {
 import { SdButton } from '@sdcorejs/angular/components/button';
 import { SdModal } from '@sdcorejs/angular/components/modal';
 import { ɵSdQueryChipLabels } from '@sdcorejs/angular/components/query-bar';
-import { SdTranslatePipe } from '@sdcorejs/angular/i18n';
-import { sdTableMobileFilterClear, type SdTableMobileFilterItem } from '../../../services/table-filter/table-mobile-filter.util';
+import { I18nService } from '@sdcorejs/angular/i18n';
+import {
+  sdTableMobileFilterClear,
+  sdTableMobileFilterText,
+  type SdTableMobileFilterItem,
+} from '../../../services/table-filter/table-mobile-filter.util';
 import { copyTableFilterField, copyTableFilterState, type TableFilterState } from '../../../services/table-filter/table-filter-place.util';
 import type { SdTableFilterSession } from '../../../services/table-filter/table-filter-session';
 import type { SdTableQueryContext } from '../../../services/table-filter/table-query-bar.util';
@@ -31,7 +35,7 @@ import { SdTableMobileFilterFieldComponent } from './mobile-filter-field.compone
 @Component({
   selector: 'sd-table-mobile-field-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SdModal, SdButton, SdTranslatePipe, SdTableMobileFilterFieldComponent],
+  imports: [SdModal, SdButton, SdTableMobileFilterFieldComponent],
   templateUrl: './mobile-field-sheet.component.html',
   styleUrl: './mobile-field-sheet.component.scss',
 })
@@ -45,6 +49,8 @@ export class SdTableMobileFieldSheetComponent {
   readonly item = signal<SdTableMobileFilterItem | undefined>(undefined);
   readonly working = signal<TableFilterState | undefined>(undefined);
   readonly revision = signal(0);
+  readonly #i18n = inject(I18nService);
+  protected readonly text = (key: Parameters<typeof sdTableMobileFilterText>[1]) => sdTableMobileFilterText(this.#i18n, key);
   readonly #changes = inject(ChangeDetectorRef);
   readonly #history = new SdTableSheetHistory(inject(DOCUMENT).defaultView, inject(ElementRef).nativeElement);
   readonly ctx = input<SdTableQueryContext>();

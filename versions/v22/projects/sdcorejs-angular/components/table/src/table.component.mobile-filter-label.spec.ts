@@ -1,5 +1,6 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { signal } from '@angular/core';
-import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { I18N_STORAGE_KEY, I18nCatalog, I18nService, provideSdI18n, SD_I18N_PRELOADED } from '@sdcorejs/angular/i18n';
 import { EN_MESSAGES } from '@sdcorejs/angular/i18n/locales/en';
@@ -77,6 +78,85 @@ describe('SdTable mobile filter opener', () => {
       fixture.destroy();
     }));
   }
+
+  /** Opens a sheet while the catalog is pending; `release` lets it arrive. */
+  function openSheet(cards: boolean, trigger: string) {
+    // why: real pushState / go would leave history entries and late popstate events for the next spec.
+    spyOn(history, 'pushState');
+    spyOn(history, 'go').and.callFake(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    let resolve!: (messages: I18nCatalog) => void;
+    const pending = new Promise<I18nCatalog>(done => (resolve = done));
+    TestBed.configureTestingModule({ providers: [provideSdI18n({ defaultLanguage: 'vi', loaders: { vi: () => pending } })] });
+    const { fixture } = open(cards);
+    tick(200);
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(`button[data-autoid$="${trigger}"]`)!.click();
+    settle(fixture);
+    const release = () => {
+      resolve(VI_MESSAGES);
+      settle(fixture);
+    };
+    return { fixture, release, overlay: TestBed.inject(OverlayContainer).getContainerElement() };
+  }
+
+  function settle(fixture: ComponentFixture<unknown>) {
+    fixture.detectChanges();
+    tick(500);
+    flush();
+    fixture.detectChanges();
+  }
+
+  /** Accessible names of the buttons of a sheet, in DOM order, without the rows of the filter list. */
+  const names = (overlay: HTMLElement) =>
+    Array.from(overlay.querySelectorAll<HTMLButtonElement>('.sd-mobile-sheet-head button, .sd-mobile-sheet-footer button')).map(
+      button => button.getAttribute('aria-label') || button.textContent!.trim()
+    );
+
+  it('opens the filter sheet with a focused title and named buttons before the catalog arrives', fakeAsync(() => {
+    const { fixture, overlay, release } = openSheet(false, '-mobile-filter-open');
+    const title = overlay.querySelector<HTMLElement>('h2.sd-mobile-sheet-title')!;
+    expect(title?.textContent?.trim()).toBe('Filter');
+    expect(document.activeElement).toBe(title);
+    expect(names(overlay)).toEqual(['Clear all', 'Cancel', 'Apply']);
+
+    release();
+    expect(overlay.querySelector('h2.sd-mobile-sheet-title')).toBe(title);
+    expect(title.textContent?.trim()).toBe(VI_MESSAGES['core.component.table.filter']);
+    expect(document.activeElement).toBe(title);
+    expect(names(overlay)).toEqual([
+      VI_MESSAGES['core.component.query-bar.clear'],
+      VI_MESSAGES['core.common.cancel'],
+      VI_MESSAGES['core.component.table.apply'],
+    ]);
+    fixture.destroy();
+  }));
+
+  it('names the buttons of a filter page before the catalog arrives', fakeAsync(() => {
+    const { fixture, overlay, release } = openSheet(false, '-mobile-filter-open');
+    overlay.querySelector<HTMLButtonElement>('.sd-mobile-filter-row')!.click();
+    settle(fixture);
+    expect(names(overlay)).toEqual(['Back', 'Clear', 'Done']);
+    release();
+    expect(names(overlay)).toEqual([
+      VI_MESSAGES['core.common.back'],
+      VI_MESSAGES['core.component.table.mobile.clear-field'],
+      VI_MESSAGES['core.component.table.mobile.done'],
+    ]);
+    fixture.destroy();
+  }));
+
+  it('names the buttons of the sheet of one filter before the catalog arrives', fakeAsync(() => {
+    const { fixture, overlay, release } = openSheet(true, '-mobile-filter-code');
+    expect(overlay.querySelector('h2.sd-mobile-sheet-title')?.textContent?.trim()).toBe('Code');
+    expect(names(overlay)).toEqual(['Clear', 'Cancel', 'Apply']);
+    release();
+    expect(names(overlay)).toEqual([
+      VI_MESSAGES['core.component.table.mobile.clear-field'],
+      VI_MESSAGES['core.common.cancel'],
+      VI_MESSAGES['core.component.table.apply'],
+    ]);
+    fixture.destroy();
+  }));
 
   it('names the table icon without a host initializer and hides it on desktop', async () => {
     const { fixture, opener } = open(false);
