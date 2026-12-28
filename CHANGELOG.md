@@ -34,7 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [3.15] - 2026-12-27
+## [3.15] - 2026-12-28
 
 Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.3.14`.
 

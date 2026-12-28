@@ -65,7 +65,7 @@ export const SHOWCASE_CHANGELOG_RELEASES = [
     "id": "release-3-15",
     "title": "Release 3.15",
     "suffix": "3.15",
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "anchor": "release-3-15",
     "unreleased": false,
     "packageVersions": [

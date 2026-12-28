@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "suffix": "3.15",
   "baselineSuffix": "3.14",
-  "reviewedSourceSha": "fa385166d3cb3829b2b6101e40d66ffbaca71d23",
-  "artifactSource": "Linux tarballs from the first 3.15 tag run, built from a clean dependency install on Node 24.22.1 with npm 11.5.1. Candidate SHA-256, SHA-1 and npm integrity match retained metadata. Same-major 3.14 baselines are packed from the npm registry. The release workflow compares its independently packed candidates with these normalized fingerprints.",
+  "reviewedSourceSha": "0d2483117de9245938f64729a1543d0659a6aad2",
+  "artifactSource": "Linux tarballs from the second 3.15 tag run, built from a clean dependency install on Node 24.22.1 with npm 11.5.1. Candidate SHA-256, SHA-1 and npm integrity match retained metadata. Same-major 3.14 baselines are packed from the npm registry. The release workflow compares its independently packed candidates with these normalized fingerprints.",
   "targets": {
     "19.3.15": {
       "version": "19.3.15",
@@ -18,11 +18,11 @@
       },
       "files": {
         "baseline": "c310236ccffb9032dbf6ecb88ecaec9759e0f2519d247d6b626ef91131356687",
-        "candidate": "d610cc1e1916144b89fa504beb67db45c7c251eb2fe2ce07721b59d5c72ea6a1"
+        "candidate": "7ce515f5aefa7ff74cae8b6ce2730499a763a8b6cfd4e18c1e55279b617c74b7"
       },
       "publicSurface": {
         "baseline": "67de064cabd416e9ac5860297a7e29a7020194f3e9f4a0bf6fa2446bcc1e6962",
-        "candidate": "3855ae61077db34a681d16894b1e4ec86a3f9daaa0d7f4d2a6e56baccb2cf8d3"
+        "candidate": "c42ba53c11e41ccf7e60bc00e4d2e8c93c6051e17f9fb0b6b5f2bf111b554c6e"
       }
     },
     "20.3.15": {
@@ -42,7 +42,7 @@
       },
       "publicSurface": {
         "baseline": "e405f7ebef551476e056115b99f9102f2df0ef4513e5bd9db62fcc732ae7d675",
-        "candidate": "7dcaf3e95246a1d7a268dacff78c61809645f399c35cc94e18b310c78d8e1cb9"
+        "candidate": "5470dc3fdbfe7f521d4335a6c29c9c238bef5496b9ce33a25dfd5bc752e74a87"
       }
     },
     "21.3.15": {
@@ -62,7 +62,7 @@
       },
       "publicSurface": {
         "baseline": "dc74cc4aaa5edb07e56beefd775ed1479b03d1b0e42702dd666c7355cc620e8d",
-        "candidate": "ebd46287b7bda3248105483b86dd36c5d993ba09b5527bd814a4555cc506bb52"
+        "candidate": "aabe8600a42777f6c56bca3e84793076199249301f145743347c22117a543576"
       }
     },
     "22.3.15": {
@@ -82,7 +82,7 @@
       },
       "publicSurface": {
         "baseline": "a979174786fa893f1a55826d683f3418471e3bfa98ae29897754393e4509ef6a",
-        "candidate": "0b7bdffee816b7ac5fb409a3452f8aa6b6e9e7b9c324b1dcee9041ba51574dd6"
+        "candidate": "63505ccea6ea07f0ec5f18795bf208067321d3b1467ae292e90e175d0ea8361a"
       }
     }
   }
