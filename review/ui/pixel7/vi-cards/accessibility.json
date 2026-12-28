@@ -1,0 +1,93 @@
+{
+  "device": "pixel7",
+  "lang": "vi",
+  "view": "cards",
+  "requested": "chunk-Bkd_F8Mj.js",
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "captures": [
+    {
+      "step": "01-wait",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nFilter",
+          "label": "Filter",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - toolbar \"Filter\":\n    - button \"Filter\"\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    },
+    {
+      "step": "02-ready",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nBộ lọc",
+          "label": "Bộ lọc, 0 đang lọc",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Bộ lọc\":\n    - button \"Bộ lọc, 0 đang lọc\": Bộ lọc\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    },
+    {
+      "step": "03-space",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nBộ lọc",
+          "label": "Bộ lọc, 0 đang lọc",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "H2",
+        "autoId": null
+      },
+      "aria": "- dialog \"Bộ lọc\":\n  - heading \"Bộ lọc\" [level=2]\n  - button \"Xóa tất cả\" [disabled]\n  - list:\n    - listitem:\n      - button \"Mã Tất cả\"\n    - listitem:\n      - button \"Sản phẩm Tất cả\"\n  - button \"Hủy\"\n  - button \"Áp dụng\""
+    },
+    {
+      "step": "04-escape",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nBộ lọc",
+          "label": "Bộ lọc, 0 đang lọc",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Bộ lọc\":\n    - button \"Bộ lọc, 0 đang lọc\": Bộ lọc\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    },
+    {
+      "step": "05-switch",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nFilter",
+          "label": "Filters, 0 active",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · en · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Filter\":\n    - button \"Filters, 0 active\": Filter\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "view": "table",
+    "variation": "normal",
+    "browser": "159.0.8154.113",
+    "captures": 7,
+    "expected": "Bộ lọc",
+    "count": 0
+  },
+  {
+    "view": "cards",
+    "variation": "normal",
+    "browser": "159.0.8154.113",
+    "captures": 11,
+    "expected": "Bộ lọc, 0 đang lọc",
+    "count": 2
+  },
+  {
+    "view": "cards",
+    "variation": "missingRich",
+    "browser": "159.0.8154.113",
+    "captures": 3,
+    "expected": "Bộ lọc",
+    "count": 0
+  },
+  {
+    "view": "table",
+    "variation": "missingBoth",
+    "browser": "159.0.8154.113",
+    "captures": 3,
+    "expected": "Filter",
+    "count": 0
+  },
+  {
+    "view": "cards",
+    "variation": "missingBoth",
+    "browser": "159.0.8154.113",
+    "captures": 3,
+    "expected": "Filter",
+    "count": 0
+  },
+  {
+    "view": "table",
+    "variation": "blank",
+    "browser": "159.0.8154.113",
+    "captures": 3,
+    "expected": "Filter",
+    "count": 0
+  },
+  {
+    "view": "cards",
+    "variation": "blank",
+    "browser": "159.0.8154.113",
+    "captures": 3,
+    "expected": "Filter",
+    "count": 0
+  },
+  {
+    "view": "table",
+    "variation": "literal",
+    "browser": "159.0.8154.113",
+    "captures": 3,
+    "expected": "Filter",
+    "count": 0
+  },
+  {
+    "view": "cards",
+    "variation": "literal",
+    "browser": "159.0.8154.113",
+    "captures": 3,
+    "expected": "Filter",
+    "count": 0
+  },
+  {
+    "view": "table",
+    "variation": "failed",
+    "browser": "159.0.8154.113",
+    "captures": 3,
+    "expected": "Filter",
+    "count": 0
+  },
+  {
+    "view": "cards",
+    "variation": "failed",
+    "browser": "159.0.8154.113",
+    "captures": 3,
+    "expected": "Filter",
+    "count": 0
+  }
+]

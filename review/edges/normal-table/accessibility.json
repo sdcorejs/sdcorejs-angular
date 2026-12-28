@@ -1,0 +1,140 @@
+{
+  "view": "table",
+  "variation": "normal",
+  "browser": "159.0.8154.113",
+  "captures": [
+    {
+      "step": "01-wait",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Bảng · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\"\n        - columnheader \"Sản phẩm\"\n    - rowgroup:\n      - row \"SP-001 Bút chì\":\n        - cell \"SP-001\"\n        - cell \"Bút chì\"\n      - row:\n        - cell\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n      - row \"SP-003 Thước kẻ\":\n        - cell \"SP-003\"\n        - cell \"Thước kẻ\"\n      - row:\n        - cell\n      - row \"SP-004 Sổ tay\":\n        - cell \"SP-004\"\n        - cell \"Sổ tay\"\n      - row:\n        - cell\n  - button \"Filter\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-button-components-table-products-mobile-filter-open",
+          "text": "filter_alt",
+          "label": "Filter",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-button-components-table-products-mobile-filter-open"
+      }
+    },
+    {
+      "step": "02-enter",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- dialog:\n  - list:\n    - listitem:\n      - button \"Mã\"\n    - listitem:\n      - button \"Sản phẩm\"\n  - button\n  - button",
+      "buttons": [
+        {
+          "id": "components-button-components-table-products-mobile-filter-open",
+          "text": "filter_alt",
+          "label": "Filter",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter-row-code"
+      }
+    },
+    {
+      "step": "03-escape",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Bảng · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\"\n        - columnheader \"Sản phẩm\"\n    - rowgroup:\n      - row \"SP-001 Bút chì\":\n        - cell \"SP-001\"\n        - cell \"Bút chì\"\n      - row:\n        - cell\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n      - row \"SP-003 Thước kẻ\":\n        - cell \"SP-003\"\n        - cell \"Thước kẻ\"\n      - row:\n        - cell\n      - row \"SP-004 Sổ tay\":\n        - cell \"SP-004\"\n        - cell \"Sổ tay\"\n      - row:\n        - cell\n  - button \"Filter\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-button-components-table-products-mobile-filter-open",
+          "text": "filter_alt",
+          "label": "Filter",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-button-components-table-products-mobile-filter-open"
+      }
+    },
+    {
+      "step": "04-result",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Bảng · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\"\n        - columnheader \"Sản phẩm\"\n    - rowgroup:\n      - row \"SP-001 Bút chì\":\n        - cell \"SP-001\"\n        - cell \"Bút chì\"\n      - row:\n        - cell\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n      - row \"SP-003 Thước kẻ\":\n        - cell \"SP-003\"\n        - cell \"Thước kẻ\"\n      - row:\n        - cell\n      - row \"SP-004 Sổ tay\":\n        - cell \"SP-004\"\n        - cell \"Sổ tay\"\n      - row:\n        - cell\n  - button \"Bộ lọc\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-button-components-table-products-mobile-filter-open",
+          "text": "filter_alt",
+          "label": "Bộ lọc",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-button-components-table-products-mobile-filter-open"
+      }
+    },
+    {
+      "step": "09-en",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Bảng · en · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Tìm sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\"\n        - columnheader \"Sản phẩm\"\n    - rowgroup:\n      - row \"SP-001 Bút chì\":\n        - cell \"SP-001\"\n        - cell \"Bút chì\"\n      - row:\n        - cell\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n      - row \"SP-003 Thước kẻ\":\n        - cell \"SP-003\"\n        - cell \"Thước kẻ\"\n      - row:\n        - cell\n      - row \"SP-004 Sổ tay\":\n        - cell \"SP-004\"\n        - cell \"Sổ tay\"\n      - row:\n        - cell\n  - button \"Filter\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-button-components-table-products-mobile-filter-open",
+          "text": "filter_alt",
+          "label": "Filter",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-button-components-table-products-mobile-filter-open"
+      }
+    },
+    {
+      "step": "10-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Bảng · en · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Tìm sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - text: Sản phẩm\n          - textbox\n    - rowgroup:\n      - row \"SP-001 Bút chì\":\n        - cell \"SP-001\"\n        - cell \"Bút chì\"\n      - row:\n        - cell\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n      - row \"SP-003 Thước kẻ\":\n        - cell \"SP-003\"\n        - cell \"Thước kẻ\"\n      - row:\n        - cell\n      - row \"SP-004 Sổ tay\":\n        - cell \"SP-004\"\n        - cell \"Sổ tay\"\n      - row:\n        - cell\n  - text: \"Showing: 1-4/4\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [],
+      "focus": {
+        "tag": "BODY",
+        "autoId": null
+      }
+    },
+    {
+      "step": "11-mobile",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Bảng · en · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Tìm sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\"\n        - columnheader \"Sản phẩm\"\n    - rowgroup:\n      - row \"SP-001 Bút chì\":\n        - cell \"SP-001\"\n        - cell \"Bút chì\"\n      - row:\n        - cell\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n      - row \"SP-003 Thước kẻ\":\n        - cell \"SP-003\"\n        - cell \"Thước kẻ\"\n      - row:\n        - cell\n      - row \"SP-004 Sổ tay\":\n        - cell \"SP-004\"\n        - cell \"Sổ tay\"\n      - row:\n        - cell\n  - button \"Filter\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-button-components-table-products-mobile-filter-open",
+          "text": "filter_alt",
+          "label": "Filter",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "BODY",
+        "autoId": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "baseline": "96610f36209b4e4d609a0b23d50884937e84b773",
+  "source": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+  "originalEvidence": "25adffcaaa95cc33fcf6daede96c949bc28610b1",
+  "filesChecked": 28,
+  "checksumsInOriginalManifest": 87,
+  "ui": {
+    "identicalJson": 16,
+    "identicalImages": 49,
+    "differentImages": [
+      {
+        "path": "after/pixel7/cards-cold/09-code.png",
+        "original": "222e6255008c1ccc15dd0da9b4ae145dccf2d3d281a5aa6adec377f49384ba03",
+        "replay": "80fe0880aeff01a234b7c09d21ed37355d75b5e36b362608fa1a39b0826fbff9"
+      }
+    ]
+  },
+  "checkI18n": [
+    {
+      "name": "base-i18n.log",
+      "exit": 1,
+      "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343"
+    },
+    {
+      "name": "v19-check-i18n.log",
+      "exit": 1,
+      "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343"
+    },
+    {
+      "name": "v20-check-i18n.log",
+      "exit": 1,
+      "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343"
+    },
+    {
+      "name": "v21-check-i18n.log",
+      "exit": 1,
+      "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343"
+    },
+    {
+      "name": "v22-check-i18n.log",
+      "exit": 1,
+      "sha256": "064c590cb1bf096ee2638558875adbaeb8463c005f68fabfb5576153c30cf343"
+    }
+  ]
+}

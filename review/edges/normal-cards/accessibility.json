@@ -1,0 +1,220 @@
+{
+  "view": "cards",
+  "variation": "normal",
+  "browser": "159.0.8154.113",
+  "captures": [
+    {
+      "step": "01-wait",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - toolbar \"Filter\":\n    - button \"Filter\"\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nFilter",
+          "label": "Filter",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      }
+    },
+    {
+      "step": "02-enter",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- dialog:\n  - list:\n    - listitem:\n      - button \"Mã\"\n    - listitem:\n      - button \"Sản phẩm\"\n  - button\n  - button",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nFilter",
+          "label": "Filter",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter-row-code"
+      }
+    },
+    {
+      "step": "03-escape",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - toolbar \"Filter\":\n    - button \"Filter\"\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nFilter",
+          "label": "Filter",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      }
+    },
+    {
+      "step": "04-result",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Bộ lọc\":\n    - button \"Bộ lọc, 0 đang lọc\": Bộ lọc\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nBộ lọc",
+          "label": "Bộ lọc, 0 đang lọc",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      }
+    },
+    {
+      "step": "05-field-code",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - button \"Bỏ chọn\"\n  - text: Chứa\n  - textbox: SP-002\n  - button \"Hủy\"\n  - button \"Áp dụng\"",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nBộ lọc",
+          "label": "Bộ lọc, 0 đang lọc",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "INPUT",
+        "autoId": "forms-input-components-table-products-mobile-filter-code-value"
+      }
+    },
+    {
+      "step": "06-one",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Bộ lọc\":\n    - button \"Bộ lọc, 1 đang lọc\": Bộ lọc\n    - 'button \"Mã: Chứa SP-002\"'\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-002\": SP-002 Giấy A4\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nBộ lọc\n1",
+          "label": "Bộ lọc, 1 đang lọc",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter-code"
+      }
+    },
+    {
+      "step": "07-field-name",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- dialog \"Sản phẩm\":\n  - heading \"Sản phẩm\" [level=2]\n  - button \"Bỏ chọn\"\n  - text: Chứa\n  - textbox: Giấy\n  - button \"Hủy\"\n  - button \"Áp dụng\"",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nBộ lọc\n1",
+          "label": "Bộ lọc, 1 đang lọc",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "INPUT",
+        "autoId": "forms-input-components-table-products-mobile-filter-name-value"
+      }
+    },
+    {
+      "step": "08-two",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Bộ lọc\":\n    - button \"Bộ lọc, 2 đang lọc\": Bộ lọc\n    - 'button \"Mã: Chứa SP-002\"'\n    - 'button \"Sản phẩm: Chứa Giấy\"'\n  - list:\n    - listitem \"SP-002\": SP-002 Giấy A4\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nBộ lọc\n2",
+          "label": "Bộ lọc, 2 đang lọc",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter-name"
+      }
+    },
+    {
+      "step": "09-en",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · en · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Filter\":\n    - button \"Filters, 2 active\": Filter\n    - 'button \"Mã: Contains SP-002\"'\n    - 'button \"Sản phẩm: Contains Giấy\"'\n  - list:\n    - listitem \"SP-002\": SP-002 Giấy A4\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nFilter\n2",
+          "label": "Filters, 2 active",
+          "focused": true
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "autoId": "components-table-products-mobile-filter"
+      }
+    },
+    {
+      "step": "10-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · en · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Tìm sản phẩm\n    - button \"Clear filters\"\n  - table:\n    - rowgroup:\n      - row \"Mã SP-002 Sản phẩm Giấy\":\n        - columnheader \"Mã SP-002\":\n          - text: Mã\n          - textbox: SP-002\n        - columnheader \"Sản phẩm Giấy\":\n          - text: Sản phẩm\n          - textbox: Giấy\n    - rowgroup:\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n  - text: \"Showing: 1-1/1\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [],
+      "focus": {
+        "tag": "BODY",
+        "autoId": null
+      }
+    },
+    {
+      "step": "11-mobile",
+      "viewport": {
+        "width": 412,
+        "height": 839
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · en · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Filter\":\n    - textbox \"Search\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Filter\":\n    - button \"Filters, 2 active\": Filter\n    - 'button \"Mã: Contains SP-002\"'\n    - 'button \"Sản phẩm: Contains Giấy\"'\n  - list:\n    - listitem \"SP-002\": SP-002 Giấy A4\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "buttons": [
+        {
+          "id": "components-table-products-mobile-filter",
+          "text": "tune\nFilter\n2",
+          "label": "Filters, 2 active",
+          "focused": false
+        }
+      ],
+      "focus": {
+        "tag": "BODY",
+        "autoId": null
+      }
+    }
+  ]
+}

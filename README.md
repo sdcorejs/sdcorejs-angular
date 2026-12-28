@@ -1,11 +1,15 @@
 # Nút mở bộ lọc trên điện thoại
 
-[Issue #241](https://github.com/sdcorejs/sdcorejs-angular/issues/241) · [PR #242](https://github.com/sdcorejs/sdcorejs-angular/pull/242) · [Nguồn e64ab3838](https://github.com/sdcorejs/sdcorejs-angular/commit/e64ab383842de6bbfae42feb2a23b169f0025cf9) · [CI 52125065405](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405) · [50 ảnh và DOM](gallery.md) · [SHA-256](SHA256SUMS.txt)
+[Issue #241](https://github.com/sdcorejs/sdcorejs-angular/issues/241) · [PR #242](https://github.com/sdcorejs/sdcorejs-angular/pull/242) · [Nguồn e64ab3838](https://github.com/sdcorejs/sdcorejs-angular/commit/e64ab383842de6bbfae42feb2a23b169f0025cf9) · [CI 52125065405](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52125065405) · [50 ảnh và DOM ban đầu](gallery.md) · [Review độc lập](review-242.md) · [Ảnh và DOM bổ sung](review-gallery.md) · [SHA-256](SHA256SUMS.txt)
 
 | Mốc kiểm tra | Git SHA |
 |---|---|
 | main trước sửa | [`96610f36209b4e4d609a0b23d50884937e84b773`](https://github.com/sdcorejs/sdcorejs-angular/commit/96610f36209b4e4d609a0b23d50884937e84b773) |
 | Nhánh `fix/241-mobile-filter-accessible-name` | [`e64ab383842de6bbfae42feb2a23b169f0025cf9`](https://github.com/sdcorejs/sdcorejs-angular/commit/e64ab383842de6bbfae42feb2a23b169f0025cf9) |
+
+## Kết quả review độc lập
+
+Agent xác nhận cả ba AC đều đạt trên cùng commit nguồn. [Hồ sơ review](review-242.md) ghi kết quả chạy lại và đối chứng. [Các ca bổ sung](review-gallery.md) gồm năm ngôn ngữ, phím Space, hai điều kiện cùng lúc và lỗi tải bản dịch. Khi mở trước lúc tải xong, phần **bên trong hộp thoại** còn thiếu tiêu đề và tên hai nút Hủy, Áp dụng ở cả bản nền lẫn PR. Đây là phát hiện ngoài phạm vi nút mở, xem [đối chứng trước](review/pending/before/table/accessibility.json) và [sau](review/pending/after/table/accessibility.json).
 
 ## Tiêu chí nghiệm thu
 
@@ -21,7 +25,7 @@ Trên [bảng thường](https://github.com/sdcorejs/sdcorejs-angular/blob/96610
 
 - Bảng thường truyền nhãn vào `tooltip` theo [quy ước của SdButton](https://github.com/sdcorejs/sdcorejs-angular/blob/e64ab383842de6bbfae42feb2a23b169f0025cf9/versions/v19/projects/sdcorejs-angular/components/button/src/button.component.ts#L292-L302). Nút vẫn chỉ hiện biểu tượng. Dạng thẻ giữ [chữ hiển thị và số bộ lọc đã áp dụng](https://github.com/sdcorejs/sdcorejs-angular/blob/e64ab383842de6bbfae42feb2a23b169f0025cf9/versions/v19/projects/sdcorejs-angular/components/table/src/components/mobile-toolbar/mobile-filter-chips.component.ts#L48-L56).
 - [Hàm chọn nhãn](https://github.com/sdcorejs/sdcorejs-angular/blob/e64ab383842de6bbfae42feb2a23b169f0025cf9/versions/v19/projects/sdcorejs-angular/components/table/src/services/table-filter/table-mobile-filter.util.ts#L49-L60) ưu tiên `core.component.table.mobile.filter-open` khi có số lượng, kể cả 0. Với nút biểu tượng hoặc khi thiếu bản dịch có số lượng, dùng `core.component.table.filter`. Nếu bản dịch trống hoặc chỉ trả lại khóa thì dùng `Filter`. Angular tính lại nhãn khi dữ liệu bản dịch hoặc số lượng thay đổi. Không thêm đăng ký sự kiện, không thay luồng khởi tạo của host.
-- Tự rà soát API với `SdButton` và `SdTableMobileFilterChipsComponent`. Giữ nguyên input, output, alias, payload sự kiện, các nhóm option, callback, giá trị mặc định, binding hai chiều, export và entry point. [So sánh gói v22](results/api.json) cho thấy trong 118 tệp khai báo và manifest chỉ có thêm một thuộc tính `protected` trên `SdTable`. Không đổi phân trang, dependency hoặc workflow. Chưa có review độc lập cho PR này.
+- Tự rà soát API với `SdButton` và `SdTableMobileFilterChipsComponent`. Giữ nguyên input, output, alias, payload sự kiện, các nhóm option, callback, giá trị mặc định, binding hai chiều, export và entry point. [So sánh gói v22](results/api.json) cho thấy trong 118 tệp khai báo và manifest chỉ có thêm một thuộc tính `protected` trên `SdTable`. Không đổi phân trang, dependency hoặc workflow. [Review độc lập ngày 28/12/2026](review-242.md) đã xác nhận tính tương thích API.
 
 ## Chứng cứ trên trình duyệt
 

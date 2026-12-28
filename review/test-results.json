@@ -1,0 +1,121 @@
+{
+  "source": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+  "baseline": "96610f36209b4e4d609a0b23d50884937e84b773",
+  "os": "Windows 11 Pro x64 10.0.26200",
+  "node": "v24.22.1",
+  "npm": "11.20.0",
+  "chrome": "159.0.8154.113",
+  "checks": [
+    {
+      "id": "sync",
+      "revision": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "cmd": "npm run check:sync",
+      "exit": 0,
+      "seconds": 70,
+      "message": "Version workspace sync check passed: v20, v21, v22 match v19."
+    },
+    {
+      "id": "v19",
+      "revision": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "cmd": "npm --prefix versions/v19 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../review-local/karma-v19.cjs",
+      "exit": 0,
+      "seconds": 214,
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 42 of 42 SUCCESS (4.209 secs / 4.113 secs)",
+      "total": "TOTAL: 42 SUCCESS",
+      "seed": "400543"
+    },
+    {
+      "id": "v20",
+      "revision": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "cmd": "npm --prefix versions/v20 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../review-local/karma-v20.cjs",
+      "exit": 0,
+      "seconds": 279,
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 42 of 42 SUCCESS (3.785 secs / 3.701 secs)",
+      "total": "TOTAL: 42 SUCCESS",
+      "seed": "70658"
+    },
+    {
+      "id": "v21",
+      "revision": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "cmd": "npm --prefix versions/v21 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../review-local/karma-v21.cjs",
+      "exit": 0,
+      "seconds": 218,
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 42 of 42 SUCCESS (3.966 secs / 3.88 secs)",
+      "total": "TOTAL: 42 SUCCESS",
+      "seed": "936960"
+    },
+    {
+      "id": "v22",
+      "revision": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "cmd": "npm --prefix versions/v22 test -- sdcorejs-angular --watch=false --browsers=ChromeHeadlessCI --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter-label.spec.ts --include=projects/sdcorejs-angular/components/table/src/table.component.mobile-filter.spec.ts --include=projects/sdcorejs-angular/testing/global-test-setup.spec.ts --karma-config=../../../review-local/karma-v22.cjs",
+      "exit": 0,
+      "seconds": 257,
+      "executed": "Chrome Headless 159.0.0.0 (Windows 10): Executed 42 of 42 SUCCESS (4.813 secs / 4.695 secs)",
+      "total": "TOTAL: 42 SUCCESS",
+      "seed": "315033"
+    },
+    {
+      "id": "locales",
+      "revision": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "cmd": "node review-local/locale-check.mjs review-local/ui",
+      "exit": 0,
+      "browser": "Chrome 159.0.8154.113",
+      "result": [
+        "PASS pixel7 vi table 5",
+        "PASS pixel7 vi cards 5",
+        "PASS desktop vi table 2",
+        "PASS desktop vi cards 2",
+        "PASS pixel7 en table 5",
+        "PASS pixel7 en cards 5",
+        "PASS desktop en table 2",
+        "PASS desktop en cards 2",
+        "PASS pixel7 ja table 5",
+        "PASS pixel7 ja cards 5",
+        "PASS desktop ja table 2",
+        "PASS desktop ja cards 2",
+        "PASS pixel7 ko table 5",
+        "PASS pixel7 ko cards 5",
+        "PASS desktop ko table 2",
+        "PASS desktop ko cards 2",
+        "PASS pixel7 zh table 5",
+        "PASS pixel7 zh cards 5",
+        "PASS desktop zh table 2",
+        "PASS desktop zh cards 2"
+      ]
+    },
+    {
+      "id": "edges",
+      "revision": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "cmd": "node review-local/edge-check.mjs review-local/edges",
+      "exit": 0,
+      "browser": "Chrome 159.0.8154.113",
+      "result": [
+        "PASS table normal { expected: 'Bộ lọc', count: 0, errors: [] }",
+        "PASS cards normal { expected: 'Bộ lọc, 0 đang lọc', count: 2, errors: [] }",
+        "PASS cards missingRich { expected: 'Bộ lọc', count: 0, errors: [] }",
+        "PASS table missingBoth { expected: 'Filter', count: 0, errors: [] }",
+        "PASS cards missingBoth { expected: 'Filter', count: 0, errors: [] }",
+        "PASS table blank { expected: 'Filter', count: 0, errors: [] }",
+        "PASS cards blank { expected: 'Filter', count: 0, errors: [] }",
+        "PASS table literal { expected: 'Filter', count: 0, errors: [] }",
+        "PASS cards literal { expected: 'Filter', count: 0, errors: [] }",
+        "PASS table failed { expected: 'Filter', count: 0, errors: [] }",
+        "PASS cards failed { expected: 'Filter', count: 0, errors: [] }"
+      ]
+    },
+    {
+      "id": "observe-sheet-before",
+      "revision": "96610f36209b4e4d609a0b23d50884937e84b773",
+      "cmd": "node review-local/inspect-sheet.mjs before review-local/pending",
+      "observation": "The inspection completed. Both views lack a heading and have two unnamed buttons until the catalog arrives.",
+      "captured": 8
+    },
+    {
+      "id": "observe-sheet-after",
+      "revision": "e64ab383842de6bbfae42feb2a23b169f0025cf9",
+      "cmd": "node review-local/inspect-sheet.mjs after review-local/pending",
+      "observation": "The inspection completed. Both views lack a heading and have two unnamed buttons until the catalog arrives.",
+      "captured": 8
+    }
+  ]
+}

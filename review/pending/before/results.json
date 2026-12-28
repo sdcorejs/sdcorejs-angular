@@ -1,0 +1,22 @@
+[
+  {
+    "dir": "before",
+    "view": "table",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "browser": "159.0.8154.113",
+    "captures": 4
+  },
+  {
+    "dir": "before",
+    "view": "cards",
+    "viewport": {
+      "width": 412,
+      "height": 839
+    },
+    "browser": "159.0.8154.113",
+    "captures": 4
+  }
+]

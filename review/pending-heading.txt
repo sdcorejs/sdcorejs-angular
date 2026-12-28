@@ -1,0 +1,33 @@
+Supplemental check outside the opener scope
+Source e64ab383842de6bbfae42feb2a23b169f0025cf9
+Chrome 159.0.8154.113, Pixel 7 emulation, first catalog request pending
+Assertion: await expect(dialog.getByRole("heading")).toBeFocused()
+
+FAIL table normal expect(locator).toBeFocused() failed
+Locator: getByRole('dialog').getByRole('heading')
+Expected: focused
+Timeout: 5000ms
+Error: element(s) not found
+ - dialog:
+  - list:
+    - listitem:
+      - button "Mã"
+    - listitem:
+      - button "Sản phẩm"
+  - button
+  - button []
+FAIL cards normal expect(locator).toBeFocused() failed
+Locator: getByRole('dialog').getByRole('heading')
+Expected: focused
+Timeout: 5000ms
+Error: element(s) not found
+ - dialog:
+  - list:
+    - listitem:
+      - button "Mã"
+    - listitem:
+      - button "Sản phẩm"
+  - button
+  - button []
+
+The before/after control in inspect-sheet.mjs records the actual heading and empty button counts.

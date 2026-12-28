@@ -1,0 +1,31 @@
+{
+  "device": "desktop",
+  "lang": "ko",
+  "view": "table",
+  "requested": "chunk-DXPk80nO.js",
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "captures": [
+    {
+      "step": "01-wait",
+      "buttons": [],
+      "focus": {
+        "tag": "BODY",
+        "autoId": null
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Bảng · ko · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - text: Sản phẩm\n          - textbox\n    - rowgroup:\n      - row \"SP-001 Bút chì\":\n        - cell \"SP-001\"\n        - cell \"Bút chì\"\n      - row:\n        - cell\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n      - row \"SP-003 Thước kẻ\":\n        - cell \"SP-003\"\n        - cell \"Thước kẻ\"\n      - row:\n        - cell\n      - row \"SP-004 Sổ tay\":\n        - cell \"SP-004\"\n        - cell \"Sổ tay\"\n      - row:\n        - cell\n  - text: 1-4/4\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    },
+    {
+      "step": "02-ready",
+      "buttons": [],
+      "focus": {
+        "tag": "BODY",
+        "autoId": null
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Bảng · ko · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"필터\":\n    - textbox \"검색\":\n      - /placeholder: Tìm sản phẩm\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\":\n          - text: Mã\n          - textbox\n        - columnheader \"Sản phẩm\":\n          - text: Sản phẩm\n          - textbox\n    - rowgroup:\n      - row \"SP-001 Bút chì\":\n        - cell \"SP-001\"\n        - cell \"Bút chì\"\n      - row:\n        - cell\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n      - row \"SP-003 Thước kẻ\":\n        - cell \"SP-003\"\n        - cell \"Thước kẻ\"\n      - row:\n        - cell\n      - row \"SP-004 Sổ tay\":\n        - cell \"SP-004\"\n        - cell \"Sổ tay\"\n      - row:\n        - cell\n  - text: \"표시 중: 1-4/4\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    }
+  ]
+}
