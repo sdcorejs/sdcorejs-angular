@@ -142,6 +142,25 @@ describe('SdQueryBuildChip', () => {
     expect(host.commitCount).toBe(1);
   });
 
+  it('keeps a two-digit selection count beside the first label while building a filter', async () => {
+    const items = Array.from({ length: 13 }, (_, index) => ({ id: index, name: 'Department number ' + index }));
+    const field = {
+      key: 'department',
+      label: 'Department',
+      type: 'values',
+      option: { items, valueField: 'id', displayField: 'name' },
+    } as SdQueryField;
+    host.building = { field, operator: 'IN', step: 'value', value: items.map(item => item.id) };
+    host.multiple = true;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const value = fixture.nativeElement.querySelector('.c-token-building .sd-inline-view') as HTMLElement;
+    expect(value.querySelector('.c-token-multi-head')?.textContent).toContain('Department number 0');
+    expect(value.querySelector('.c-token-multi-count')?.textContent).toBe('+12');
+  });
+
   // ---- 6: step='value', type='date', op='EQUAL' renders bare sd-date
   it("step='value' date + EQUAL → renders bare <sd-date>", () => {
     const field = { key: 'd', label: 'D', type: 'date' } as SdQueryField;

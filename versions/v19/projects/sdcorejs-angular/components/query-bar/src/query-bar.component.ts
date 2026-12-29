@@ -610,8 +610,13 @@ export class SdQueryBar {
 
   /** Rendered value text on a chip. */
   chipValueText(filter: Filter): string {
+    return this.formatChipValue(filter, 'summary');
+  }
+
+  protected formatChipValue(filter: Filter, part: 'label' | 'summary'): string {
     const field = this.fieldOf(filter);
     return ɵsdQueryChipValueText(filter, field, {
+      separateCount: part === 'label',
       t: (key, params) => this.#i18n.t(key, params),
       toFormat: (value, format) => this.#dateTime.toFormat(value, format),
       options: this.chipPopover()?.editingOptions() ?? [],

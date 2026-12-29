@@ -62,7 +62,15 @@
   }
 
   @if (_active) {
-    <span class="c-chip-value">{{ valueText() }}</span>
+    @let _valueText = valueText();
+    @if (extraCount(); as _extra) {
+      <span class="c-chip-value c-token-multi">
+        <span class="c-token-multi-head">{{ _valueText }}</span>
+        <span class="c-token-multi-count">+{{ _extra }}</span>
+      </span>
+    } @else {
+      <span class="c-chip-value">{{ _valueText }}</span>
+    }
   } @else if (_emptyText) {
     <span class="c-chip-value c-chip-value--empty">{{ _emptyText }}</span>
   }

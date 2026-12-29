@@ -1,3 +1,5 @@
+@use '../multi-value';
+
 // Inline-chip — completed token in inline mode (non string/number/seamless).
 //
 // why: parent's `.c-token*` rules are emulated-scoped to `<sd-query-bar>`'s view,
@@ -122,15 +124,7 @@ $qb-radius-chip:    var(--sd-radius-6, 6px);
   .sd-suffix-icon { display: none; }
 }
 
-.c-token-multi-head {
-  display: inline-block;
-  line-height: 22px;
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: bottom;
-}
+@include multi-value.inline-select;
 
 // Boolean true/false toggle — pill native buttons (NOT sd-button).
 // why: mat-button MDC layer hardcodes 36px baseline + internal paddings — không thể
