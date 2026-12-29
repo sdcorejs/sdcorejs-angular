@@ -39,6 +39,7 @@
     sd-select ::ng-deep .sd-inline-view {
       box-sizing: border-box;
       min-width: 0;
+      min-height: 24px; // Keep the same pointer target for the placeholder and selected values.
     }
 
     .c-token-remove { flex: none; }

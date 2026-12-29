@@ -157,6 +157,7 @@ describe('SdQueryBuildChip', () => {
     const value = fixture.nativeElement.querySelector('.c-token-building .sd-inline-view') as HTMLElement;
     expect(value.querySelector('.c-token-multi-head')?.textContent).toContain('Department number 0');
     expect(value.querySelector('.c-token-multi-count')?.textContent).toBe('+12');
+    expect(value.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
   });
 
   // ---- 6: step='value', type='date', op='EQUAL' renders bare sd-date
