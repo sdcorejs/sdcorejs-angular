@@ -53,7 +53,7 @@
             [filter]="filter"
             [active]="isFilterActive(filter)"
             [showOperator]="showOperatorFor(_field, _op)"
-            [valueText]="chipValueText(filter)"
+            [valueText]="formatChipValue(filter, 'label')"
             [emptyText]="emptyTextFor(_field)"
             [pinned]="isLocked(_field)"
             [required]="!!_field?.required"

@@ -6,7 +6,7 @@ import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdOperator } from '@sdcorejs/angular/components/operator';
 import { Filter, Operator } from '@sdcorejs/utils/models';
 
-import { SdQueryField } from '../../query-bar.model';
+import { SD_QUERY_NO_DATA_OPERATORS, SdQueryField } from '../../query-bar.model';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import { ɵSdQueryPanelDirective, ɵSdQueryPanelTriggerDirective } from '../panel/query-panel';
 
@@ -36,8 +36,14 @@ export class SdQueryPopoverChip {
   /** Operator visible on the chip face (else hidden, ":" separator). */
   readonly showOperator = input(false);
 
-  /** Rendered value text for the value slot. */
+  /** Display label of the first value. The count occupies its own space beside it. */
   readonly valueText = input<string>('');
+  protected readonly extraCount = computed(() => {
+    const filter = this.filter();
+    if (SD_QUERY_NO_DATA_OPERATORS.includes(filter.operator as Operator)) return 0;
+    const data = (filter as { data?: unknown }).data;
+    return Array.isArray(data) && data.length > 1 ? data.length - 1 : 0;
+  });
 
   /** Muted text shown after the label while the chip has no value ("All" on a pinned chip). */
   readonly emptyText = input<string>('');

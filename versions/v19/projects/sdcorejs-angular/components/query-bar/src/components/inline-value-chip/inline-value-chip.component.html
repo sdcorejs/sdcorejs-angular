@@ -22,6 +22,7 @@
   [attr.aria-describedby]="describedBy() ?? null"
   [attr.data-state]="_state"
   [class.c-seamless--pinned]="pinned()"
+  [class.c-seamless--number]="isNumber()"
   (click)="focusFromShell($event)"
   (keydown.enter)="focusFromShell($event)">
 

@@ -85,13 +85,13 @@
           <!-- why: viewed mode mặc định dùng comma-joined cho multi — quá dài cho chip.
                Override bằng template "head +N" giống popover chipValueText. -->
           <ng-template #sdValue let-selectedItems="selectedItems">
-            @if ((selectedItems?.length ?? 0) > 1) {
-              <span class="c-token-multi-head">{{ $any(selectedItems)[0][_opt.displayField] }}</span> +{{ selectedItems.length - 1 }}
-            } @else if ((selectedItems?.length ?? 0) === 1) {
-              <span class="c-token-multi-head">{{ $any(selectedItems)[0][_opt.displayField] }}</span>
-            } @else {
-              <span class="c-token-multi-head">{{ selectValueLabel() }}</span>
-            }
+            @let _count = selectedItems?.length ?? 0;
+            <span class="c-token-multi">
+              <span class="c-token-multi-head">{{ _count ? $any(selectedItems)[0][_opt.displayField] : selectValueLabel() }}</span>
+              @if (_count > 1) {
+                <span class="c-token-multi-count">+{{ _count - 1 }}</span>
+              }
+            </span>
           </ng-template>
         </sd-select>
       </span>

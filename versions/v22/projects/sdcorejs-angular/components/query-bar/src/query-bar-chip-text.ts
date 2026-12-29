@@ -18,6 +18,8 @@ interface Range {
 export interface ɵSdQueryChipTextContext {
   t: (key: string, params?: Record<string, string | number>) => string;
   toFormat: (value: unknown, format: string) => string;
+  /** The popover renders the count separately so a long label cannot clip it. */
+  separateCount?: boolean;
   /** Options already loaded for the chip being edited (the popover's options). */
   options?: readonly unknown[];
   /** Labels of the field's values loaded by `ɵSdQueryChipLabels`. */
@@ -39,7 +41,7 @@ export const ɵsdQueryChipValueText = (filter: Filter, field: SdQueryField | und
   if (Array.isArray(data)) {
     if (data.length === 0) return '';
     const head = displayOne(field, data[0], context);
-    return data.length > 1 ? `${head} +${data.length - 1}` : head;
+    return data.length > 1 && !context.separateCount ? `${head} +${data.length - 1}` : head;
   }
   return displayOne(field, data, context);
 };
