@@ -32,6 +32,8 @@ Both modes show the same input (see [The input](#the-input)). They differ in how
 
 `canSearch()` gates the Search action: it is `false` only while a `required` field is empty. Search stays usable on an emptied bar, so removing the last chip can be applied.
 
+In inline mode, hovering over an active text chip keeps its border the same colour as its background. The accent border appears when the input receives focus.
+
 ### When edits apply (`option.applyOn`)
 
 | `applyOn` | Fires `(apply)` | Search button |

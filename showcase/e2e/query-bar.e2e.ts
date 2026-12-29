@@ -298,6 +298,48 @@ test('QB-E-04 keyboard only: Tab through the bar and its three panels', async ({
   await expect.poll(() => bar.evaluate(el => el.contains(document.activeElement))).toBeFalsy();
 });
 
+test('hovering an active text chip keeps the border blended until the input has focus', async ({ page }) => {
+  const example = await openExample(page, 'query-bar', 'example-che-do-inline');
+  const bar = example.locator('sd-query-bar');
+  // Disable the transition so the first frame of a fade cannot satisfy the hover check.
+  await page.addStyleTag({ content: 'sd-query-inline-value-chip { --sd-duration-fast: 0ms; }' });
+  await inputOf(bar).click();
+  const picker = panel(page, 'query-bar-inline-panel-field-picker');
+  await picker.getByRole('option', { name: /Họ tên/ }).click();
+  const chip = bar.locator('sd-query-inline-value-chip .c-seamless');
+  const field = chip.locator('input');
+  await field.fill('Linh');
+  await field.press('Enter');
+  await expect(chip).toHaveAttribute('data-state', 'active');
+
+  const fill = await chip.evaluate(el => getComputedStyle(el).backgroundColor);
+  const accent = await field.evaluate(el => getComputedStyle(el).color);
+  await field.hover();
+  await expect(chip).toHaveCSS('border-top-color', fill);
+  await field.click();
+  await expect(chip).toHaveAttribute('data-state', 'focus');
+  await expect(chip).toHaveCSS('border-top-color', accent);
+  await field.press('Enter');
+  await expect(chip).toHaveAttribute('data-state', 'active');
+  await expect(chip).toHaveCSS('border-top-color', fill);
+});
+
+test('a number chip still shows the accent border on hover', async ({ page }) => {
+  const example = await openExample(page, 'query-bar', 'example-che-do-inline');
+  const bar = example.locator('sd-query-bar');
+  await inputOf(bar).click();
+  await panel(page, 'query-bar-inline-panel-field-picker').getByRole('option', { name: /Lương/ }).click();
+  await page.locator('.cdk-overlay-container').getByText('Bằng', { exact: true }).click();
+  const chip = bar.locator('sd-query-inline-value-chip .c-seamless');
+  const field = chip.locator('input');
+  await field.fill('300');
+  await field.press('Enter');
+  await expect(chip).toHaveAttribute('data-state', 'active');
+  const accent = await field.evaluate(el => getComputedStyle(el).color);
+  await field.hover();
+  await expect(chip).toHaveCSS('border-top-color', accent);
+});
+
 test('empty table values chip has a visible pointer target and commits the selected value', async ({ page }) => {
   const root = await openExample(page, 'table', 'example-loc-bang-query-bar');
   const chip = root.locator('sd-query-inline-chip', { hasText: 'Trạng thái' });

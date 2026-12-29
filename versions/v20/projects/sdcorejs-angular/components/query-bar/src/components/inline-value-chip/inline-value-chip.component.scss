@@ -38,8 +38,8 @@ $danger:         var(--sd-query-bar-chip-danger, #d23535);
   transition: border-color var(--sd-duration-fast, 120ms) ease, background-color var(--sd-duration-fast, 120ms) ease, box-shadow var(--sd-duration-fast, 120ms) ease,
     color var(--sd-duration-fast, 120ms) ease;
 
-  // hover only when not focused / not error
-  &:hover:not([data-state='focus']):not([data-state='error']) {
+  // Text chips use the accent border only while editing.
+  &--number:hover:not([data-state='focus']):not([data-state='error']) {
     border-color: $primary;
   }
 
