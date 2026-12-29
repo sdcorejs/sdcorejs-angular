@@ -1,0 +1,58 @@
+{
+  "results": [
+    {
+      "line": "before",
+      "syntheticFirstReadError": false,
+      "checkerExit": 1,
+      "passed": 4,
+      "failed": 14,
+      "checks": 18,
+      "firstReadAssertions": 0
+    },
+    {
+      "line": "v19",
+      "syntheticFirstReadError": false,
+      "checkerExit": 0,
+      "passed": 18,
+      "failed": 0,
+      "checks": 18,
+      "firstReadAssertions": 28
+    },
+    {
+      "line": "v20",
+      "syntheticFirstReadError": false,
+      "checkerExit": 0,
+      "passed": 18,
+      "failed": 0,
+      "checks": 18,
+      "firstReadAssertions": 28
+    },
+    {
+      "line": "v21",
+      "syntheticFirstReadError": false,
+      "checkerExit": 0,
+      "passed": 18,
+      "failed": 0,
+      "checks": 18,
+      "firstReadAssertions": 28
+    },
+    {
+      "line": "v22",
+      "syntheticFirstReadError": false,
+      "checkerExit": 0,
+      "passed": 18,
+      "failed": 0,
+      "checks": 18,
+      "firstReadAssertions": 28
+    }
+  ],
+  "negativeControl": {
+    "line": "v22",
+    "syntheticFirstReadError": true,
+    "checkerExit": 1,
+    "passed": 17,
+    "failed": 1,
+    "checks": 18,
+    "firstReadAssertions": 28
+  }
+}

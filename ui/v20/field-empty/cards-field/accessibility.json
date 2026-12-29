@@ -75,7 +75,7 @@
               "type": "nodeList",
               "relatedNodes": [
                 {
-                  "backendDOMNodeId": 172,
+                  "backendDOMNodeId": 171,
                   "idref": "mat-mdc-form-field-label-0",
                   "text": "Value"
                 }
@@ -188,7 +188,7 @@
               "type": "nodeList",
               "relatedNodes": [
                 {
-                  "backendDOMNodeId": 172,
+                  "backendDOMNodeId": 171,
                   "idref": "mat-mdc-form-field-label-0",
                   "text": "Giá trị"
                 }
@@ -306,7 +306,7 @@
               "type": "nodeList",
               "relatedNodes": [
                 {
-                  "backendDOMNodeId": 172,
+                  "backendDOMNodeId": 171,
                   "idref": "mat-mdc-form-field-label-0",
                   "text": "Giá trị"
                 }
@@ -424,7 +424,7 @@
               "type": "nodeList",
               "relatedNodes": [
                 {
-                  "backendDOMNodeId": 172,
+                  "backendDOMNodeId": 171,
                   "idref": "mat-mdc-form-field-label-0",
                   "text": "Value"
                 }
@@ -542,7 +542,7 @@
               "type": "nodeList",
               "relatedNodes": [
                 {
-                  "backendDOMNodeId": 172,
+                  "backendDOMNodeId": 171,
                   "idref": "mat-mdc-form-field-label-0",
                   "text": "Giá trị"
                 }

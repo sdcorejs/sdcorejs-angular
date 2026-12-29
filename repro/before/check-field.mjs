@@ -13,8 +13,11 @@ for(const [suite,steps] of [
      const box=run.captures.find(x=>x.step===step).focusedControl;
      assert.equal(box.role,'textbox');assert.equal(box.focused,true);
      const waiting=suite!=='field-reference'&&Number(step.slice(0,2))<5;
-     const pass=waiting?!!box.name.trim():box.name==='Giá trị';
-     tests.push({suite,view,step,expected:waiting?'nonempty':'Giá trị',actual:box.name,playwright:box.playwrightName,pass});
+     const first=box.axNames?.[0];
+     const stable=Array.isArray(box.axNames)&&typeof first==='string'
+       && first===box.name && box.axNames.every(name=>name===first);
+     const pass=stable&&(waiting?!!first.trim():first==='Giá trị');
+     tests.push({suite,view,step,expected:waiting?'nonempty':'Giá trị',first,actual:box.name,playwright:box.playwrightName,pass});
    }
  }
 }

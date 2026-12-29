@@ -75,7 +75,7 @@
               "type": "nodeList",
               "relatedNodes": [
                 {
-                  "backendDOMNodeId": 30,
+                  "backendDOMNodeId": 29,
                   "idref": "mat-mdc-form-field-label-0",
                   "text": "Giá trị"
                 }
@@ -193,7 +193,7 @@
               "type": "nodeList",
               "relatedNodes": [
                 {
-                  "backendDOMNodeId": 30,
+                  "backendDOMNodeId": 29,
                   "idref": "mat-mdc-form-field-label-0",
                   "text": "Giá trị"
                 }

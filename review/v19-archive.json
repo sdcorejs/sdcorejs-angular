@@ -1,0 +1,250 @@
+{
+  "previous": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
+  "sha": "206fe1285a308fd3df7fd8761b442ed419ded236",
+  "previousArchive": "a9aeb0f42490304dccdc9ecd70d1f2875ff81b41e19201eda3a6db7c4bb8b05f",
+  "archive": "97a3e1a35d312fdb541ac58e867c6d2e496ee9f484fab90c900a555bba998d14",
+  "totalFiles": 1459,
+  "identicalFiles": 1458,
+  "sameFilesListSha256": "25e0f56f2e74a3642f4f2aeb1d267bc214de7145430153e07c9e665e819286fc",
+  "changedPaths": [
+    "package/package.json"
+  ],
+  "manifest": {
+    "reordered": "exports",
+    "sameMappings": true,
+    "sameConditionOrderInsideEachEntry": true,
+    "subpaths": 120,
+    "movedKeys": [
+      {
+        "key": "./configurations",
+        "from": 5,
+        "to": 3
+      },
+      {
+        "key": "./components",
+        "from": 3,
+        "to": 4
+      },
+      {
+        "key": "./directives",
+        "from": 6,
+        "to": 5
+      },
+      {
+        "key": "./core",
+        "from": 4,
+        "to": 6
+      },
+      {
+        "key": "./components/avatar",
+        "from": 20,
+        "to": 19
+      },
+      {
+        "key": "./components/badge",
+        "from": 21,
+        "to": 20
+      },
+      {
+        "key": "./components/autoid-inspector",
+        "from": 19,
+        "to": 21
+      },
+      {
+        "key": "./components/file-explorer",
+        "from": 33,
+        "to": 32
+      },
+      {
+        "key": "./components/editor-engine",
+        "from": 32,
+        "to": 33
+      },
+      {
+        "key": "./components/form-generic",
+        "from": 35,
+        "to": 34
+      },
+      {
+        "key": "./components/highlight",
+        "from": 34,
+        "to": 35
+      },
+      {
+        "key": "./components/image-editor",
+        "from": 37,
+        "to": 36
+      },
+      {
+        "key": "./components/import-excel",
+        "from": 36,
+        "to": 37
+      },
+      {
+        "key": "./components/inform",
+        "from": 41,
+        "to": 38
+      },
+      {
+        "key": "./components/job-progress",
+        "from": 38,
+        "to": 39
+      },
+      {
+        "key": "./components/kanban",
+        "from": 39,
+        "to": 40
+      },
+      {
+        "key": "./components/map-panel",
+        "from": 40,
+        "to": 41
+      },
+      {
+        "key": "./components/query-bar",
+        "from": 49,
+        "to": 48
+      },
+      {
+        "key": "./components/print-sheet",
+        "from": 48,
+        "to": 49
+      },
+      {
+        "key": "./components/scheduler",
+        "from": 52,
+        "to": 51
+      },
+      {
+        "key": "./components/quick-action",
+        "from": 51,
+        "to": 52
+      },
+      {
+        "key": "./components/splitter",
+        "from": 55,
+        "to": 54
+      },
+      {
+        "key": "./components/stepper",
+        "from": 56,
+        "to": 55
+      },
+      {
+        "key": "./components/tab",
+        "from": 57,
+        "to": 56
+      },
+      {
+        "key": "./components/section",
+        "from": 54,
+        "to": 57
+      },
+      {
+        "key": "./components/timeline",
+        "from": 60,
+        "to": 59
+      },
+      {
+        "key": "./components/table",
+        "from": 59,
+        "to": 60
+      },
+      {
+        "key": "./components/upload-file",
+        "from": 62,
+        "to": 61
+      },
+      {
+        "key": "./components/tree",
+        "from": 61,
+        "to": 62
+      },
+      {
+        "key": "./components/view-tabs",
+        "from": 64,
+        "to": 63
+      },
+      {
+        "key": "./components/view",
+        "from": 63,
+        "to": 64
+      },
+      {
+        "key": "./forms/chip",
+        "from": 68,
+        "to": 67
+      },
+      {
+        "key": "./forms/chip-calendar",
+        "from": 69,
+        "to": 68
+      },
+      {
+        "key": "./forms/checkbox",
+        "from": 67,
+        "to": 69
+      },
+      {
+        "key": "./forms/input",
+        "from": 76,
+        "to": 75
+      },
+      {
+        "key": "./forms/inline-text",
+        "from": 75,
+        "to": 76
+      },
+      {
+        "key": "./forms/segmented",
+        "from": 83,
+        "to": 81
+      },
+      {
+        "key": "./forms/models",
+        "from": 81,
+        "to": 83
+      },
+      {
+        "key": "./modules/layout",
+        "from": 95,
+        "to": 94
+      },
+      {
+        "key": "./modules/pattern",
+        "from": 94,
+        "to": 95
+      },
+      {
+        "key": "./services/persistence",
+        "from": 104,
+        "to": 103
+      },
+      {
+        "key": "./services/notify",
+        "from": 103,
+        "to": 104
+      },
+      {
+        "key": "./services/storage",
+        "from": 106,
+        "to": 105
+      },
+      {
+        "key": "./services/query-params",
+        "from": 105,
+        "to": 106
+      },
+      {
+        "key": "./utilities/extensions",
+        "from": 111,
+        "to": 110
+      },
+      {
+        "key": "./utilities/data-state",
+        "from": 110,
+        "to": 111
+      }
+    ]
+  }
+}

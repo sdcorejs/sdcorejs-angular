@@ -1,0 +1,96 @@
+{
+  "version": "21.2.15",
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "view": "cards",
+  "captures": [
+    {
+      "step": "01-early",
+      "control": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "value": "",
+        "backendDOMNodeId": 172
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Value\n  - textbox \"Value\"\n  - button \"Cancel\"\n  - button \"Apply\""
+    },
+    {
+      "step": "02-draft",
+      "control": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "value": "SP-003",
+        "backendDOMNodeId": 172
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - button \"Clear\"\n  - text: Value\n  - textbox \"Value\": SP-003\n  - button \"Cancel\"\n  - button \"Apply\""
+    },
+    {
+      "step": "03-vi",
+      "control": {
+        "role": "textbox",
+        "name": "Giá trị",
+        "focused": true,
+        "value": "SP-003",
+        "backendDOMNodeId": 172
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - button \"Xóa\"\n  - text: Chứa Giá trị\n  - textbox \"Giá trị\": SP-003\n  - button \"Hủy\"\n  - button \"Áp dụng\""
+    },
+    {
+      "step": "04-en",
+      "control": {
+        "role": "textbox",
+        "name": "Value",
+        "focused": true,
+        "value": "SP-003",
+        "backendDOMNodeId": 172
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - button \"Clear\"\n  - text: Contains Value\n  - textbox \"Value\": SP-003\n  - button \"Cancel\"\n  - button \"Apply\""
+    },
+    {
+      "step": "05-vi",
+      "control": {
+        "role": "textbox",
+        "name": "Giá trị",
+        "focused": true,
+        "value": "SP-003",
+        "backendDOMNodeId": 172
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - button \"Xóa\"\n  - text: Chứa Giá trị\n  - textbox \"Giá trị\": SP-003\n  - button \"Hủy\"\n  - button \"Áp dụng\""
+    },
+    {
+      "step": "07-cancel",
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Bộ lọc\":\n    - button \"Bộ lọc, 0 đang lọc\": Bộ lọc\n    - button \"Mã\"\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-001\": SP-001 Bút chì\n    - listitem \"SP-002\": SP-002 Giấy A4\n    - listitem \"SP-003\": SP-003 Thước kẻ\n    - listitem \"SP-004\": SP-004 Sổ tay\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    },
+    {
+      "step": "08-reopen",
+      "control": {
+        "role": "textbox",
+        "name": "Giá trị",
+        "focused": true,
+        "value": "",
+        "backendDOMNodeId": 283
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Chứa Giá trị\n  - textbox \"Giá trị\"\n  - button \"Hủy\"\n  - button \"Áp dụng\""
+    },
+    {
+      "step": "09-replace",
+      "control": {
+        "role": "textbox",
+        "name": "Giá trị",
+        "focused": true,
+        "value": "SP-002",
+        "backendDOMNodeId": 283
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - button \"Xóa\"\n  - text: Chứa Giá trị\n  - textbox \"Giá trị\": SP-002\n  - button \"Hủy\"\n  - button \"Áp dụng\""
+    },
+    {
+      "step": "10-apply",
+      "aria": "- main:\n  - text: \"CORE UI · #241 Thẻ · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search \"Bộ lọc\":\n    - textbox \"Tìm kiếm\":\n      - /placeholder: Tìm sản phẩm\n  - toolbar \"Bộ lọc\":\n    - button \"Bộ lọc, 1 đang lọc\": Bộ lọc\n    - 'button \"Mã: Chứa SP-002\"'\n    - button \"Sản phẩm\"\n  - list:\n    - listitem \"SP-002\": SP-002 Giấy A4\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert"
+    }
+  ]
+}

@@ -102,21 +102,15 @@ try {
        const node=boxes[0];
        return {sources:node.name?.sources,role:node.role.value,name:node.name?.value,description:node.description?.value??null,focused:true,value:node.value?.value??'',sameElement:true};
        };
-       const samples=[await readControl()];
-       if(name)for(const delay of [250,750,2000]){
-         if(samples.at(-1).name===name)break;
-         await new Promise(r=>setTimeout(r,delay));
-         samples.push(await readControl());
-       }
-       const data=samples.at(-1);
-       data.axNames=samples.map(s=>s.name);
+       const data=await readControl();
+       data.axNames=[data.name];
        data.dom=await field.evaluate(e=>({label:e.getAttribute('aria-label'),labelledby:e.getAttribute('aria-labelledby'),labelText:[...e.labels].map(l=>l.textContent.trim()),placeholder:e.getAttribute('placeholder'),title:e.getAttribute('title')}));
        data.playwrightName=name;
        console.log('Chrome AX',view,step,JSON.stringify(data.axNames),data.dom.labelText);
        await save(step);
        state.captures.at(-1).focusedControl=data;
        writeFileSync(join(folder,'accessibility.json'),JSON.stringify(state,null,2)+'\n');
-       assert.equal(data.name,name);
+       assert.equal(data.axNames[0],name,view+' '+step+' first Chrome AX read');
      };
      await inspect('03-empty','Value');
      await field.fill('SP-002');

@@ -1,12 +1,14 @@
 {
-  "sha": "7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62",
-  "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966",
+  "sha": "206fe1285a308fd3df7fd8761b442ed419ded236",
+  "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045",
+  "checkedAtUTC": "2026-12-29 01:55:32 UTC",
+  "complete": false,
   "jobs": [
     {
-      "id": 161858493786,
+      "id": 162174221246,
       "name": "Showcase e2e (Playwright)",
-      "conclusion": "success",
-      "status": "completed",
+      "conclusion": null,
+      "status": "in_progress",
       "steps": [
         {
           "name": "Set up job",
@@ -45,41 +47,31 @@
         },
         {
           "name": "Run e2e in the Asia/Bangkok and UTC browser zones",
-          "conclusion": "success",
-          "status": "completed"
+          "conclusion": null,
+          "status": "in_progress"
         },
         {
           "name": "Upload Playwright report",
-          "conclusion": "skipped",
-          "status": "completed"
+          "conclusion": null,
+          "status": "pending"
         },
         {
           "name": "Post Setup Node.js",
-          "conclusion": "success",
-          "status": "completed"
+          "conclusion": null,
+          "status": "pending"
         },
         {
           "name": "Post Checkout",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Complete job",
-          "conclusion": "success",
-          "status": "completed"
+          "conclusion": null,
+          "status": "pending"
         }
       ],
-      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858493786",
-      "summary": [
-        "500 passed (45.8m)",
-        "145 skipped",
-        "1 flaky",
-        "[asia-bangkok] e2e/pattern/record-360.e2e.ts:50:5 - retries one card independently and hides links when relations are empty"
-      ]
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221246",
+      "summary": []
     },
     {
-      "id": 161858494281,
-      "name": "Angular compatibility (v21)",
+      "id": 162174221597,
+      "name": "Canonical v19 lint, build and coverage",
       "conclusion": "success",
       "status": "completed",
       "steps": [
@@ -99,47 +91,22 @@
           "status": "completed"
         },
         {
-          "name": "Install historical workspace exactly",
+          "name": "Install v19 exactly",
           "conclusion": "success",
           "status": "completed"
         },
         {
-          "name": "Install Angular 22 workspace exactly",
-          "conclusion": "skipped",
-          "status": "completed"
-        },
-        {
-          "name": "Lint package line",
+          "name": "Lint v19",
           "conclusion": "success",
           "status": "completed"
         },
         {
-          "name": "Build package line",
+          "name": "Build v19",
           "conclusion": "success",
           "status": "completed"
         },
         {
-          "name": "Run new-major Angular 22 coverage suite",
-          "conclusion": "skipped",
-          "status": "completed"
-        },
-        {
-          "name": "Test packed locale consumers in Chromium",
-          "conclusion": "skipped",
-          "status": "completed"
-        },
-        {
-          "name": "Test inline editor overlays with the real mouse in Chromium",
-          "conclusion": "skipped",
-          "status": "completed"
-        },
-        {
-          "name": "Upload locale consumer measurements",
-          "conclusion": "skipped",
-          "status": "completed"
-        },
-        {
-          "name": "Run changed-component regressions on historical majors",
+          "name": "Run v19 coverage suite",
           "conclusion": "success",
           "status": "completed"
         },
@@ -159,15 +126,20 @@
           "status": "completed"
         }
       ],
-      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494281",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221597",
       "summary": [
-        "[karma] Jasmine random seed = 694838  (re-run with JASMINE_SEED=694838; see caveat in karma.conf.js)",
-        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (54.721 secs / 50.678 secs)",
-        "TOTAL: 1643 SUCCESS"
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11819 of 11821 (skipped 1) SUCCESS (0 secs / 6 mins 15.617 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11820 of 11821 (skipped 1) SUCCESS (0 secs / 6 mins 15.618 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11820 of 11821 (skipped 1) SUCCESS (8 mins 24.5 secs / 6 mins 15.618 secs)",
+        "TOTAL: 11820 SUCCESS",
+        "Statements   : 88.67% ( 50357/56789 )",
+        "Branches     : 81.18% ( 24103/29689 )",
+        "Functions    : 87.68% ( 10234/11671 )",
+        "Lines        : 90.84% ( 42955/47285 )"
       ]
     },
     {
-      "id": 161858494300,
+      "id": 162174221640,
       "name": "Angular compatibility (v20)",
       "conclusion": "success",
       "status": "completed",
@@ -248,189 +220,16 @@
           "status": "completed"
         }
       ],
-      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494300",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221640",
       "summary": [
-        "[karma] Jasmine random seed = 678423  (re-run with JASMINE_SEED=678423; see caveat in karma.conf.js)",
-        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (55.654 secs / 52.007 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1642 of 1643 SUCCESS (0 secs / 43.672 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (0 secs / 43.68 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (45.774 secs / 43.68 secs)",
         "TOTAL: 1643 SUCCESS"
       ]
     },
     {
-      "id": 161858494325,
-      "name": "Canonical v19 lint, build and coverage",
-      "conclusion": "success",
-      "status": "completed",
-      "steps": [
-        {
-          "name": "Set up job",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Checkout",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Setup Node.js",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Install v19 exactly",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Lint v19",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Build v19",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Run v19 coverage suite",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Post Setup Node.js",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Post Checkout",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Complete job",
-          "conclusion": "success",
-          "status": "completed"
-        }
-      ],
-      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494325",
-      "summary": [
-        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11819 of 11821 (skipped 1) SUCCESS (0 secs / 7 mins 34.718 secs)",
-        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11820 of 11821 (skipped 1) SUCCESS (0 secs / 7 mins 34.721 secs)",
-        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11820 of 11821 (skipped 1) SUCCESS (11 mins 5.595 secs / 7 mins 34.721 secs)",
-        "TOTAL: 11820 SUCCESS",
-        "Statements   : 88.67% ( 50357/56789 )",
-        "Branches     : 81.18% ( 24102/29689 )",
-        "Functions    : 87.68% ( 10234/11671 )",
-        "Lines        : 90.84% ( 42955/47285 )"
-      ]
-    },
-    {
-      "id": 161858494494,
-      "name": "Repository script tests",
-      "conclusion": "success",
-      "status": "completed",
-      "steps": [
-        {
-          "name": "Set up job",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Checkout",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Setup Node.js",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Install orchestrator dependencies",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Install v19 exactly",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Run repository contracts",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Check library colours use tokens",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Post Setup Node.js",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Post Checkout",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Complete job",
-          "conclusion": "success",
-          "status": "completed"
-        }
-      ],
-      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494494",
-      "summary": []
-    },
-    {
-      "id": 161858494519,
-      "name": "Verify four-line workspace sync",
-      "conclusion": "success",
-      "status": "completed",
-      "steps": [
-        {
-          "name": "Set up job",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Checkout",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Setup Node.js",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Verify generated workspaces",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Post Setup Node.js",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Post Checkout",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "name": "Complete job",
-          "conclusion": "success",
-          "status": "completed"
-        }
-      ],
-      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494519",
-      "summary": []
-    },
-    {
-      "id": 161858494601,
+      "id": 162174221649,
       "name": "Angular compatibility (v22)",
       "conclusion": "success",
       "status": "completed",
@@ -511,16 +310,218 @@
           "status": "completed"
         }
       ],
-      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52333553966/job/161858494601",
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221649",
       "summary": [
-        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11819 of 11821 (skipped 1) SUCCESS (0 secs / 7 mins 48.583 secs)",
-        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11820 of 11821 (skipped 1) SUCCESS (0 secs / 7 mins 48.745 secs)",
-        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11820 of 11821 (skipped 1) SUCCESS (11 mins 18.787 secs / 7 mins 48.745 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11819 of 11821 (skipped 1) SUCCESS (0 secs / 7 mins 27.539 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11820 of 11821 (skipped 1) SUCCESS (0 secs / 7 mins 27.539 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 11820 of 11821 (skipped 1) SUCCESS (10 mins 55.85 secs / 7 mins 27.539 secs)",
         "TOTAL: 11820 SUCCESS",
         "Statements   : 88.67% ( 50355/56789 )",
-        "Branches     : 81.17% ( 24100/29689 )",
+        "Branches     : 81.18% ( 24102/29689 )",
         "Functions    : 87.68% ( 10234/11671 )",
         "Lines        : 90.84% ( 42954/47285 )"
+      ]
+    },
+    {
+      "id": 162174221736,
+      "name": "Repository script tests",
+      "conclusion": "success",
+      "status": "completed",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install orchestrator dependencies",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install v19 exactly",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Run repository contracts",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Check library colours use tokens",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221736",
+      "summary": [
+        "tests 297",
+        "pass 297",
+        "fail 0",
+        "skipped 0"
+      ]
+    },
+    {
+      "id": 162174221753,
+      "name": "Verify four-line workspace sync",
+      "conclusion": "success",
+      "status": "completed",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Verify generated workspaces",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221753",
+      "summary": [
+        "Version workspace sync check passed: v20, v21, v22 match v19."
+      ]
+    },
+    {
+      "id": 162174221943,
+      "name": "Angular compatibility (v21)",
+      "conclusion": "success",
+      "status": "completed",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Checkout",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Setup Node.js",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install historical workspace exactly",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Install Angular 22 workspace exactly",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "name": "Lint package line",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Build package line",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Run new-major Angular 22 coverage suite",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "name": "Test packed locale consumers in Chromium",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "name": "Test inline editor overlays with the real mouse in Chromium",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "name": "Upload locale consumer measurements",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "name": "Run changed-component regressions on historical majors",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Setup Node.js",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Post Checkout",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221943",
+      "summary": [
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1642 of 1643 SUCCESS (0 secs / 45.883 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (0 secs / 45.886 secs)",
+        "Chrome Headless 159.0.0.0 (Linux 0.0.0): Executed 1643 of 1643 SUCCESS (48.562 secs / 45.886 secs)",
+        "TOTAL: 1643 SUCCESS"
       ]
     }
   ]
