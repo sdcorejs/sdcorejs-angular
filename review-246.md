@@ -2,7 +2,7 @@
 
 [Issue #245](https://github.com/sdcorejs/sdcorejs-angular/issues/245) · [PR #246](https://github.com/sdcorejs/sdcorejs-angular/pull/246) · [Commit cuối 206fe1285](https://github.com/sdcorejs/sdcorejs-angular/commit/206fe1285a308fd3df7fd8761b442ed419ded236) · [CI](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045) · [Hồ sơ kiểm chứng](README.md) · [Cách chạy lại](repro/README.md)
 
-**Chưa phát hiện lỗi chức năng. AC5 còn chờ kết quả Showcase E2E trên SHA cuối.** Agent độc lập đã kiểm tra diff, test, kết quả CI và bằng chứng của [bản đầu](https://github.com/sdcorejs/sdcorejs-angular/commit/7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62). Agent tự chạy lại trường hợp mất tên, viết phép đo riêng trong Chrome và đối chiếu [thay đổi cuối](https://github.com/sdcorejs/sdcorejs-angular/compare/7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62...206fe1285a308fd3df7fd8761b442ed419ded236). Chỉ `CHANGELOG.md` thay đổi giữa hai commit. Thư mục `versions/` có cùng mã cây Git `f7e998395fa049494a1e124a9958a0fc9e4bc774`.
+**Không phát hiện lỗi chức năng trong phạm vi năm AC.** Agent độc lập đã kiểm tra diff, test, kết quả CI và bằng chứng của [bản đầu](https://github.com/sdcorejs/sdcorejs-angular/commit/7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62). Agent tự chạy lại trường hợp mất tên, viết phép đo riêng trong Chrome và đối chiếu [thay đổi cuối](https://github.com/sdcorejs/sdcorejs-angular/compare/7d268f20cc5733cd44a53a8f8e4ab9408d7d9a62...206fe1285a308fd3df7fd8761b442ed419ded236). Chỉ `CHANGELOG.md` thay đổi giữa hai commit. Thư mục `versions/` có cùng mã cây Git `f7e998395fa049494a1e124a9958a0fc9e4bc774`.
 
 ## Hai điểm đã sửa sau review
 
@@ -19,7 +19,7 @@ Sau khi sửa, cùng agent đã chạy lại [test đối chứng](review/check-
 | AC2 | Đạt | [Bảng](ui/v22/field-early/table-field/accessibility.json) và [thẻ](ui/v22/field-empty/cards-field/accessibility.json) có tên `Value` ngay khi mở. Tệp dịch đến thì nhãn thành “Giá trị” trên chính ô đó. Cả hai thứ tự nhập đều đạt ở v19–22, gồm 72/72 [phép đo đối chiếu](results/ui.json). |
 | AC3 | Đạt | [Mở khi dịch có sẵn](ui/v19/field-reference/cards-field/accessibility.json), [đổi VI → EN → VI](review/immediate.json), [quay lại, áp dụng](ui/extras/edits/table-field/accessibility.json), [tiêu đề và nút](ui/extras/sheet/table/accessibility.json). Xem thêm 8 luồng nhập, hủy, mở lại và áp dụng bên dưới. |
 | AC4 | Đạt | [Diff đầy đủ](https://github.com/sdcorejs/sdcorejs-angular/compare/657c06000dffe839072198df5417b369e0d741f9...206fe1285a308fd3df7fd8761b442ed419ded236), [desktop và trường hợp tắt lọc](ui/extras/filter/results.json), [ngôn ngữ và chiều rộng biên](ui/extras/sizes/results.json), [những trường dùng chung nhãn](ui/extras/kinds/results.json). Hai phép kiểm tra TypeScript phía ứng dụng và `check:sync` đạt. |
-| AC5 | Chờ Showcase E2E | Build và test mobile 50/50 trên từng dòng. [Đối chiếu bốn gói đã cài](results/packages.json), [CI](results/ci.json), [361 ảnh trước/sau](gallery.md) và 76 ảnh bổ sung bên dưới. [Kết quả chạy lại](review/verification.json) ghi cả SHA nguồn và mã băm gói. |
+| AC5 | Đạt | [CI đạt 7/7 job](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045) trên `206fe1285`. Build đạt và 50/50 test mobile thành công trên từng dòng. [Đối chiếu bốn gói đã cài](results/packages.json), [CI](results/ci.json), [361 ảnh trước/sau](gallery.md) và 76 ảnh bổ sung bên dưới. [Kết quả chạy lại](review/verification.json) ghi cả SHA nguồn và mã băm gói. |
 
 ### Tên và API công khai
 

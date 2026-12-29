@@ -1,14 +1,14 @@
 {
   "sha": "206fe1285a308fd3df7fd8761b442ed419ded236",
   "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045",
-  "checkedAtUTC": "2026-12-29 01:55:32 UTC",
-  "complete": false,
+  "checkedAtUTC": "2026-12-29 02:25:05 UTC",
+  "complete": true,
   "jobs": [
     {
       "id": 162174221246,
       "name": "Showcase e2e (Playwright)",
-      "conclusion": null,
-      "status": "in_progress",
+      "conclusion": "success",
+      "status": "completed",
       "steps": [
         {
           "name": "Set up job",
@@ -47,27 +47,35 @@
         },
         {
           "name": "Run e2e in the Asia/Bangkok and UTC browser zones",
-          "conclusion": null,
-          "status": "in_progress"
+          "conclusion": "success",
+          "status": "completed"
         },
         {
           "name": "Upload Playwright report",
-          "conclusion": null,
-          "status": "pending"
+          "conclusion": "skipped",
+          "status": "completed"
         },
         {
           "name": "Post Setup Node.js",
-          "conclusion": null,
-          "status": "pending"
+          "conclusion": "success",
+          "status": "completed"
         },
         {
           "name": "Post Checkout",
-          "conclusion": null,
-          "status": "pending"
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
         }
       ],
       "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221246",
-      "summary": []
+      "summary": [
+        "145 skipped",
+        "501 passed (45.8m)"
+      ]
     },
     {
       "id": 162174221597,

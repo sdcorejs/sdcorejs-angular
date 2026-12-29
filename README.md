@@ -31,7 +31,7 @@ Mẫu bộ lọc cũ truyền kết quả dịch rỗng vào [SdInput](https://g
 | 2 · Tên trong Chrome | Đạt | Tên đổi tại chỗ ở [bảng đã nhập](ui/v22/field-early/table-field/accessibility.json) và [thẻ để trống](ui/v22/field-empty/cards-field/accessibility.json). Đã đảo thứ tự thao tác trên cả hai giao diện. |
 | 3 · Tương tác | Đạt | [Đổi VI → EN → VI](ui/v22/field-early/cards-field/accessibility.json), [mở sau khi tải](ui/v22/field-reference/cards-field/accessibility.json), [quay lại và áp dụng](ui/extras/edits/table-field/accessibility.json), [hủy, lọc và xóa](ui/extras/filter/pixel7/cards-cold/accessibility.json), [tiêu đề và nút](ui/extras/sheet/table/accessibility.json). |
 | 4 · Tương thích | Đạt | [Bảng và thẻ ở 5 ngôn ngữ, các chiều rộng biên](ui/extras/sizes/results.json), [desktop và tắt lọc](ui/extras/filter/results.json), [các kiểu dùng chung nhãn](ui/extras/kinds/results.json). `check:sync` đạt. |
-| 5 · Kiểm chứng và bàn giao | Chờ Showcase E2E | [Gói và bundle](results/packages.json), [test cục bộ](results/local.json), [CI](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045) và [hồ sơ từng job](results/ci.json). |
+| 5 · Kiểm chứng và bàn giao | Đạt | [Gói và bundle](results/packages.json), [test cục bộ](results/local.json), [CI](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045) và [hồ sơ từng job](results/ci.json). |
 
 ## Kiểm tra các gói cục bộ
 
@@ -46,13 +46,13 @@ Các số `*.2.15` là phiên bản trong manifest của workspace. Bốn tarbal
 
 Hai dòng v20 và v21 còn chạy toàn bộ nhóm `components/table`, mỗi dòng đạt 1.949/1.949 ca. Cả 297 test script ở root, 10 test changelog, kiểm tra màu SCSS và hai kiểm tra TypeScript cho ứng dụng dùng bảng đều đạt. Các bộ có ca trùng nhau nên không cộng thành tổng.
 
-[GitHub Actions đạt 6/7 job, Showcase đang chạy](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045) tại `206fe1285a308fd3df7fd8761b442ed419ded236`. [Kết quả từng job](results/ci.json) và [PR #246](https://github.com/sdcorejs/sdcorejs-angular/pull/246).
+[GitHub Actions đạt 7/7 job](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045) tại `206fe1285a308fd3df7fd8761b442ed419ded236`. [Kết quả từng job](results/ci.json) và [PR #246](https://github.com/sdcorejs/sdcorejs-angular/pull/246).
 
 | Kiểm tra | Kết quả |
 | --- | --- |
 | [v19](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221597) và [v22](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221649) | Mỗi dòng 11.820 ca đạt, 1 ca bỏ qua. Độ bao phủ dòng 90,84%. |
 | [v20](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221640) và [v21](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221943) | Mỗi dòng 1.643 ca đạt. Danh sách chọn sẵn của CI chưa bao gồm bảng nên có thêm phép kiểm tra toàn bộ nhóm bảng ở máy cục bộ. |
-| [Showcase E2E](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221246) | Đang chạy trên commit cuối. |
+| [Showcase E2E](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221246) | 501 ca đạt, 145 ca bỏ qua. Không có ca nào phải chạy lại. |
 | [Đồng bộ](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221753) và [script của repo](https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52426197045/job/162174221736) | Cả hai job đều đạt. |
 
 ## Phạm vi và giới hạn
