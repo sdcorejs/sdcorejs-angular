@@ -32,6 +32,8 @@ Both modes show the same input (see [The input](#the-input)). They differ in how
 
 `canSearch()` gates the Search action: it is `false` only while a `required` field is empty. Search stays usable on an emptied bar, so removing the last chip can be applied.
 
+In inline mode, hovering over an active text chip keeps its border the same colour as its background. The accent border appears when the input receives focus.
+
 ### When edits apply (`option.applyOn`)
 
 | `applyOn` | Fires `(apply)` | Search button |
@@ -197,6 +199,7 @@ Content projection: `<ng-content select="[sdQueryBarEnd]">` renders after the bu
 - Popover mode renders compact chips; chip click opens the chip popover for operator/value. All three panels (list of conditions, chip popover, saved filters) share the frame of the `sd-button` Action Popover.
 - Inline mode renders GitLab-style tokens where operator/value controls sit directly in the chip row.
 - Active chips show field label, value summary, optional operator glyph (read-only, with its name as tooltip), and a remove `×` button named after the field (`core.component.query-bar.remove-filter`, "Xoá bộ lọc Trạng thái").
+- For multiple selections, both modes show the first label and a `+N` count on one line. Long labels shorten with an ellipsis to keep the count and remove button visible. With one value selected, the count disappears.
 - The placeholder shows only while the input has no chip.
 - Search, Clear and the menu are one block of round 32px buttons (`sd-button`, light primary), the same as at the end of the Search bar of `sd-table`:
 

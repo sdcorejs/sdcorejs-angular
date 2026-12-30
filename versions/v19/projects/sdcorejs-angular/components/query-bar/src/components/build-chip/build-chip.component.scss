@@ -1,3 +1,5 @@
+@use '../multi-value';
+
 // Build-chip — in-progress token in the inline mode token builder.
 //
 // why: the seamless string/number branch renders <sd-query-inline-value-chip> directly
@@ -96,15 +98,7 @@ $qb-radius-chip:    var(--sd-radius-6, 6px);
   .sd-suffix-icon { display: none; }
 }
 
-.c-token-multi-head {
-  display: inline-block;
-  line-height: 22px;
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: bottom;
-}
+@include multi-value.inline-select;
 
 // Boolean true/false toggle — pill native buttons (NOT sd-button).
 // why: mat-button MDC 36px baseline không thu nhỏ chuẩn để vừa chip 24/28px.

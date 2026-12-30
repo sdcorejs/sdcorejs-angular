@@ -705,6 +705,51 @@ describe('SdQueryBar (extras)', () => {
       },
     } as unknown as SdQueryField;
 
+    for (const mode of ['inline', 'popover'] as const) {
+      it(`keeps the count aligned and visible beside a long ${mode} label`, async () => {
+        const name = 'Research and product development department';
+        const items = [
+          { id: 'a', name },
+          { id: 'b', name: 'Beta' },
+          { id: 'c', name: 'Gamma' },
+        ];
+        const field = { ...valuesField, option: { items, valueField: 'id', displayField: 'name' } };
+        const host = fixture.nativeElement as HTMLElement;
+        host.style.width = '600px';
+        fixture.componentRef.setInput('mode', mode);
+        fixture.componentRef.setInput('fields', [field]);
+        component.filters.set([{ field: 'depts', operator: 'IN', data: ['a', 'b', 'c'] }]);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const value = host.querySelector<HTMLElement>(mode === 'inline' ? '.sd-inline-view sd-view' : '.c-chip-value')!;
+        expect(component.chipValueText(component.filters()[0])).toBe(name + ' +2');
+
+        const label = value.querySelector<HTMLElement>('.c-token-multi-head')!;
+        const count = value.querySelector<HTMLElement>('.c-token-multi-count')!;
+        expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+        expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+        expect(count.textContent).toBe('+2');
+
+        // The boxes can align while their text baselines differ.
+        const textCenter = (element: HTMLElement) => {
+          const range = new Range();
+          range.selectNodeContents(element);
+          const rect = range.getBoundingClientRect();
+          return rect.top + rect.height / 2;
+        };
+        expect(Math.abs(textCenter(label) - textCenter(count))).toBeLessThanOrEqual(1);
+        expect(count.getBoundingClientRect().right).toBeLessThanOrEqual(value.getBoundingClientRect().right + 1);
+
+        host.style.width = '310px';
+        const main = host.querySelector('.c-query-bar__main')!.getBoundingClientRect();
+        const remove = host.querySelector('.c-token-remove, .c-chip-remove')!.getBoundingClientRect();
+        expect(count.getBoundingClientRect().right).toBeLessThanOrEqual(remove.left + 1);
+        expect(remove.right).toBeLessThanOrEqual(main.right + 1);
+      });
+    }
+
     it('renders "head +N" when multi has 2+ selected', async () => {
       fixture.componentRef.setInput('mode', 'inline');
       fixture.componentRef.setInput('fields', [valuesField]);

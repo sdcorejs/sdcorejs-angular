@@ -1,0 +1,49 @@
+// Keep the count on the same line and let only the label shrink.
+.c-token-multi {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.c-token-multi-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.c-token-multi-count {
+  flex: none;
+}
+
+// Inline and build chips project the label through sd-select. Each flex ancestor
+// must be allowed to shrink so the count and remove button stay in the bar.
+@mixin inline-select {
+  .c-token:has(sd-select) {
+    max-width: 100%;
+
+    .c-token-field {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .c-token-value-edit,
+    sd-select,
+    sd-select ::ng-deep .sd-inline-view sd-view {
+      min-width: 0;
+    }
+
+    // The inline face has 100% width plus padding in apps without a global border-box reset.
+    sd-select ::ng-deep .sd-inline-view {
+      box-sizing: border-box;
+      min-width: 0;
+      min-height: 24px; // Keep the same pointer target for the placeholder and selected values.
+    }
+
+    .c-token-remove { flex: none; }
+  }
+
+  .c-token-multi-head { max-width: 140px; }
+}

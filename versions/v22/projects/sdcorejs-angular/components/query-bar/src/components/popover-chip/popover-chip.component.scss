@@ -1,3 +1,5 @@
+@use '../multi-value';
+
 // Local tokens (in sync with query-bar.component.scss).
 $qb-primary:       var(--sd-primary);
 $qb-primary-light: var(--sd-primary-light);
@@ -19,6 +21,17 @@ $qb-remove-size:   24px;
   position: relative;
   display: inline-flex;
   align-items: center;
+}
+
+.c-chip-shell:has(.c-token-multi) {
+  max-width: 100%;
+
+  .c-chip { min-width: 0; }
+
+  .c-chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 .c-chip {
