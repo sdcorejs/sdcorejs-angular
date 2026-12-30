@@ -3,7 +3,7 @@
 @let _value = value();
 @let _autoId = autoId();
 @let _operators = operators();
-@let _valueLabel = _operators.length > 1 ? 'top' : 'float';
+@let _labelPlacement = _operators.length > 1 ? 'top' : 'float';
 @let _raw = raw();
 @let _operator = operator();
 @let _limits = limits();
@@ -101,8 +101,8 @@
     }
     @case ('date') {
       <sd-date
-        [label]="'core.component.table.mobile.value' | sdTranslate"
-        [labelPlacement]="_valueLabel"
+        [label]="valueLabel()"
+        [labelPlacement]="_labelPlacement"
         [autoId]="_autoId ? _autoId + '-value' : null"
         [min]="_limits.min"
         [max]="_limits.max"
@@ -112,8 +112,8 @@
     }
     @case ('datetime') {
       <sd-datetime
-        [label]="'core.component.table.mobile.value' | sdTranslate"
-        [labelPlacement]="_valueLabel"
+        [label]="valueLabel()"
+        [labelPlacement]="_labelPlacement"
         [autoId]="_autoId ? _autoId + '-value' : null"
         [min]="_limits.min"
         [max]="_limits.max"
@@ -123,8 +123,8 @@
     }
     @case ('number') {
       <sd-input-number
-        [label]="'core.component.table.mobile.value' | sdTranslate"
-        [labelPlacement]="_valueLabel"
+        [label]="valueLabel()"
+        [labelPlacement]="_labelPlacement"
         [autoId]="_autoId ? _autoId + '-value' : null"
         [model]="_raw"
         (modelChange)="setRaw($event)"
@@ -132,8 +132,8 @@
     }
     @case ('text') {
       <sd-input
-        [label]="'core.component.table.mobile.value' | sdTranslate"
-        [labelPlacement]="_valueLabel"
+        [label]="valueLabel()"
+        [labelPlacement]="_labelPlacement"
         [autoId]="_autoId ? _autoId + '-value' : null"
         [model]="_raw"
         (modelChange)="setRaw($event)"

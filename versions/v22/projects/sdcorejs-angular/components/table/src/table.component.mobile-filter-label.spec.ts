@@ -80,15 +80,16 @@ describe('SdTable mobile filter opener', () => {
   }
 
   /** Opens a sheet while the catalog is pending; `release` lets it arrive. */
-  function openSheet(cards: boolean, trigger: string) {
+  function openSheet(cards: boolean, trigger: string, value = 'A1') {
     // why: real pushState / go would leave history entries and late popstate events for the next spec.
     spyOn(history, 'pushState');
     spyOn(history, 'go').and.callFake(() => window.dispatchEvent(new PopStateEvent('popstate')));
     let resolve!: (messages: I18nCatalog) => void;
     const pending = new Promise<I18nCatalog>(done => (resolve = done));
-    TestBed.configureTestingModule({ providers: [provideSdI18n({ defaultLanguage: 'vi', loaders: { vi: () => pending } })] });
-    // why: a sheet has its Clear buttons only while something filters.
-    const { fixture } = open(cards, false, 'A1');
+    TestBed.configureTestingModule({
+      providers: [provideSdI18n({ defaultLanguage: 'vi', loaders: { vi: () => pending, en: async () => EN_MESSAGES } })],
+    });
+    const { fixture } = open(cards, false, value);
     tick(200);
     fixture.detectChanges();
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(`button[data-autoid$="${trigger}"]`)!.click();
@@ -131,6 +132,39 @@ describe('SdTable mobile filter opener', () => {
     ]);
     fixture.destroy();
   }));
+
+  for (const cards of [false, true]) {
+    it(`keeps the value input labelled in the ${cards ? 'card sheet' : 'filter page'} as the catalog changes`, fakeAsync(() => {
+      const { fixture, overlay, release } = openSheet(cards, cards ? '-mobile-filter-code' : '-mobile-filter-open', '');
+      if (!cards) {
+        overlay.querySelector<HTMLButtonElement>('.sd-mobile-filter-row')!.click();
+        settle(fixture);
+      }
+      const field = () => overlay.querySelector<HTMLInputElement>('input[data-autoid$="-code-value"]')!;
+      const input = field();
+      input.focus();
+      const label = input.labels?.item(0);
+      expect(label?.textContent?.trim()).withContext('pending catalog').toBe('Value');
+      if (cards) {
+        input.value = 'A2';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        settle(fixture);
+      }
+      release();
+      for (const messages of [VI_MESSAGES, EN_MESSAGES]) {
+        if (messages === EN_MESSAGES) {
+          void TestBed.inject(I18nService).setLanguage('en', { reload: false });
+          settle(fixture);
+        }
+        expect(field()).toBe(input);
+        expect(document.activeElement).toBe(input);
+        expect(input.value).toBe(cards ? 'A2' : '');
+        expect(input.labels?.item(0)).toBe(label);
+        expect(label?.textContent?.trim()).toBe(messages['core.component.table.mobile.value']);
+      }
+      fixture.destroy();
+    }));
+  }
 
   it('names the buttons of a filter page before the catalog arrives', fakeAsync(() => {
     const { fixture, overlay, release } = openSheet(false, '-mobile-filter-open');

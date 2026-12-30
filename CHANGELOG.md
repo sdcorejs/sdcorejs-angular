@@ -34,6 +34,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+#### Table
+
+- The value input in a mobile filter now has a label even when opened before translations load. Chrome can read the translated name without closing the sheet or moving focus ([#245](https://github.com/sdcorejs/sdcorejs-angular/issues/245)).
+
 ## [3.15] - 2026-12-28
 
 Packages `19.3.15` · `20.3.15` · `21.3.15` · `22.3.15`, validated against `*.3.14`.

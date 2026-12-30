@@ -24,7 +24,7 @@ import { SdRadio } from '@sdcorejs/angular/forms/radio';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
 import type { Filter, Operator } from '@sdcorejs/utils/models';
-import type { SdTableMobileFilterItem } from '../../../services/table-filter/table-mobile-filter.util';
+import { sdTableMobileFilterText, type SdTableMobileFilterItem } from '../../../services/table-filter/table-mobile-filter.util';
 import type { SdTableQueryContext } from '../../../services/table-filter/table-query-bar.util';
 import { sdTableQueryChipOf } from '../../../services/table-filter/table-query-bar.util';
 import { readTableFilterField, type TableFilterState } from '../../../services/table-filter/table-filter-place.util';
@@ -81,6 +81,8 @@ export class SdTableMobileFilterFieldComponent {
   protected readonly form = new FormGroup({});
 
   readonly #i18n = inject(I18nService);
+  // Keep the native label attached from the first render. Chrome can miss a label added after the input receives focus.
+  protected readonly valueLabel = computed(() => sdTableMobileFilterText(this.#i18n, 'core.component.table.mobile.value'));
   readonly #local = signal(0);
   readonly search = signal('');
   readonly #loaded = signal<readonly unknown[] | undefined>(undefined);
