@@ -1,0 +1,51 @@
+{
+  "url": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52282776714",
+  "source": "814bae709528b6b48b680c12ccd61ec4f23e794a",
+  "jobs": [
+    {
+      "name": "Canonical v19 lint, build and coverage",
+      "conclusion": "success",
+      "id": 161730264069
+    },
+    {
+      "name": "Verify release source and contracts",
+      "conclusion": "success",
+      "id": 161730266418
+    },
+    {
+      "name": "Build immutable package (v21)",
+      "conclusion": "success",
+      "id": 161738312803
+    },
+    {
+      "name": "Build immutable package (v22)",
+      "conclusion": "success",
+      "id": 161738312818
+    },
+    {
+      "name": "Build immutable package (v20)",
+      "conclusion": "success",
+      "id": 161738312854
+    },
+    {
+      "name": "Build immutable package (v19)",
+      "conclusion": "success",
+      "id": 161738312863
+    },
+    {
+      "name": "Verify all four retained packages",
+      "conclusion": "success",
+      "id": 161740615586
+    },
+    {
+      "name": "Publish the verified transaction",
+      "conclusion": "success",
+      "id": 161741311028
+    },
+    {
+      "name": "Publish verified docs and static page",
+      "conclusion": "success",
+      "id": 161759531508
+    }
+  ]
+}

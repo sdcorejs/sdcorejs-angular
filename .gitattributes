@@ -1,0 +1,4 @@
+# Keep the original report and its checksums byte-for-byte on every platform.
+report/** -text
+*.zip.sha256 -text
+*.zip binary

@@ -1,0 +1,34 @@
+{
+  "workflow": "https://github.com/sdcorejs/sdcorejs-angular/actions/runs/52282776714",
+  "tag": "v3.15",
+  "packages": [
+    {
+      "version": "19.3.15",
+      "source": "814bae709528b6b48b680c12ccd61ec4f23e794a",
+      "sha256": "48035662f79b0945a421e09f18eda6dcf297e95dd5dad3205529a0dcc5aec283",
+      "integrity": "sha512-UlOdrG9YSLz/oFLZM2t9WSoH0o2r96M6cWC4EFhxBHd1GkBz/6ZO8xI/VlWEGC/uQ7gSU2ic8NzMx16lM6303g==",
+      "byteCompared": true
+    },
+    {
+      "version": "20.3.15",
+      "source": "814bae709528b6b48b680c12ccd61ec4f23e794a",
+      "sha256": "87875c92afcef1d209f63cad5a2d6026844e8d15586e55982a0a2aa0af827bff",
+      "integrity": "sha512-u9oBtg6Kq5wusYckIOEe+qyVGZ5riNrOcm1tXnsO/iutAKCpTkO02eBiO7z9MY3UqSggo4XQdNYrXy8aQjaVew==",
+      "byteCompared": true
+    },
+    {
+      "version": "21.3.15",
+      "source": "814bae709528b6b48b680c12ccd61ec4f23e794a",
+      "sha256": "82a904fcff3e4179cf5eb877f71f302d6568e9c920d6f7032a51706925e94584",
+      "integrity": "sha512-NLxJ2Y3GtFzc4TlGBnN6Gt71rIPl0d2klVsGaSBu10Pc5koHGVa6bT9ZxzF7XlreHUq2SLM3DoxO0ubrtTPQeg==",
+      "byteCompared": true
+    },
+    {
+      "version": "22.3.15",
+      "source": "814bae709528b6b48b680c12ccd61ec4f23e794a",
+      "sha256": "a5990cb60681616d92cb5571b5b61c1e913a76f8c4b9318812efd32be84fd1a5",
+      "integrity": "sha512-SERWUSqVe9/tTJ9yTf5PBbQC5G9DcktCfWvwC1y4So3J21vU6AfRVDKveJdY/+J/xeX1O6r6mcXm0zAUMXsXvw==",
+      "byteCompared": true
+    }
+  ]
+}

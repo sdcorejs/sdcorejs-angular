@@ -1,0 +1,1339 @@
+{
+  "results": [
+    {
+      "id": "v19-table-typed",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "buttons": [
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "typed",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 266,
+          "buttons": [
+            "Clear",
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 266,
+          "label": 300,
+          "buttons": [
+            "Xóa",
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 266,
+          "label": 300,
+          "buttons": [
+            "Xóa",
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "v19-table-empty",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "buttons": [
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "label": 288,
+          "buttons": [
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "label": 288,
+          "buttons": [
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "v19-card-typed",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "typed",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 170,
+          "buttons": [
+            "Clear",
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 170,
+          "label": 260,
+          "buttons": [
+            "Xóa",
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 170,
+          "label": 260,
+          "buttons": [
+            "Xóa",
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "v19-card-empty",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "label": 248,
+          "buttons": [
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "label": 248,
+          "buttons": [
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "v20-table-typed",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "buttons": [
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "typed",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 266,
+          "buttons": [
+            "Clear",
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 266,
+          "label": 300,
+          "buttons": [
+            "Xóa",
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 266,
+          "label": 300,
+          "buttons": [
+            "Xóa",
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "v20-table-empty",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "buttons": [
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "label": 288,
+          "buttons": [
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "label": 288,
+          "buttons": [
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "v20-card-typed",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "typed",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 170,
+          "buttons": [
+            "Clear",
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 170,
+          "label": 260,
+          "buttons": [
+            "Xóa",
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 170,
+          "label": 260,
+          "buttons": [
+            "Xóa",
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "v20-card-empty",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "label": 248,
+          "buttons": [
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "label": 248,
+          "buttons": [
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "v21-table-typed",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "buttons": [
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "typed",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 266,
+          "buttons": [
+            "Clear",
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 266,
+          "label": 300,
+          "buttons": [
+            "Xóa",
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 266,
+          "label": 300,
+          "buttons": [
+            "Xóa",
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "v21-table-empty",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "buttons": [
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "label": 288,
+          "buttons": [
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "",
+          "input": 266,
+          "label": 288,
+          "buttons": [
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "v21-card-typed",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "typed",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 170,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 170,
+          "label": 260,
+          "buttons": [
+            "Xóa",
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 170,
+          "label": 260,
+          "buttons": [
+            "Xóa",
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "v21-card-empty",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "label": 248,
+          "buttons": [
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "",
+          "input": 170,
+          "label": 248,
+          "buttons": [
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "v22-table-typed",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 264,
+          "buttons": [
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "typed",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 264,
+          "buttons": [
+            "Clear",
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 264,
+          "label": 298,
+          "buttons": [
+            "Xóa",
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 264,
+          "label": 298,
+          "buttons": [
+            "Xóa",
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "v22-table-empty",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 264,
+          "buttons": [
+            "Back",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "",
+          "input": 264,
+          "label": 286,
+          "buttons": [
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "",
+          "input": 264,
+          "label": 286,
+          "buttons": [
+            "Quay lại",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "v22-card-typed",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 168,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "typed",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 168,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 168,
+          "label": 258,
+          "buttons": [
+            "Xóa",
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "SP-002",
+          "input": 168,
+          "label": 258,
+          "buttons": [
+            "Xóa",
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": "SP-002"
+          }
+        }
+      ]
+    },
+    {
+      "id": "v22-card-empty",
+      "chrome": "159.0.8154.113",
+      "size": {
+        "width": 412,
+        "height": 839
+      },
+      "reads": [
+        {
+          "step": "early",
+          "name": "",
+          "axValue": "",
+          "input": 168,
+          "buttons": [
+            "Cancel",
+            "Apply"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": true,
+            "name": "",
+            "value": ""
+          }
+        },
+        {
+          "step": "vi",
+          "name": "",
+          "axValue": "",
+          "input": 168,
+          "label": 246,
+          "buttons": [
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        },
+        {
+          "step": "refocus",
+          "name": "",
+          "axValue": "",
+          "input": 168,
+          "label": 246,
+          "buttons": [
+            "Hủy",
+            "Áp dụng"
+          ],
+          "heading": [
+            "Mã"
+          ],
+          "dom": {
+            "active": true,
+            "same": true,
+            "labelSame": false,
+            "name": "Giá trị",
+            "value": ""
+          }
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

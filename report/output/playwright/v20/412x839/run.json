@@ -1,0 +1,21 @@
+{
+  "version": "20.3.15",
+  "size": "412x839",
+  "scenarios": [
+    {
+      "suite": "field-reference",
+      "code": 0
+    },
+    {
+      "suite": "field-early",
+      "code": 0
+    },
+    {
+      "suite": "field-empty",
+      "code": 0
+    }
+  ],
+  "checkExit": 1,
+  "earlyFailures": 14,
+  "controlFailures": 0
+}

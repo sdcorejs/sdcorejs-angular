@@ -1,0 +1,391 @@
+{
+  "dir": "after",
+  "view": "table-field",
+  "viewport": {
+    "width": 320,
+    "height": 640
+  },
+  "browser": "159.0.8154.113",
+  "captures": [
+    {
+      "step": "01-opener",
+      "focus": {
+        "tag": "BUTTON",
+        "id": "components-button-components-table-products-mobile-filter-open",
+        "label": "Filter"
+      },
+      "aria": "- main:\n  - text: \"CORE UI · #241 Bảng · vi · Bật lọc\"\n  - heading \"Danh mục sản phẩm\" [level=1]\n  - status\n  - search:\n    - textbox \"Tìm sản phẩm\"\n  - table:\n    - rowgroup:\n      - row \"Mã Sản phẩm\":\n        - columnheader \"Mã\"\n        - columnheader \"Sản phẩm\"\n    - rowgroup:\n      - row \"SP-001 Bút chì\":\n        - cell \"SP-001\"\n        - cell \"Bút chì\"\n      - row:\n        - cell\n      - row \"SP-002 Giấy A4\":\n        - cell \"SP-002\"\n        - cell \"Giấy A4\"\n      - row:\n        - cell\n      - row \"SP-003 Thước kẻ\":\n        - cell \"SP-003\"\n        - cell \"Thước kẻ\"\n      - row:\n        - cell\n      - row \"SP-004 Sổ tay\":\n        - cell \"SP-004\"\n        - cell \"Sổ tay\"\n      - row:\n        - cell\n  - button \"Filter\"\n  - button \"English\"\n  - button \"Tiếng Việt\"\n- status\n- alert",
+      "details": [],
+      "emptyButtons": 0,
+      "headings": 0
+    },
+    {
+      "step": "02-all",
+      "focus": {
+        "tag": "H2",
+        "id": null,
+        "label": null
+      },
+      "aria": "- dialog \"Filter\":\n  - heading \"Filter\" [level=2]\n  - list:\n    - listitem:\n      - button \"Mã\"\n    - listitem:\n      - button \"Sản phẩm\"\n  - button \"Cancel\"\n  - button \"Apply\"",
+      "details": [
+        {
+          "focusWithin": true,
+          "label": null,
+          "labelledby": "sd-modal-title-0",
+          "headings": [
+            {
+              "text": "Filter",
+              "focused": true
+            }
+          ],
+          "buttons": [
+            {
+              "text": "Mã\nchevron_right",
+              "label": null,
+              "id": "components-table-products-mobile-filter-row-code"
+            },
+            {
+              "text": "Sản phẩm\nchevron_right",
+              "label": null,
+              "id": "components-table-products-mobile-filter-row-name"
+            },
+            {
+              "text": "Cancel",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-cancel"
+            },
+            {
+              "text": "Apply",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-apply"
+            }
+          ]
+        }
+      ],
+      "emptyButtons": 0,
+      "headings": 1
+    },
+    {
+      "step": "03-empty",
+      "focus": {
+        "tag": "INPUT",
+        "id": "forms-input-components-table-products-mobile-filter-code-value",
+        "label": null
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - textbox\n  - button \"Back\"\n  - button \"Apply\"",
+      "details": [
+        {
+          "focusWithin": true,
+          "label": null,
+          "labelledby": "sd-modal-title-0",
+          "headings": [
+            {
+              "text": "Mã",
+              "focused": false
+            }
+          ],
+          "buttons": [
+            {
+              "text": "Back",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-back"
+            },
+            {
+              "text": "Apply",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-apply"
+            }
+          ]
+        }
+      ],
+      "emptyButtons": 0,
+      "headings": 1,
+      "focusedControl": {
+        "sources": [
+          {
+            "type": "relatedElement",
+            "attribute": "aria-labelledby"
+          },
+          {
+            "type": "attribute",
+            "attribute": "aria-label"
+          },
+          {
+            "type": "relatedElement",
+            "nativeSource": "label"
+          },
+          {
+            "type": "attribute",
+            "attribute": "title"
+          },
+          {
+            "type": "placeholder",
+            "attribute": "placeholder"
+          },
+          {
+            "type": "placeholder",
+            "attribute": "aria-placeholder"
+          },
+          {
+            "type": "attribute",
+            "attribute": "title"
+          }
+        ],
+        "role": "textbox",
+        "name": "",
+        "description": null,
+        "focused": true,
+        "value": "",
+        "sameElement": true,
+        "axNames": [
+          ""
+        ],
+        "dom": {
+          "label": null,
+          "labelledby": null,
+          "labelText": [],
+          "placeholder": null,
+          "title": null
+        },
+        "playwrightName": ""
+      }
+    },
+    {
+      "step": "05-translated",
+      "focus": {
+        "tag": "INPUT",
+        "id": "forms-input-components-table-products-mobile-filter-code-value",
+        "label": null
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - text: Chứa\n  - textbox \"Giá trị\"\n  - button \"Quay lại\"\n  - button \"Áp dụng\"",
+      "details": [
+        {
+          "focusWithin": true,
+          "label": null,
+          "labelledby": "sd-modal-title-0",
+          "headings": [
+            {
+              "text": "Mã",
+              "focused": false
+            }
+          ],
+          "buttons": [
+            {
+              "text": "Quay lại",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-back"
+            },
+            {
+              "text": "Áp dụng",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-apply"
+            }
+          ]
+        }
+      ],
+      "emptyButtons": 0,
+      "headings": 1,
+      "focusedControl": {
+        "sources": [
+          {
+            "type": "relatedElement",
+            "attribute": "aria-labelledby"
+          },
+          {
+            "type": "attribute",
+            "attribute": "aria-label"
+          },
+          {
+            "type": "relatedElement",
+            "value": {
+              "type": "computedString",
+              "value": ""
+            },
+            "nativeSource": "labelfor",
+            "nativeSourceValue": {
+              "type": "nodeList",
+              "relatedNodes": [
+                {
+                  "backendDOMNodeId": 285,
+                  "idref": "mat-mdc-form-field-label-0",
+                  "text": ""
+                }
+              ]
+            }
+          },
+          {
+            "type": "attribute",
+            "attribute": "title",
+            "superseded": true
+          },
+          {
+            "type": "placeholder",
+            "value": {
+              "type": "computedString",
+              "value": "Giá trị"
+            },
+            "attribute": "placeholder",
+            "attributeValue": {
+              "type": "string",
+              "value": "Giá trị"
+            },
+            "superseded": true
+          },
+          {
+            "type": "placeholder",
+            "attribute": "aria-placeholder",
+            "superseded": true
+          },
+          {
+            "type": "attribute",
+            "attribute": "title",
+            "superseded": true
+          }
+        ],
+        "role": "textbox",
+        "name": "",
+        "description": null,
+        "focused": true,
+        "value": "",
+        "sameElement": true,
+        "axNames": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "dom": {
+          "label": null,
+          "labelledby": null,
+          "labelText": [
+            "Giá trị"
+          ],
+          "placeholder": "Giá trị",
+          "title": null
+        },
+        "playwrightName": "Giá trị"
+      }
+    },
+    {
+      "step": "06-typed-late",
+      "focus": {
+        "tag": "INPUT",
+        "id": "forms-input-components-table-products-mobile-filter-code-value",
+        "label": null
+      },
+      "aria": "- dialog \"Mã\":\n  - heading \"Mã\" [level=2]\n  - button \"Xóa\"\n  - text: Chứa\n  - textbox \"Giá trị\": SP-002\n  - button \"Quay lại\"\n  - button \"Áp dụng\"",
+      "details": [
+        {
+          "focusWithin": true,
+          "label": null,
+          "labelledby": "sd-modal-title-0",
+          "headings": [
+            {
+              "text": "Mã",
+              "focused": false
+            }
+          ],
+          "buttons": [
+            {
+              "text": "Xóa",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-clear"
+            },
+            {
+              "text": "Quay lại",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-back"
+            },
+            {
+              "text": "Áp dụng",
+              "label": null,
+              "id": "components-button-components-table-products-mobile-filter-apply"
+            }
+          ]
+        }
+      ],
+      "emptyButtons": 0,
+      "headings": 1,
+      "focusedControl": {
+        "sources": [
+          {
+            "type": "relatedElement",
+            "attribute": "aria-labelledby"
+          },
+          {
+            "type": "attribute",
+            "attribute": "aria-label"
+          },
+          {
+            "type": "relatedElement",
+            "value": {
+              "type": "computedString",
+              "value": ""
+            },
+            "nativeSource": "labelfor",
+            "nativeSourceValue": {
+              "type": "nodeList",
+              "relatedNodes": [
+                {
+                  "backendDOMNodeId": 285,
+                  "idref": "mat-mdc-form-field-label-0",
+                  "text": ""
+                }
+              ]
+            }
+          },
+          {
+            "type": "attribute",
+            "attribute": "title",
+            "superseded": true
+          },
+          {
+            "type": "placeholder",
+            "value": {
+              "type": "computedString",
+              "value": "Giá trị"
+            },
+            "attribute": "placeholder",
+            "attributeValue": {
+              "type": "string",
+              "value": "Giá trị"
+            },
+            "superseded": true
+          },
+          {
+            "type": "placeholder",
+            "attribute": "aria-placeholder",
+            "superseded": true
+          },
+          {
+            "type": "attribute",
+            "attribute": "title",
+            "superseded": true
+          }
+        ],
+        "role": "textbox",
+        "name": "",
+        "description": null,
+        "focused": true,
+        "value": "SP-002",
+        "sameElement": true,
+        "axNames": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "dom": {
+          "label": null,
+          "labelledby": null,
+          "labelText": [
+            "Giá trị"
+          ],
+          "placeholder": "Giá trị",
+          "title": null
+        },
+        "playwrightName": "Giá trị"
+      }
+    }
+  ]
+}

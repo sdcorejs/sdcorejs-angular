@@ -1,0 +1,182 @@
+[
+  {
+    "suite": "field-reference",
+    "view": "table-field",
+    "step": "03-empty",
+    "expected": "Giá trị",
+    "first": "Giá trị",
+    "actual": "Giá trị",
+    "playwright": "Giá trị",
+    "pass": true
+  },
+  {
+    "suite": "field-reference",
+    "view": "table-field",
+    "step": "04-typed",
+    "expected": "Giá trị",
+    "first": "Giá trị",
+    "actual": "Giá trị",
+    "playwright": "Giá trị",
+    "pass": true
+  },
+  {
+    "suite": "field-reference",
+    "view": "cards-field",
+    "step": "03-empty",
+    "expected": "Giá trị",
+    "first": "Giá trị",
+    "actual": "Giá trị",
+    "playwright": "Giá trị",
+    "pass": true
+  },
+  {
+    "suite": "field-reference",
+    "view": "cards-field",
+    "step": "04-typed",
+    "expected": "Giá trị",
+    "first": "Giá trị",
+    "actual": "Giá trị",
+    "playwright": "Giá trị",
+    "pass": true
+  },
+  {
+    "suite": "field-early",
+    "view": "table-field",
+    "step": "03-empty",
+    "expected": "nonempty",
+    "first": "",
+    "actual": "",
+    "playwright": "",
+    "pass": false
+  },
+  {
+    "suite": "field-early",
+    "view": "table-field",
+    "step": "04-typed",
+    "expected": "nonempty",
+    "first": "",
+    "actual": "",
+    "playwright": "",
+    "pass": false
+  },
+  {
+    "suite": "field-early",
+    "view": "table-field",
+    "step": "05-translated",
+    "expected": "Giá trị",
+    "first": "",
+    "actual": "",
+    "playwright": "Giá trị",
+    "pass": false
+  },
+  {
+    "suite": "field-early",
+    "view": "table-field",
+    "step": "06-refocus",
+    "expected": "Giá trị",
+    "first": "",
+    "actual": "",
+    "playwright": "Giá trị",
+    "pass": false
+  },
+  {
+    "suite": "field-early",
+    "view": "cards-field",
+    "step": "03-empty",
+    "expected": "nonempty",
+    "first": "",
+    "actual": "",
+    "playwright": "",
+    "pass": false
+  },
+  {
+    "suite": "field-early",
+    "view": "cards-field",
+    "step": "04-typed",
+    "expected": "nonempty",
+    "first": "",
+    "actual": "",
+    "playwright": "",
+    "pass": false
+  },
+  {
+    "suite": "field-early",
+    "view": "cards-field",
+    "step": "05-translated",
+    "expected": "Giá trị",
+    "first": "",
+    "actual": "",
+    "playwright": "Giá trị",
+    "pass": false
+  },
+  {
+    "suite": "field-early",
+    "view": "cards-field",
+    "step": "06-refocus",
+    "expected": "Giá trị",
+    "first": "",
+    "actual": "",
+    "playwright": "Giá trị",
+    "pass": false
+  },
+  {
+    "suite": "field-empty",
+    "view": "table-field",
+    "step": "03-empty",
+    "expected": "nonempty",
+    "first": "",
+    "actual": "",
+    "playwright": "",
+    "pass": false
+  },
+  {
+    "suite": "field-empty",
+    "view": "table-field",
+    "step": "05-translated",
+    "expected": "Giá trị",
+    "first": "",
+    "actual": "",
+    "playwright": "Giá trị",
+    "pass": false
+  },
+  {
+    "suite": "field-empty",
+    "view": "table-field",
+    "step": "06-typed-late",
+    "expected": "Giá trị",
+    "first": "",
+    "actual": "",
+    "playwright": "Giá trị",
+    "pass": false
+  },
+  {
+    "suite": "field-empty",
+    "view": "cards-field",
+    "step": "03-empty",
+    "expected": "nonempty",
+    "first": "",
+    "actual": "",
+    "playwright": "",
+    "pass": false
+  },
+  {
+    "suite": "field-empty",
+    "view": "cards-field",
+    "step": "05-translated",
+    "expected": "Giá trị",
+    "first": "",
+    "actual": "",
+    "playwright": "Giá trị",
+    "pass": false
+  },
+  {
+    "suite": "field-empty",
+    "view": "cards-field",
+    "step": "06-typed-late",
+    "expected": "Giá trị",
+    "first": "",
+    "actual": "",
+    "playwright": "Giá trị",
+    "pass": false
+  }
+]

@@ -1,0 +1,138 @@
+{
+  "source": "https://github.com/sdcorejs/sdcorejs-angular/issues/245",
+  "revision": "814bae709528b6b48b680c12ccd61ec4f23e794a",
+  "debug_mode": "report-only",
+  "bug_class": "accessibility",
+  "stack_profile": "@sdcorejs/angular 19.3.15 through 22.3.15",
+  "repro_status": "reproduced",
+  "observed": "Empty focused Chrome AX textbox name before and after catalog arrival when opened early. The translated DOM label and Playwright name are present after arrival.",
+  "expected": "Meaningful nonempty name while pending, then Giá trị on the same field.",
+  "root_cause": "Mobile value label is initially empty in v3.15, so the Material label is absent at first focus. Later DOM label insertion does not refresh the focused Chrome AX name in these runs.",
+  "root_hypothesis_id": "245-early-focus",
+  "confidence": "high for the measured Chrome configuration",
+  "files_touched": "Isolated npm consumer builds, test output and report only. No product source changes.",
+  "diagnostic_instrumentation": "Playwright network hold on the real VI catalog, CDP Accessibility.getFullAXTree, DOM labels and MutationObserver in the browser test.",
+  "regression_tests": [
+    {
+      "version": "19.3.15",
+      "dependencyInstall": 0,
+      "productionBuild": 0,
+      "collection": 0,
+      "checkField": [
+        {
+          "size": "412x839",
+          "checkExit": 1
+        },
+        {
+          "size": "320x640",
+          "checkExit": 1
+        },
+        {
+          "size": "767x1024",
+          "checkExit": 1
+        }
+      ]
+    },
+    {
+      "version": "20.3.15",
+      "dependencyInstall": 0,
+      "productionBuild": 0,
+      "collection": 0,
+      "checkField": [
+        {
+          "size": "412x839",
+          "checkExit": 1
+        },
+        {
+          "size": "320x640",
+          "checkExit": 1
+        },
+        {
+          "size": "767x1024",
+          "checkExit": 1
+        }
+      ]
+    },
+    {
+      "version": "21.3.15",
+      "dependencyInstall": 0,
+      "productionBuild": 0,
+      "collection": 0,
+      "checkField": [
+        {
+          "size": "412x839",
+          "checkExit": 1
+        },
+        {
+          "size": "320x640",
+          "checkExit": 1
+        },
+        {
+          "size": "767x1024",
+          "checkExit": 1
+        }
+      ]
+    },
+    {
+      "version": "22.3.15",
+      "dependencyInstall": 0,
+      "productionBuild": 0,
+      "collection": 0,
+      "checkField": [
+        {
+          "size": "412x839",
+          "checkExit": 1
+        },
+        {
+          "size": "320x640",
+          "checkExit": 1
+        },
+        {
+          "size": "767x1024",
+          "checkExit": 1
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "early": 168,
+    "failures": 168,
+    "controls": 48,
+    "controlPass": 48,
+    "translatedMismatch": 96,
+    "translatedMeasurements": 96,
+    "refocusEmpty": 24,
+    "refreshEmpty": 24,
+    "images": 348
+  },
+  "immediate": {
+    "cases": 16,
+    "emptyOnTranslation": 16,
+    "emptyAfterRefocus": 16
+  },
+  "commands_run": [
+    "npm view @sdcorejs/angular@<version> name version dist.tarball dist.integrity dist.shasum dist-tags --prefer-online --json",
+    "npm pack @sdcorejs/angular@<version> --prefer-online --ignore-scripts --json",
+    "npm install --save-exact @sdcorejs/angular@<version> --prefer-offline (v19–21 with --legacy-peer-deps)",
+    "node node_modules/@angular/cli/bin/ng.js build --configuration production --stats-json",
+    "node run.mjs <major>",
+    "node immediate.mjs",
+    "node proof.mjs",
+    "node summary.mjs"
+  ],
+  "commands_skipped": [
+    "No release or source changes. No new CI or library test suite. No hardware, screen reader, other browser or live business service."
+  ],
+  "package_manager": "npm 11.20.0",
+  "environment": {
+    "os": "Windows",
+    "node": "v24.22.1",
+    "chrome": "159.0.8154.113",
+    "playwright": "1.66.1",
+    "locale": "vi-VN",
+    "fixture": "Four synthetic products. Real package locale delayed through request interception."
+  },
+  "secret_redaction": "Synthetic data only. No npm credentials, user profiles, local installation logs or session information included.",
+  "verification": "FAIL on early-open cases, PASS for post-load controls. Collection exit codes represent probe execution, not compliance.",
+  "ship_handoff": "Existing PR #246 addresses this defect separately and is not included in 3.15."
+}

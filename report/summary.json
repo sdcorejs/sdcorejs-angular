@@ -1,0 +1,5002 @@
+{
+  "checkedUTC": "2026-12-30T01:13:42.829Z",
+  "browser": "159.0.8154.113",
+  "node": "v24.22.1",
+  "playwright": "1.66.1",
+  "source": "814bae709528b6b48b680c12ccd61ec4f23e794a",
+  "matrix": [
+    {
+      "version": "19.3.15",
+      "size": "412x839",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v19/412x839/field-checks.json"
+    },
+    {
+      "version": "19.3.15",
+      "size": "320x640",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v19/320x640/field-checks.json"
+    },
+    {
+      "version": "19.3.15",
+      "size": "767x1024",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v19/767x1024/field-checks.json"
+    },
+    {
+      "version": "20.3.15",
+      "size": "412x839",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v20/412x839/field-checks.json"
+    },
+    {
+      "version": "20.3.15",
+      "size": "320x640",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v20/320x640/field-checks.json"
+    },
+    {
+      "version": "20.3.15",
+      "size": "767x1024",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v20/767x1024/field-checks.json"
+    },
+    {
+      "version": "21.3.15",
+      "size": "412x839",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v21/412x839/field-checks.json"
+    },
+    {
+      "version": "21.3.15",
+      "size": "320x640",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v21/320x640/field-checks.json"
+    },
+    {
+      "version": "21.3.15",
+      "size": "767x1024",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v21/767x1024/field-checks.json"
+    },
+    {
+      "version": "22.3.15",
+      "size": "412x839",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v22/412x839/field-checks.json"
+    },
+    {
+      "version": "22.3.15",
+      "size": "320x640",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v22/320x640/field-checks.json"
+    },
+    {
+      "version": "22.3.15",
+      "size": "767x1024",
+      "early": 14,
+      "failures": 14,
+      "controls": 4,
+      "controlPass": 4,
+      "translatedMismatch": 8,
+      "translatedMeasurements": 8,
+      "refocusEmpty": 2,
+      "refreshEmpty": 2,
+      "images": 29,
+      "checkExit": 1,
+      "checks": "output/playwright/v22/767x1024/field-checks.json"
+    }
+  ],
+  "counts": {
+    "early": 168,
+    "failures": 168,
+    "controls": 48,
+    "controlPass": 48,
+    "translatedMismatch": 96,
+    "translatedMeasurements": 96,
+    "refocusEmpty": 24,
+    "refreshEmpty": 24,
+    "images": 348
+  },
+  "flows": [
+    {
+      "line": 19,
+      "size": "412x839",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v19/412x839/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/412x839/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v19/412x839/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/412x839/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/412x839/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/412x839/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v19/412x839/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v19/412x839/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "412x839",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v19/412x839/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/412x839/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/412x839/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/412x839/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/412x839/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v19/412x839/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v19/412x839/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "412x839",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v19/412x839/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/412x839/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v19/412x839/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/412x839/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/412x839/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v19/412x839/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "412x839",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v19/412x839/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/412x839/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/412x839/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/412x839/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v19/412x839/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "412x839",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v19/412x839/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/412x839/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v19/412x839/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/412x839/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/412x839/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "412x839",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v19/412x839/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/412x839/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/412x839/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/412x839/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "320x640",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v19/320x640/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/320x640/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v19/320x640/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/320x640/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/320x640/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/320x640/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v19/320x640/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v19/320x640/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "320x640",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v19/320x640/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/320x640/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/320x640/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/320x640/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/320x640/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v19/320x640/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v19/320x640/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "320x640",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v19/320x640/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/320x640/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v19/320x640/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/320x640/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/320x640/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v19/320x640/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "320x640",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v19/320x640/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/320x640/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/320x640/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/320x640/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v19/320x640/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "320x640",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v19/320x640/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/320x640/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v19/320x640/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/320x640/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/320x640/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "320x640",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v19/320x640/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/320x640/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/320x640/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/320x640/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "767x1024",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v19/767x1024/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/767x1024/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v19/767x1024/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/767x1024/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/767x1024/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/767x1024/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v19/767x1024/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v19/767x1024/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "767x1024",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v19/767x1024/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/767x1024/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/767x1024/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/767x1024/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/767x1024/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v19/767x1024/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v19/767x1024/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "767x1024",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v19/767x1024/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/767x1024/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v19/767x1024/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/767x1024/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/767x1024/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v19/767x1024/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "767x1024",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v19/767x1024/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/767x1024/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/767x1024/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v19/767x1024/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v19/767x1024/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "767x1024",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v19/767x1024/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/767x1024/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v19/767x1024/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/767x1024/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/767x1024/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "size": "767x1024",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v19/767x1024/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v19/767x1024/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v19/767x1024/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v19/767x1024/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "412x839",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v20/412x839/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/412x839/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v20/412x839/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/412x839/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/412x839/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/412x839/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v20/412x839/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v20/412x839/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "412x839",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v20/412x839/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/412x839/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/412x839/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/412x839/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/412x839/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v20/412x839/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v20/412x839/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "412x839",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v20/412x839/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/412x839/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v20/412x839/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/412x839/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/412x839/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v20/412x839/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "412x839",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v20/412x839/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/412x839/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/412x839/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/412x839/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v20/412x839/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "412x839",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v20/412x839/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/412x839/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v20/412x839/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/412x839/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/412x839/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "412x839",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v20/412x839/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/412x839/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/412x839/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/412x839/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "320x640",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v20/320x640/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/320x640/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v20/320x640/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/320x640/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/320x640/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/320x640/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v20/320x640/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v20/320x640/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "320x640",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v20/320x640/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/320x640/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/320x640/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/320x640/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/320x640/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v20/320x640/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v20/320x640/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "320x640",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v20/320x640/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/320x640/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v20/320x640/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/320x640/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/320x640/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v20/320x640/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "320x640",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v20/320x640/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/320x640/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/320x640/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/320x640/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v20/320x640/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "320x640",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v20/320x640/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/320x640/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v20/320x640/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/320x640/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/320x640/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "320x640",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v20/320x640/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/320x640/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/320x640/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/320x640/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "767x1024",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v20/767x1024/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/767x1024/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v20/767x1024/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/767x1024/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/767x1024/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/767x1024/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v20/767x1024/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v20/767x1024/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "767x1024",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v20/767x1024/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/767x1024/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/767x1024/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/767x1024/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/767x1024/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v20/767x1024/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v20/767x1024/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "767x1024",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v20/767x1024/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/767x1024/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v20/767x1024/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/767x1024/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/767x1024/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v20/767x1024/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "767x1024",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v20/767x1024/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/767x1024/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/767x1024/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v20/767x1024/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v20/767x1024/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "767x1024",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v20/767x1024/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/767x1024/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v20/767x1024/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/767x1024/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/767x1024/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "size": "767x1024",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v20/767x1024/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v20/767x1024/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v20/767x1024/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v20/767x1024/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "412x839",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v21/412x839/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/412x839/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v21/412x839/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/412x839/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/412x839/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/412x839/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v21/412x839/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v21/412x839/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "412x839",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v21/412x839/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/412x839/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/412x839/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/412x839/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/412x839/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v21/412x839/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v21/412x839/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "412x839",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v21/412x839/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/412x839/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v21/412x839/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/412x839/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/412x839/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v21/412x839/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "412x839",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v21/412x839/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/412x839/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/412x839/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/412x839/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v21/412x839/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "412x839",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v21/412x839/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/412x839/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v21/412x839/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/412x839/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/412x839/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "412x839",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v21/412x839/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/412x839/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/412x839/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/412x839/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "320x640",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v21/320x640/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/320x640/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v21/320x640/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/320x640/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/320x640/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/320x640/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v21/320x640/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v21/320x640/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "320x640",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v21/320x640/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/320x640/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/320x640/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/320x640/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/320x640/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v21/320x640/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v21/320x640/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "320x640",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v21/320x640/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/320x640/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v21/320x640/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/320x640/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/320x640/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v21/320x640/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "320x640",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v21/320x640/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/320x640/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/320x640/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/320x640/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v21/320x640/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "320x640",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v21/320x640/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/320x640/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v21/320x640/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/320x640/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/320x640/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "320x640",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v21/320x640/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/320x640/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/320x640/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/320x640/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "767x1024",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v21/767x1024/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/767x1024/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v21/767x1024/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/767x1024/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/767x1024/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/767x1024/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v21/767x1024/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v21/767x1024/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "767x1024",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v21/767x1024/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/767x1024/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/767x1024/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/767x1024/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/767x1024/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v21/767x1024/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v21/767x1024/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "767x1024",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v21/767x1024/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/767x1024/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v21/767x1024/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/767x1024/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/767x1024/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v21/767x1024/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "767x1024",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v21/767x1024/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/767x1024/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/767x1024/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v21/767x1024/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v21/767x1024/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "767x1024",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v21/767x1024/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/767x1024/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v21/767x1024/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/767x1024/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/767x1024/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "size": "767x1024",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v21/767x1024/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v21/767x1024/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v21/767x1024/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v21/767x1024/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "412x839",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v22/412x839/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/412x839/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v22/412x839/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/412x839/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/412x839/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/412x839/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v22/412x839/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v22/412x839/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "412x839",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v22/412x839/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/412x839/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/412x839/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/412x839/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/412x839/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v22/412x839/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v22/412x839/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "412x839",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v22/412x839/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/412x839/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v22/412x839/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/412x839/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/412x839/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v22/412x839/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "412x839",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v22/412x839/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/412x839/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/412x839/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/412x839/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v22/412x839/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "412x839",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v22/412x839/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/412x839/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v22/412x839/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/412x839/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/412x839/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "412x839",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v22/412x839/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/412x839/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/412x839/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/412x839/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "320x640",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v22/320x640/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/320x640/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v22/320x640/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/320x640/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/320x640/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/320x640/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v22/320x640/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v22/320x640/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "320x640",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v22/320x640/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/320x640/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/320x640/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/320x640/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/320x640/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v22/320x640/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v22/320x640/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "320x640",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v22/320x640/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/320x640/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v22/320x640/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/320x640/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/320x640/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v22/320x640/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "320x640",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v22/320x640/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/320x640/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/320x640/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/320x640/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v22/320x640/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "320x640",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v22/320x640/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/320x640/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v22/320x640/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/320x640/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/320x640/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "320x640",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v22/320x640/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/320x640/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/320x640/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/320x640/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "767x1024",
+      "suite": "field-early",
+      "view": "table-field",
+      "url": "output/playwright/v22/767x1024/field-early/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/767x1024/field-early/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v22/767x1024/field-early/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/767x1024/field-early/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/767x1024/field-early/after/table-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/767x1024/field-early/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v22/767x1024/field-early/after/table-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v22/767x1024/field-early/after/table-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "767x1024",
+      "suite": "field-early",
+      "view": "cards-field",
+      "url": "output/playwright/v22/767x1024/field-early/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/767x1024/field-early/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/767x1024/field-early/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/767x1024/field-early/after/cards-field/04-typed.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/767x1024/field-early/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-refocus",
+          "image": "output/playwright/v22/767x1024/field-early/after/cards-field/06-refocus.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "07-refresh-ax",
+          "image": "output/playwright/v22/767x1024/field-early/after/cards-field/07-refresh-ax.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": true
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "767x1024",
+      "suite": "field-empty",
+      "view": "table-field",
+      "url": "output/playwright/v22/767x1024/field-empty/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/767x1024/field-empty/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v22/767x1024/field-empty/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/767x1024/field-empty/after/table-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/767x1024/field-empty/after/table-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v22/767x1024/field-empty/after/table-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "767x1024",
+      "suite": "field-empty",
+      "view": "cards-field",
+      "url": "output/playwright/v22/767x1024/field-empty/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/767x1024/field-empty/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/767x1024/field-empty/after/cards-field/03-empty.png",
+          "dom": "",
+          "ax": "",
+          "playwright": "",
+          "value": "",
+          "focused": true,
+          "readings": [
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "05-translated",
+          "image": "output/playwright/v22/767x1024/field-empty/after/cards-field/05-translated.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        },
+        {
+          "step": "06-typed-late",
+          "image": "output/playwright/v22/767x1024/field-empty/after/cards-field/06-typed-late.png",
+          "dom": "Giá trị",
+          "ax": "",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "",
+            "",
+            "",
+            ""
+          ],
+          "pass": false,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "767x1024",
+      "suite": "field-reference",
+      "view": "table-field",
+      "url": "output/playwright/v22/767x1024/field-reference/after/table-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/767x1024/field-reference/after/table-field/01-opener.png"
+        },
+        {
+          "step": "02-all",
+          "image": "output/playwright/v22/767x1024/field-reference/after/table-field/02-all.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/767x1024/field-reference/after/table-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/767x1024/field-reference/after/table-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "size": "767x1024",
+      "suite": "field-reference",
+      "view": "cards-field",
+      "url": "output/playwright/v22/767x1024/field-reference/after/cards-field/accessibility.json",
+      "captures": [
+        {
+          "step": "01-opener",
+          "image": "output/playwright/v22/767x1024/field-reference/after/cards-field/01-opener.png"
+        },
+        {
+          "step": "03-empty",
+          "image": "output/playwright/v22/767x1024/field-reference/after/cards-field/03-empty.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        },
+        {
+          "step": "04-typed",
+          "image": "output/playwright/v22/767x1024/field-reference/after/cards-field/04-typed.png",
+          "dom": "Giá trị",
+          "ax": "Giá trị",
+          "playwright": "Giá trị",
+          "value": "SP-002",
+          "focused": true,
+          "readings": [
+            "Giá trị"
+          ],
+          "pass": true,
+          "diagnostic": false
+        }
+      ]
+    }
+  ]
+}
