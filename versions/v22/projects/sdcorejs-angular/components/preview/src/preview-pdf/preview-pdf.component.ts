@@ -67,7 +67,7 @@ import {
   measurePdfMatch,
   selectedPdfPages,
 } from './preview-pdf.text-layer';
-import { sdIsSafeResourceUrl } from '@sdcorejs/angular/utilities/extensions';
+import { ɵsdIsCrossOriginHttpUrl, sdIsSafeResourceUrl, sdParseUrl } from '@sdcorejs/angular/utilities/extensions';
 
 export { SD_PDFJS_LIB } from './preview-pdf.pdfjs';
 export type { SdPdfJsLib } from './preview-pdf.pdfjs';
@@ -495,6 +495,7 @@ export class SdPreviewPdf {
   #currentRenderTask: SdPdfRenderTask | null = null;
   #currentPrintJob: SdPdfPrintJob | null = null;
   #printGeneration = 0;
+  readonly #printProgress = signal<{ readonly current: number; readonly total: number } | null>(null);
   #downloadGeneration = 0;
   #renderToken = 0;
   #destroyed = false;
@@ -568,9 +569,11 @@ export class SdPreviewPdf {
     const source = this.#resolvedSource();
     if (!this.downloadable() || !source || !this.#browser.isBrowser || !this.#browser.openInNewTab) return false;
     if (this.#requiresLoadedDocumentBytes(source)) return this.#browser.canDownloadBlob && this.#pdfDoc() !== null;
-    return this.#sourceUrl(source) !== null || this.#browser.canDownloadBlob;
+    return this.#crossOriginHref(source) !== null || this.#browser.canDownloadBlob;
   });
   readonly canFullscreen = computed(() => this.#browser.canFullscreen);
+  /** The page being prepared for print, or `null` when nothing is being prepared. */
+  protected readonly printProgress = this.#printProgress.asReadonly();
   readonly canPrint = computed(() => this.#printAdapter.isSupported && this.#stage() === 'ready' && this.#pdfDoc() !== null);
   readonly pageList = computed(() => {
     const n = this.numPages();
@@ -635,7 +638,7 @@ export class SdPreviewPdf {
       : []
   );
   readonly #printAction = computed<readonly PdfAction[]>(() =>
-    this.canPrint() ? [{ id: 'print', icon: 'print', label: 'print', shortcut: 'Ctrl+P', run: () => this.printFile() }] : []
+    this.canPrint() ? [{ id: 'print', icon: 'print', label: 'print', shortcut: 'Ctrl+P', run: () => this.#printOnce() }] : []
   );
   readonly #fullscreenAction = computed<readonly PdfAction[]>(() =>
     this.canFullscreen()
@@ -1061,17 +1064,22 @@ export class SdPreviewPdf {
     if (this.#tabUrl) return open(this.#tabUrl);
     const sourceUrl = this.#sourceUrl(src);
     if (sourceUrl !== null && !sdIsSafeResourceUrl(sourceUrl)) return false;
-    if (sourceUrl !== null && !this.#requiresLoadedDocumentBytes(src)) return open(sourceUrl);
+    const crossOriginHref = this.#crossOriginHref(src);
+    if (crossOriginHref !== null) return open(crossOriginHref);
+    // why: for `blob:`, `data:` and links on this origin the tab gets the bytes, always as `application/pdf`, so it shows
+    // the PDF whatever content type or `Content-Disposition` the address has.
     const blob = this.#sourceBlob(src);
     if (blob) {
       this.#tabUrl = this.#browser.createObjectUrl(blob);
       return this.#tabUrl !== null && open(this.#tabUrl);
     }
     const doc = this.#pdfDoc();
-    if (!doc) return false;
+    // A document that did not load, such as one with a password, is still worth a tab: request the link again.
+    const bytes = doc ? this.#documentBlob(doc) : sourceUrl !== null ? this.#linkBlob(sourceUrl) : null;
+    if (!bytes) return false;
     return open(
-      this.#documentBlob(doc).then(loaded => {
-        if (!loaded || this.#destroyed || this.#pdfDoc() !== doc) return null;
+      bytes.then(loaded => {
+        if (!loaded || this.#destroyed || this.#resolvedSource() !== src || (doc && this.#pdfDoc() !== doc)) return null;
         return (this.#tabUrl ??= this.#browser.createObjectUrl(loaded));
       })
     );
@@ -1098,6 +1106,11 @@ export class SdPreviewPdf {
     void this.print();
   }
 
+  /** The button and the shortcut: a second press must not throw away the pages that are already prepared. */
+  #printOnce(): void {
+    if (!this.#printProgress()) this.printFile();
+  }
+
   async print(): Promise<void> {
     const generation = ++this.#printGeneration;
     this.#cancelPrintJob();
@@ -1111,15 +1124,28 @@ export class SdPreviewPdf {
       return;
     }
     if (generation !== this.#printGeneration || !this.#isActiveLoad(loadToken) || this.#pdfDoc() !== doc) return;
-    const job = this.#printAdapter.start(data, this.#filename());
-    if (!job) return;
+    const job = this.#printAdapter.start(data, this.#filename(), {
+      document: doc,
+      onProgress: (ready, total) => {
+        if (generation !== this.#printGeneration) return;
+        this.#printProgress.set(ready < total ? { current: ready + 1, total } : null);
+      },
+    });
+    if (!job) {
+      this.#printProgress.set(null);
+      return;
+    }
     this.#currentPrintJob = job;
     try {
       await job.finished;
     } catch {
       job.cancel();
     } finally {
-      if (this.#currentPrintJob === job) this.#currentPrintJob = null;
+      if (this.#currentPrintJob === job) {
+        this.#currentPrintJob = null;
+        this.#printGeneration++;
+        this.#printProgress.set(null);
+      }
     }
   }
 
@@ -1423,7 +1449,7 @@ export class SdPreviewPdf {
 
     if ((event.ctrlKey || event.metaKey) && (event.key === 'p' || event.key === 'P') && this.canPrint()) {
       event.preventDefault();
-      this.printFile();
+      this.#printOnce();
       return;
     }
 
@@ -2106,6 +2132,7 @@ export class SdPreviewPdf {
   #cancelPrintJob(): void {
     const job = this.#currentPrintJob;
     this.#currentPrintJob = null;
+    this.#printProgress.set(null);
     job?.cancel();
   }
 
@@ -2250,6 +2277,14 @@ export class SdPreviewPdf {
     return 'url' in source && typeof source.url === 'string' ? source.url : null;
   }
 
+  /** The absolute URL of a source that a tab may open as it is, or `null` when the tab needs the bytes. */
+  #crossOriginHref(source: PdfSource): string | null {
+    if (this.#requiresLoadedDocumentBytes(source)) return null;
+    // `baseURI` is what the browser resolves the link against, `<base href>` included.
+    const href = sdParseUrl(this.#sourceUrl(source), this.#hostEl.nativeElement.baseURI)?.href;
+    return href && ɵsdIsCrossOriginHttpUrl(href) ? href : null;
+  }
+
   /** The caller's own file or bytes as a PDF blob, or `null` for a URL source. */
   #sourceBlob(source: PdfSource): Blob | null {
     if (typeof source === 'string') return null;
@@ -2263,6 +2298,17 @@ export class SdPreviewPdf {
   async #documentBlob(doc: SdPdfDocumentProxy): Promise<Blob | null> {
     try {
       return this.#browser.createPdfBlob(new Uint8Array(await doc.getData()));
+    } catch {
+      return null;
+    }
+  }
+
+  async #linkBlob(url: string): Promise<Blob | null> {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return null;
+      const body = await response.blob();
+      return body.slice(0, body.size, 'application/pdf');
     } catch {
       return null;
     }

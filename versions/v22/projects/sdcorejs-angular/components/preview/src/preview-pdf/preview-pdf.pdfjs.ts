@@ -26,7 +26,12 @@ export interface SdPdfTextContent {
 
 export interface SdPdfPageProxy {
   getViewport(parameters: { scale: number; rotation?: number }): SdPdfViewport;
-  render(parameters: { canvasContext: CanvasRenderingContext2D; viewport: SdPdfViewport }): SdPdfRenderTask;
+  render(parameters: {
+    canvasContext: CanvasRenderingContext2D;
+    viewport: SdPdfViewport;
+    /** What the page is drawn for. A PDF can mark annotations as shown on screen only or in print only. */
+    intent?: 'display' | 'print';
+  }): SdPdfRenderTask;
   getTextContent(): Promise<SdPdfTextContent | unknown>;
   cleanup(): void;
 }

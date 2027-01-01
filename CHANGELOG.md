@@ -35,9 +35,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 > [!IMPORTANT]
-> **Before upgrading:** Send CORS headers from the servers whose PDFs users view in `sd-upload-file`, and add `blob:` to `worker-src` if your application has a Content Security Policy.
+> **Before upgrading:** Send CORS headers from the servers whose PDFs users view in `sd-upload-file`, and add `blob:` to `worker-src` if your application has a Content Security Policy. Add `blob:` to `img-src` too if users print from `sd-preview-pdf`, and allow `connect-src 'self'` if you call `SdUtilities.download`, or let users download from `sd-preview-video`, with absolute links on your own origin.
 
 ### Changed (BREAKING for consumers)
+
+#### Preview PDF
+
+- Printing sends an image of each page at 300 DPI to the print dialog, drawn by PDF.js, instead of the file in the browser's own PDF viewer.
+  - A PDF saved from the print dialog no longer has selectable text. Users get the original from **Open in new tab** or **Download**.
+  - The dialog opens after every page is prepared, and the viewer shows which page it is on. In Chrome, a 50-page A4 text document took about 16 seconds.
+  - With a Content Security Policy, allow `img-src blob:`. Printing no longer needs `frame-src blob:`.
+
+    ```diff
+    -Content-Security-Policy: default-src 'self'; worker-src 'self' blob:; frame-src blob:
+    +Content-Security-Policy: default-src 'self'; worker-src 'self' blob:; img-src 'self' blob:
+    ```
+
+  - A document opened with a password prints without asking for it again.
+  - A custom `SD_PDF_PRINT_ADAPTER` works as before. `start()` also receives `SdPdfPrintOptions` with the open `document` and an optional `onProgress` callback.
 
 #### Upload File
 
@@ -53,6 +68,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - The toolbar of the browser's PDF viewer, with its print button, is gone, and links and form fields inside a PDF do not respond. Users have them in **Open in new tab**.
   - Inside a PDF, ←/→ turn its pages. They still change file when the focus is elsewhere in the viewer.
 - **Open in new tab** in the viewer now depends on the file. A link on another origin opens as before. A local file, a `blob:` URL or a link on your own origin has the button only if it is a PDF, PNG, JPG, GIF, WebP or BMP file. Other files have **Download**. The tab shows a temporary copy at a `blob:` address that cannot be shared.
+
+#### Utilities
+
+- `SdUtilities.download` reads a link that is an absolute URL of your own origin and saves its content. It used to open the link in a new tab. Links on another origin still open in a new tab. The download button of `sd-preview-video` follows the same rule.
+  - The link still opens in a new tab when it redirects to another origin that sends no CORS headers, or when the server answers with an error.
+  - The browser shows the download once the whole file has arrived, without progress before that.
+  - With a Content Security Policy, allow `connect-src 'self'`. Without it nothing is saved.
+  - Relative paths are downloaded by the browser, as before.
+
+### Changed
+
+#### Preview PDF
+
+- **Open in new tab** opens a `blob:` URL, a `data:` URL or a link on your own origin from its bytes, as `application/pdf`, instead of opening the address itself. The tab then shows a temporary copy at a `blob:` address that cannot be shared. Links on another origin open as before.
+  - A custom `SD_PDF_BROWSER_ADAPTER` now receives a promise from `openInNewTab()` for these sources, as it already did for URLs with headers or credentials.
 
 ### Fixed
 

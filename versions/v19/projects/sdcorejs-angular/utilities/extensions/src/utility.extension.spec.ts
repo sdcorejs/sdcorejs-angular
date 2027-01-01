@@ -436,6 +436,13 @@ describe('SdUtilities', () => {
       expect(createSpy).not.toHaveBeenCalledWith('a');
     });
 
+    it('opens the same host on another port or scheme in a new tab, as another origin', () => {
+      const openSpy = spyOn(window, 'open').and.returnValue(null);
+      const urls = [`http://${location.hostname}:1/a.pdf`, `https://${location.host}/a.pdf`];
+      for (const url of urls) SdUtilities.download(url, 'a.pdf');
+      expect(openSpy.calls.allArgs()).toEqual(urls.map(url => [url, '_blank', 'noopener,noreferrer']));
+    });
+
     it('does NOT open a window for a path that merely starts with "http"', () => {
       const openSpy = spyOn(window, 'open').and.returnValue(null);
       const clickSpy = jasmine.createSpy('click');

@@ -1,6 +1,7 @@
 import { isDevMode } from '@angular/core';
 import { Utilities } from '@sdcorejs/utils/fns';
-import { sdIsExternalHttpUrl, sdIsSafeResourceUrl, sdOpenExternal } from './url-safety';
+import { ɵsdLinkFileName, ɵsdReadOwnLink } from './own-link';
+import { ɵsdIsCrossOriginHttpUrl, sdIsExternalHttpUrl, sdIsSafeResourceUrl, sdOpenExternal } from './url-safety';
 
 // why: `console.*` trong code đã ship làm bẩn log của consumer và có thể lộ chi tiết nội bộ ở
 // production. Gate qua `isDevMode()` để chỉ nói chuyện với dev khi app chạy dev build.
@@ -172,18 +173,33 @@ const generateFileName = (fileName?: string | null) => {
   return fileName;
 };
 
+/**
+ * Lưu nội dung của một link http(s) tuyệt đối thuộc origin này.
+ *
+ * why: đọc rồi lưu, không bấm link. Máy chủ báo lỗi hoặc link dẫn sang origin khác không đọc được thì mở tab mới, để người
+ * dùng thấy câu trả lời mà không rời trang. Không có câu trả lời thì không mở gì: không biết được link dẫn đi đâu.
+ */
+const saveOwnLink = async (href: string, fileName?: string | null): Promise<void> => {
+  try {
+    const response = await ɵsdReadOwnLink(href);
+    if (response?.ok) downloadBlob(await response.blob(), fileName || ɵsdLinkFileName(href));
+    else sdOpenExternal(href);
+  } catch (error) {
+    devError('[SdUtilities.download] Could not read the link', error);
+  }
+};
+
 const download = (fileOrPath: File | string | undefined | null, fileName?: string | null) => {
   if (!fileOrPath) {
     devWarn('No file or path provided for download');
     return;
   }
-  fileName = generateFileName(fileName);
   if (fileOrPath instanceof File) {
     // Hoặc sử dụng cách thông thường:
     const url = URL.createObjectURL(fileOrPath);
     const a = document.createElement('a');
     a.href = url;
-    a.download = fileOrPath.name || fileName;
+    a.download = fileOrPath.name || generateFileName(fileName);
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -194,20 +210,26 @@ const download = (fileOrPath: File | string | undefined | null, fileName?: strin
   // `window.opener` và có thể điều hướng lại tab gốc (reverse tabnabbing). Điều kiện cũ
   // `startsWith('http')` còn nhận cả `'httpfoo'`. `sdOpenExternal` chỉ mở khi parse ra scheme
   // http:/https: và luôn truyền `noopener,noreferrer`.
-  if (sdIsExternalHttpUrl(fileOrPath)) {
+  // why: chỉ link của origin KHÁC mới mở tab ngay, vì trình duyệt bỏ qua `download` ở đó. Link tuyệt đối cùng origin thì
+  // đọc rồi lưu thành file.
+  if (ɵsdIsCrossOriginHttpUrl(fileOrPath)) {
     sdOpenExternal(fileOrPath);
+    return;
+  }
+  if (sdIsExternalHttpUrl(fileOrPath)) {
+    void saveOwnLink(fileOrPath, fileName);
     return;
   }
   // why: nhánh anchor trước đây nhận MỌI chuỗi — `javascript:`/`vbscript:` hay `data:text/html` được gán
   // thẳng vào `a.href` rồi click, tức là chạy script hoặc mở trang lạ trong origin của app. Chỉ còn URL
-  // tương đối, `blob:`, `data:image/*`, `data:application/pdf` đi qua nhánh này.
+  // cùng origin, `blob:`, `data:image/*`, `data:application/pdf` đi qua nhánh này.
   if (!sdIsSafeResourceUrl(fileOrPath)) {
     devWarn('[SdUtilities.download] Refused a URL with an unsafe scheme');
     return;
   }
   const a = document.createElement('a');
   a.href = fileOrPath;
-  a.download = fileName;
+  a.download = generateFileName(fileName);
   a.style.visibility = 'hidden';
   document.body.appendChild(a);
   a.click();
