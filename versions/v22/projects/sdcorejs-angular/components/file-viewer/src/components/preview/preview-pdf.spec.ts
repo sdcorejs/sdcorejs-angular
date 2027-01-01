@@ -6,7 +6,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { SdNotifyService } from '@sdcorejs/angular/services';
 
-import { PreviewFile } from '../../services';
+import { PreviewFile } from '../../file-viewer.model';
 import { PreviewComponent } from './preview.component';
 
 @Component({

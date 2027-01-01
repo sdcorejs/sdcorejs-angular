@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { I18nService } from '@sdcorejs/angular/i18n';
 
-import { PreviewFile } from '../../services';
+import { PreviewFile } from '../../file-viewer.model';
 import { PreviewComponent } from './preview.component';
 
 @Component({
