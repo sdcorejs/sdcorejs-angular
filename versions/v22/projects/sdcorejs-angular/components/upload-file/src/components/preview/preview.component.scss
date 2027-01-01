@@ -213,11 +213,37 @@
   cursor: grabbing;
 }
 
-.sd-upload-file-viewer__frame {
+// `sd-preview-pdf` vẽ trang ngay trên nền của viewer; thanh công cụ của nó trùng với top bar nên ẩn hẳn.
+.sd-upload-file-viewer__pdf {
+  --sd-preview-pdf-shell-bg: var(--sd-upload-file-viewer-bg, #141518);
+  --sd-preview-pdf-fg: var(--sd-upload-file-viewer-fg, #e3e3e8);
+  --sd-preview-pdf-fg-muted: var(--sd-upload-file-viewer-fg-muted, #a3a4ab);
+  --sd-pdf-accent: var(--sd-upload-file-viewer-accent, #a8c7fa);
+
+  // why: `z-index` bên trong trình xem PDF không được nổi lên trên nút trước/sau.
+  isolation: isolate;
   width: 100%;
   height: 100%;
-  border: 0;
-  background: var(--sd-surface, #fdfbff);
+  min-height: 0;
+
+  // why: `min-height: 320px` của `sd-preview-pdf` tràn khỏi stage ở màn hình thấp và che mất cuối trang.
+  ::ng-deep > sd-preview-pdf {
+    min-height: 0;
+  }
+
+  ::ng-deep .sd-preview-pdf-shell {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  ::ng-deep .sd-preview-pdf-toolbar {
+    display: none;
+  }
+}
+
+// Vẫn giữ kích thước khi đang tải: trang đầu tính tỉ lệ theo bề rộng của stage.
+.sd-upload-file-viewer__pdf--hidden {
+  visibility: hidden;
 }
 
 .sd-upload-file-viewer__state {
@@ -351,6 +377,15 @@
 
 .sd-upload-file-viewer__nav--next {
   right: 16px;
+}
+
+// why: trang PDF trắng nằm dưới hai nút này; nền trong suốt thì nút lẫn vào trang.
+.sd-upload-file-viewer__stage--pdf .sd-upload-file-viewer__nav {
+  background: var(--sd-upload-file-viewer-thumb-bg, #2a2b31);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--sd-upload-file-viewer-fg, #e3e3e8) 18%, var(--sd-upload-file-viewer-bg, #141518));
+  }
 }
 
 // ─── Filmstrip ───────────────────────────────────────────────────────────

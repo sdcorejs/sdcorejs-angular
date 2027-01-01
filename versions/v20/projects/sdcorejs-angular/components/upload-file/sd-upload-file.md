@@ -306,10 +306,13 @@ onSubmit = async () => {
 > to downloading directly from `src` (or the local `File` blob for not-yet-uploaded picks).
 >
 > That fallback goes through `SdUtilities.download`: a relative path or `blob:` URL downloads, an absolute
-> `http(s)` URL opens in a new tab with `noopener,noreferrer`, and any other scheme (`javascript:`,
+> `http(s)` URL of another origin opens in a new tab with `noopener,noreferrer`, and any other scheme (`javascript:`,
 > `vbscript:`, `data:text/html`, …) is refused — no navigation, only a dev-mode warning. It used to go
 > through `BrowserUtilities.download` from `@sdcorejs/utils`, which clicked any string and opened `http`
 > links without `noopener`.
+>
+> An absolute URL of your own origin is read with `fetch` and then saved, so the page never leaves your application.
+> If it redirects to another origin that does not send CORS headers, such as a storage bucket, it opens in a new tab.
 
 ### 4. Centered image gallery, larger thumbnails
 
@@ -356,11 +359,26 @@ The viewer (wave 3 · 4b, option A) is a CDK `Dialog`, not `sd-modal` (which tur
 width, pads the body and does not close on Esc). `thumbnailPosition` was never read nor exported and is removed.
 
 - **Frame**: `min(1200px, 100vw − 48px)` × `100vh − 48px`, 12px corners, dark in light and dark mode (`--sd-upload-file-viewer-*`, see THEME.md); full screen without corners at ≤ 600px. A click on the dark area around it closes it.
-- **Top bar** (56px): file-type icon (accent) · name (15px/20px, ellipsis) over `{EXT} · {size}` · position `3 / 7` (`aria-live="polite"`, hidden with one file) · for a loaded image: zoom out, the `%` button (fits again), zoom in, rotate · download · open in a new tab (when the file has a safe URL or is a local file) · close. 40px icon buttons. ≤ 600px hides the zoom group.
-- **Stage**: the image fitted (`contain`), zoom levels fit → 50 → 75 → 100 → 150 → 200 → 300 → 400%, drag to pan when larger than the stage, rotate by 90°; another file resets zoom and rotation. A PDF with a safe URL (or a local PDF, through an object URL) is shown in an `<iframe>` named after the file — a server that refuses framing shows its own page there, and "open in a new tab" stays on the toolbar. Other files show their icon, name, `{EXT} · {size} · Không xem trước được`, **Tải xuống** and **Mở tab mới**. Loading shows a spinner only after 150ms; a failed image shows "Không tải được tệp" with **Thử lại** (loads the image again) and **Tải xuống**.
-- **Previous / next**: 40px round buttons 16px from the edges, hidden with one file, disabled at the first / last file.
+- **Top bar** (56px): file-type icon (accent) · name (15px/20px, ellipsis) over `{EXT} · {size}` · position `3 / 7` (`aria-live="polite"`, hidden with one file) · for a loaded image: zoom out, the `%` button (fits again), zoom in, rotate · download · open in a new tab (for the files listed under **New tab**) · close. 40px icon buttons. ≤ 600px hides the zoom group.
+- **Stage**: the image fitted (`contain`), zoom levels fit → 50 → 75 → 100 → 150 → 200 → 300 → 400%, drag to pan when larger than the stage, rotate by 90°; another file resets zoom and rotation. A PDF is drawn by `sd-preview-pdf` (PDF.js, loaded with the first PDF opened) in a group named after the file, without that component's toolbar, sidebar and printing. Other files show their icon, name, `{EXT} · {size} · Không xem trước được`, **Tải xuống** and, for the files listed under **New tab**, **Mở tab mới**. A PDF that cannot be read shows the same message: a broken file, one with a password, or a link on another origin that does not send CORS headers. Loading shows a spinner only after 150ms; a failed image shows "Không tải được tệp" with **Thử lại** (loads the image again) and **Tải xuống**.
+- **New tab**: a link on another origin opens as it is, with `noopener,noreferrer`. For a local file, a `blob:` URL or a link on your own origin, only PDF, PNG, JPG, GIF, WebP and BMP files can open in a new tab. Every other file can only be downloaded. The tab shows a temporary copy at a `blob:` address, which cannot be shared, or reloaded once the viewer has been closed for a minute. A link on your own origin that redirects to another origin without CORS headers opens as it is.
+- **Previous / next**: 40px round buttons 16px from the edges (opaque over a PDF), hidden with one file, disabled at the first / last file.
 - **Filmstrip** (88px): one 56px button per file (`aria-label` = name, `aria-current` on the shown one): images cover, documents show an icon and the extension (PDF red, Word blue, Excel green), a failed image `broken_image`. It scrolls to centre the shown file (`scrollTo`, no smooth scroll under reduced motion).
-- **Keyboard**: ←/→ previous / next, `+` / `=` zoom in, `-` zoom out, `0` fit, Esc closes. Focus moves to the stage on open and back to the opener on close.
+- **Keyboard**: ←/→ previous / next, `+` / `=` zoom in, `-` zoom out, `0` fit, Esc closes. With the focus inside a PDF (Tab to it or click on it), the keys are those of `sd-preview-pdf`: ←/→ turn its pages, `+` / `-` / `0` zoom, Ctrl+F searches. Esc closes the search box first, then the viewer. Focus moves to the stage on open and back to the opener on close.
+
+### Requirements for viewing PDFs
+
+PDF.js reads the file with `fetch` and works in a worker that it starts from a `blob:` URL.
+
+- **CORS**: a PDF on another origin, such as a CDN or a storage bucket, must send `Access-Control-Allow-Origin` for your application. This also applies to a link on your own origin that redirects there. The request carries no cookies to another origin, so a PDF that needs them is not shown. In both cases users still get **Tải xuống** and **Mở tab mới**.
+- **Content Security Policy**: if your application sends one, it needs these sources. `frame-src` and `object-src` are not needed for this viewer.
+
+  ```text
+  worker-src 'self' blob:;
+  connect-src 'self' blob: https://cdn.example.com;
+  ```
+
+  `'self'` keeps your own workers and service worker running. `connect-src` lists the origins of the PDFs. `blob:` there covers `blob:` URLs in `src`; a `File` that the user picked does not need it.
 
 ## `SdUploadFileDetail` interface
 

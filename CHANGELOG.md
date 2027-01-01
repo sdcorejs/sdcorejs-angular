@@ -34,11 +34,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+> [!IMPORTANT]
+> **Before upgrading:** Send CORS headers from the servers whose PDFs users view in `sd-upload-file`, and add `blob:` to `worker-src` if your application has a Content Security Policy.
+
+### Changed (BREAKING for consumers)
+
+#### Upload File
+
+- The viewer of `sd-upload-file` draws PDFs with `sd-preview-pdf` (PDF.js) instead of the browser's own PDF viewer in an `<iframe>`.
+  - A PDF on another origin is shown only if its server sends `Access-Control-Allow-Origin` for your application. The request carries no cookies to another origin. If the PDF cannot be read, users see the file name, "No preview available", **Download** and **Open in new tab**. A broken PDF and one with a password show the same message.
+  - With a Content Security Policy, allow `worker-src 'self' blob:` and list the origins of the PDFs in `connect-src`, with `blob:` if you pass `blob:` URLs. This viewer no longer needs `frame-src`.
+
+    ```diff
+    -Content-Security-Policy: default-src 'self'; frame-src https://cdn.example.com blob:
+    +Content-Security-Policy: default-src 'self'; worker-src 'self' blob:; connect-src 'self' https://cdn.example.com
+    ```
+
+  - The toolbar of the browser's PDF viewer, with its print button, is gone, and links and form fields inside a PDF do not respond. Users have them in **Open in new tab**.
+  - Inside a PDF, ←/→ turn its pages. They still change file when the focus is elsewhere in the viewer.
+- **Open in new tab** in the viewer now depends on the file. A link on another origin opens as before. A local file, a `blob:` URL or a link on your own origin has the button only if it is a PDF, PNG, JPG, GIF, WebP or BMP file. Other files have **Download**. The tab shows a temporary copy at a `blob:` address that cannot be shared.
+
 ### Fixed
 
 #### Table
 
 - The value input in a mobile filter now has a label even when opened before translations load. Chrome can read the translated name without closing the sheet or moving focus ([#245](https://github.com/sdcorejs/sdcorejs-angular/issues/245)).
+
+#### Upload File
+
+- Without a `download` handler, a file whose `src` is an absolute URL of your own origin is read and saved. It used to open in a new tab, and still does when it redirects to another origin without CORS headers.
 
 ## [3.15] - 2026-12-28
 
