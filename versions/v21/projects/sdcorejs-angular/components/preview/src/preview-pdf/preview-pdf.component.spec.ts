@@ -5,7 +5,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { I18nService } from '@sdcorejs/angular/i18n';
 import { SD_PDFJS_LIB, SdPdfJsLib, SdPreviewPdf } from './preview-pdf.component';
 import { SD_PDF_BROWSER_ADAPTER, SdPdfBrowserAdapter, SdPdfIntersectionEntry } from './preview-pdf.browser';
-import { SD_PDF_PRINT_ADAPTER, SdPdfPrintAdapter, SdPdfPrintJob } from './preview-pdf.print';
+import { SD_PDF_PRINT_ADAPTER, SdPdfPrintAdapter, SdPdfPrintJob, SdPdfPrintOptions } from './preview-pdf.print';
 import { SdPdfDocumentProxy, SdPdfDocumentSpec, SdPdfRawOutlineItem, SdPdfReference } from './preview-pdf.pdfjs';
 
 interface Deferred<T> {
@@ -196,6 +196,7 @@ class FakeBrowserAdapter implements SdPdfBrowserAdapter {
   readonly openedTabs: (string | Promise<string | null>)[] = [];
   readonly downloads: { href: string; filename: string }[] = [];
   readonly createdUrls: string[] = [];
+  readonly createdBlobs: Blob[] = [];
   readonly revokedUrls: string[] = [];
   fullscreenListener: ((active: boolean) => void) | null = null;
   intersectionListener: ((entries: readonly SdPdfIntersectionEntry[]) => void) | null = null;
@@ -216,7 +217,8 @@ class FakeBrowserAdapter implements SdPdfBrowserAdapter {
     return new Blob([new Uint8Array(data)], { type: 'application/pdf' });
   }
 
-  createObjectUrl(_blob: Blob): string | null {
+  createObjectUrl(blob: Blob): string | null {
+    this.createdBlobs.push(blob);
     const url = `blob:fake-${this.createdUrls.length + 1}`;
     this.createdUrls.push(url);
     return url;
@@ -288,12 +290,13 @@ class FakePrintAdapter implements SdPdfPrintAdapter {
   readonly jobs: {
     data: Uint8Array;
     filename: string;
+    options: SdPdfPrintOptions | undefined;
     job: SdPdfPrintJob;
     finish: () => void;
     cancelCounter: { calls: number };
   }[] = [];
 
-  start(data: Uint8Array, filename: string): SdPdfPrintJob | null {
+  start(data: Uint8Array, filename: string, options?: SdPdfPrintOptions): SdPdfPrintJob | null {
     const completion = deferred<void>();
     const cancelCounter = { calls: 0 };
     const job: SdPdfPrintJob = {
@@ -303,7 +306,7 @@ class FakePrintAdapter implements SdPdfPrintAdapter {
         completion.resolve();
       },
     };
-    this.jobs.push({ data: new Uint8Array(data), filename, job, finish: () => completion.resolve(), cancelCounter });
+    this.jobs.push({ data: new Uint8Array(data), filename, options, job, finish: () => completion.resolve(), cancelCounter });
     return job;
   }
 }
@@ -2181,6 +2184,46 @@ describe('SdPreviewPdf', () => {
       expect(await browser.openedTabs[0]).toBe('blob:fake-1');
     });
 
+    for (const [title, source] of [
+      ['a link on this origin', () => `${location.origin}/files/a.pdf`],
+      ['a relative link', () => '/files/a.pdf'],
+      ['a descriptor with a link on this origin', () => ({ url: `${location.origin}/files/a.pdf` })],
+      ['a blob: URL', () => `blob:${location.origin}/0f8e2c4a`],
+      ['a data: URL', () => 'data:application/pdf;base64,JVBERi0='],
+    ] as const) {
+      it(`opens the loaded bytes as application/pdf, not the URL: ${title}`, async () => {
+        const fetched = spyOn(window, 'fetch');
+        const doc = makeFakeDoc(1);
+        doc.getData = async () => new Uint8Array([1, 2, 3]);
+        await load(source(), doc);
+        expect(comp.openInNewTab()).toBeTrue();
+        expect(await browser.openedTabs[0]).toBe('blob:fake-1');
+        expect(browser.createdBlobs[0].type).toBe('application/pdf');
+        expect(new Uint8Array(await browser.createdBlobs[0].arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+        expect(comp.openInNewTab()).toBeTrue();
+        expect(browser.openedTabs[1]).withContext('one object URL per document').toBe('blob:fake-1');
+        expect(fetched).withContext('the viewer already has the bytes').not.toHaveBeenCalled();
+      });
+    }
+
+    it('hides the action for a link on this origin when the platform cannot create object URLs', async () => {
+      browser.canDownloadBlob = false;
+      await load(`${location.origin}/files/a.pdf`);
+      expect(comp.canOpenInNewTab()).toBeFalse();
+      expect(comp.openInNewTab()).toBeFalse();
+      expect(browser.openedTabs).toEqual([]);
+    });
+
+    it('opens a link on another origin as it is, even without object URLs or a loaded document', async () => {
+      browser.canDownloadBlob = false;
+      fixture.componentRef.setInput('source', '//cdn.example.com/a.pdf');
+      await flush(fixture);
+      lib.rejectNext(new Error('blocked by CORS'));
+      await flush(fixture);
+      expect(comp.openInNewTab()).toBeTrue();
+      expect(browser.openedTabs).toEqual([`${location.protocol}//cdn.example.com/a.pdf`]);
+    });
+
     it('refuses an unsafe URL and hides the action when the file may not be saved', async () => {
       await load('javascript:alert(1)');
       expect(comp.openInNewTab()).toBeFalse();
@@ -3109,6 +3152,93 @@ describe('SdPreviewPdf', () => {
       await Promise.resolve();
       fixture.destroy();
       expect(print.jobs[0].cancelCounter.calls).toBe(1);
+    });
+
+    it('hands the open document to the adapter, so a password is not asked again', async () => {
+      fixture.componentRef.setInput('source', 'https://example.com/locked.pdf');
+      await flush(fixture);
+      const doc = makeFakeDoc(2);
+      lib.resolveNext(doc);
+      await flush(fixture);
+      void comp.print();
+      await flush(fixture);
+      expect(print.jobs[0].options?.document).toBe(doc as unknown as SdPdfPrintOptions['document']);
+      print.jobs[0].finish();
+    });
+
+    it('shows which page is being prepared until the last one is ready', async () => {
+      const progress = () => fixture.nativeElement.querySelector('.sd-preview-pdf-print-progress') as HTMLElement | null;
+      await loadPrintableDocument();
+      void comp.print();
+      await flush(fixture);
+      expect(progress()).withContext('an adapter without progress').toBeNull();
+
+      print.jobs[0].options!.onProgress!(0, 2);
+      fixture.detectChanges();
+      expect(progress()!.getAttribute('role')).toBe('progressbar');
+      expect(progress()!.getAttribute('aria-valuenow')).toBe('1');
+      expect(progress()!.getAttribute('aria-valuemax')).toBe('2');
+      expect(progress()!.textContent).toContain('1 / 2');
+      print.jobs[0].options!.onProgress!(1, 2);
+      fixture.detectChanges();
+      expect(progress()!.textContent).toContain('2 / 2');
+      print.jobs[0].options!.onProgress!(2, 2);
+      fixture.detectChanges();
+      expect(progress()).withContext('the dialog is opening').toBeNull();
+      print.jobs[0].finish();
+    });
+
+    it('hides the progress of a job that stopped and ignores its late reports', async () => {
+      const progress = () => fixture.nativeElement.querySelector('.sd-preview-pdf-print-progress') as HTMLElement | null;
+      await loadPrintableDocument();
+      void comp.print();
+      await flush(fixture);
+      print.jobs[0].options!.onProgress!(0, 2);
+      print.jobs[0].finish();
+      await flush(fixture);
+      expect(print.jobs[0].cancelCounter.calls).withContext('a finished job is not cancelled').toBe(0);
+      print.jobs[0].options!.onProgress!(1, 2);
+      fixture.detectChanges();
+      expect(progress()).withContext('finished').toBeNull();
+
+      void comp.print();
+      await flush(fixture);
+      print.jobs[1].options!.onProgress!(0, 2);
+      fixture.detectChanges();
+      expect(progress()).not.toBeNull();
+      fixture.componentRef.setInput('source', 'https://example.com/next.pdf');
+      await flush(fixture);
+      print.jobs[1].options!.onProgress!(1, 2);
+      lib.resolveNext(makeFakeDoc(1));
+      await flush(fixture);
+      expect(comp.stage()).toBe('ready');
+      expect(progress()).withContext('replaced source').toBeNull();
+    });
+
+    it('does not start again from the button or Ctrl+P while pages are being prepared', async () => {
+      await loadPrintableDocument();
+      const button = fixture.nativeElement.querySelector(`[data-autoId="${comp.autoIdPrint()}"]`) as HTMLButtonElement;
+      const press = () => {
+        const event = new KeyboardEvent('keydown', { key: 'p', ctrlKey: true, cancelable: true });
+        comp.onKeyDown(event);
+        return event.defaultPrevented;
+      };
+      button.click();
+      await flush(fixture);
+      print.jobs[0].options!.onProgress!(0, 2);
+      fixture.detectChanges();
+      button.click();
+      expect(press()).withContext('the browser must not print the application instead').toBeTrue();
+      await flush(fixture);
+      expect(print.jobs.length).toBe(1);
+
+      print.jobs[0].options!.onProgress!(2, 2);
+      print.jobs[0].finish();
+      await flush(fixture);
+      button.click();
+      await flush(fixture);
+      expect(print.jobs.length).toBe(2);
+      print.jobs[1].finish();
     });
 
     it('handles Ctrl/Cmd+P only while a document is ready', async () => {

@@ -114,7 +114,7 @@ General-purpose facade of this library (upload/download, clipboard, paging, hash
 | Name | Signature | Purpose |
 | --- | --- | --- |
 | `upload` | `(option?: { extensions?, maxSizeInMb?, validator?, multiple? }) => Promise<File \| File[] \| null>` | Programmatic file picker — injects a hidden `<input type=file>`, validates extension/size/custom rule. Resolves `null` when the OS dialog is cancelled or the change event carries no file. In `multiple` mode EVERY file is validated, so one bad file rejects the whole call. The hidden input is removed as soon as the call settles. |
-| `download` | `(fileOrPath: File \| string, fileName?) => void` | Trigger browser download of a `File` (blob URL) or a string path. Absolute `http:`/`https:` URLs open in a new tab through `sdOpenExternal` (`noopener,noreferrer`) instead of downloading. Any other string must pass `sdIsSafeResourceUrl`, otherwise nothing happens (see below). |
+| `download` | `(fileOrPath: File \| string, fileName?) => void` | Trigger browser download of a `File` (blob URL) or a string path. A link on another origin opens in a new tab through `sdOpenExternal` (`noopener,noreferrer`), because browsers ignore `download` there. An absolute link on your own origin is read, then its content is saved (see below). Any other string is saved by the browser if it passes `sdIsSafeResourceUrl`; otherwise nothing happens (see below). |
 | `downloadBlob` | `(blob: Blob, fileName?) => void` | Trigger download of an arbitrary `Blob`. |
 | `changeAliasLowerCase` | `(value) => string` | Lower-case + strip Vietnamese diacritics (for search matching). |
 | `copyToClipboard` | `(text: string) => void` | `navigator.clipboard.writeText`. |
@@ -137,11 +137,27 @@ General-purpose facade of this library (upload/download, clipboard, paging, hash
 
 ### `SdUtilities.download` — unsafe URLs are refused (BREAKING)
 
-A string that is not an absolute `http:`/`https:` URL used to be assigned to a hidden `<a href>` and
+A string that is not a link on another origin used to be assigned to a hidden `<a href>` and
 clicked, whatever its scheme — so `javascript:…`, `vbscript:…` or `data:text/html,…` ran in the
 app's origin. That branch now requires `sdIsSafeResourceUrl`: relative paths, `blob:`,
 `data:image/*` and `data:application/pdf` download as before; anything else is a no-op with a
 dev-mode warning. `mailto:`/`tel:` are not downloads — open them with a normal link.
+
+### `SdUtilities.download` — links on your own origin are saved
+
+An absolute link on your own origin (`https://app.example.com/files/42`) used to open in a new tab. Now Core requests it and saves the content, so the application stays on screen whatever the server answers:
+
+| The server answers                                                            | Result                                                               |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| The file, also after redirects that this page may read                        | Saved as `fileName`, or under the last part of the link without one. |
+| A redirect to another origin that sends no CORS headers, such as file storage | The link opens in a new tab.                                         |
+| An error status, such as 401 or 404                                           | The link opens in a new tab, which shows the server's answer.        |
+| Nothing: no network, or a request blocked by a Content Security Policy        | Nothing is saved or opened. The console says why in dev mode.        |
+
+- `download` still returns at once and gives no result. It saves the file when the whole content has arrived, and the browser shows no progress until then. For very large files, pass the address on your file storage, or let the browser download a relative path.
+- With a Content Security Policy, `connect-src` must allow `'self'`.
+- The request carries cookies, not the headers your `HttpClient` interceptors add, as before.
+- Relative paths still go to the browser as `<a download>`. If such a path redirects to another origin, the browser ignores `download` and shows the file in place of your application, unless that response has `Content-Disposition: attachment`. Pass the absolute link (`new URL(path, location.href).href`) to avoid that.
 
 ### Developer logging is dev-mode only
 

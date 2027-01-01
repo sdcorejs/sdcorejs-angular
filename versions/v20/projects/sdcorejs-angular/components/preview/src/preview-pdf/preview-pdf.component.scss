@@ -428,6 +428,42 @@
 }
 
 // =============================================================================
+// Print progress — floats over the bottom of the stage while pages are prepared
+// =============================================================================
+.sd-preview-pdf-print-progress {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  height: 36px;
+  padding: 0 12px;
+  background: var(--sd-pdf-sidebar-bg);
+  border: 1px solid var(--sd-pdf-divider);
+  border-radius: var(--sd-radius-8, 8px);
+  box-shadow: var(--sd-pdf-popup-shadow);
+  color: var(--sd-pdf-fg);
+  font-size: var(--sd-font-size-13, 13px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+
+  .sd-preview-pdf-spinner {
+    flex: none;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border-width: 2px;
+    border-color: var(--sd-pdf-divider);
+    border-top-color: var(--sd-pdf-primary);
+  }
+}
+
+// =============================================================================
 // Page layers: canvas, search highlights, selectable text
 // =============================================================================
 .sd-preview-pdf-page-wrap {

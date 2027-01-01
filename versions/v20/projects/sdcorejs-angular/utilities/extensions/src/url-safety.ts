@@ -98,6 +98,17 @@ export function sdIsAllowedOrigin(url: string | null | undefined, allowedOrigins
 }
 
 /**
+ * True for an absolute `http:`/`https:` link on another origin.
+ *
+ * Such a link opens as it is. Content of this origin is saved, or opened from its bytes with a content type that Core sets.
+ *
+ * Internal (`ɵ`): not covered by SemVer, applications must not use it.
+ */
+export function ɵsdIsCrossOriginHttpUrl(value: string | null | undefined): boolean {
+  return sdIsExternalHttpUrl(value) && !sdIsAllowedOrigin(value, []);
+}
+
+/**
  * Decide whether an outgoing request matches one of the configured secure routes, i.e. whether it
  * is allowed to carry credentials.
  *

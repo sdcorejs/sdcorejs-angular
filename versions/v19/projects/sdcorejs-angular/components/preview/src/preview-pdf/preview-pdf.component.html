@@ -558,6 +558,20 @@
             </button>
           }
         </div>
+        @if (printProgress(); as _printing) {
+          <!-- A progress bar is not read out page by page, as a live region would be. -->
+          <div
+            class="sd-preview-pdf-print-progress"
+            role="progressbar"
+            aria-valuemin="0"
+            [attr.aria-label]="'core.component.preview-pdf.print' | sdTranslate"
+            [attr.aria-valuenow]="_printing.current"
+            [attr.aria-valuemax]="_printing.total"
+            [attr.aria-valuetext]="'core.component.preview-pdf.loading.page' | sdTranslate: _printing">
+            <span class="sd-preview-pdf-spinner" aria-hidden="true"></span>
+            {{ 'core.component.preview-pdf.loading.page' | sdTranslate: _printing }}
+          </div>
+        }
       }
     </div>
   </div>
