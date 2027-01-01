@@ -26,7 +26,7 @@ import { sdIsSafeResourceUrl, sdOpenExternal } from '@sdcorejs/angular/utilities
 
 import { sdFileHref, sdFileTabType, sdIsCrossOriginHref, sdReadOwnLink, sdTypedBlob } from '../../helpers/file-tab';
 import { sdFileExtension, sdFileMeta, sdFileTypeGroup, sdFileTypeSymbol } from '../../helpers/file-type';
-import { PreviewFile } from '../../services';
+import { PreviewFile } from '../../file-viewer.model';
 
 /** Các mức zoom sau "vừa khung" (%). */
 const ZOOM_LEVELS = [50, 75, 100, 150, 200, 300, 400];
