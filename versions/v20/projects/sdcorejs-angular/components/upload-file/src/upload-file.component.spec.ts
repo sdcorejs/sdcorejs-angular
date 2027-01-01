@@ -616,6 +616,66 @@ describe('SdUploadFile', () => {
       expect(click).toHaveBeenCalledTimes(1);
       expect(open).toHaveBeenCalledOnceWith('https://cdn.example.com/b.pdf', '_blank', 'noopener,noreferrer');
     });
+
+    describe('with an absolute link of this origin', () => {
+      const link = `${location.origin}/files/bi%C3%AAn%20b%E1%BA%A3n.docx?v=1`;
+      let saved: { href: string; name: string }[];
+      let open: jasmine.Spy;
+      const settled = () => new Promise(resolve => setTimeout(resolve, 20));
+
+      beforeEach(() => {
+        saved = [];
+        spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (this: HTMLAnchorElement) {
+          saved.push({ href: this.href, name: this.download });
+        });
+        open = spyOn(window, 'open').and.returnValue(null);
+      });
+
+      it('saves its content under the name of the file, without leaving the page or opening a tab', async () => {
+        const read = spyOn(window, 'fetch').and.callFake(async () => new Response('x'));
+
+        component.onDownload(makePreviewFile({ fileName: 'a.docx', src: link }));
+        await settled();
+        component.onDownload(makePreviewFile({ fileName: link, src: link }));
+        await settled();
+
+        expect(read.calls.allArgs().map(args => args[0])).toEqual([link, link]);
+        expect(open).not.toHaveBeenCalled();
+        expect(saved.map(({ name }) => name))
+          .withContext('a file known only by its link is named after it')
+          .toEqual(['a.docx', 'biên bản.docx']);
+        for (const { href } of saved) expect(href).toMatch(/^blob:/);
+      });
+
+      it('opens it in a tab when it redirects to a server that cannot be read', async () => {
+        spyOn(window, 'fetch').and.callFake(async (_input, init) => {
+          if (init?.redirect !== 'manual') throw new TypeError('Failed to fetch');
+          return { type: 'opaqueredirect' } as Response;
+        });
+
+        component.onDownload(makePreviewFile({ fileName: 'a.docx', src: link }));
+        await settled();
+
+        expect(saved).toEqual([]);
+        expect(open).toHaveBeenCalledOnceWith(link, '_blank', 'noopener,noreferrer');
+      });
+
+      it('says so when it cannot be read', async () => {
+        const read = spyOn(window, 'fetch').and.callFake(async () => new Response(null, { status: 404 }));
+        component.onDownload(makePreviewFile({ fileName: 'a.docx', src: link }));
+        await settled();
+        read.and.callFake(async () => {
+          throw new TypeError('Failed to fetch');
+        });
+        component.onDownload(makePreviewFile({ fileName: 'a.docx', src: link }));
+        await settled();
+
+        expect(notifyService.error).toHaveBeenCalledTimes(2);
+        expect(notifyService.error).toHaveBeenCalledWith('Không tải được tệp');
+        expect(saved).toEqual([]);
+        expect(open).not.toHaveBeenCalled();
+      });
+    });
   });
 
   // ─── onRemove ─────────────────────────────────────────────────────────────

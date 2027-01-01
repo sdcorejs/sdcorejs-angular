@@ -5,19 +5,26 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   Injector,
+  NgZone,
   output,
   signal,
   TemplateRef,
+  Type,
+  untracked,
   viewChild,
+  ViewContainerRef,
 } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import type { SdPdfPrintAdapter, SdPreviewPdf } from '@sdcorejs/angular/components/preview';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
 import { SdIcon } from '@sdcorejs/angular/modules/icon';
-import { sdIsSafeResourceUrl } from '@sdcorejs/angular/utilities/extensions';
+import { SdNotifyService } from '@sdcorejs/angular/services';
+import { sdIsSafeResourceUrl, sdOpenExternal } from '@sdcorejs/angular/utilities/extensions';
 
+import { sdFileHref, sdFileTabType, sdIsCrossOriginHref, sdReadOwnLink, sdTypedBlob } from '../../helpers/file-tab';
 import { sdFileExtension, sdFileMeta, sdFileTypeGroup, sdFileTypeSymbol } from '../../helpers/file-type';
 import { PreviewFile } from '../../services';
 
@@ -25,6 +32,8 @@ import { PreviewFile } from '../../services';
 const ZOOM_LEVELS = [50, 75, 100, 150, 200, 300, 400];
 /** Trạng thái đang tải chỉ hiện sau 150ms để không nháy với file tải nhanh. */
 const LOADING_DELAY = 150;
+/** Tab mới cần thời gian đọc xong object URL của nó sau khi popup đóng. */
+const TAB_URL_GRACE = 60_000;
 
 type SdViewerKind = 'image' | 'pdf' | 'other';
 type SdViewerStatus = 'loading' | 'loaded' | 'error';
@@ -34,6 +43,9 @@ let nextId = 0;
 /**
  * Popup xem tệp của `sd-upload-file` (đợt 3 · 4b, design handoff `upload-file.md` mục H2, phương án A): viewer nền tối,
  * top bar theo file, toolbar theo loại file, filmstrip ở đáy, PDF xem inline, có trạng thái đang tải và lỗi.
+ *
+ * PDF vẽ bằng `sd-preview-pdf` (PDF.js), giống nhau ở mọi trình duyệt và theo giao diện của viewer. Loại file nào mở được ở
+ * tab mới thì xem `helpers/file-tab.ts`.
  *
  * why: CDK `Dialog` chứ không `sd-modal` — sd-modal đổi sang bottom-sheet trên mobile, ép `max-width`, đệm body 80vh, Esc
  * không đóng và focus vào phần tử tab được đầu tiên thay vì stage. Nội bộ, không export.
@@ -48,8 +60,9 @@ let nextId = 0;
 export class PreviewComponent {
   readonly #dialog = inject(Dialog);
   readonly #injector = inject(Injector);
-  readonly #sanitizer = inject(DomSanitizer);
   readonly #i18n = inject(I18nService);
+  readonly #notify = inject(SdNotifyService);
+  readonly #zone = inject(NgZone);
 
   readonly download = output<PreviewFile>();
   readonly close = output<void>();
@@ -57,6 +70,7 @@ export class PreviewComponent {
   readonly viewer = viewChild.required<TemplateRef<unknown>>('viewer');
   readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
   readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
+  readonly pdfHost = viewChild('pdfHost', { read: ViewContainerRef });
 
   readonly nameId = `sd-upload-file-viewer-name-${nextId++}`;
   readonly locale = this.#i18n.locale;
@@ -74,7 +88,7 @@ export class PreviewComponent {
     const file = this.current();
     if (!file) return 'other';
     if (file.isPreviewImage && (file.previewSrc || file.src || file.file)) return 'image';
-    if (this.extension() === 'pdf' && this.url()) return 'pdf';
+    if (this.extension() === 'pdf' && this.pdfSource()) return 'pdf';
     return 'other';
   });
 
@@ -85,18 +99,20 @@ export class PreviewComponent {
     if (typeof file.previewSrc === 'string') return file.previewSrc;
     return this.url();
   });
-  /** URL mở được của file: `src` an toàn, hoặc object URL của file local. */
+  /** `src` của `<img>`: `src` an toàn, hoặc object URL của file local. Mở tab thì dùng `pdfSource`. */
   readonly url = computed(() => {
     const file = this.current();
     if (!file) return null;
     if (file.src && sdIsSafeResourceUrl(file.src)) return file.src;
     return file.file ? this.#objectUrl(file.file) : null;
   });
-  readonly pdfUrl = computed<SafeResourceUrl | null>(() => {
-    const url = this.kind() === 'pdf' ? this.url() : null;
-    // why: chỉ bỏ qua sanitizer cho URL đã qua `sdIsSafeResourceUrl` (http/https, blob, data ảnh) — iframe cần
-    // SafeResourceUrl.
-    return url ? this.#sanitizer.bypassSecurityTrustResourceUrl(url) : null;
+  /** Nguồn của file đang xem: URL tuyệt đối của `src` an toàn, hoặc chính file local. */
+  readonly pdfSource = computed<string | File | null>(() => sdFileHref(this.current()?.src) ?? this.current()?.file ?? null);
+  /** Nút "Mở tab mới": link của origin khác, hoặc loại file có trong `helpers/file-tab.ts`. */
+  readonly canOpenInNewTab = computed(() => {
+    const source = this.pdfSource();
+    if (!source) return false;
+    return (typeof source === 'string' && sdIsCrossOriginHref(source)) || !!sdFileTabType(this.extension());
   });
 
   readonly status = signal<SdViewerStatus>('loading');
@@ -151,6 +167,12 @@ export class PreviewComponent {
   #ref?: DialogRef<unknown, unknown>;
   #loadingTimer?: ReturnType<typeof setTimeout>;
   #objectUrls = new Map<File, string>();
+  #tabUrls = new Map<string | File, string>();
+  /** Trình xem PDF, chỉ nạp khi mở PDF đầu tiên. `injector` thay phần in của nó. */
+  readonly #pdfViewer = signal<{ type: Type<SdPreviewPdf>; injector: Injector } | null>(null);
+  #pdfViewerRequested = false;
+  /** Tăng mỗi lần chọn file: mở lại đúng file cũ cũng tải lại, khớp với `status`. */
+  readonly #selection = signal(0);
   #resize?: ResizeObserver;
   #drag?: { pointerId: number; x: number; y: number; pan: { x: number; y: number } };
 
@@ -158,6 +180,15 @@ export class PreviewComponent {
     inject(DestroyRef).onDestroy(() => {
       this.#ref?.close();
       this.#cleanup();
+    });
+    effect(() => {
+      const host = this.pdfHost();
+      const source = this.pdfSource();
+      const viewer = this.#pdfViewer();
+      this.#selection();
+      if (!host || !source) return;
+      // why: nạp ngoài NgZone — chờ `import()` trong zone thì popup không vẽ lại cho tới khi nạp xong.
+      untracked(() => (viewer ? this.#showPdf(host, viewer, source) : void this.#zone.runOutsideAngular(this.#loadPdfViewer)));
     });
   }
 
@@ -209,6 +240,7 @@ export class PreviewComponent {
     const files = this.files();
     if (index < 0 || index >= files.length || (!force && index === this.index())) return;
     this.index.set(index);
+    this.#selection.update(value => value + 1);
     this.zoom.set('fit');
     this.rotation.set(0);
     this.pan.set({ x: 0, y: 0 });
@@ -233,9 +265,13 @@ export class PreviewComponent {
   onClose = (): void => this.closeViewer();
 
   openInNewTab = (): void => {
-    const url = this.url();
-    // why: `url` đã qua `sdIsSafeResourceUrl` hoặc là object URL của chính file local; mở với noopener.
-    if (url && typeof window !== 'undefined') window.open(url, '_blank', 'noopener,noreferrer');
+    const source = this.pdfSource();
+    if (!source || !this.canOpenInNewTab() || typeof window === 'undefined') return;
+    if (typeof source === 'string' && sdIsCrossOriginHref(source)) {
+      sdOpenExternal(source);
+      return;
+    }
+    void this.#openTypedTab(source, sdFileTabType(this.extension())!);
   };
 
   // ─── Zoom ──────────────────────────────────────────────────────────────
@@ -267,8 +303,6 @@ export class PreviewComponent {
 
   onImageError = (): void => this.#startLoading('error');
 
-  onFrameLoad = (): void => this.#startLoading('loaded');
-
   retry = (): void => {
     this.attempt.update(value => value + 1);
     this.#natural.set(null);
@@ -296,10 +330,19 @@ export class PreviewComponent {
   readonly symbol = sdFileTypeSymbol;
   readonly group = sdFileTypeGroup;
 
-  // ←/→ file trước/sau; +/= phóng to, - thu nhỏ, 0 vừa khung (chỉ với ảnh). Esc do CDK Dialog đóng.
+  // ←/→ file trước/sau; +/= phóng to, - thu nhỏ, 0 vừa khung (chỉ với ảnh). Esc do CDK Dialog đóng. Focus trong vùng PDF thì
+  // phím thuộc về trình xem PDF.
   onKeydown = (event: KeyboardEvent): void => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target as HTMLElement | null;
+    // why: đọc đường đi của sự kiện, không `target.closest()` — Esc trong ô tìm của trình xem PDF gỡ chính ô đó khỏi DOM trước
+    // khi sự kiện tới đây.
+    if (event.composedPath().some(node => node instanceof Element && node.classList.contains('sd-upload-file-viewer__pdf'))) {
+      // why: phím trong vùng PDF là của `sd-preview-pdf` (lật trang, zoom, tìm). Esc mà nó đã dùng để đóng ô tìm thì không
+      // tới CDK Dialog, nếu không cả popup đóng theo.
+      if (event.key === 'Escape' && event.defaultPrevented) event.stopPropagation();
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (target?.closest('.sd-upload-file-viewer__strip') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       // Trong filmstrip ←/→ vẫn là đổi file — focus đi theo ô đang chọn.
       event.preventDefault();
@@ -396,6 +439,78 @@ export class PreviewComponent {
     return url;
   };
 
+  #loadPdfViewer = async (): Promise<void> => {
+    if (this.#pdfViewerRequested) return;
+    this.#pdfViewerRequested = true;
+    try {
+      // why: import động để PDF.js (+ worker inline ~1.4 MB) tách chunk riêng — ứng dụng không xem PDF thì không tải.
+      const module = await import('@sdcorejs/angular/components/preview');
+      // why: viewer không có nút in. Tắt phần in của `SdPreviewPdf` thì Ctrl+P vẫn là phím của trình duyệt.
+      const noPrint: SdPdfPrintAdapter = { isSupported: false, start: () => null };
+      const injector = Injector.create({
+        parent: this.#injector,
+        providers: [{ provide: module.SD_PDF_PRINT_ADAPTER, useValue: noPrint }],
+      });
+      this.#zone.run(() => this.#pdfViewer.set({ type: module.SdPreviewPdf, injector }));
+    } catch {
+      // Chọn lại file thì nạp lại.
+      this.#pdfViewerRequested = false;
+      this.#zone.run(() => this.kind() === 'pdf' && this.#startLoading('error'));
+    }
+  };
+
+  // why: tạo component bằng `ViewContainerRef` chứ không `ngComponentOutlet` — outlet của Angular 19 không nối được output
+  // `loaded` / `loadError`, mà popup cần chúng cho trạng thái đang tải và lỗi.
+  #showPdf = (host: ViewContainerRef, viewer: { type: Type<SdPreviewPdf>; injector: Injector }, source: string | File): void => {
+    host.clear();
+    const pdf = host.createComponent(viewer.type, { injector: viewer.injector });
+    pdf.setInput('title', this.name());
+    pdf.setInput('sidebar', 'none');
+    pdf.setInput('sidebarOpen', false);
+    pdf.setInput('showToolbar', false);
+    pdf.setInput('downloadable', false);
+    pdf.setInput('source', source);
+    pdf.instance.loaded.subscribe(() => this.#startLoading('loaded'));
+    pdf.instance.loadError.subscribe(() => this.#startLoading('error'));
+  };
+
+  /** Mở file local, `blob:` hoặc link cùng origin ở tab mới, với kiểu nội dung theo đuôi file. */
+  #openTypedTab = async (source: string | File, type: string): Promise<void> => {
+    if (typeof source !== 'string' && !this.#tabUrls.has(source)) this.#tabUrls.set(source, URL.createObjectURL(sdTypedBlob(source, type)));
+    const ready = this.#tabUrls.get(source);
+    if (ready) {
+      window.open(ready, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    // why: mở tab ngay trong cú bấm, nếu không trình duyệt chặn; nội dung tới sau. Không truyền được `noopener` ở đây vì khi
+    // đó `window.open` trả `null`, nên cắt `opener` bằng tay.
+    const tab = window.open('', '_blank');
+    if (!tab) return;
+    tab.opener = null;
+    try {
+      const blob = await sdReadOwnLink(source as string);
+      if (!blob) {
+        tab.location.replace(source as string);
+        return;
+      }
+      // Bấm hai lần liền nhau: tab sau dùng chung URL của tab trước.
+      const url = this.#tabUrls.get(source) ?? URL.createObjectURL(sdTypedBlob(blob, type));
+      this.#tabUrls.set(source, url);
+      tab.location.replace(url);
+      if (!this.#ref) this.#releaseTabUrls();
+    } catch {
+      tab.close();
+      this.#notify.error(this.#i18n.t('core.component.upload-file.viewer.load-error'));
+    }
+  };
+
+  #releaseTabUrls = (): void => {
+    const urls = [...this.#tabUrls.values()];
+    this.#tabUrls.clear();
+    if (!urls.length) return;
+    this.#zone.runOutsideAngular(() => setTimeout(() => urls.forEach(url => URL.revokeObjectURL(url)), TAB_URL_GRACE));
+  };
+
   #observeStage = (): void => {
     const stage = this.stage()?.nativeElement;
     if (!stage || this.#resize) return;
@@ -434,5 +549,6 @@ export class PreviewComponent {
     this.#drag = undefined;
     for (const url of this.#objectUrls.values()) URL.revokeObjectURL(url);
     this.#objectUrls.clear();
+    this.#releaseTabUrls();
   };
 }

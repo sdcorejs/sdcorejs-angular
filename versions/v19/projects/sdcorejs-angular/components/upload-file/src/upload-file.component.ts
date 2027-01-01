@@ -26,7 +26,7 @@ import { SdConfirmService, SdNotifyService } from '@sdcorejs/angular/services';
 import { BrowserUtilities, Utilities } from '@sdcorejs/utils/fns';
 import { FilePickerCancelledError } from '@sdcorejs/utils/errors';
 import { sdIsEmpty } from '@sdcorejs/angular/utilities/data-state';
-import { SdUtilities } from '@sdcorejs/angular/utilities/extensions';
+import { sdOpenExternal, SdUtilities } from '@sdcorejs/angular/utilities/extensions';
 import { PreviewComponent } from './components/preview/preview.component';
 import { SdUploadFileTypeIcon } from './components/file-type-icon/file-type-icon.component';
 import {
@@ -37,6 +37,7 @@ import {
   SdUploadFileFuncDetails,
   SdUploadFileFuncUpload,
 } from './configurations';
+import { sdIsOwnLink, sdLinkFileName, sdReadOwnLink } from './helpers/file-tab';
 import { FilterDocumentPipe, FilterImagePipe, SdUploadFileMetaPipe, SdUploadFileReasonPipe } from './pipes';
 import { IsImage, PreviewFile, UploadFileService } from './services';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
@@ -900,6 +901,10 @@ export class SdUploadFile<TArgs = unknown> {
     }
 
     // (2) Không có hàm download (hoặc file local chưa có idOrKey) → tải trực tiếp từ blob/URL.
+    if (!previewFile.file && previewFile.src && sdIsOwnLink(previewFile.src)) {
+      void this.#saveOwnLink(previewFile.src, previewFile.fileName);
+      return;
+    }
     if (previewFile.file || previewFile.src) {
       // why: `BrowserUtilities.download` của @sdcorejs/utils gán mọi chuỗi vào `<a href>` rồi click, và mở
       // link http bằng `target="_blank"` không có `noopener`. `SdUtilities.download` chặn scheme không an
@@ -909,6 +914,20 @@ export class SdUploadFile<TArgs = unknown> {
     }
 
     console.error('Invalid preview file (no download handler / file / src)', previewFile);
+  };
+
+  // why: `SdUtilities.download` mở mọi link http(s) tuyệt đối ở tab mới, mà link cùng origin thì lưu được thành file. Không bấm
+  // `<a download>`: máy chủ chuyển hướng sang origin khác thì trình duyệt bỏ `download` và rời khỏi trang đang mở. Vì vậy
+  // đọc nội dung rồi lưu.
+  #saveOwnLink = async (src: string, fileName: string | null | undefined): Promise<void> => {
+    try {
+      const blob = await sdReadOwnLink(src);
+      const name = sdLinkFileName(fileName, src);
+      if (blob) SdUtilities.download(new File([blob], name ?? '', { type: blob.type }), name);
+      else sdOpenExternal(src);
+    } catch {
+      this.#notifyService.error(this.#i18n.t('core.component.upload-file.viewer.load-error'));
+    }
   };
 
   isLastVisibleOverlay(fileIndex: number): boolean {

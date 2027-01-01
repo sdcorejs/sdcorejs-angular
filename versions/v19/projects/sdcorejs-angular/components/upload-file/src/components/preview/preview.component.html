@@ -5,6 +5,7 @@
   @let _kind = kind();
   @let _status = status();
   @let _many = _files.length > 1;
+  @let _canOpen = canOpenInNewTab();
   <!-- Lớp phủ cả màn hình: bấm vào vùng tối quanh khung thì đóng (pane của dialog che backdrop). -->
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
   <div class="sd-upload-file-viewer-shell" (click)="onShellClick($event)">
@@ -71,7 +72,7 @@
           (click)="onDownload()">
           <sd-icon aria-hidden="true" size="20px" fontIcon="download"></sd-icon>
         </button>
-        @if (url()) {
+        @if (_canOpen) {
           <button
             type="button"
             class="sd-upload-file-viewer__button"
@@ -118,11 +119,15 @@
                 (pointerup)="onPointerUp($event)"
                 (pointercancel)="onPointerUp($event)" />
             }
-          } @else if (_kind === 'pdf') {
-            @if (pdfUrl(); as src) {
-              <iframe class="sd-upload-file-viewer__frame" [src]="src" [title]="name()" (load)="onFrameLoad()"></iframe>
-            }
-          } @else if (_status === 'error') {
+          } @else if (_kind === 'pdf' && _status !== 'error') {
+            <div
+              class="sd-upload-file-viewer__pdf"
+              [class.sd-upload-file-viewer__pdf--hidden]="_status !== 'loaded'"
+              role="group"
+              [attr.aria-label]="name()">
+              <ng-container #pdfHost />
+            </div>
+          } @else if (_kind === 'image') {
             <div class="sd-upload-file-viewer__state" role="alert">
               <sd-icon class="sd-upload-file-viewer__state-icon--error" aria-hidden="true" size="36px" fontIcon="broken_image"></sd-icon>
               <div class="sd-upload-file-viewer__state-title">{{ 'core.component.upload-file.viewer.load-error' | sdTranslate }}</div>
@@ -137,7 +142,8 @@
               </div>
             </div>
           } @else {
-            <div class="sd-upload-file-viewer__state">
+            <!-- Loại không xem được, và PDF không đọc được: file hỏng, có mật khẩu, hoặc link khác origin không bật CORS. -->
+            <div class="sd-upload-file-viewer__state" [attr.role]="_kind === 'pdf' ? 'alert' : null">
               <sd-icon class="sd-upload-file-viewer__state-icon" aria-hidden="true" size="40px" [fontIcon]="symbol(extension())"></sd-icon>
               <div class="sd-upload-file-viewer__state-title sd-upload-file-viewer__state-title--name">{{ name() }}</div>
               <div class="sd-upload-file-viewer__state-text">
@@ -148,7 +154,7 @@
                   <sd-icon aria-hidden="true" size="18px" fontIcon="download"></sd-icon>
                   {{ 'core.component.upload-file.viewer.download' | sdTranslate }}
                 </button>
-                @if (url()) {
+                @if (_canOpen) {
                   <button type="button" class="sd-upload-file-viewer__text-button" (click)="openInNewTab()">
                     {{ 'core.component.upload-file.viewer.open-new-tab' | sdTranslate }}
                   </button>

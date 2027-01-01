@@ -56,6 +56,11 @@ const document_ = (name: string, extension: string, src: string | null, size?: n
   isPreviewImage: false,
 });
 
+/** PDF nhỏ nhất vẫn vẽ được: một trang trắng. */
+const PDF =
+  '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj ' +
+  '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj trailer<</Root 1 0 R>>';
+
 // Đợt 3 · 4b (design handoff `upload-file.md`, mục H2 — phương án A).
 describe('Upload file viewer (wave 3 · 4b)', () => {
   let fixture: ComponentFixture<PreviewHost>;
@@ -209,15 +214,26 @@ describe('Upload file viewer (wave 3 · 4b)', () => {
   });
 
   describe('stage', () => {
-    it('shows a PDF inline in an iframe named after the file, without zoom', async () => {
-      await open([document_('hop-dong.pdf', 'pdf', 'https://cdn.example.com/hop-dong.pdf')]);
-      const frame = q<HTMLIFrameElement>('.sd-upload-file-viewer__frame')!;
-      expect(frame).not.toBeNull();
-      expect(frame.title).toBe('hop-dong.pdf');
-      expect(frame.src).toBe('https://cdn.example.com/hop-dong.pdf');
+    it('draws a PDF inline with sd-preview-pdf, in a group named after the file, without an iframe or zoom', async () => {
+      await open([{ ...document_('hop-dong.pdf', 'pdf', null), file: new File([PDF], 'hop-dong.pdf') }]);
+      const preview = fixture.componentInstance.preview();
+      for (let i = 0; i < 300 && preview.status() === 'loading'; i++) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+        await settle();
+      }
+      expect(preview.status()).toBe('loaded');
+      expect(q('.sd-upload-file-viewer__pdf[role="group"]')!.getAttribute('aria-label')).toBe('hop-dong.pdf');
+      expect(q('sd-preview-pdf canvas')).not.toBeNull();
+      expect(q('iframe')).toBeNull();
       expect(getComputedStyle(q('.sd-upload-file-viewer__stage')!).paddingLeft).toBe('0px');
       expect(q('.sd-upload-file-viewer__zoom')).toBeNull();
       expect(toolbar()).toContain(i18n.t('core.component.upload-file.viewer.open-new-tab'));
+    }, 20_000);
+
+    it('keeps Previous / Next readable over a white PDF page', async () => {
+      await open([{ ...document_('a.pdf', 'pdf', null), file: new File([PDF], 'a.pdf') }, document_('b.docx', 'docx', null)]);
+      expect(q('.sd-upload-file-viewer__stage--pdf')).not.toBeNull();
+      expect(getComputedStyle(q('.sd-upload-file-viewer__nav--next')!).backgroundColor).toBe('rgb(42, 43, 49)');
     });
 
     it('does not embed a PDF whose URL is not safe', async () => {
@@ -227,7 +243,7 @@ describe('Upload file viewer (wave 3 · 4b)', () => {
     });
 
     it('explains a file it cannot show, with Download and Open in a new tab', async () => {
-      await open([document_('bang-ke.docx', 'docx', '/files/bang-ke.docx', 640 * 1024)]);
+      await open([document_('bang-ke.docx', 'docx', 'https://cdn.example.com/files/bang-ke.docx', 640 * 1024)]);
       const state = q('.sd-upload-file-viewer__state')!;
       expect(state.textContent).toContain('bang-ke.docx');
       expect(state.textContent).toContain(`DOCX · 640 KB · ${i18n.t('core.component.upload-file.viewer.no-preview')}`);
