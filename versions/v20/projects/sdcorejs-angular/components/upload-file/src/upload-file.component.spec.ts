@@ -5,7 +5,7 @@ import { Validators } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 import { SdUploadFile } from './upload-file.component';
-import { PreviewComponent } from './components/preview/preview.component';
+import { ɵSdFileViewer as PreviewComponent } from '@sdcorejs/angular/components/file-viewer';
 import { PreviewFile } from './services';
 import { SD_UPLOAD_FILE_CONFIGURATION } from './configurations';
 import { UploadFileService } from './services';

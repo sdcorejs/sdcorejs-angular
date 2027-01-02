@@ -1,13 +1,15 @@
+import { ChangeDetectionStrategy as SdAngular22ChangeDetectionStrategy } from '@angular/core';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Component, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { I18nService } from '@sdcorejs/angular/i18n';
 
-import { PreviewFile } from '../../services';
+import { PreviewFile } from '../../file-viewer.model';
 import { PreviewComponent } from './preview.component';
 
 @Component({
+  changeDetection: SdAngular22ChangeDetectionStrategy.Eager,
   imports: [PreviewComponent],
   template: `
     <button type="button" class="opener" (click)="open()">Open</button>

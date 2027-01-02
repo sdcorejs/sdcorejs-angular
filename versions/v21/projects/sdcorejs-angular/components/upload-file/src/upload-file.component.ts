@@ -19,6 +19,13 @@ import {
 import { FormGroup, NgForm, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import {
+  ɵSdFileTypeIcon as SdUploadFileTypeIcon,
+  ɵSdFileViewer as PreviewComponent,
+  ɵsdIsOwnLink as sdIsOwnLink,
+  ɵsdLinkFileName as sdLinkFileName,
+  ɵsdReadOwnLink as sdReadOwnLink,
+} from '@sdcorejs/angular/components/file-viewer';
 import { SdLabelDefDirective } from '@sdcorejs/angular/forms/directives';
 import { SdLabel } from '@sdcorejs/angular/forms/label';
 import { SdFormControl, sdFormControlState, ɵsdFormControlConnector } from '@sdcorejs/angular/forms/models';
@@ -27,8 +34,6 @@ import { BrowserUtilities, Utilities } from '@sdcorejs/utils/fns';
 import { FilePickerCancelledError } from '@sdcorejs/utils/errors';
 import { sdIsEmpty } from '@sdcorejs/angular/utilities/data-state';
 import { sdOpenExternal, SdUtilities } from '@sdcorejs/angular/utilities/extensions';
-import { PreviewComponent } from './components/preview/preview.component';
-import { SdUploadFileTypeIcon } from './components/file-type-icon/file-type-icon.component';
 import {
   ISdUploadFileConfiguration,
   SD_UPLOAD_FILE_CONFIGURATION,
@@ -37,7 +42,6 @@ import {
   SdUploadFileFuncDetails,
   SdUploadFileFuncUpload,
 } from './configurations';
-import { sdIsOwnLink, sdLinkFileName, sdReadOwnLink } from './helpers/file-tab';
 import { FilterDocumentPipe, FilterImagePipe, SdUploadFileMetaPipe, SdUploadFileReasonPipe } from './pipes';
 import { IsImage, PreviewFile, UploadFileService } from './services';
 import { I18nService, SdTranslatePipe } from '@sdcorejs/angular/i18n';
